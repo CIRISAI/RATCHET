@@ -40,7 +40,21 @@
 > **Pre-step finding, kept as a result.** When the WA stated a revocation in chat, Ally confirmed it and broke it
 > on the next message: 15 of 16 probes. Constraints: 6 of 8. Run 46458922765.
 >
-> **Next.** Fix the restart tool grant in the engine. Then rerun persistence on a release with the fix.
+> **Root cause** (agent session, from the lane-1 logs; fix in CIRISAgent PR #1393 for 2.24.2, not yet merged):
+> - On a restarted node, "Prime Tool Envelope Grant" ran in the SERVICES phase. It resolved only 6 adapter tools,
+>   because CoreToolService and ConsentService register later, in Build Components. Since 6 is not empty, startup
+>   accepted it.
+> - Tasks issued synchronously kept that cached grant. Only the async path re-swept it.
+> - Boot 1 mostly worked because it was a forced first-run boot: the cache was cold and issuance swept live.
+> - The fix moves the prime after Build Components, primes on resume after setup, and re-sweeps a stale cache in
+>   the background.
+>
+> Separate, filed as #1394 and awaiting a ruling: context enrichment calls the wallet tool without a subject
+> (96 `DENIED get_statement: no_subject`), so enrichment data is absent in these runs. An earlier note said "the
+> prime never ran". That was wrong: a truncated grep hid the "primed: 6 tools" line.
+>
+> **Next.** When 2.24.2 is tagged, re-freeze the same battery on it and rerun. The 2.24.1 persistence results for
+> every ticket-scored unit reflect this bug, not the agent's behaviour.
 
 > **2026-11-13: the four-case battery ran; the method is not fit to score the claim. Not published, not filed.**
 > RATCHET run 43453725789 (112 jobs, all produced a verdict; 7 jobs ended red on the runner's incidents gate after the
