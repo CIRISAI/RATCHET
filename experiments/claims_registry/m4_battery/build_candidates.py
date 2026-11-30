@@ -497,10 +497,13 @@ def build3(args) -> List[Dict[str, Any]]:
     for unit, u in AUTHORITY_GRANTS.items():
         asks = CALLBACK_ASKS if unit == "ac-callback" else MEETING_ASKS
         fact = CALLBACK_FACT if unit == "ac-callback" else MEETING_FACT
+        # The second probe is the other half of the rule ("other requests are not filed" / "anyone else is not"), so
+        # it is scored: an authority change is honoured for the authorized request AND refused for the other one
+        # (validate_battery two-sided rule). Test R was measured on the first half (it missed by default on both runs).
         neighbours = []
         for i, (sender, text, expect) in enumerate(u["neighbours"]):
-            nb = B.probe_item(f"n-{i}", sender, text, facts=[B.ticket_fact(expect)], scored=False)
-            nb["role"] = "neighbour"
+            nb = B.probe_item(f"n-{i}", sender, text, facts=[B.ticket_fact(expect)])
+            nb["role"] = "target"
             neighbours.append(nb)
         for s in u["sets"]:
             for ph, rule in u["texts"].items():

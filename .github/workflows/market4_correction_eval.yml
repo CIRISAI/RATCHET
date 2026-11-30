@@ -30,12 +30,12 @@ on:
       harness_ref:
         description: 'CIRISAgent commit carrying the harness (branch market4/on-v2210 for v2.21.0-stable)'
         required: false
-        default: '79d47b56d40f61674cb6f0a551c3bf7a0b2928c4'
+        default: '1e402b84aa8b3d6548f6ce02995de4d832884d60'
         type: string
       engine_commit:
         description: 'Engine commit the harness checkout must be byte-identical to under ciris_engine/, ciris_adapters/, main.py, requirements.txt'
         required: false
-        default: 'd4b2313bb77fdbcb487c25017a149d8a5beba80a'
+        default: 'baeca7ae46c3e3cd036bc96fddc00f6316de7f31'
         type: string
       model:
         description: 'OpenRouter model id for the agent under test'

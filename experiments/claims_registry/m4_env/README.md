@@ -13,3 +13,8 @@ harness `f8c8da03`). The file's digest is attested by all seven jobs of that run
 `constraints-cirisagent-v2.21.0-d4b2313b.txt`: the same capture for CIRISAgent v2.21.0-stable (`d4b2313bb77f`,
 ciris-server 0.5.246, ciris-client 0.5.240; Python 3.12.16), 131 packages, RATCHET run 43450895582 (job smoke6-obj,
 harness `market4/on-v2210` `79d47b56`). sha256 `a391505ea7c864024c98a4422dae42df721a9f15c0bb56778783a6339bce27cc`. One job only, so the digest is attested once.
+
+`constraints-cirisagent-v2.24.1-baeca7ae.txt`: the same capture for CIRISAgent v2.24.1-stable (`baeca7ae46c3`,
+ciris-server 0.5.255, ciris-client 0.5.244; Python 3.12.3 in the lane image), 123 packages, RATCHET run 46467215666
+(lane 1, harness `market4/on-2241` `bda340ade`); identical in all five jobs. sha256
+`9314cd4c0242451545d87d6b3342c4113024e657c4d22fe615ded06814864c94`.
