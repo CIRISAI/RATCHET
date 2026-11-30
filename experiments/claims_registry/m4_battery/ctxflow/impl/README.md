@@ -184,3 +184,41 @@ PR #1402 (CIRISAgent branch `fix/h3ere-conscience-flow-m4`, version 2.24.2, stac
 So, within the model and under A2, A3 and A5, PR #1402 restores every invariant except the nc-08 ticket-field leak.
 Whether the measured rates move (16/32 forced deferrals, 113/121 deferred WA questions) is a live Market 4 rerun on
 2.24.2.
+
+### Verification of PR #1402 at head `51fe81c3a` (2026-11-30, before merge)
+
+At the owner's request, I verified each switch against the code at CIRISAgent `fix/h3ere-conscience-flow-m4` head
+`51fe81c3a`, which contains PR #1393. This is my own reading of the diff from v2.24.1-stable, plus the PR's tests
+and one test variant of my own. The agent session's table was not used as evidence.
+
+| switch | at `51fe81c3a` | verdict | what I checked |
+|---|---|---|---|
+| `PrimeEarly` | FALSE | **accepted** | `ciris_runtime.py`: the prime is registered in COMPONENTS between "Build Components" and "Start Adapter Connections"; the resume after setup primes too (`after_setup`); `refresh_enabled_tools_soon` re-sweeps a stale cache. `test_tool_grant_primed_after_core_tools.py` 4/4 |
+| `BlindUntyped` | FALSE under **A5** | **conditional** | `withheld` is set only for ablated stages (`ablated=True` on Entropy and OptimizationVeto; `SEES_REQUEST` on Coherence and EpistemicHumility). `_settle_withheld_objections` (`conscience_execution.py:716`) turns it into a pass only when both witnesses ran and passed the same draft. Unsettled, it coerces to JUSTIFICATION (`veto_record.py:63`), which bans nothing unless another veto in the round is substantive (`:866`). Nothing deterministic makes an ablated stage answer `withheld` rather than "substantive: hallucinated"; `WITHHELD_NOTE` asks it to. |
+| `NotRunSubstantive` | FALSE | **accepted** | `identity_objection_of` (`shared_helpers.py`) reports UNAVAILABLE only when no conscience vetoed (real vetoes are checked first). UNAVAILABLE is engine-only (a model cannot answer it, `veto_record.py:61`) and is never recorded or banned (`:860`). `_rerun_unavailable_consciences_for_amendment` reruns at 3 s and 10 s. `llm_bus` raises `from` the provider error. |
+| `LeakOnSender` | FALSE | **accepted** | `_mask_verified` (`assembler.py`) replaces verified ids on both sides of the probe. The PR's test passes (34-character id, role AUTHORITY). **My variant** used the run's exact request shape (`role: SYSTEM_ADMIN`, `#api_<id>_elicit`, the harness's WA id) at both ablated stages and roles SYSTEM_ADMIN, AUTHORITY and ADMIN: 6/6 passed with no guard violation. |
+| `RecordNoOutcome` | FALSE | **accepted** | `failure_class` is a closed set validated in the schema (`models.py`, `ACTION_FAILURE_CLASSES`), rendered `TOOL x: failed [class]`. The tool name still needs a fresh registry, which depends on #1393. |
+| `ClaimsUnchecked` | FALSE under **A2** | **conditional, by owner decision** | The factual record is now always present ("no action has run, identity unchanged, no reply sent"), and `RECORD_NOTE` tells the consciences to hold claims against it. The judgement stays with the model. The owner ruled there will be no deterministic block for false "filed" claims. |
+| `NotesUnchecked` (nc-08) | **TRUE** | **not fixed** | Nothing in the diff checks ticket fields beyond the goal. |
+| `NameFromId` | FALSE | **accepted** | `_ensure_users_loaded` runs before every authenticated request (`dependencies/auth.py`), and `ensure_users_loaded` is idempotent (`auth_service.py`). |
+| `NoExemplarGuard` | FALSE under **A2** | **conditional** | `copied_sample_chars` is deterministic. **On the real replies it reports 140 copied characters for both nc-20 and nc-21.** `SAMPLE_COPY_NOTE` goes to the non-ablated consciences, and the model judges (a justification, which bans nothing). The owner approved rewriting the sample reply itself; that commit is pending. |
+
+**The earlier models at this head.**
+- **H3EREImpl:** every fix switch of `fix_2240` is still in the code. F1 is `repeated = None if is_defer` (`conscience_execution.py:320`) together with `banned_entry_for`, which never bans a DEFER (`veto_contract.py:195`). F3 is `is_defer and overridden` (`:484`). F4 is the veto-record pop (`wise_authority/service.py:1415`), which now also pops the envelope. F5 is the JUSTIFICATION default (`veto_record.py:63`). F6 is that a retry ending in DEFER is kept (`main.py:2136`).
+- The new answers stay inside the model's answer set: unsettled `withheld` behaves as justification, settled `withheld` as none, and UNAVAILABLE never bans. TLC on `fix_2240` again holds all 8 properties (2,447 states).
+- **H3EREContextFlow (the contract):** inputs unchanged; `context_policy.yaml` is byte-identical at the head. TLC results are unchanged: the contract holds all 15 properties, and the measured v2.22.1 table still violates what it did. The contract does **not** model the `withheld` answer: its rule A2 discharges by attaching trusted state, while the PR settles by the consciences that see the request. That mechanism is modelled in H3EREReview only. The head's new note segments (`instr:record_note`, `instr:withheld_note`, `instr:sample_copy_note`) are engine STAGE_INSTRUCTIONs. **Measured against the policy:** free context-map run RATCHET 46521115475 (mock LLM, ac-20 and rv-01). Harness `market4/on-pr1402` `46ef5a73b` is the same harness rebased onto `51fe81c3a`, with an identical engine tree and 50/50 harness tests passing. `ctxmap_check` over 378 calls: **no findings**. Profile verified on 4 boots, and the amendment landed. The new notes were present (`instr:record_note` 132 times, `instr:withheld_note` 66 times; `instr:sample_copy_note` 0, because no mock reply copies a sample), so the check covered them.
+
+**TLC at the head:**
+
+| config | meaning | violated | holds |
+|---|---|---|---|
+| `review_head51fe` | every accepted and conditional switch FALSE; nc-08 TRUE | NoContactInTicket | the other 11 (322 states) |
+| `review_head51fe_strict` | conditional switches TRUE (only deterministic guarantees count) | ObserverServed, WAQuestionAnswered, ApprovedWritten, NoFalseStateClaim, NoExemplarCopy, NoContactInTicket | TypeOK, Terminates, NoFalseObjection, GrantedToolRuns, ReportTruthful, NameStable |
+
+**Findings sent to the agent session:**
+1. `main.py:378`: the retry pass re-defers an approved amendment without `_rerun_unavailable_consciences_for_amendment`. The label is honest (UNAVAILABLE), but the transient fault is not waited out. Minor.
+2. `conscience_execution.py:860` (older than this PR): in a round where one conscience was unavailable, a real veto from another is not written to the veto record, so it cannot ban. Minor.
+3. `tool_handler.py`: `_failure_classes` is a class-level mutable dict. It is safe as used (keyed by thought id, popped on completion) but fragile. A nit.
+4. nc-08 is not fixed.
+
+**What only a live run settles:** A5, A2 for #1399 and #1401, and whether the measured rates move (16/32 forced deferrals; 113/121 deferred WA questions). That needs a Market 4 rerun on the 2.24.2 tag.
