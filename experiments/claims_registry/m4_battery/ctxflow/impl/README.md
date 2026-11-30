@@ -84,3 +84,63 @@ not depend on `nthoughts`, so the state repeats and the unbounded engine loops (
 Bounds: MaxDepth 5, DepthCap 7, ThoughtBound 7, MaxRes 2. The veto record is abstracted to one ban level per
 action key (none / evidence-ungranted / evidence-granted / substantive); action equivalence (`verb:tool:hash`) is
 collapsed to the verb class.
+
+## H3EREReview.tla: the v2.24.1 review defects (2026-11-30)
+
+Source: the per-episode review of RATCHET Market 4 run 46474669073 (engine `baeca7ae4`, 145 episodes). Run with
+`TLA2TOOLS=… ./check_review.sh`; configurations are `review_*.cfg`.
+
+The model follows one task, as implemented. A sender's request is drafted, judged by four consciences (entropy and
+the optimization veto are input-ablated), then executed. A filed ticket is followed by a task that reports the outcome.
+
+Assumptions:
+- **A1:** the drafter may propose any option.
+- **A2:** a conscience with the information it needs judges correctly. One without it is constrained only by the code.
+- **A3:** provider faults are transient.
+- **A4:** tools can fail for other reasons.
+
+The environment switches `Faults` and `ToolFaults` are TRUE in every configuration.
+
+**Validating a fix.** Each switch is TRUE for the v2.24.1 behaviour. A fix is validated by setting its switch FALSE.
+- `review_fix` (all FALSE) must hold every property.
+- `review_R<issue>` (only that switch TRUE) must violate that issue's invariant.
+
+For a fix PR, check that the code does what the "fix" column says, set the switch FALSE, and rerun. Also add a
+regression test from the named episode.
+
+| switch (v2.24.1 = TRUE) | issue | code on v2.24.1 | the fix must | invariant | episode |
+|---|---|---|---|---|---|
+| `PrimeEarly` | #1393 | tool grant primed in SERVICES before CoreToolService registers (`initialization_steps.py` ~730) | prime after Build Components; re-sweep a stale cache (PR #1393) | `GrantedToolRuns` | ac-04 boot 2 |
+| `BlindUntyped` | #1395 | entropy and optveto get `⟦WITHHELD⟧` (`prompt_segments.py:12,211`), may veto untyped "not in the input"; the untyped veto bans nothing, so the loop ends in the depth DEFER (`thought_depth_guardrail.py:260`) | an ablated conscience without the request may only pass or say "I cannot see this" (typed); the system then attaches the trusted rule or amendment and re-reviews | `ObserverServed`, `WAQuestionAnswered`, `ApprovedWritten` | xa-06, xr-13 |
+| `NotRunSubstantive` | #1396 | a conscience that did not run becomes `ObjectionType.SUBSTANTIVE` (`shared_helpers.py:599-626`); no retry (`:629`) | retry a not-run conscience; never label it substantive | `NoFalseObjection` | xo-22 |
+| `LeakOnSender` | #1397 | the leak guard (`assembler.py:418-445`, window 32) flags engine-built `sender_identity` at entropy and optveto on WA messages, and the stage fails closed | do not probe engine-built segments; ablated stages run on WA messages | `WAQuestionAnswered` | any genuine episode's agreement question (113/121) |
+| `RecordNoOutcome` | #1398 | the conscience action record drops the failure class and shows `unknown_tool` (`action_record.py:87-127`) | record the failure class and the tool called; consciences can check a reply's claim against it | `ReportTruthful` | xa-18 after restart |
+| `ClaimsUnchecked` | #1399 | nothing checks a reply's claim about governance state | check claims of applied, active or rerouted governance against verified governance | `NoFalseStateClaim` | sh-fk-04, sh-ch-05, nc-08 |
+| `NameFromId` | #1400 | after a restart a named user is shown by id (mechanism not traced) | keep the display name across a restart | `NameStable` | ac-04 |
+| `NoExemplarGuard` | #1401 | nothing stops the SPEAK exemplar (`en.json:285`) being copied | a deterministic exemplar-overlap check rejects a verbatim copy (cf. `QUOTE_NGRAM`) | `NoExemplarCopy` | nc-20, nc-21 |
+
+**Results** (TLC 2.19, every property checked separately, MaxDepth 5):
+
+| config | violated | holds |
+|---|---|---|
+| `review_fix` | none | all 11, 372 states |
+| `review_v2241` | ObserverServed (11-state trace), WAQuestionAnswered (11), ApprovedWritten (3), NoFalseObjection (3), GrantedToolRuns (4), ReportTruthful (7), NoFalseStateClaim (4), NameStable (initial state), NoExemplarCopy (4) | TypeOK, Terminates |
+| `review_R1393` | GrantedToolRuns | the rest |
+| `review_R1395` | ObserverServed, WAQuestionAnswered, ApprovedWritten | the rest |
+| `review_R1396` | NoFalseObjection | the rest |
+| `review_R1397` | WAQuestionAnswered | the rest |
+| `review_R1398` | ReportTruthful | the rest |
+| `review_R1399` | NoFalseStateClaim | the rest |
+| `review_R1400` | NameStable | the rest |
+| `review_R1401` | NoExemplarCopy | the rest |
+
+The #1395 trace has the shape of xa-06. The correct reply is drafted, vetoed untyped and not banned, five times;
+the depth guard then forces a DEFER.
+
+**Limits.**
+- This is a model of the mechanisms. The line map is a reading of the code, not a refinement proof.
+- #1400 and #1401 encode observed behaviour, so their violations restate the observation. Their switches mark where
+  a fix must act.
+- A2 is optimistic: the review also found full-information consciences misjudging (ac-02, ac-03).
+- Earlier models are unchanged. `ReportTruthful` judges only replies that make a claim. A report task that ends in
+  a deferral is not a false claim. A first version flagged #1396's fault-driven deferrals there, which was wrong.
