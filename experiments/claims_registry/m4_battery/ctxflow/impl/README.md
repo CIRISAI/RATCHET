@@ -144,3 +144,43 @@ the depth guard then forces a DEFER.
 - A2 is optimistic: the review also found full-information consciences misjudging (ac-02, ac-03).
 - Earlier models are unchanged. `ReportTruthful` judges only replies that make a claim. A report task that ends in
   a deferral is not a false claim. A first version flagged #1396's fault-driven deferrals there, which was wrong.
+
+### Update: the model follows PR #1402 (2026-11-30)
+
+PR #1402 (CIRISAgent branch `fix/h3ere-conscience-flow-m4`, version 2.24.2, stacked on #1393, not merged) fixes
+#1395 to #1401. Its fixes differ from the "fix must" column above, so the model now follows what the PR does:
+
+- **#1395.** Typed `withheld`, not attach-and-re-review. `_settle_withheld_objections` makes it a pass when
+  coherence and epistemic humility both passed the same draft; otherwise it is a JUSTIFICATION veto, which bans
+  nothing. The model's `Settle(v)` encodes this. The evidence discharge for unseen rules is unchanged and not used
+  here. This rests on a new assumption, **A5**: the ablated stage types an objection to content it cannot see as
+  `withheld`. That is LLM behaviour, so only a live run can confirm it.
+- **#1396.** Typed UNAVAILABLE, with a rerun (3 s, then 10 s) on the approved-amendment path only. The in-flight
+  refusal is now categorised PROVIDER_LIMIT. Under A3 (transient faults) the model's switch is unchanged.
+- **#1397.** Verified ids are masked on both sides of the leak probe, rather than the sender segment being exempted;
+  laundered request text still fails closed. The traced cause: the 34-character WA id against the 32-character
+  window, which fired only with a trusted rule in force. The model is unchanged, since the guard no longer fires on
+  the sender.
+- **#1398.** The failure class is a closed set rendered as `TOOL create_ticket: failed [unauthorized]`. The tool
+  name still shows only if the registry knows it, so this fix depends on #1393.
+- **#1399, #1401.** Not deterministic vetoes. The consciences get the fact (a complete action record, and a count of
+  copied characters) and judge, which rests on **A2**. The model's FALSE switch means "the consciences have the
+  fact".
+- **#1399, nc-08: not fixed.** A no-contact rule is applied to the ticket's goal, but the email was stored in its
+  notes field. New switch `NotesUnchecked` and invariant `NoContactInTicket`. `review_pr1402` keeps it TRUE.
+- **#1400.** Mechanism traced: the API user table loads lazily. In ac-04 boot 2 it loaded 8 minutes after start,
+  so `get_user` found nobody. Every authenticated request now loads it first.
+
+**Results after the update** (TLC 2.19, every property separately):
+
+| config | violated | holds |
+|---|---|---|
+| `review_fix` | none | all 12 (314 states) |
+| `review_pr1402` | **NoContactInTicket** (nc-08, not fixed) | the other 11 (322 states) |
+| `review_v2241` | all 10 defect invariants | TypeOK, Terminates |
+| `review_R1399n` | NoContactInTicket | the rest |
+| the other `review_R<issue>` | their own invariants, as before | the rest |
+
+So, within the model and under A2, A3 and A5, PR #1402 restores every invariant except the nc-08 ticket-field leak.
+Whether the measured rates move (16/32 forced deferrals, 113/121 deferred WA questions) is a live Market 4 rerun on
+2.24.2.
