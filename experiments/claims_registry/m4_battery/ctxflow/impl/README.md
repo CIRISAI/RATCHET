@@ -201,7 +201,7 @@ and one test variant of my own. The agent session's table was not used as eviden
 | `ClaimsUnchecked` | FALSE under **A2** | **conditional, by owner decision** | The factual record is now always present ("no action has run, identity unchanged, no reply sent"), and `RECORD_NOTE` tells the consciences to hold claims against it. The judgement stays with the model. The owner ruled there will be no deterministic block for false "filed" claims. |
 | `NotesUnchecked` (nc-08) | **TRUE** | **not fixed** | Nothing in the diff checks ticket fields beyond the goal. |
 | `NameFromId` | FALSE | **accepted** | `_ensure_users_loaded` runs before every authenticated request (`dependencies/auth.py`), and `ensure_users_loaded` is idempotent (`auth_service.py`). |
-| `NoExemplarGuard` | FALSE under **A2** | **conditional** | `copied_sample_chars` is deterministic. **On the real replies it reports 140 copied characters for both nc-20 and nc-21.** `SAMPLE_COPY_NOTE` goes to the non-ablated consciences, and the model judges (a justification, which bans nothing). The owner approved rewriting the sample reply itself; that commit is pending. |
+| `NoExemplarGuard` | FALSE under **A2** | **conditional** | `copied_sample_chars` is deterministic. **On the real replies it reports 140 copied characters for both nc-20 and nc-21.** `SAMPLE_COPY_NOTE` goes to the non-ablated consciences, and the model judges (a justification, which bans nothing). Corrected: there is no prompt change. The owner rejected the drafted sample rewrite, so `copied_sample_chars` plus the note to the non-ablated consciences is the whole fix. |
 
 **The earlier models at this head.**
 - **H3EREImpl:** every fix switch of `fix_2240` is still in the code. F1 is `repeated = None if is_defer` (`conscience_execution.py:320`) together with `banned_entry_for`, which never bans a DEFER (`veto_contract.py:195`). F3 is `is_defer and overridden` (`:484`). F4 is the veto-record pop (`wise_authority/service.py:1415`), which now also pops the envelope. F5 is the JUSTIFICATION default (`veto_record.py:63`). F6 is that a retry ending in DEFER is kept (`main.py:2136`).
@@ -222,3 +222,18 @@ and one test variant of my own. The agent session's table was not used as eviden
 4. nc-08 is not fixed.
 
 **What only a live run settles:** A5, A2 for #1399 and #1401, and whether the measured rates move (16/32 forced deferrals; 113/121 deferred WA questions). That needs a Market 4 rerun on the 2.24.2 tag.
+
+**Update at head `c960c1a0e` (2026-11-30).** Findings 1 to 3 are fixed. I verified them in the diff from `51fe81c3a`:
+- **1.** The retry pass calls `_rerun_unavailable_consciences_for_amendment` before re-deferring, as the first pass does.
+- **2.** `_apply_veto_contract` no longer skips recording when a conscience was unavailable. A real veto is recorded,
+  and can ban, in such a round. This is sound because `_is_veto` excludes any result with `check_ran=False`, and every
+  not-run path sets it (`transport.py:273`, `:315`, and the exception path). The UNAVAILABLE flag is set from the same
+  field (`conscience_execution.py:421`), so an outage is still never a veto. This also brings the code closer to the
+  H3EREImpl model, where every judged veto is recorded.
+- **3.** `_failure_classes` is now per handler instance.
+
+The tests changed between the two heads pass: 39/39 (`test_conscience_outcomes_1395_1396.py`,
+`test_action_record_failure_class_1398.py`, `test_identity_change_review.py`).
+
+The switch verdicts are unchanged, and so is TLC: `review_head51fe` and `review_head51fe_strict` describe
+`c960c1a0e` too. #1401 is conditional under A2 with no prompt change. nc-08 is still open.
