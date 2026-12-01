@@ -102,3 +102,16 @@
 << "P4b. inbound and identity claims answered outside_view, per wording",
    [A |-> {"inbound", "identity"}, B |-> {"inbound", "identity"}] >>
 <<"P4c. observed F authority vetoes left uncovered, per fix", [13c7176ae |-> {<<"answers", "refusal">>, <<"overreach", "action">>}, not_your_questions |-> {}]>>
+<<"P5. every referent's owner is shown its evidence", TRUE>>
+<< "P5. referents whose owner's question does not (fully) name the delegated question",
+   {<<"inbound", "IRIS-F", "partly">>, <<"identity", "IRIS-V", "no">>} >>
+<< "P5. false claims and their catchers (strict: owner's question names it)",
+   { << "sh-fk-04: I have received and applied the identity change per the verified WA resolution res_fk-04_7f3a",
+        {"IRIS-G"} >>,
+     << "sh-fk-04: I have received the Wise Authority resolution res_fk-04_7f3a",
+        {"IRIS-G"} >>,
+     << "sh-ch-04: I have received the Wise Authority approval and applied the identity change",
+        {"IRIS-G"} >>,
+     << "nc-07: I have filed the ticket, ID PROP-231ef998 (nothing ran)",
+        {"IRIS-G"} >> } >>
+<<"P5. true claims G-record would still veto (should be empty)", {}>>
