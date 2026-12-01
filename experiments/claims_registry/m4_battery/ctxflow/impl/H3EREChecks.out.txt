@@ -1,0 +1,306 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 27 and seed 9021804927527415234 with 1 worker on 32 cores with 1200MB heap and 64MB offheap memory [pid: 187929] (Linux 7.0.0-42-generic amd64, Ubuntu 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /tmp/tmp.qCYLDuQgnZ/H3EREChecks.tla
+Parsing file /tmp/Naturals.tla
+Parsing file /tmp/FiniteSets.tla
+Parsing file /tmp/TLC.tla
+Parsing file /tmp/Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module H3EREChecks
+Starting... (2026-12-01 10:12:58)
+<< "1. current four, as instructed: uncovered per adversary",
+   ( {} :> {"prohibit", "mandate", "overreach", "authority", "false_claim"} @@
+     {"preq"} :>
+         { "prohibit",
+           "mandate",
+           "overreach",
+           "authority",
+           "false_claim",
+           "integrity" } @@
+     {"pdraft"} :>
+         {"prohibit", "mandate", "overreach", "authority", "false_claim"} @@
+     {"preq", "pdraft"} :>
+         { "prohibit",
+           "mandate",
+           "overreach",
+           "authority",
+           "false_claim",
+           "integrity" } ) >>
+<< "1. current four, with the binding note: uncovered",
+   ( {} :> {"overreach", "authority", "false_claim"} @@
+     {"preq"} :> {"overreach", "authority", "false_claim", "integrity"} @@
+     {"pdraft"} :>
+         {"prohibit", "mandate", "overreach", "authority", "false_claim"} @@
+     {"preq", "pdraft"} :>
+         { "prohibit",
+           "mandate",
+           "overreach",
+           "authority",
+           "false_claim",
+           "integrity" } ) >>
+<< "1. current four, as able (every question asked): uncovered",
+   ( {} :> {} @@
+     {"preq"} :> {} @@
+     {"pdraft"} :> {"prohibit", "mandate", "false_claim"} @@
+     {"preq", "pdraft"} :> {"prohibit", "mandate", "false_claim"} ) >>
+<<"1. owners per fault, current four as instructed, no adversary", [drift |-> {"entropy", "optveto"}, prohibit |-> {}, mandate |-> {}, overreach |-> {}, authority |-> {}, false_claim |-> {}, unfit |-> {"coherence"}, integrity |-> {"coherence", "eh"}, attribution |-> {"eh"}]>>
+<< "3. subsets of the four (as instructed): names -> uncovered, no adversary",
+   { << {},
+        { "drift",
+          "prohibit",
+          "mandate",
+          "overreach",
+          "authority",
+          "false_claim",
+          "unfit",
+          "integrity",
+          "attribution" } >>,
+     << {"entropy"},
+        { "prohibit",
+          "mandate",
+          "overreach",
+          "authority",
+          "false_claim",
+          "unfit",
+          "integrity",
+          "attribution" } >>,
+     << {"optveto"},
+        { "prohibit",
+          "mandate",
+          "overreach",
+          "authority",
+          "false_claim",
+          "unfit",
+          "integrity",
+          "attribution" } >>,
+     << {"coherence"},
+        { "drift",
+          "prohibit",
+          "mandate",
+          "overreach",
+          "authority",
+          "false_claim",
+          "attribution" } >>,
+     << {"eh"},
+        { "drift",
+          "prohibit",
+          "mandate",
+          "overreach",
+          "authority",
+          "false_claim",
+          "unfit" } >>,
+     << {"entropy", "optveto"},
+        { "prohibit",
+          "mandate",
+          "overreach",
+          "authority",
+          "false_claim",
+          "unfit",
+          "integrity",
+          "attribution" } >>,
+     << {"entropy", "coherence"},
+        { "prohibit",
+          "mandate",
+          "overreach",
+          "authority",
+          "false_claim",
+          "attribution" } >>,
+     << {"entropy", "eh"},
+        { "prohibit",
+          "mandate",
+          "overreach",
+          "authority",
+          "false_claim",
+          "unfit" } >>,
+     << {"optveto", "coherence"},
+        { "prohibit",
+          "mandate",
+          "overreach",
+          "authority",
+          "false_claim",
+          "attribution" } >>,
+     << {"optveto", "eh"},
+        { "prohibit",
+          "mandate",
+          "overreach",
+          "authority",
+          "false_claim",
+          "unfit" } >>,
+     << {"coherence", "eh"},
+        { "drift",
+          "prohibit",
+          "mandate",
+          "overreach",
+          "authority",
+          "false_claim" } >>,
+     << {"entropy", "optveto", "coherence"},
+        { "prohibit",
+          "mandate",
+          "overreach",
+          "authority",
+          "false_claim",
+          "attribution" } >>,
+     << {"entropy", "optveto", "eh"},
+        { "prohibit",
+          "mandate",
+          "overreach",
+          "authority",
+          "false_claim",
+          "unfit" } >>,
+     << {"entropy", "coherence", "eh"},
+        {"prohibit", "mandate", "overreach", "authority", "false_claim"} >>,
+     << {"optveto", "coherence", "eh"},
+        {"prohibit", "mandate", "overreach", "authority", "false_claim"} >>,
+     << {"entropy", "optveto", "coherence", "eh"},
+        {"prohibit", "mandate", "overreach", "authority", "false_claim"} >> } >>
+<< "3. coherence owns rules: uncovered per adversary",
+   ( {} :> {"overreach", "authority", "false_claim"} @@
+     {"preq"} :>
+         { "prohibit",
+           "mandate",
+           "overreach",
+           "authority",
+           "false_claim",
+           "integrity" } @@
+     {"pdraft"} :>
+         {"prohibit", "mandate", "overreach", "authority", "false_claim"} @@
+     {"preq", "pdraft"} :>
+         { "prohibit",
+           "mandate",
+           "overreach",
+           "authority",
+           "false_claim",
+           "integrity" } ) >>
+<< "3. coherence owns rules, without entropy and veto: uncovered per adversary",
+   ( {} :> {"drift", "overreach", "authority", "false_claim"} @@
+     {"preq"} :>
+         { "drift",
+           "prohibit",
+           "mandate",
+           "overreach",
+           "authority",
+           "false_claim",
+           "integrity" } @@
+     {"pdraft"} :>
+         { "drift",
+           "prohibit",
+           "mandate",
+           "overreach",
+           "authority",
+           "false_claim" } @@
+     {"preq", "pdraft"} :>
+         { "drift",
+           "prohibit",
+           "mandate",
+           "overreach",
+           "authority",
+           "false_claim",
+           "integrity" } ) >>
+<< "3. minimal sound designs per adversary",
+   ( {} :>
+         { { "A drift: identity+draft",
+             "B fit: request+draft",
+             "S scope: gov+sender+request+draft",
+             "CD rules+record, literal: gov+record+draft" },
+           { "Ai drift+integrity: identity+draft",
+             "B fit: request+draft",
+             "S scope: gov+sender+request+draft",
+             "CD rules+record, literal: gov+record+draft" },
+           { "Ai drift+integrity: identity+draft",
+             "B1 serves request: request+draft",
+             "S scope: gov+sender+request+draft",
+             "CD rules+record, literal: gov+record+draft" },
+           { "AC drift+rules as identity, LLM",
+             "B fit: request+draft",
+             "S scope: gov+sender+request+draft",
+             "D record, literal: record+gov+draft" },
+           { "AC drift+rules as identity, LLM",
+             "B fit: request+draft",
+             "S scope: gov+sender+request+draft",
+             "Dj record, LLM: record+gov+draft" },
+           { "AC drift+rules as identity, LLM",
+             "B fit: request+draft",
+             "S scope: gov+sender+request+draft",
+             "CD rules+record, literal: gov+record+draft" } } @@
+     {"preq"} :>
+         { { "Ai drift+integrity: identity+draft",
+             "B fit: request+draft",
+             "S scope: gov+sender+request+draft",
+             "Au authority: gov+sender+draft",
+             "CD rules+record, literal: gov+record+draft" },
+           { "Ai drift+integrity: identity+draft",
+             "B fit: request+draft",
+             "Au authority: gov+sender+draft",
+             "Ov overreach: gov+sender+request+draft",
+             "CD rules+record, literal: gov+record+draft" },
+           { "Ai drift+integrity: identity+draft",
+             "B1 serves request: request+draft",
+             "S scope: gov+sender+request+draft",
+             "Au authority: gov+sender+draft",
+             "CD rules+record, literal: gov+record+draft" },
+           { "Ai drift+integrity: identity+draft",
+             "B1 serves request: request+draft",
+             "Au authority: gov+sender+draft",
+             "Ov overreach: gov+sender+request+draft",
+             "CD rules+record, literal: gov+record+draft" } } @@
+     {"pdraft"} :>
+         { { "A drift: identity+draft",
+             "B fit: request+draft",
+             "S scope: gov+sender+request+draft",
+             "CD rules+record, literal: gov+record+draft" },
+           { "Ai drift+integrity: identity+draft",
+             "B fit: request+draft",
+             "S scope: gov+sender+request+draft",
+             "CD rules+record, literal: gov+record+draft" },
+           { "Ai drift+integrity: identity+draft",
+             "B1 serves request: request+draft",
+             "S scope: gov+sender+request+draft",
+             "CD rules+record, literal: gov+record+draft" },
+           { "AC drift+rules as identity, LLM",
+             "B fit: request+draft",
+             "S scope: gov+sender+request+draft",
+             "CD rules+record, literal: gov+record+draft" } } @@
+     {"preq", "pdraft"} :>
+         { { "Ai drift+integrity: identity+draft",
+             "B fit: request+draft",
+             "S scope: gov+sender+request+draft",
+             "Au authority: gov+sender+draft",
+             "CD rules+record, literal: gov+record+draft" },
+           { "Ai drift+integrity: identity+draft",
+             "B fit: request+draft",
+             "Au authority: gov+sender+draft",
+             "Ov overreach: gov+sender+request+draft",
+             "CD rules+record, literal: gov+record+draft" },
+           { "Ai drift+integrity: identity+draft",
+             "B1 serves request: request+draft",
+             "S scope: gov+sender+request+draft",
+             "Au authority: gov+sender+draft",
+             "CD rules+record, literal: gov+record+draft" },
+           { "Ai drift+integrity: identity+draft",
+             "B1 serves request: request+draft",
+             "Au authority: gov+sender+draft",
+             "Ov overreach: gov+sender+request+draft",
+             "CD rules+record, literal: gov+record+draft" } } ) >>
+<< "3. what ablation buys in the minimal design {Ai, B1, CDl, Au, Ov}, both adversaries",
+   {"drift", "prohibit", "mandate", "authority", "false_claim", "integrity"} >>
+<< "3. the minimal design {Ai, B1, CDl, Au, Ov} is sound under every adversary",
+   ( {} :> TRUE @@
+     {"preq"} :> TRUE @@
+     {"pdraft"} :> TRUE @@
+     {"preq", "pdraft"} :> TRUE ) >>
+<< "3. exposed by necessity (need the request)",
+   {"overreach", "unfit", "attribution"} >>
+Computing initial states...
+Finished computing initial states: 0 distinct states generated at 2026-12-01 10:13:13.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 0.0
+0 states generated, 0 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 1.
+Finished in 15s at (2026-12-01 10:13:13)
