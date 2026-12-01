@@ -113,3 +113,20 @@ The name the new format is declared under is for Eric, the server and persist to
   and only after the Parts carry its members.
 - ciris-trace-context-01: E4 in the `authz` carrier and a verifier check; E5 referenced as the action-side
   counterpart.
+
+## Sealed form of 3.2.0 (server 0.6), for the -01 text
+
+As the server session reported it, and as the agent's final schema (`trace_format_v3_2_0.json`, sha256
+`e8fd5e95bc804e7502559fd027767da235c430b4ff0c3995a5d7e6c962d89f30`, CIRISAgent `trace/action-chain-320` @
+`9628e8063`) enforces:
+
+- Trace: `trace_id` (equal to `thought_id`), `thought_id`, `task_id` (may be absent), `agent_id_hash`, `started_at`,
+  `completed_at`, `trace_level`, `trace_schema_version`, `components`, `deployment_profile` (which declares
+  `trace_format_version` `3.2.0`). The blob carries no signature member: the row statement is the signature, and a
+  blob that carries a `signature` or `signature_key_id` is refused.
+- Component: `component_type`, `event_type`, `timestamp`, `agent_id_hash`, `data`. The substrate adds only
+  `attempt_index` to `data` (already in the trace draft's CDDL).
+- Empty values (null, "", [], {}) are stripped from `data` before canonicalization.
+
+The trace draft's Envelope and Current Signature Form sections describe the per-trace signature members. For -01
+they describe the 3.0.0 form only, and the sealed 3.2.0 form above is added beside them.
