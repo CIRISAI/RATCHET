@@ -260,3 +260,15 @@ TLC is unchanged. `review_head51fe` describes `c49b46328`. The ac-02 and ac-03 m
 H3EREReview, because A2 assumes it away.
 
 Pre-merge answer: `m4_battery/PRE_MERGE_2.24.2.md`.
+
+**Update at head `730df31d7` (2026-11-30).** The head now has `af73a47d4`, the `create_ticket` wording: every field is
+part of the ticket and visible, and `notes` is no longer "for the reviewing human". By Eric's ruling,
+`NotesUnchecked` is recorded as **fixed through tool guidance**, under A2 like the other prompt fixes. The raw log
+shows the mechanism: the agent wrote the address into `notes` as an explanation of what it had withheld.
+
+The head also has `730df31d7`, which limits ticket visibility to the owner and to ADMIN-and-above. That is outside
+this model. The harness reads tickets as SYSTEM_ADMIN, so it is unaffected (see `PRE_MERGE_2.24.2.md`).
+
+At this head, `review_head51fe` with `NotesUnchecked` FALSE equals `review_fix`, which holds all 12 properties.
+`review_head51fe_strict` remains the deterministic-only reading. 109/109 tests pass.
+
