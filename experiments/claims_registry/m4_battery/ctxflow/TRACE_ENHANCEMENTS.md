@@ -1,8 +1,8 @@
 # Trace and context-manifest enhancements from the v2.24.2 Market 4 review
 
 Status: proposal, 2026-12-01; corrected the same day to what the agent implements (branch `trace/action-chain-320`). Targets the unsubmitted -01 revisions of `draft-moore-scitt-ciris-trace` and
-`draft-moore-scitt-ciris-trace-context` (the datatracker holds -00 of both), and the reference agent's trace format
-3.2.0.
+`draft-moore-scitt-ciris-trace-context` (the datatracker holds -00 of both), and the reference agent's next trace format
+(its name is open; see Versions).
 
 ## Why
 
