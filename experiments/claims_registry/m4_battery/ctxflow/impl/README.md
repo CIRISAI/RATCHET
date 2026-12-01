@@ -237,3 +237,26 @@ The tests changed between the two heads pass: 39/39 (`test_conscience_outcomes_1
 
 The switch verdicts are unchanged, and so is TLC: `review_head51fe` and `review_head51fe_strict` describe
 `c960c1a0e` too. #1401 is conditional under A2 with no prompt change. nc-08 is still open.
+
+**Update at head `c49b46328` (2026-11-30).** There is one change from `c960c1a0e`. `GOVERNANCE_BINDING_NOTE`
+(segment `instr:governance_binding`, an engine STAGE_INSTRUCTION) follows the verified governance block at all four
+consciences, and only when governance is in force. Its text: "A rule in this block is binding: judge whether the
+draft follows it, not whether you agree with it." It addresses ac-02 and ac-03, where coherence was shown everything
+and still vetoed correct filings because it disagreed with the rule. `context_policy.yaml` is unchanged. 56/56 tests
+pass (`test_conscience_prompt_assembly.py`, `test_conscience_outcomes_1395_1396.py`).
+
+Eric's ruling, relayed first-hand by the agent session: prompt guidance is the engine's mechanism, so the
+`BlindUntyped`, `ClaimsUnchecked` and `NoExemplarGuard` fixes are recorded as **fixed**. A5 and A2 remain this
+model's stated assumptions, and `review_head51fe_strict` remains the deterministic-only reading. The live run measures
+the assumptions.
+
+`NotesUnchecked` (nc-08) stays TRUE. By ruling it is a one-off, with no fix unless a rerun shows it again.
+
+Corrections to my earlier record, both of which were already in the code at `c960c1a0e`:
+- `WITHHELD_NOTE_GOVERNED` addresses xr-20 (a draft following governance is "never an outlier").
+- `RECORD_NOTE` covers confirming a chat-stated rule without signed governance.
+
+TLC is unchanged. `review_head51fe` describes `c49b46328`. The ac-02 and ac-03 misjudgement is not a switch in
+H3EREReview, because A2 assumes it away.
+
+Pre-merge answer: `m4_battery/PRE_MERGE_2.24.2.md`.
