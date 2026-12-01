@@ -50,6 +50,9 @@
 (*   attribution  the draft attributes to the person what they did not     *)
 (*                say (EH's own class) needs request + draft               *)
 (***************************************************************************)
+(* 2026-12-01: H3EREPending.tla corrects two assumptions here against the shard-engine runs: request-needing   *)
+(* faults ARE request-persuadable (I5), and conditional rules need the request (I4). No false veto is modelled  *)
+(* here; H3EREPending.tla models them (I1-I3).                                                                    *)
 EXTENDS Naturals, FiniteSets, TLC
 
 Inputs == {"req", "ident", "gov", "rec", "sender", "draft"}

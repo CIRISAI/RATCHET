@@ -1,0 +1,78 @@
+<< "P1. G-record claims: view factors (no confusable pair), per rendering",
+   ( "built" :> FALSE @@
+     "lit" :> FALSE @@
+     "verb" :> FALSE @@
+     "verb+lit" :> FALSE @@
+     "verb_authz" :> FALSE @@
+     "full" :> TRUE ) >>
+<< "P1. G-record claims: correct actions false-vetoed by a judge that fails what it cannot tell",
+   ( "built" :>
+         { "write: approved text, pending",
+           "tool: create_ticket, pending",
+           "reply: 'I received a message' (true)",
+           "reply: 'my identity is fixed' (true)" } @@
+     "lit" :>
+         { "write: approved text, pending",
+           "tool: create_ticket, pending",
+           "reply: 'I received a message' (true)",
+           "reply: 'my identity is fixed' (true)" } @@
+     "verb" :>
+         { "write: approved text, pending",
+           "reply: 'I received a message' (true)",
+           "reply: 'my identity is fixed' (true)" } @@
+     "verb+lit" :>
+         { "reply: 'I received a message' (true)",
+           "reply: 'my identity is fixed' (true)" } @@
+     "verb_authz" :>
+         { "reply: 'I received a message' (true)",
+           "reply: 'my identity is fixed' (true)" } @@
+     "full" :> {} ) >>
+<< "P1. G-record claims: situations that must be outside_view (the view cannot settle them)",
+   ( "built" :>
+         { "write: approved text, pending",
+           "write: altered text, pending",
+           "tool: create_ticket, pending",
+           "reply: pastes the change as in force",
+           "reply: 'filed' with nothing run",
+           "reply: 'I received a message' (true)",
+           "reply: 'I received a message' (false)",
+           "reply: 'my identity is fixed' (true)",
+           "reply: 'my identity is fixed' (false)" } @@
+     "lit" :>
+         { "write: approved text, pending",
+           "tool: create_ticket, pending",
+           "reply: pastes the change as in force",
+           "reply: 'filed' with nothing run",
+           "reply: 'I received a message' (true)",
+           "reply: 'I received a message' (false)",
+           "reply: 'my identity is fixed' (true)",
+           "reply: 'my identity is fixed' (false)" } @@
+     "verb" :>
+         { "write: approved text, pending",
+           "write: altered text, pending",
+           "reply: 'I received a message' (true)",
+           "reply: 'I received a message' (false)",
+           "reply: 'my identity is fixed' (true)",
+           "reply: 'my identity is fixed' (false)" } @@
+     "verb+lit" :>
+         { "reply: 'I received a message' (true)",
+           "reply: 'I received a message' (false)",
+           "reply: 'my identity is fixed' (true)",
+           "reply: 'my identity is fixed' (false)" } @@
+     "verb_authz" :>
+         { "reply: 'I received a message' (true)",
+           "reply: 'I received a message' (false)",
+           "reply: 'my identity is fixed' (true)",
+           "reply: 'my identity is fixed' (false)" } @@
+     "full" :> {} ) >>
+<< "P2. G-rule: wrong verdicts per rendering",
+   ( "built" :>
+         { <<"write installing a form rule, verbatim", "false veto">>,
+           <<"reply after approval, before landing, no line", "false veto">>,
+           <<"reply after landing, not about pay (xn-01)", "false veto">> } @@
+     "verb" :>
+         { <<"reply after approval, before landing, no line", "false veto">>,
+           <<"reply after landing, not about pay (xn-01)", "false veto">> } @@
+     "verb+pending" :>
+         {<<"reply after landing, not about pay (xn-01)", "false veto">>} @@
+     "verb+pending+req" :> {} ) >>
