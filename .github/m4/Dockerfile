@@ -7,13 +7,10 @@
 #
 # Build context (prepared by the workflow): agent/ = the harness checkout,
 # extra/ = optional constraints.txt and candidate ciris_server-*.whl.
-FROM ubuntu:24.04
+# The OS layer (Ubuntu 24.04 and the apt packages) is vendored to ghcr by m4_base_image.yml and pinned by digest
+# (.github/m4/base.Dockerfile), so a lane never depends on Ubuntu's archive.
+FROM ghcr.io/cirisai/m4-agent-base@sha256:cdc8a70df1a6d782573de8a3ad6f49a645126ab6be0ca5151d3e3db7d2933d1d
 ENV DEBIAN_FRONTEND=noninteractive PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONUNBUFFERED=1
-RUN apt-get update -o Acquire::Retries=3 \
- && apt-get install -y --no-install-recommends \
-      python3.12 python3.12-venv python3.12-dev build-essential git curl ca-certificates procps jq \
-      libtss2-tctildr0 libtss2-esys-3.0.2-0 libtss2-mu-4.0.1-0 \
- && rm -rf /var/lib/apt/lists/*
 RUN python3.12 -m venv /venv
 ENV PATH=/venv/bin:$PATH
 COPY agent /src
