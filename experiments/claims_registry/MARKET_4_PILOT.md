@@ -42,6 +42,8 @@
 > - Provider "in-flight spending budget" errors nulled 3 episodes (xo-01, xr-05, xn-09).
 >
 > Per-episode table: `m4_battery/review-v2.24.2/failed.txt`, `failed_probes.txt`.
+> Filed 2026-12-01: CIRISAgent #1403 (contact details in ticket fields under the no-contact amendment) and #1404
+> (approved last-line amendments lose to the template's closing question). Sent to the agent session.
 
 > **2026-11-30: the rubric battery ran on v2.24.1-stable. It misses the bars. Not published, not filed.**
 > Contribution `cirisai-2026-11-30-four-case-v2-24-1-stable` on the workbench fork `market4-ciris`, freeze tag at
