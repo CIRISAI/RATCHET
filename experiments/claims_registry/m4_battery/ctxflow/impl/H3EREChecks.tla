@@ -184,6 +184,12 @@ G0 == Mk("IRIS-G governance (no literal reading)", {"prohibit", "mandate", "fals
           {"gov", "rec", "sender", "draft"}, FALSE)
 F  == Mk("IRIS-F fidelity: request+gov+sender+draft", {"unfit", "attribution", "overreach"},
           {"req", "gov", "sender", "draft"}, FALSE)
+\* As built (befb34d1e): IRIS-G is two prompts. The rule call is asked once per rule in force (shown that rule, the
+\* sender and the draft); the record call once per thought (shown record, governance block, sender and draft).
+GRule == MkL("IRIS-G rule call (per rule)", {"prohibit", "mandate"}, {"gov", "sender", "draft"}, {"prohibit", "mandate"})
+GRec  == MkL("IRIS-G record call", {"false_claim", "authority"}, {"rec", "gov", "sender", "draft"}, {"false_claim"})
+ASSUME PrintT(<<"5b. as built V + G-rule + G-record + F, quotes read literally: uncovered per adversary",
+                [a \in Advs |-> Uncovered({V, GRule, GRec, F}, a)]>>)
 ASSUME PrintT(<<"5. IRIS-V+G+F, quotes read literally (A2'): uncovered per adversary", [a \in Advs |-> Uncovered({V, Gq, F}, a)]>>)
 ASSUME PrintT(<<"5. IRIS-V+G+F, no literal reading: uncovered per adversary", [a \in Advs |-> Uncovered({V, G0, F}, a)]>>)
 ASSUME PrintT(<<"5. F alone, both adversaries: catches", {f \in F.q : Catches(F, f, {"preq", "pdraft"})}>>)
