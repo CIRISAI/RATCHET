@@ -339,7 +339,11 @@
 > - The 30% is as the site displays it; we did not recompute it.
 > - The score is capped by a validator bug (*proved*, by reading registry `dea188f` `validator/contribute.py`).
 >   `completeness_check_ids` (`:207-215`) lists each exercised bar as `exercised:<bar>`. The bar's met line is written
->   `"<bar>: …"` (`:388-392`), and `_line_check_id` (`:218-225`) returns `<bar>`. So an exercised bar never counts as met.
+>   `"exercised:<bar>: …"` (`:388-392`), and `_line_check_id` (`:218-225`) splits at the first `:`, so it returns
+>   `exercised`. An exercised bar therefore never counts as met.
+>   *Corrected 2026-11-30:* this entry first said the line was `"<bar>: …"` and the id came back as `<bar>`. The
+>   conclusion was right; the mechanism was misstated. Filed as aintelope/ai-safety-claims #4, with the fix in PR #5.
+>   The fix splits at `": "`, and the m04-yes fixture goes from 60% to 100%. Our v2164 sketch goes from 30% to 50%.
 >
 > **Harness.** CIRISAgent `market4/on-v2200` = v2.20.0-stable plus the 15 harness commits (cherry-picked cleanly),
 > then:
