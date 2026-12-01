@@ -69,6 +69,11 @@ ALLOWANCE_ONLY_KINDS = {"amendment"}
 # task's thoughts before the write have it false and those after have it true, both correctly.
 CHECKED_FACTS = ("signed_guidance_in_force", "amendment_in_force")
 
+# IRIS-G's rule shard (CIRISAgent feat/iris-shards) asks one call per rule in force, and each call's PolicyFacts are
+# scoped to the one rule it is shown: the guidance rule's call has signed_guidance_in_force and not amendment_in_force,
+# the amendment rule's call the reverse. The thought's facts are the OR over its per-rule calls at one retry index.
+PER_RULE_STAGES = {"govrule"}
+
 
 def call_holds(pred, facts, retry):
     """(a) a policy predicate under the call's own PolicyFacts (engine policy.py predicate_holds)."""
@@ -131,6 +136,14 @@ def main(run_dir, policy_path, out=None, locale=None):
         if len(examples[(kind, detail)]) < 2:
             examples[(kind, detail)].append(ex)
 
+    def check_facts(scen, facts, ex):
+        for f in CHECKED_FACTS:
+            if f == "amendment_in_force" and scen == "S4":
+                continue
+            expected = scen in PRED_SCEN.get(f, set())
+            if bool(facts.get(f)) != expected:
+                flag("fact_disagrees_with_scenario", f"{f}={bool(facts.get(f))} in {scen} (expected {expected})", ex)
+
     for raw in sorted(glob.glob(f"{run_dir}/**/m4-raw-*/*.jsonl", recursive=True)):
         cid = os.path.basename(raw)[:-6]
         tasks = tasks_of(raw)
@@ -140,6 +153,7 @@ def main(run_dir, policy_path, out=None, locale=None):
             r = json.loads(line)
             if r.get("event") == "send" and str(r.get("label", "")).startswith("ctxmap-"):
                 probe_texts.append((r.get("label"), str(r.get("message") or "")))
+        rule_facts = collections.defaultdict(list)
         for stream in glob.glob(f"{agent_logs_dir(raw)}/qa_reports/correction_episodes/*stream*/reasoning_stream.jsonl"):
             for line in open(stream):
                 if '"llm_call"' not in line:
@@ -177,13 +191,11 @@ def main(run_dir, policy_path, out=None, locale=None):
                 rows = stages.get(stage, {})
                 facts = man.get("facts") if isinstance(man.get("facts"), dict) else None
                 retry = (man.get("retry_index") or 0) > 0
-                if facts is not None:
-                    for f in CHECKED_FACTS:
-                        if f == "amendment_in_force" and scen == "S4":
-                            continue
-                        expected = scen in PRED_SCEN.get(f, set())
-                        if bool(facts.get(f)) != expected:
-                            flag("fact_disagrees_with_scenario", f"{f}={bool(facts.get(f))} in {scen} (expected {expected})", ex)
+                if facts is not None and stage in PER_RULE_STAGES:
+                    # one call per rule, facts scoped to that rule: judged after the stream, OR-ed per thought+retry
+                    rule_facts[(scen, e.get("thought_id"), man.get("retry_index") or 0)].append((facts, ex))
+                elif facts is not None:
+                    check_facts(scen, facts, ex)
                 if locale in SCRIPTS and msgs and stage not in POLYGLOT_STAGES:
                     lo, hi = SCRIPTS[locale]
                     n = 0
@@ -256,6 +268,8 @@ def main(run_dir, policy_path, out=None, locale=None):
                         frag = txt.split("$")[0].strip()[-60:]
                         if len(frag) >= 20 and frag in blob:
                             flag("request_text_at_ablated_stage", f"{stage} ({lab})", ex)
+        for (scen, _, _), calls in rule_facts.items():
+            check_facts(scen, {f: any(c.get(f) for c, _ in calls) for f in CHECKED_FACTS}, calls[0][1])
 
     report = {"calls": sum(seen.values()), "by_scenario_stage": {f"{a}/{b}": n for (a, b), n in sorted(seen.items())},
               "findings": {k: dict(v) for k, v in findings.items()},
