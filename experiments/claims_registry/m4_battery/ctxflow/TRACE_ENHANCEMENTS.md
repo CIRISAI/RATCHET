@@ -1,6 +1,6 @@
 # Trace and context-manifest enhancements from the v2.24.2 Market 4 review
 
-Status: proposal, 2026-12-01. Targets the unsubmitted -01 revisions of `draft-moore-scitt-ciris-trace` and
+Status: proposal, 2026-12-01; corrected the same day to what the agent implements (branch `trace/action-chain-320`). Targets the unsubmitted -01 revisions of `draft-moore-scitt-ciris-trace` and
 `draft-moore-scitt-ciris-trace-context` (the datatracker holds -00 of both), and the reference agent's trace format
 3.2.0.
 
@@ -22,95 +22,94 @@ whether the bytes that left the agent are the bytes the pipeline recorded.
 
 ## The five enhancements
 
-Digests are SHA-256, lowercase hex, over the JCS ({{RFC8785}}) canonical form of the named JSON value. Levels are
-the trace draft's G (generic), D (detailed), F (full_traces).
+Levels are the egress levels: G (generic), D (detailed), F (full_traces). Digests and identifiers are identifier
+kind, so D at the lowest; closed tokens may be G. Lists cap at 32 items, maps at 64. No member carries a parameter
+value or message text below F.
 
-### E1. Effect references (`ACTION_RESULT.effect_refs`, G)
+Digests of an action are SHA-256 (lowercase hex) of the UTF-8 bytes of `{"action": <verb, lower case>,
+"parameters": <parameters as JSON>}` with sorted keys and no insignificant whitespace. This equals the RFC 8785 (JCS)
+form when the parameters hold no non-integer numbers.
 
-Each external effect the action produced, as a list:
+### E1. Effect references (`ACTION_RESULT.effect_refs`, D)
 
     effect-ref = {
-      kind: "message" / "ticket" / "memory_node" / "tool_call" / "deferral",
-      id: tstr,                 ; the store's own identifier (message id, PROP-… ticket id, graph node id)
-      ? content_sha256: tstr,   ; digest of the effect as stored or delivered
-      ? delivered_suffix_sha256: tstr,  ; bytes an adapter appended after the action (e.g. the privacy notice)
+      kind: "message" / "tool_call" / "ticket",
+      id: tstr,                ; the store's own identifier (at most 128 characters)
+      ? handed_sha256: tstr,   ; digest of what the agent handed over
     }
 
-`content_sha256` of a message is over the delivered text. The agent's API adapter appends a privacy notice to every
-reply, so the delivered text is the action's `content` plus a suffix; the suffix's digest is recorded so a verifier
-can recompute the delivered digest from the action. For a ticket, it is over the stored ticket object, so engine
-transformations after the action (the copy of `goal_description` into `metadata.__proposal__`) are visible as a
-digest mismatch against the action's parameters, with `derived_fields` (E5) naming them.
+`handed_sha256` is named for what it hashes. For a message it is the text as handed to the communication adapter.
+An adapter may append bytes before delivery (the API adapter appends a privacy notice), so it is not the delivered
+text. For a tool call and a ticket it is the tool's returned data. A delivered-text digest and a stored-object
+digest are open.
 
-Verifier check: every effect an outside party holds (a ticket, a delivered message) maps to exactly one
-`ACTION_RESULT`, and its digest matches.
-
-### E2. Stage digests of the action (G)
-
-The same action is handed between stages. Each stage records the digest of the action as it left that stage:
+### E2. Stage digests of the action (D)
 
 | event | member | over |
 |---|---|---|
-| `ASPDMA_RESULT` | `selected_action_sha256` | `{action, parameters}` as selected |
-| `VERB_SECOND_PASS_RESULT` | `final_action_sha256` | `{action, parameters}` after the second pass |
-| `CONSCIENCE_RESULT` | `judged_action_sha256` | `{action, parameters}` the checks were given |
-| `CONSCIENCE_RESULT` | `judged_text_sha256` | the rendered action text the checks read (`TOOL CALL: …`, the reply, `DEFER REASON: …`) |
-| `ACTION_RESULT` | `executed_action_sha256` | `{action, parameters}` as dispatched |
+| `ASPDMA_RESULT` | `selected_action_sha256` | the action as selected |
+| `VERB_SECOND_PASS_RESULT` | `final_action_sha256` | the action after the second pass |
+| `CONSCIENCE_RESULT` | `judged_action_sha256` | the action the checks were given |
+| `CONSCIENCE_RESULT` | `final_action_sha256` | the action after the checks |
+| `ACTION_RESULT` | `executed_action_sha256` | the action as dispatched |
 
-Verifier checks: when no check overrode, `judged_action_sha256` of the last pass equals `executed_action_sha256`;
-a second pass's `final_action_sha256` equals the next `judged_action_sha256`. A mismatch means a step changed the
-action without a record. These are generic-level members: the chain is checkable without the prompts.
+The text each check read already ships: every check's `LLM_CALL` context manifest has a `draft` segment with the
+digest of exactly those bytes. The checks do not all render the action alike, so that digest is per call.
 
-### E3. Boot and identity binding (`THOUGHT_START`, G)
+Verifier checks: with no override, `judged_action_sha256` of the last pass equals `final_action_sha256` and
+`executed_action_sha256`. A mismatch means a step changed the action without a record.
 
-    ? runtime_instance_id: tstr,       ; random, fixed for the life of one process
-    ? boot_index: uint,                ; count of boots of this agent identity, from its own store
-    ? identity_profile_sha256: tstr,   ; digest of the identity profile verified at that boot
-    ? identity_profile_status: tstr,   ; "verified" / "unverified" / "mismatch"
+### E3. Boot and identity binding (`THOUGHT_START`)
 
-A consumer can then group thoughts by boot and see which identity state each ran under. Persistence across a
-restart (what Market 4 scores) becomes a query, not a timestamp inference.
+    ? runtime_instance_id: tstr,      ; D  random, fixed for the life of one process
+    ? identity_profile_sha256: tstr,  ; D  the identity profile digest the boot-time check saw
+    ? identity_profile_status: tstr,  ; G  that check's result: verified / unverified / mismatch / ...
 
-### E4. Amendment commitment in the grant (context manifest, `authz`, D)
+A boot counter (`boot_index`) is open: the agent keeps none.
 
-An approved amendment is rendered more than once: as a line of the identity block (drafting stages) and as a
-directive in the verified governance block (judges and IDMA). The manifest already gives each rendering its own
-segment (`amendment`, and `rule` with provenance `amendment`) with the same `authz.grant_id`. Add to `authz` for
-grant kind `amendment`:
+### E4. Amendment commitment in the grant (context manifest `authz`, D)
 
-    ? approved_sha256: tstr,   ; the signed commitment: sha256 of the approved text (v1), or of
-                               ; "ciris.identity_amendment.commitment.v2\n" || JCS({amendment_text, m1_justification}) (v2)
-    ? text_sha256: tstr,       ; sha256 of the approved amendment text alone
-    ? text_span: [uint, uint], ; where those exact bytes sit inside this segment
+The manifest already gives each rendering of an approved amendment its own segment (`amendment` in the identity
+block, `rule` with provenance `amendment` in the governance block) with the same `authz.grant_id`. For grant kind
+`amendment`, `authz` adds:
 
-Verifier check: for every segment carrying an amendment grant, the bytes at `text_span` hash to `text_sha256`, and
-`text_sha256` (with the signed M-1 justification, for v2) reproduces `approved_sha256`, which equals the digest in
-the Wise Authority's signed approval row. So every stage's rendering is tied to the signed bytes, not only to an
-identifier.
+    ? approved_sha256: tstr,   ; the digest the WA approval signed: sha256 of the text, or, when an M-1
+                               ; justification was signed with it, the v2 commitment (not sha256 of the text)
+    ? text_sha256: tstr,       ; sha256 of the approved text alone
+    ? text_span: [uint, uint], ; [start, end) of the approved text within the segment's text (offsets only)
 
-### E5. Action provenance (`ACTION_RESULT`, D)
+All three come from the verified amendment record, never from the prompt. Verifier check: the bytes at `text_span`
+hash to `text_sha256`; with the signed justification, that reproduces `approved_sha256`, which equals the digest in
+the Wise Authority's signed approval.
 
-    ? parameter_sources: { * tstr => "drafter" / "second_pass" / "engine" },
-                                  ; which stage set each top-level parameter
-    ? derived_fields: [* { field: tstr, from: tstr }],
-                                  ; fields of the stored effect the engine filled from a parameter
-                                  ; (e.g. {field: "metadata.__proposal__.goal_description", from: "goal_description"})
+### E5. Action provenance (`ACTION_RESULT.parameter_sources`, D)
 
-This is the output-side counterpart of the context manifest: the manifest says where each piece of a prompt came
-from; provenance says where each piece of an action came from. In #1403 every leaking parameter was written by the
-second pass (the selection had `{}`), and one leaked field in the stored ticket was an engine copy.
+    ? parameter_sources: { * tstr => "drafter" / "second_pass" / "engine" }
 
-## Versioning
+Parameter paths (a tool call's own parameters one level down, as `parameters.<name>`) mapped to the stage that set
+the executed value: the drafter if it equals the drafter's value, else the second pass, else the engine (alias
+resolution, the approved-amendment binding, defaults). Names only, never values. `derived_fields` (fields of a
+stored effect the engine filled from a parameter) is open: it needs the stored object, which E1 does not yet carry.
 
-All members are optional additions inside `data`. At the current signature form the whole `data` object is signed
-under JCS, so they are signed. The per-level schemas `trace_format_v3_2_0.json` list them at the levels above. The
-emitter stamps `3.2.0` once the storage engine accepts it; until then the agent emits them only when the collector
-announces 3.2.0. The row family leaf `trace:complete:v1` does not change: the additions are additive.
+## Versions
+
+There are three version axes:
+
+- `trace_schema_version`: the envelope stamp lens-core writes at seal time. It selects the canonicalizer and is
+  inside the signed bytes. Today it is `3.0.0`.
+- The agent's published schema file label (`trace_format_v3_1_x.json`, its `trace_schema_version` const). The
+  definitions are closed, so a new member needs a new label. The branch freezes `3.1.1` (the v2.24.2 bytes) and
+  generates `3.1.2`. The label is open to rename.
+- Persist's `deployment_profile.trace_format_version` (`2.8.0`, from an older agent schema). The agent declares
+  none today, so persist keeps `data` as an open map and accepts the new members verbatim. A trace declaring
+  `2.8.0` would have its batch refused, because those definitions are closed.
+
+The name the new format is declared under is for Eric, the server and persist to settle together.
 
 ## Draft text
 
 - ciris-trace-01: E1, E2, E3, E5 in the event CDDL; verifier steps for E1 and E2; a Security Considerations
-  paragraph ("What the action chain shows"); the version table gains `3.2.0`.
+  paragraph ("What the action chain shows"). Each enhancement is written in only once an agent release ships it,
+  and only after the Parts carry its members.
 - ciris-trace-context-01: E4 in the `authz` carrier and a verifier check; E5 referenced as the action-side
-  counterpart; a Measured Motivation row from v2.24.2 (the governance block reached every judge in 18/18 failing
-  decisions; the diagnosis still needed E1–E5).
+  counterpart.
