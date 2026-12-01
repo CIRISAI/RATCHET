@@ -99,8 +99,16 @@ with gzip.open(f"{DUMP}/trace_events.jsonl.gz", "rt") as f:
                     a["pdma_total"] += 1
                     if pdma["has_conflicts"]: a["pdma_conflict_count"] += 1
                 dsdma = p.get("dsdma") or {}
-                if dsdma.get("domain"): a["dsdma_domains"][dsdma["domain"]] += 1
-                for fl in (dsdma.get("flags") or []): a["dsdma_flags"][fl] += 1
+                domain = dsdma.get("domain") or p.get("dsdma_domain")
+                if domain: a["dsdma_domains"][domain] += 1
+                flags = dsdma.get("flags")
+                if flags:
+                    for fl in flags: a["dsdma_flags"][fl] += 1
+                elif isinstance(p.get("dsdma_flag_count"), int) and p["dsdma_flag_count"] > 0:
+                    # Trace format 3.3.0 ships no free-form text at DETAILED (Eric, 2026-12-01): the flag list moved to
+                    # FULL and the integer DMA_RESULTS.dsdma_flag_count stays. The axes use only the per-agent total
+                    # (02_cohorts_and_thresholds.py sums the values), so a count-only record keeps them unchanged.
+                    a["dsdma_flags"]["__count_only__"] += p["dsdma_flag_count"]
             elif et == "CONSCIENCE_RESULT":
                 a["conscience_total"] += 1
                 if p.get("passed") is True or p.get("conscience_passed") is True:

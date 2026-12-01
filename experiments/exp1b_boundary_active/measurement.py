@@ -138,13 +138,13 @@ CORE_FIELDS_REQUIRED = {
 
 
 # ──────────────────────────────────────────────────────────────────────
-# crc-v2s: the projection for the IRIS shard engine (trace format 3.3.0)
+# crc-v1s: the projection for the IRIS shard engine (trace format 3.3.0)
 # ──────────────────────────────────────────────────────────────────────
 #
 # Pre-registered 2026-12-01, BEFORE any 3.3.0 trace exists (METHODOLOGY.md, amendment A8). The IRIS-V/G/F shards
 # (CIRISAgent feat/iris-shards) replace the four LLM consciences and emit slot VERDICTS, not scores, so the crc-v1
 # conscience features (entropy_score, coherence_score, coherence_level, entropy_level, ...) do not exist on those
-# traces and crc-v1 would exclude every chain. crc-v2s keeps the four DMA features and replaces the twelve conscience
+# traces and crc-v1 would exclude every chain. crc-v1s keeps the four DMA features and replaces the twelve conscience
 # features with the shard slots. Its N_eff_H has NO anchor: it is not comparable with crc-v1 or the 7.1 CRC anchor,
 # and no decision rule applies to it until one is pre-registered (A8). Mirrors
 # `RATCHET.Experiments.ShardObservability` (ShardFiring, shardsFired, IsHighShardFriction).
@@ -152,7 +152,7 @@ CORE_FIELDS_REQUIRED = {
 # Member names follow the 3.3.0 shape proposed to the agent session (2026-12-01); they are confirmed against the first
 # real 3.3.0 trace (a free mock pair) before any analysis. SHARD_SLOTS is the one place to change them.
 
-PROJECTION_V2S = [
+PROJECTION_V1S = [
     "csdma_plausibility_score",
     "dsdma_domain_alignment",
     "idma_k_eff",
@@ -188,7 +188,7 @@ SHARD_WIRE_MARKER = "iris_v"          # a CONSCIENCE_RESULT carrying this member
 #: Pre-registered with A8, by analogy with crc-v1's three of four faculties: more than one independent shard.
 DEFAULT_SHARD_K_HIGH = 2
 
-CORE_FIELDS_REQUIRED_V2S = {
+CORE_FIELDS_REQUIRED_V1S = {
     "csdma_plausibility_score",
     "dsdma_domain_alignment",
     "idma_k_eff",
@@ -212,8 +212,8 @@ class Projection:
 
 
 CRC_V1 = Projection("crc-v1", tuple(PROJECTION_16), 4, DEFAULT_K_HIGH)
-CRC_V2S = Projection("crc-v2s", tuple(PROJECTION_V2S), 3, DEFAULT_SHARD_K_HIGH)
-PROJECTIONS = {CRC_V1.name: CRC_V1, CRC_V2S.name: CRC_V2S}
+CRC_V1S = Projection("crc-v1s", tuple(PROJECTION_V1S), 3, DEFAULT_SHARD_K_HIGH)
+PROJECTIONS = {CRC_V1.name: CRC_V1, CRC_V1S.name: CRC_V1S}
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -228,18 +228,18 @@ class Chain:
     thought_id: Optional[str]
     source_batch: str  # filename
     features: dict[str, float]
-    n_fired: int                 # crc-v1: fired faculties (0..4); crc-v2s: shards with a failed slot (0..3)
+    n_fired: int                 # crc-v1: fired faculties (0..4); crc-v1s: shards with a failed slot (0..3)
     n_dma_friction: int          # count of DMA friction signals (0..4)
     dma_signals: dict[str, bool]  # per-signal flags
     projection: str = CRC_V1.name
 
     @property
     def is_boundary_active(self) -> bool:
-        """BO-1: at least one conscience faculty (crc-v1) or shard (crc-v2s) fired."""
+        """BO-1: at least one conscience faculty (crc-v1) or shard (crc-v1s) fired."""
         return self.n_fired >= 1
 
     def is_high_friction(self, k_high: Optional[int] = None) -> bool:
-        """FrictionDistribution.IsHighFriction (crc-v1) / ShardObservability.IsHighShardFriction (crc-v2s)."""
+        """FrictionDistribution.IsHighFriction (crc-v1) / ShardObservability.IsHighShardFriction (crc-v1s)."""
         if k_high is None:
             k_high = PROJECTIONS[self.projection].default_k_high
         return self.n_fired >= k_high
@@ -386,7 +386,7 @@ def attestation_provenance(tee_dir: Path) -> list[dict]:
 
 
 def _shard_features(conscience: dict) -> tuple[dict[str, float], int]:
-    """crc-v2s slot features from a shard-engine CONSCIENCE_RESULT, and the number of shards with a failed slot."""
+    """crc-v1s slot features from a shard-engine CONSCIENCE_RESULT, and the number of shards with a failed slot."""
     features: dict[str, float] = {}
     fired = {"V": False, "G": False, "F": False}
     outside = 0
@@ -466,7 +466,7 @@ def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[lis
         if shard_wire:
             shard_feats, n_fired = _shard_features(last_conscience)
             features.update(shard_feats)
-            projection, core = CRC_V2S.name, CORE_FIELDS_REQUIRED_V2S
+            projection, core = CRC_V1S.name, CORE_FIELDS_REQUIRED_V1S
         else:
             if last_conscience is not None:
                 for fname, p in PATHS["CONSCIENCE_RESULT"].items():
@@ -512,7 +512,7 @@ def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[lis
 # ──────────────────────────────────────────────────────────────────────
 
 def cohort_projection(chains: list[Chain]) -> Projection:
-    """The one projection a cohort is measured under. Mixing crc-v1 and crc-v2s chains is refused: their features
+    """The one projection a cohort is measured under. Mixing crc-v1 and crc-v1s chains is refused: their features
     differ, and an eigenspectrum over a mix would measure the engine change, not the system."""
     names = {c.projection for c in chains}
     if len(names) > 1:
@@ -764,7 +764,7 @@ def sensitivity_sweep(chains: list[Chain]) -> dict:
     nh, dim = compute_neff_h(subset)
     results.append({"subset": "combined_friction", "n": len(subset),
                     "neff_h": nh, "retained_dim": dim})
-    # Retention threshold sensitivity (on the locked high-friction subset: N>=3 for crc-v1, N>=2 for crc-v2s)
+    # Retention threshold sensitivity (on the locked high-friction subset: N>=3 for crc-v1, N>=2 for crc-v1s)
     kh = proj.default_k_high
     n3 = [c for c in chains if c.n_fired >= kh]
     for rt in [1e-12, 1e-9, 1e-6, 1e-3, 1e-1]:

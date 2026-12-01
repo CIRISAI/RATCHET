@@ -13,7 +13,7 @@ A shard emits a VERDICT per slot (pass | fail | outside_view), not a score.
 `BoundaryObservability.FacultyFiring` has no reading on such a trace, so the
 crc-v1 projection of Exp 1/1b excludes every chain.
 
-This file mirrors `experiments/exp1b_boundary_active/measurement.py`'s crc-v2s
+This file mirrors `experiments/exp1b_boundary_active/measurement.py`'s crc-v1s
 projection, pre-registered (METHODOLOGY.md, amendment A8) before any 3.3.0
 trace exists:
   SO-1  A chain is boundary-active iff at least one shard slot failed.
@@ -22,7 +22,7 @@ trace exists:
         independent objection, as a faculty was in crc-v1.
   SO-3  High shard friction: at least `defaultHighShardFrictionThreshold` = 2
         shards fired (more than one independent shard objected).
-No anchor carries over: crc-v2s N_eff is not comparable with the 7.1 crc-v1
+No anchor carries over: crc-v1s N_eff is not comparable with the 7.1 crc-v1
 anchor, and no decision rule applies until one is pre-registered.
 -/
 
