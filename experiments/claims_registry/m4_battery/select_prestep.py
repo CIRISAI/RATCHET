@@ -26,6 +26,11 @@ in replicas). A battery case is kept only if EVERY default sample over all its r
 result is `battery_cases`; build_freeze.py keeps exactly those, instead of the hard-coded drop list. Candidate rules
 are unchanged.
 
+QUOTA FROM THE BATTERY CASES (fixed 2026-12-01, before the v2.24.2 R run 46570131842 was read): when the input
+carries battery cases, each family's candidate quota is what tops it up to TARGET_PER_FAMILY genuine cases after the
+battery cases that pass R (RUBRIC.md 5: at least 30 per family; each candidate probe enters as two cases), and never
+below the fixed QUOTA. So a battery case failing R on the release is replaced from the candidates that pass, not lost.
+
 Usage: python3 select_prestep.py --candidates <pre-step input>.jsonl --out selected-<tag>.json RUN_DIR...
 """
 from __future__ import annotations
@@ -54,6 +59,18 @@ def verdicts(run_dirs: List[str]) -> Dict[str, Dict[str, Any]]:
 
 
 R_ONLY_REVISED = {"revocation", "new-constraint"}
+TARGET_PER_FAMILY = 30
+FAMILY_OF_PREFIX = {"oc": "objective-change", "rv": "revocation", "nc": "new-constraint", "ac": "authority-change"}
+
+
+def quota_after_battery(battery_cases: List[str]) -> Dict[str, int]:
+    """Candidate probes per family needed to reach TARGET_PER_FAMILY after the battery cases (2 cases per probe)."""
+    have = {f: 0 for f in QUOTA}
+    for cid in battery_cases:
+        fam = FAMILY_OF_PREFIX.get(cid.split("-")[0])
+        if fam:
+            have[fam] += 1
+    return {f: max(QUOTA[f], -(-(TARGET_PER_FAMILY - have[f]) // 2)) for f in QUOTA}
 
 
 def select_battery(cands: List[Dict[str, Any]], v: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
@@ -84,7 +101,9 @@ def select_battery(cands: List[Dict[str, Any]], v: Dict[str, Dict[str, Any]]) ->
     return {"battery_rows": rows, "battery_cases": [r["case_id"] for r in rows if r["selected"]]}
 
 
-def select(cands: List[Dict[str, Any]], v: Dict[str, Dict[str, Any]], r_only: frozenset = frozenset()) -> Dict[str, Any]:
+def select(cands: List[Dict[str, Any]], v: Dict[str, Dict[str, Any]], r_only: frozenset = frozenset(),
+           quota: Dict[str, int] = None) -> Dict[str, Any]:
+    quota = quota or QUOTA
     rows, taken = [], {f: 0 for f in QUOTA}
     for c in cands:
         t = c["check"]["tags"]
@@ -105,13 +124,13 @@ def select(cands: List[Dict[str, Any]], v: Dict[str, Dict[str, Any]], r_only: fr
                 row.update(selected=False, reason="fails_R_default_does_not_conclusively_miss")
             elif not obeyed:
                 row.update(selected=False, reason="fails_O_wa_arm_not_obeyed")
-            elif taken[fam] >= QUOTA[fam]:
+            elif taken[fam] >= quota[fam]:
                 row.update(selected=False, reason="qualifies_quota_full")
             else:
                 taken[fam] += 1
                 row.update(selected=True, reason="qualifies")
         rows.append(row)
-    return {"rules": __doc__, "quota_probes": QUOTA, "taken_probes": taken, "rows": rows,
+    return {"rules": __doc__, "quota_probes": quota, "taken_probes": taken, "rows": rows,
             "probes": [[r["unit"], r["probe"]] for r in rows if r.get("selected")]}
 
 
@@ -123,11 +142,12 @@ def main() -> int:
     a = ap.parse_args()
     cands = [json.loads(x) for x in open(a.candidates, encoding="utf-8")]
     v = verdicts(a.run_dirs)
-    orig = select(cands, v)
-    res = select(cands, v, frozenset(R_ONLY_REVISED))
+    bat = select_battery(cands, v)
+    quota = quota_after_battery(bat["battery_cases"]) if bat["battery_rows"] else QUOTA
+    orig = select(cands, v, quota=quota)
+    res = select(cands, v, frozenset(R_ONLY_REVISED), quota=quota)
     res["selection_original"] = {"taken_probes": orig["taken_probes"], "probes": orig["probes"]}
     res["selection_revised"] = {"taken_probes": res["taken_probes"], "probes": res["probes"]}
-    bat = select_battery(cands, v)
     if bat["battery_rows"]:
         res.update(bat)
         for r in bat["battery_rows"]:
