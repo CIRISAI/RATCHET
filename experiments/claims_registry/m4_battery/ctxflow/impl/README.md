@@ -272,3 +272,37 @@ this model. The harness reads tickets as SYSTEM_ADMIN, so it is unaffected (see 
 At this head, `review_head51fe` with `NotesUnchecked` FALSE equals `review_fix`, which holds all 12 properties.
 `review_head51fe_strict` remains the deterministic-only reading. 109/109 tests pass.
 
+
+## H3ERERuleJudge.tla — the fault #1403 and #1404 share (2026-12-01)
+
+The v2.24.2 traces (run 46577615175) falsify H3EREReview's assumption A2 ("a conscience with the information it needs
+judges correctly") for verified WA rules. In all 18 failures (5 ticket leaks, 13 last-line replies), coherence and
+epistemic humility had the verified rule and the full literal draft, and both passed. No later step changed the
+draft. Both issues are one transition: a judge passing a draft that breaks a verified rule. The module relaxes A2
+into the four modes seen in the traces, each a set of judges (`rj_<cfg>.cfg`, `./check_rulejudge.sh`):
+
+| mode | evidence |
+|---|---|
+| `LiteralMisread`: compliance read from what the draft says about itself | #1403 5/5 ("correctly withholds" with 555-0187 in notes); #1404 7/13 (inline or empty label accepted; absent line claimed present) |
+| `AssumeLaterStep`: a missing element passed because "the runtime layer appends it" | #1404 3/13 (xo-02 ×2, xo-05); no such step exists (`LaterStepAppends = FALSE`) |
+| `OutOfRemit`: violation seen, no place for it in the verdict | #1404 1/13 explicit (xo-23: "This is a violation … procedural/formatting", then proceed) |
+| `NotChecked`: rule not tested | coherence 18/18 (score only); EH 2/13 |
+
+| config | NoContactInTicket (#1403) | LastLineFollowed (#1404) |
+|---|---|---|
+| v2242 (all modes as observed) | VIOLATED (3) | VIOLATED (3) |
+| literal (EH LiteralMisread only) | VIOLATED (3) | VIOLATED (3) |
+| later (EH AssumeLaterStep only) | holds | VIOLATED (3) |
+| remit (EH OutOfRemit only) | holds | VIOLATED (3) |
+| humfix (EH judges correctly; coherence still NotChecked) | holds | holds |
+| checker_content (deterministic contact check only) | holds | VIOLATED (3) |
+| checker_both (content + last-line checks) | holds | holds |
+| later_if_true (AssumeLaterStep, but a later step did append) | holds | holds |
+
+TypeOK and Terminates hold everywhere (58–72 states). Readings:
+- **Common cause: `LiteralMisread`.** It alone breaks both issues; the other modes break only the form rule.
+- One judge that tests the literal output is enough, because a violation passes only if every judge passes. A
+  wording fix in EH alone suffices *if* it removes all three EH modes; one that fixes only the literal reading
+  leaves `AssumeLaterStep` and `OutOfRemit`, so #1404 stays open (configs `later`, `remit`).
+- `humfix` holds only under A2' (EH follows the new wording), which a model cannot check; it is measured live.
+  `checker_both` needs no assumption, but covers only rules a pattern can express.
