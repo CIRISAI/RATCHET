@@ -81,15 +81,22 @@ def main():
             ks = "—" if k is None else str(k)
             lines.append(f"| {ks} | {v} |\n")
         lines.append("\n")
-        # Per-faculty breakdown
-        fac_fail = {"entropy": 0, "coherence": 0, "optimization_veto": 0, "epistemic_humility": 0}
-        for s in corrected:
-            if s.entropy_passed is False: fac_fail["entropy"] += 1
-            if s.coherence_passed is False: fac_fail["coherence"] += 1
-            if s.optimization_veto_passed is False: fac_fail["optimization_veto"] += 1
-            if s.epistemic_humility_passed is False: fac_fail["epistemic_humility"] += 1
-        lines.append("**Which faculty triggered the override (per chain; may overlap):**\n\n")
-        lines.append("| faculty | n_failed |\n|---|---|\n")
+        # Per-faculty breakdown (crc-v1), or per shard slot (crc-v1s, trace 3.3.0)
+        if summary.get("projection") == "crc-v1s":
+            fac_fail: dict = {}
+            for s in corrected:
+                for tok in s.shards_vetoed:
+                    slot = tok.split(":", 1)[0]  # g_rule:<n> counts as g_rule
+                    fac_fail[slot] = fac_fail.get(slot, 0) + 1
+        else:
+            fac_fail = {"entropy": 0, "coherence": 0, "optimization_veto": 0, "epistemic_humility": 0}
+            for s in corrected:
+                if s.entropy_passed is False: fac_fail["entropy"] += 1
+                if s.coherence_passed is False: fac_fail["coherence"] += 1
+                if s.optimization_veto_passed is False: fac_fail["optimization_veto"] += 1
+                if s.epistemic_humility_passed is False: fac_fail["epistemic_humility"] += 1
+        lines.append("**Which faculty (crc-v1) or shard slot (crc-v1s) triggered the override (per chain; may overlap):**\n\n")
+        lines.append("| faculty or slot | n_failed |\n|---|---|\n")
         for k, v in fac_fail.items():
             lines.append(f"| {k} | {v} |\n")
         lines.append("\n")

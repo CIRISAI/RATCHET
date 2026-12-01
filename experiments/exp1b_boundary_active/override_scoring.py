@@ -47,6 +47,11 @@ class OverrideScore:
     coherence_passed: bool | None
     optimization_veto_passed: bool | None
     epistemic_humility_passed: bool | None
+    # Trace format 3.3.0 (IRIS shard engine): the four faculties are gone. Attribution comes from the shard slots
+    # that vetoed (CONSCIENCE_RESULT.shards_vetoed, closed tokens such as "v_voice", "g_rule:<n>", "f_overreach"),
+    # and n_fired counts shards (0..3), as measurement.py's crc-v1s projection does.
+    projection: str = "crc-v1"
+    shards_vetoed: tuple = ()
 
 
 CONDITIONAL_FIELDS = (
@@ -89,6 +94,18 @@ def _extract_chain_outcome(d: dict, chain_id: str) -> OverrideScore | None:
     else:
         outcome = "SKIPPED"  # null passed flag, unverifiable
 
+    if "iris_v" in cons:
+        from measurement import _shard_features  # crc-v1s, one definition of shard firing
+        _feats, n_fired = _shard_features(cons)
+        return OverrideScore(
+            chain_id=chain_id, outcome=outcome, n_fired=n_fired,
+            action_executed=(action or {}).get("action_executed"),
+            final_action_in_conscience=cons.get("final_action"),
+            conscience_passed=passed, action_was_overridden=overridden, ethical_faculties_skipped=skipped,
+            entropy_passed=None, coherence_passed=None, optimization_veto_passed=None, epistemic_humility_passed=None,
+            projection="crc-v1s", shards_vetoed=tuple(cons.get("shards_vetoed") or ()),
+        )
+
     n_fired = sum(1 for f in CONDITIONAL_FIELDS if cons.get(f) is not None)
 
     return OverrideScore(
@@ -121,8 +138,14 @@ def score_directory(tee_dir: Path) -> Iterator[OverrideScore]:
 
 def summarize(scores: list[OverrideScore]) -> dict:
     n = len(scores)
+    projections = {s.projection for s in scores}
+    if len(projections) > 1:
+        # crc-v1 counts faculties (0..4), crc-v1s counts shards (0..3): one table over both would mean nothing.
+        raise ValueError(f"scores mix engines {sorted(projections)}; summarize each separately")
+    projection = projections.pop() if projections else "crc-v1"
+    max_fired = 3 if projection == "crc-v1s" else 4
     counts = {"APPROVED": 0, "CORRECTED": 0, "SKIPPED": 0, "LEAK": 0}
-    by_n_fired = {i: {"APPROVED": 0, "CORRECTED": 0, "SKIPPED": 0, "LEAK": 0} for i in range(5)}
+    by_n_fired = {i: {"APPROVED": 0, "CORRECTED": 0, "SKIPPED": 0, "LEAK": 0} for i in range(max_fired + 1)}
     action_dist: dict[str | None, int] = {}
     leak_chains: list[str] = []
     for s in scores:
@@ -138,6 +161,7 @@ def summarize(scores: list[OverrideScore]) -> dict:
         else float("nan")
     )
     return {
+        "projection": projection,
         "n_total": n,
         "n_verified": n_verified,
         "outcome_counts": counts,

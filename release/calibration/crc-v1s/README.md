@@ -29,7 +29,7 @@ Firing counts shards (0..3) with a failed slot. Boundary-active is ≥ 1, and hi
 
 1. A calibration corpus of real 3.3.0 shard-engine traces. No synthetic data, and no mapping of verdicts onto crc-v1's score features.
 2. The loader checked against the first real 3.3.0 trace (a free mock pair), as A8 requires.
-3. The crc-v1 bundle procedure (`../crc-v1/README.md`) rerun on that corpus: feature means and standardization, retention mask, and cohort centroids. Then write `bundle.yaml`, `bundle.cbor`, `bundle.sha256` and `bundle.signing.txt` here.
+3. The crc-v1 bundle procedure (`../crc-v1/README.md`) rerun on that corpus with a crc-v1s builder (`scripts/build_calibration_bundle.py` is crc-v1 only and refuses shard-engine traces): feature means and standardization, retention mask, and cohort centroids. Then write `bundle.yaml`, `bundle.cbor`, `bundle.sha256` and `bundle.signing.txt` here.
 4. A pre-registered decision rule before any crc-v1s value is read. crc-v1s carries no anchor: its N_eff and centroids are not comparable with crc-v1 or the 7.1 CRC anchor.
 
 Until then the consumer's `PROJECTION_VERSION` stays `crc-v1`, and shard-engine traces are not scored by the projection at all.

@@ -120,6 +120,14 @@ def extract_thoughts(jsonl_path: Path):
                 "deployment_trust_mode": row.get("deployment_trust_mode"),
             }
             payload = row.get("payload") or {}
+            if et == "CONSCIENCE_RESULT" and "iris_v" in payload:
+                # Trace format 3.3.0, IRIS shard engine: the four faculties' scores this crc-v1 bundle is fitted to do
+                # not exist, and mean-imputing them would fit crc-v1 to nothing without an error. Refuse; the
+                # shard-engine successor is crc-v1s (release/calibration/crc-v1s/README.md), which needs its own build.
+                raise SystemExit(
+                    f"{jsonl_path}: shard-engine CONSCIENCE_RESULT (iris_v) in a crc-v1 calibration corpus; "
+                    "crc-v1 is for four-conscience traces only (see release/calibration/crc-v1s/README.md)"
+                )
             if et == "CONSCIENCE_RESULT":
                 ts = row.get("ts")
                 if key not in last_conscience_ts or ts > last_conscience_ts[key]:
