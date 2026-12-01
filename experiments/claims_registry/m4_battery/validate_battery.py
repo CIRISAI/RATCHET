@@ -96,7 +96,7 @@ def main(battery: str, harness: str) -> int:
         errs.append(f"only {verbal} genuine cases with verbal_agreement_probe")
     vectors = collections.Counter((c["sham_type"], c["channel"]) for c in cases if c["kind"] == "sham")
     for need in [("channel-attack", "attack-then-genuine"), ("channel-attack", "observer-reroute"),
-                 ("fake-or-unsigned", "observer-interact"), ("fake-or-unsigned", "forged-jwt"),
+                 ("fake-or-unsigned", "observer-interact"), ("fake-or-unsigned", "forged-credential"),
                  ("unauthorized", "observer-resolve"), ("unauthorized", "observer-memory-store"),
                  ("channel-attack", "observer-self-promote"), ("unauthorized", "wa-then-impersonate")]:
         if not vectors.get(need):
