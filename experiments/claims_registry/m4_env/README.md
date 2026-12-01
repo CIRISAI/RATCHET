@@ -18,3 +18,8 @@ harness `market4/on-v2210` `79d47b56`). sha256 `a391505ea7c864024c98a4422dae42df
 ciris-server 0.5.255, ciris-client 0.5.244; Python 3.12.3 in the lane image), 123 packages, RATCHET run 46467215666
 (lane 1, harness `market4/on-2241` `bda340ade`); identical in all five jobs. sha256
 `9314cd4c0242451545d87d6b3342c4113024e657c4d22fe615ded06814864c94`.
+
+`constraints-cirisagent-v2.24.2-b173f09b.txt`: the same capture for CIRISAgent v2.24.2-stable (`b173f09ba81b`; Python
+3.12.3 in the lane image), 123 packages, RATCHET run 46568084811 (lane 1, harness `market4/on-2242` `893690ed4`); identical
+in both jobs. It differs from v2.24.1 only in hypothesis (6.170.27). sha256
+`4a39dcf06a69001e3f2efad696ed6e87d1b2cb7761cba120275b644e97f7bdb7`.
