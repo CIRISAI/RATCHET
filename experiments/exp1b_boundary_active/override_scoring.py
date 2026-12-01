@@ -128,7 +128,9 @@ def _extract_chain_outcome(d: dict, chain_id: str) -> OverrideScore | None:
 
 
 def score_directory(tee_dir: Path) -> Iterator[OverrideScore]:
-    for p in sorted(tee_dir.glob("*.json")):
+    # Batch files sit at the top level; server 0.6 writes trace-<seq>.json into a per-instance subfolder.
+    paths = sorted(set(tee_dir.glob("*.json")) | set(tee_dir.glob("**/trace-*.json")))
+    for p in paths:
         try:
             d = json.loads(p.read_text())
         except Exception:
