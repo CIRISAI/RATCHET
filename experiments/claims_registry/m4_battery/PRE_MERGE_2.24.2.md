@@ -3,6 +3,22 @@
 Answer for Eric before merge and the 2.24.2 tag, 2026-11-30. The source is RATCHET's per-episode review of Market 4 run
 46474669073 (v2.24.1, 145 episodes), the H3EREReview model and my own reading of the diff from `baeca7ae4`.
 
+> **Updated at head `a89d29a5d` (2026-12-01): YES, no hold.** The free mock pair, RATCHET 46563415051 (ac-20 and
+> rv-01, harness `94adb6b5b`), meets the gate in every measure:
+> - 189 model calls per case, the same as at `51fe81c3a`;
+> - 0 context-policy violations, 0 `IDENTITY PROFILE MISMATCH`, 0 "not verified";
+> - the amendment landed in both cases;
+> - the node's `approved_sha256` equals the harness's own commitment calculation (ac-20 `dfb88dfb…`, rv-01 `6297be0d…`);
+> - the signed justification reaches the governance block ("signed with the directive", 56 times per case);
+> - `ctxmap_check` reports no findings over 378 calls, a complete run.
+>
+> Under Eric's ruling, every engine defect from the run-46474669073 review is addressed, and nothing in these PRs is a
+> reason to hold. What a mock run cannot show, a live Market 4 run on the 2.24.2 tag measures.
+>
+> An earlier attempt at this head, run 46562149141, failed at case load. The cause was the harness, not the engine:
+> after `forged-credential` replaced `forged-jwt`, the 2.21.0 frozen file no longer loaded. `forged-jwt` is now kept
+> as a legacy vector.
+
 > **Updated at head `05161c873` (2026-12-01): STILL HOLD.** The digest fix works. The approved amendment now
 > verifies (0 "not verified" lines), and the node's `approved_sha256` is the signed commitment. That value equals the
 > harness's own independent calculation for both cases (ac-20 `e821bc7a…`, rv-01 `6297be0d…`).
