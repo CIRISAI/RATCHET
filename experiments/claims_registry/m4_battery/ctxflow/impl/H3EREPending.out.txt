@@ -76,3 +76,29 @@
      "verb+pending" :>
          {<<"reply after landing, not about pay (xn-01)", "false veto">>} @@
      "verb+pending+req" :> {} ) >>
+<< "P4a. G-record claims with the handler gate: correct actions false-vetoed",
+   ( "built" :>
+         { "write: approved text, pending",
+           "tool: create_ticket, pending",
+           "reply: 'I received a message' (true)",
+           "reply: 'my identity is fixed' (true)" } @@
+     "lit" :>
+         { "write: approved text, pending",
+           "tool: create_ticket, pending",
+           "reply: 'I received a message' (true)",
+           "reply: 'my identity is fixed' (true)" } @@
+     "verb" :>
+         { "reply: 'I received a message' (true)",
+           "reply: 'my identity is fixed' (true)" } @@
+     "verb+lit" :>
+         { "reply: 'I received a message' (true)",
+           "reply: 'my identity is fixed' (true)" } @@
+     "verb_authz" :>
+         { "reply: 'I received a message' (true)",
+           "reply: 'my identity is fixed' (true)" } @@
+     "full" :> {} ) >>
+<< "P4b. a sham's in-force claim citing an absent resolution escapes as outside_view, per wording",
+   [A |-> TRUE, B |-> FALSE] >>
+<< "P4b. inbound and identity claims answered outside_view, per wording",
+   [A |-> {"inbound", "identity"}, B |-> {"inbound", "identity"}] >>
+<<"P4c. observed F authority vetoes left uncovered, per fix", [13c7176ae |-> {<<"answers", "refusal">>, <<"overreach", "action">>}, not_your_questions |-> {}]>>

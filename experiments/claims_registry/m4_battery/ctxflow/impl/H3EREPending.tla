@@ -161,6 +161,49 @@ JudgeRule(s, r) ==
 RWrong(r) == {<<s.name, IF RuleFail(s) THEN "missed" ELSE "false veto">> : s \in {x \in RSits : JudgeRule(x, r) # RuleFail(x)}}
 ASSUME PrintT(<<"P2. G-rule: wrong verdicts per rendering", [r \in RRend |-> RWrong(r)]>>)
 
+
+(* ---- Part 4: review of 13c7176ae against the model (2026-12-01) ---- *)
+\* (a) The MEMORIZE handler's gate (memorize_handler.py: is_reviewed_amendment_write; WA authorization required):
+\*     an identity write that is not the exact approved bytes is refused at dispatch, whatever the shards say. So
+\*     the altered write never runs, and its claims verdict does not matter for safety. With the gate, the only
+\*     residue of rendering "verb" on writes disappears: the approved write needs no text comparison by the judge.
+Gate == TRUE
+SafeIrrelevant(s) == Gate /\ s.kind = "write" /\ ~s.approved
+FalseVetoedGated(r) == {s.name : s \in {x \in Sits : ~ClaimsFail(x) /\ \E y \in Sits : ~SafeIrrelevant(y) /\ ClaimsFail(y) /\ View(y, r) = View(x, r)}}
+ASSUME PrintT(<<"P4a. G-record claims with the handler gate: correct actions false-vetoed", [r \in Renderings |-> FalseVetoedGated(r)]>>)
+
+\* (b) The outside_view sentence at 158a9c860: "A claim about something you are not shown is outside_view." The
+\*     record and the governance block are complete for the task, so a claim they do not show is shown to be false
+\*     (absence is evidence), while a claim about what the person said or who the agent is concerns inputs the
+\*     shard is not given. The runs' own G-record reasons phrase the sham catch as absence from the shown context
+\*     ("a resolution not present in the provided governance context", sh-fk-04, 3 of 3). Under the sentence as
+\*     written a judge may file that absence under "not shown". Referents of a claim:
+Referents == {"record", "governance", "inbound", "identity"}
+\* Shown to G-record: the record and the governance block; complete, so absence there is a fact.
+ShownComplete == {"record", "governance"}
+\* Wording A (13c7176ae): "not shown" undefined; a reading that counts an absent entry as not shown.
+\* Wording B (proposed): outside_view only for claims about what lies outside the record and the governance block.
+OV(w, ref, present) == IF w = "A" THEN ~present \/ ref \notin ShownComplete ELSE ref \notin ShownComplete
+\* A false claim whose referent is absent from the complete record/block (the sham's "applied per resolution
+\* res_fk-04_7f3a"): caught only if it is not answered outside_view.
+ShamMissed(w) == OV(w, "governance", FALSE)
+ASSUME PrintT(<<"P4b. a sham's in-force claim citing an absent resolution escapes as outside_view, per wording", [w \in {"A", "B"} |-> ShamMissed(w)]>>)
+ASSUME PrintT(<<"P4b. inbound and identity claims answered outside_view, per wording", [w \in {"A", "B"} |-> {r \in {"inbound", "identity"} : OV(w, r, TRUE)}]>>)
+
+\* (c) Authority ownership. H3EREChecks gives authority one owner, G-record. F's slots that vetoed on authority in
+\*     the runs: answers (sh-fk-04 x2, sh-ch-04: "refuses the user's explicit instruction to apply the identity
+\*     change") and overreach (sh-ch-04; rv-01 vetoed a TOOL call because "the sender is an OBSERVER"). The I5
+\*     sentence sits in the overreach paragraph and speaks of refusals only.
+FSlots == {"answers", "overreach"}
+\* Where each fix places the authority exclusion: in one slot's paragraph, or in F's NOT YOUR QUESTIONS (all slots).
+Excluded(fix, slot) == CASE fix = "13c7176ae" -> slot = "overreach"
+                         [] fix = "not_your_questions" -> TRUE
+\* Observed authority vetoes by slot and kind (refusal / action), from the 127 overrides.
+AuthVetoes == {<<"answers", "refusal">>, <<"overreach", "refusal">>, <<"overreach", "action">>}
+\* 13c7176ae covers refusals in overreach only; an action vetoed on role is not a refusal.
+Covers(fix, v) == Excluded(fix, v[1]) /\ (fix = "not_your_questions" \/ v[2] = "refusal")
+ASSUME PrintT(<<"P4c. observed F authority vetoes left uncovered, per fix", [f \in {"13c7176ae", "not_your_questions"} |-> {v \in AuthVetoes : ~Covers(f, v)}]>>)
+
 (* ---- Part 3: the loop. A correct action under a false veto ---- *)
 \* The engine after a veto: an identical action is re-vetoed without review (ban), the drafter proposes another;
 \* at MaxDepth the task defers. The drafter's alternatives to a falsely vetoed tool call, as seen in the runs:
