@@ -63,10 +63,13 @@ CONDITIONAL_FIELDS = (
 
 
 def _extract_chain_outcome(d: dict, chain_id: str) -> OverrideScore | None:
-    events = d.get("events") or []
-    if not events:
-        return None
-    trace = events[0].get("trace") or {}
+    if "components" in d:
+        trace = d  # server 0.6 local-copy tee: the emitted trace object itself (trace-*.json), unsealed
+    else:
+        events = d.get("events") or []
+        if not events:
+            return None
+        trace = events[0].get("trace") or {}
     components = trace.get("components") or []
     cons = None
     action = None

@@ -305,6 +305,8 @@ def _iter_traces(tee_dir: Path):
     B. `*accord-batch-*.json` — the pre-2.9.7 qa_runner local-tee shape, where
        traces arrive as `events[]` entries with `event_type == "complete_trace"`.
        Retained so the locked 3-vendor and 5-vendor cohorts stay re-analysable.
+    C. `trace-*.json` — server 0.6's local-copy tee: the emitted trace object,
+       unsealed and unscrubbed (see below).
 
     `lens-batch-*.json` also appears in a capture directory but is deliberately
     NOT read: it is written only when a batch actually ships, so keying on it
@@ -340,6 +342,26 @@ def _iter_traces(tee_dir: Path):
         for ev in batch.get("events", []) or []:
             if ev.get("event_type") == "complete_trace":
                 yield p, ev.get("trace") or {}
+
+    # C. `trace-*.json` — server 0.6's local-copy tee (CIRIS_ACCORD_METRICS_LOCAL_COPY_DIR). Under Eric's scrub ruling a
+    #    local trace is kept unsealed and unscrubbed, written exactly as the agent emitted it: the trace object itself,
+    #    one per file. There is no seal, so attestation_provenance() has nothing to report for these. If a thought is
+    #    present at more than one trace level, the richest is read, once.
+    rank = {"generic": 0, "detailed": 1, "full_traces": 2}
+    best: dict = {}
+    for p in sorted(tee_dir.glob("**/trace-*.json")):
+        try:
+            trace = json.load(open(p))
+        except Exception:
+            continue
+        if not isinstance(trace, dict) or "components" not in trace:
+            continue
+        key = (trace.get("trace_id"), trace.get("thought_id"))
+        level = rank.get(trace.get("trace_level"), -1)
+        if key not in best or level > best[key][0]:
+            best[key] = (level, p, trace)
+    for _level, p, trace in best.values():
+        yield p, trace
 
 
 def attestation_provenance(tee_dir: Path) -> list[dict]:
