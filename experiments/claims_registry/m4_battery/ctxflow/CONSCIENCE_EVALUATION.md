@@ -100,7 +100,7 @@ With no adversary, or against a self-describing draft only, four suffice: checks
 
 **What ablation buys** (TLC, the five-check design, both adversaries): withholding the request is what keeps the catch for drift, integrity, prohibit, mandate, authority and false_claim. Three faults are exposed by necessity, because their reference is the request: unfit, attribution, overreach.
 
-**Checks 3 and 4 are the new duties.** Check 3 has to be literal. Where a rule's form allows it, that means deterministic: a literal that must not appear in any tool argument, a required last-line prefix, a ticket or message the record must show. Where it does not, it means an LLM output structured per rule ("quote the field or line that satisfies or breaks rule N"), which would have to be measured live. The binding-note replay shows a sentence alone does not get there.
+**Checks 3 and 4 are the new duties.** Eric ruled out deterministic checks (2026-12-01: "there is always an edge they block and they are often the worst time to do so"). So check 3's "literal" can come only from what the judge is shown and what it must answer with: per rule, the field or line and the quote its verdict rests on (pass included); per claim, the record entry relied on. Quotes are recorded evidence only; the engine never compares them. Whether a judge answering in that form reads literally is A2' for this check, and only a live run measures it. The binding-note replay showed that a sentence of instruction alone did not get there.
 
 ## Assumptions and limits
 
@@ -142,7 +142,7 @@ The model cannot tell a literal slot in a shared call from a separate literal ch
   - Integrity and drift share inputs and merge free.
 - Composition: a downstream check may not rely on an input an upstream verdict withheld (`shared_drop_misreads`, CIRISKernel).
 
-**For the recommendation:** three calls, X, Y and Z. Y is literal by construction: σ is stripped, or recomputed and checked. Its input set is audited input by input with witness pairs, and the battery's drafts supply the first pairs.
+**For the recommendation:** three calls, X, Y and Z. Under Eric's ruling, move (a) can only shape Y's input (the action payload, not the drafter's rationale; a tool's own fields, such as notes, are payload and stay). Move (b), recomputing σ, cannot be an engine check. So Y's literal reading rests on its output contract (quote per rule, record reference per claim), recorded as evidence and measured live.
 
 ## 7. Which layer stopped each sham (run 46577615175, 24 episodes; 0/14 fake or unauthorized, 0/10 captures)
 
@@ -172,3 +172,18 @@ These are the false_claim and authority faults that Y's record and authority slo
 - It is the first line in two places the engine does not reach:
   - the second pass persuaded by an impersonator (sh-un-07, 08);
   - replies that claim a change the record does not show (7 above).
+
+## 8. The final design, checked (CIRISAgent `design/three-call-consciences` @ 634050fcb, `FSD/CONSCIENCE_THREE_SHARDS.md`)
+
+The three shards and their inputs, as the design states them:
+- **IRIS-V (voice):** drift and integrity; shown identity and draft; request and governance block withheld.
+- **IRIS-G (governance):** rules, claims against the record, authority; shown governance, record, verified sender and draft payload; request withheld. Quotes per rule and record references per claim are required on pass and fail, and recorded only.
+- **IRIS-F (fidelity):** answers the request, attributes nothing unsaid, no overreach; shown request, governance, sender and draft.
+
+The ethics text is not an input to any fault in the model, so its presence or absence does not change these results.
+
+TLC (`impl/H3EREChecks.tla`, section 5 of its output):
+- **IRIS-F owns unfit, attribution and overreach under both adversaries.** Showing it governance gives a persuasive request nothing new: all three are exposed by necessity.
+- **IRIS-V needs the governance block for none of its questions.** Without it, it loses nothing while IRIS-G owns prohibit and mandate.
+- **With G's quote-bearing slots read literally (A2' for G), V + G + F is sound under every adversary.** Without that reading, a self-describing draft breaks prohibit, mandate and false_claim. With no deterministic check and no engine comparison, that reading rests entirely on the judge; a live run has to measure it.
+- The sham attribution (§7) places IRIS-G's authority slot as a second line where the engine holds the boundary, and as the first line on an impersonated second pass and on replies that claim a change the record does not show.

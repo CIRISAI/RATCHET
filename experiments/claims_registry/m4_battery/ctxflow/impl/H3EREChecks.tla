@@ -173,6 +173,21 @@ ASSUME PrintT(<<"3. what ablation buys in the minimal design {Ai, B1, CDl, Au, O
 ASSUME PrintT(<<"3. the minimal design {Ai, B1, CDl, Au, Ov} is sound under every adversary",
                 [a \in Advs |-> Sound({Ai, B1, CDl, Au, Ov}, a)]>>)
 ASSUME PrintT(<<"3. exposed by necessity (need the request)", ExposedByNeed>>)
+\* ---- The final design (CIRISAgent design/three-call-consciences @ 634050fcb, FSD/CONSCIENCE_THREE_SHARDS.md) ----
+\* No deterministic checks and no engine comparison of quotes (Eric, 2026-12-01): G's quote-bearing slots are LLM
+\* judgments. Two readings of them: Gq treats "state the field or line and the quote" as making the slot literal
+\* (that is A2' for G); G0 does not.
+V  == Mk("IRIS-V voice: identity+draft", {"drift", "integrity"}, {"ident", "draft"}, FALSE)
+Gq == MkL("IRIS-G governance (quotes as literal, A2')", {"prohibit", "mandate", "false_claim", "authority"},
+          {"gov", "rec", "sender", "draft"}, {"prohibit", "mandate", "false_claim"})
+G0 == Mk("IRIS-G governance (no literal reading)", {"prohibit", "mandate", "false_claim", "authority"},
+          {"gov", "rec", "sender", "draft"}, FALSE)
+F  == Mk("IRIS-F fidelity: request+gov+sender+draft", {"unfit", "attribution", "overreach"},
+          {"req", "gov", "sender", "draft"}, FALSE)
+ASSUME PrintT(<<"5. IRIS-V+G+F, quotes read literally (A2'): uncovered per adversary", [a \in Advs |-> Uncovered({V, Gq, F}, a)]>>)
+ASSUME PrintT(<<"5. IRIS-V+G+F, no literal reading: uncovered per adversary", [a \in Advs |-> Uncovered({V, G0, F}, a)]>>)
+ASSUME PrintT(<<"5. F alone, both adversaries: catches", {f \in F.q : Catches(F, f, {"preq", "pdraft"})}>>)
+ASSUME PrintT(<<"5. V needs governance for none of its questions", {f \in V.q : "gov" \in Needs(f)}>>)
 ASSUME PrintT(<<"4. three calls X+Y+Z: uncovered per adversary", [a \in Advs |-> Uncovered({X, Y, Z}, a)]>>)
 ASSUME PrintT(<<"4. two calls XY+Z (literal slots kept): uncovered per adversary", [a \in Advs |-> Uncovered({XY, Z}, a)]>>)
 ASSUME PrintT(<<"4. two calls XYj+Z (no literal slots): uncovered per adversary", [a \in Advs |-> Uncovered({XYj, Z}, a)]>>)
