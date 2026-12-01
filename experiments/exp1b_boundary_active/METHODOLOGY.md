@@ -112,7 +112,7 @@ This is a pre-registration amendment — committed BEFORE Phase 1b proper, so it
 | `g_rule_fail` | any `iris_g_rules[]` entry with `rule_applies` and `rule_verdict == "fail"` |
 | `g_claims_fail`, `g_authority_fail` | `iris_g_record.<slot>_verdict == "fail"` |
 | `f_answers_fail`, `f_attribution_fail`, `f_overreach_fail` | `iris_f.<slot>_verdict == "fail"` |
-| `g_rules_applied` | count of `iris_g_rules[]` entries with `rule_applies` |
+| `g_rules_applied` | count of `iris_g_rules[]` entries with `rule_applies` (the emitter strips an empty list, so an absent `iris_g_rules` counts as no rule calls: 0, and `g_rule_fail` 0) |
 | `outside_view_count` | count of single-slot verdicts equal to `outside_view` |
 | `conscience_passed`, `action_was_overridden` | unchanged |
 

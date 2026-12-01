@@ -420,7 +420,9 @@ def _shard_features(conscience: dict) -> tuple[dict[str, float], int]:
         features[fname] = 1.0 if failed else 0.0
         fired[shard] |= failed
         outside += verdict == "outside_view"
-    rules = conscience.get(SHARD_RULES_MEMBER)
+    # The emitter strips empty values from `data` before canonicalization (trace format 3.3.0), so with no rule in
+    # force the per-rule list is absent, not []. Absent means no rule calls: nothing applied, nothing failed.
+    rules = conscience.get(SHARD_RULES_MEMBER, [])
     if isinstance(rules, list):
         applied = [r for r in rules if isinstance(r, dict) and r.get("rule_applies")]
         rule_failed = any(r.get("rule_verdict") == "fail" for r in applied)
