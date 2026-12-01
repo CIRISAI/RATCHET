@@ -1,0 +1,28 @@
+# Build and push the Market 4 agent base image (OS packages only) to ghcr. Run by hand when the package set
+# changes; the lanes pin the resulting digest in .github/m4/Dockerfile.
+name: market4 base image
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Image tag (e.g. noble-20261201)
+        required: true
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to ghcr
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push
+        id: push
+        run: |
+          IMAGE=ghcr.io/cirisai/m4-agent-base:${{ inputs.tag }}
+          docker build -t "$IMAGE" -f .github/m4/base.Dockerfile .github/m4
+          docker push "$IMAGE"
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE")
+          echo "pinned: $DIGEST"
+          echo "### $DIGEST" >> "$GITHUB_STEP_SUMMARY"
