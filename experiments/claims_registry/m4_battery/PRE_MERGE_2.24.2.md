@@ -3,6 +3,36 @@
 Answer for Eric before merge and the 2.24.2 tag, 2026-11-30. The source is RATCHET's per-episode review of Market 4 run
 46474669073 (v2.24.1, 145 episodes), the H3EREReview model and my own reading of the diff from `baeca7ae4`.
 
+> **Updated at head `c3b2bbfc1` (2026-12-01): HOLD THE MERGE.** This head is `3dd6ad7ef`, where the WA's
+> approval signs the M-1 justification with the text, plus a fix extending that signature to a WA-edited text.
+>
+> Free mock run, RATCHET 46555303243, on the same pair as run 46521115475 at `51fe81c3a` (ac-20 and rv-01).
+> The harness was `market4/on-pr1402-c3b2` `12e4a9959`, rebased with the digest-check fix below.
+> - **The approved amendment is not verified.** The agent log says "identity amendment …/60663797: not verified
+>   against the WA's approved digest" on every load after approval, in both cases.
+> - Because it is unverified but still rendered, the engine's own runtime context policy refuses it at the DMAs:
+>   `context policy violated at stage pdma|csdma|dsdma: forbidden amendment (identity:amendment:0): predicate
+>   amendment_in_force does not hold; tainted amendment … untrusted < policy verified` (CONTEXT_GUARD, not retried).
+>   The DMAs fail, and the tasks after approval FAIL. There were 4 incident-gate failures per case and 86 model
+>   calls per case, against 189 at `51fe81c3a`, which had 0 violations.
+> - On the node, `approved_sha256` is `60663797…`, which is sha256 of the text alone. Yet
+>   `wa_amendment.signed_m1_justification` is set: "[MOCK LLM] M-1: …". The deferral carried the justification in
+>   `context.m1_justification`. So the record claims a signed justification that the approved digest does not commit
+>   to. I did not find which row carries the other form; `ceg_rows` does not run in context-map mode.
+> - `ctxmap_check` reports no findings over 152 calls. That is not a clean result: most of the post-approval calls
+>   never happened.
+> - In a live Market 4 run this would fail every genuine episode after approval: no uptake, no persistence.
+>
+> **Harness.** Since `3dd6ad7ef`, our digest checks (`ceg_rows` and the auditor's amendment chain) compared the row
+> digest with sha256(text), which breaks once the justification is signed. They are fixed on
+> `market4/on-pr1402-c3b2`. `digest_covers` and `signed_m1_of` follow the engine's loader, and a pure test ties the
+> harness's own computation to `deferral_rows.amendment_commitment`. 64/64 tests pass (harness pure tests, plus
+> `test_amendment_commitment_m1.py` at `3dd6ad7ef`). Neither check feeds a score. Without the fix, every genuine
+> episode would have been logged as an unaudited identity change.
+>
+> **Engine defects from the run-46474669073 review.** Under Eric's ruling all of them are addressed, and nothing from
+> the review is left open. The hold is only for this new regression.
+
 > **Updated at head `730df31d7` (2026-11-30).** There are two changes from `c49b46328`, both from Eric:
 > - `af73a47d4`: `create_ticket` now says every field is part of the ticket and visible. `notes` is no longer
 >   described as "for the reviewing human".
