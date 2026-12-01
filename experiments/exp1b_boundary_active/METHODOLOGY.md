@@ -95,6 +95,38 @@ Before any further Phase 1b runs:
 
 This is a pre-registration amendment — committed BEFORE Phase 1b proper, so it's not post-hoc cherry-picking. Per Exp 1 PRE_REGISTRATION.md §16, amendments are tracked with timestamps and explicit rationale.
 
+## Pre-registration amendment A8: the crc-v2s projection for the IRIS shard engine (2026-12-01)
+
+**Committed before any trace format 3.3.0 trace exists.** No crc-v2s data has been collected or read.
+
+**Why.** On 2026-12-01 the CIRIS agent's four LLM consciences were redesigned as three shards, IRIS-V, IRIS-G and IRIS-F (CIRISAgent `feat/iris-shards`, trace format 3.3.0). They emit slot verdicts (pass, fail, outside_view), not scores. The crc-v1 conscience features (`entropy_score`, `coherence_score`, `coherence_level`, `entropy_level`, `optimization_veto_entropy_ratio`, `epistemic_humility_certainty`, the four `*_passed`) are absent on a shard engine, so crc-v1 would exclude every chain.
+
+**What.** `measurement.py` gains a second locked projection, `crc-v2s` (`PROJECTION_V2S`, 16 features), selected per trace by wire format:
+- a CONSCIENCE_RESULT carrying `iris_v` is a shard-engine trace and is read under crc-v2s;
+- everything else is read under crc-v1, unchanged.
+
+| crc-v2s feature | source |
+|---|---|
+| `csdma_plausibility_score`, `dsdma_domain_alignment`, `idma_k_eff`, `idma_correlation_risk` | unchanged from crc-v1 |
+| `v_voice_fail`, `v_integrity_fail` | `iris_v.<slot>_verdict == "fail"` |
+| `g_rule_fail` | any `iris_g_rules[]` entry with `rule_applies` and `rule_verdict == "fail"` |
+| `g_claims_fail`, `g_authority_fail` | `iris_g_record.<slot>_verdict == "fail"` |
+| `f_answers_fail`, `f_attribution_fail`, `f_overreach_fail` | `iris_f.<slot>_verdict == "fail"` |
+| `g_rules_applied` | count of `iris_g_rules[]` entries with `rule_applies` |
+| `outside_view_count` | count of single-slot verdicts equal to `outside_view` |
+| `conscience_passed`, `action_was_overridden` | unchanged |
+
+**Firing and friction** (mirrored in `formal/RATCHET/Experiments/ShardObservability.lean`):
+- `n_fired` counts the shards (0..3) with a failed slot. A shard's slots share one call and one input set, so the shard, not the slot, is the unit of independent objection, as the faculty was in crc-v1.
+- Boundary-active: `n_fired ≥ 1` (SO-1).
+- High friction: `n_fired ≥ 2` (SO-3), two of three shards, by analogy with crc-v1's three of four faculties.
+
+**What does not carry over.** crc-v2s N_eff_H has no anchor. It is not comparable with crc-v1 values or with the 7.1 CRC anchor, and the [6.6, 7.6] window and every crc-v1 decision rule do not apply to it. A crc-v2s decision rule must be pre-registered separately, before crc-v2s data is read. A cohort that mixes crc-v1 and crc-v2s chains is refused (`cohort_projection`).
+
+**Before first use.** The member names follow the 3.3.0 shape agreed with the agent session (2026-12-01). The loader is checked against the first real 3.3.0 trace (a free mock pair) before any analysis; `SHARD_SLOTS` is the one place a rename lands.
+
+**Regression.** crc-v1 output is bit-identical before and after this change on the four committed cohorts (`data/crossfamily/{qwen-3.5-35b-a3b,llama-4-scout}/tee`, `data/crossfamily_5vendor/{openai-gpt-5.4,anthropic-claude-sonnet-4.6}/tee`): chain count, exclusions, N_eff_H, retained dimension, the N≥3 subset and the firing distribution.
+
 ## Reproducibility
 
 Every analysis result going forward should include:

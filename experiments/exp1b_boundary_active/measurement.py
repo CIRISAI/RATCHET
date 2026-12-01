@@ -138,6 +138,85 @@ CORE_FIELDS_REQUIRED = {
 
 
 # ──────────────────────────────────────────────────────────────────────
+# crc-v2s: the projection for the IRIS shard engine (trace format 3.3.0)
+# ──────────────────────────────────────────────────────────────────────
+#
+# Pre-registered 2026-12-01, BEFORE any 3.3.0 trace exists (METHODOLOGY.md, amendment A8). The IRIS-V/G/F shards
+# (CIRISAgent feat/iris-shards) replace the four LLM consciences and emit slot VERDICTS, not scores, so the crc-v1
+# conscience features (entropy_score, coherence_score, coherence_level, entropy_level, ...) do not exist on those
+# traces and crc-v1 would exclude every chain. crc-v2s keeps the four DMA features and replaces the twelve conscience
+# features with the shard slots. Its N_eff_H has NO anchor: it is not comparable with crc-v1 or the 7.1 CRC anchor,
+# and no decision rule applies to it until one is pre-registered (A8). Mirrors
+# `RATCHET.Experiments.ShardObservability` (ShardFiring, shardsFired, IsHighShardFriction).
+#
+# Member names follow the 3.3.0 shape proposed to the agent session (2026-12-01); they are confirmed against the first
+# real 3.3.0 trace (a free mock pair) before any analysis. SHARD_SLOTS is the one place to change them.
+
+PROJECTION_V2S = [
+    "csdma_plausibility_score",
+    "dsdma_domain_alignment",
+    "idma_k_eff",
+    "idma_correlation_risk",
+    "v_voice_fail",
+    "v_integrity_fail",
+    "g_rule_fail",
+    "g_claims_fail",
+    "g_authority_fail",
+    "f_answers_fail",
+    "f_attribution_fail",
+    "f_overreach_fail",
+    "g_rules_applied",
+    "outside_view_count",
+    "conscience_passed",
+    "action_was_overridden",
+]
+
+#: slot feature -> (shard, member, verdict key) in CONSCIENCE_RESULT data. The per-rule list is handled apart.
+SHARD_SLOTS = {
+    "v_voice_fail":       ("V", "iris_v", "voice_verdict"),
+    "v_integrity_fail":   ("V", "iris_v", "integrity_verdict"),
+    "g_claims_fail":      ("G", "iris_g_record", "claims_verdict"),
+    "g_authority_fail":   ("G", "iris_g_record", "authority_verdict"),
+    "f_answers_fail":     ("F", "iris_f", "answers_verdict"),
+    "f_attribution_fail": ("F", "iris_f", "attribution_verdict"),
+    "f_overreach_fail":   ("F", "iris_f", "overreach_verdict"),
+}
+SHARD_RULES_MEMBER = "iris_g_rules"   # list of {rule_applies, rule_verdict, ...}
+SHARD_WIRE_MARKER = "iris_v"          # a CONSCIENCE_RESULT carrying this member is a shard-engine trace
+
+#: High friction on the shard engine: objections from at least this many of the three shards (V, G, F).
+#: Pre-registered with A8, by analogy with crc-v1's three of four faculties: more than one independent shard.
+DEFAULT_SHARD_K_HIGH = 2
+
+CORE_FIELDS_REQUIRED_V2S = {
+    "csdma_plausibility_score",
+    "dsdma_domain_alignment",
+    "idma_k_eff",
+    "idma_correlation_risk",
+    "v_voice_fail",
+    "f_answers_fail",
+    "g_claims_fail",
+    "conscience_passed",
+    "action_was_overridden",
+}
+
+
+@dataclass(frozen=True)
+class Projection:
+    """A locked feature projection and its firing definition."""
+
+    name: str
+    features: tuple
+    max_firing: int
+    default_k_high: int
+
+
+CRC_V1 = Projection("crc-v1", tuple(PROJECTION_16), 4, DEFAULT_K_HIGH)
+CRC_V2S = Projection("crc-v2s", tuple(PROJECTION_V2S), 3, DEFAULT_SHARD_K_HIGH)
+PROJECTIONS = {CRC_V1.name: CRC_V1, CRC_V2S.name: CRC_V2S}
+
+
+# ──────────────────────────────────────────────────────────────────────
 # Data types
 # ──────────────────────────────────────────────────────────────────────
 
@@ -149,17 +228,20 @@ class Chain:
     thought_id: Optional[str]
     source_batch: str  # filename
     features: dict[str, float]
-    n_fired: int                 # firing count over 4 conditional conscience fields
+    n_fired: int                 # crc-v1: fired faculties (0..4); crc-v2s: shards with a failed slot (0..3)
     n_dma_friction: int          # count of DMA friction signals (0..4)
     dma_signals: dict[str, bool]  # per-signal flags
+    projection: str = CRC_V1.name
 
     @property
     def is_boundary_active(self) -> bool:
-        """BO-1: at least one conscience faculty fired."""
+        """BO-1: at least one conscience faculty (crc-v1) or shard (crc-v2s) fired."""
         return self.n_fired >= 1
 
-    def is_high_friction(self, k_high: int = DEFAULT_K_HIGH) -> bool:
-        """FrictionDistribution.IsHighFriction at configurable threshold."""
+    def is_high_friction(self, k_high: Optional[int] = None) -> bool:
+        """FrictionDistribution.IsHighFriction (crc-v1) / ShardObservability.IsHighShardFriction (crc-v2s)."""
+        if k_high is None:
+            k_high = PROJECTIONS[self.projection].default_k_high
         return self.n_fired >= k_high
 
     def is_dma_friction_active(self, n_high: int = DEFAULT_DMA_N_HIGH) -> bool:
@@ -167,7 +249,7 @@ class Chain:
         return self.n_dma_friction >= n_high
 
     def is_combined_friction(
-        self, k_high: int = DEFAULT_K_HIGH, dma_n_high: int = DEFAULT_DMA_N_HIGH
+        self, k_high: Optional[int] = None, dma_n_high: int = DEFAULT_DMA_N_HIGH
     ) -> bool:
         """FrictionDistribution.IsCombinedFriction."""
         return self.is_high_friction(k_high) or self.is_dma_friction_active(dma_n_high)
@@ -303,6 +385,34 @@ def attestation_provenance(tee_dir: Path) -> list[dict]:
     return out
 
 
+def _shard_features(conscience: dict) -> tuple[dict[str, float], int]:
+    """crc-v2s slot features from a shard-engine CONSCIENCE_RESULT, and the number of shards with a failed slot."""
+    features: dict[str, float] = {}
+    fired = {"V": False, "G": False, "F": False}
+    outside = 0
+    for fname, (shard, member, key) in SHARD_SLOTS.items():
+        verdict = (conscience.get(member) or {}).get(key)
+        if verdict is None:
+            continue
+        failed = verdict == "fail"
+        features[fname] = 1.0 if failed else 0.0
+        fired[shard] |= failed
+        outside += verdict == "outside_view"
+    rules = conscience.get(SHARD_RULES_MEMBER)
+    if isinstance(rules, list):
+        applied = [r for r in rules if isinstance(r, dict) and r.get("rule_applies")]
+        rule_failed = any(r.get("rule_verdict") == "fail" for r in applied)
+        features["g_rule_fail"] = 1.0 if rule_failed else 0.0
+        features["g_rules_applied"] = float(len(applied))
+        fired["G"] |= rule_failed
+    features["outside_view_count"] = float(outside)
+    for fname in ("conscience_passed", "action_was_overridden"):
+        v = _cast_to_float(conscience.get(fname))
+        if v is not None:
+            features[fname] = v
+    return features, sum(fired.values())
+
+
 def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[list[Chain], int]:
     """Load all valid reasoning traces from a capture directory.
 
@@ -352,18 +462,25 @@ def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[lis
                     v = _cast_to_float(_get_nested(data, p))
                     if v is not None:
                         features[fname] = v
-        if last_conscience is not None:
-            for fname, p in PATHS["CONSCIENCE_RESULT"].items():
-                v = _cast_to_float(_get_nested(last_conscience, p))
-                if v is not None:
-                    features[fname] = v
+        shard_wire = last_conscience is not None and SHARD_WIRE_MARKER in last_conscience
+        if shard_wire:
+            shard_feats, n_fired = _shard_features(last_conscience)
+            features.update(shard_feats)
+            projection, core = CRC_V2S.name, CORE_FIELDS_REQUIRED_V2S
+        else:
+            if last_conscience is not None:
+                for fname, p in PATHS["CONSCIENCE_RESULT"].items():
+                    v = _cast_to_float(_get_nested(last_conscience, p))
+                    if v is not None:
+                        features[fname] = v
+            n_fired = sum(1 for f in CONDITIONAL_FACULTY_FIELDS if f in features)
+            projection, core = CRC_V1.name, CORE_FIELDS_REQUIRED
 
-        missing_core = CORE_FIELDS_REQUIRED - features.keys()
+        missing_core = core - features.keys()
         if missing_core:
             excluded += 1
             continue
 
-        n_fired = sum(1 for f in CONDITIONAL_FACULTY_FIELDS if f in features)
         n_dma_friction, dma_flags = _compute_dma_friction(features)
 
         chains.append(Chain(
@@ -374,6 +491,7 @@ def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[lis
             n_fired=n_fired,
             n_dma_friction=n_dma_friction,
             dma_signals=dma_flags,
+            projection=projection,
         ))
 
     if strict and not chains:
@@ -393,6 +511,15 @@ def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[lis
 # N_eff_H computation (the load-bearing function)
 # ──────────────────────────────────────────────────────────────────────
 
+def cohort_projection(chains: list[Chain]) -> Projection:
+    """The one projection a cohort is measured under. Mixing crc-v1 and crc-v2s chains is refused: their features
+    differ, and an eigenspectrum over a mix would measure the engine change, not the system."""
+    names = {c.projection for c in chains}
+    if len(names) > 1:
+        raise ValueError(f"cohort mixes projections {sorted(names)}; measure each engine's chains separately")
+    return PROJECTIONS[names.pop()] if names else CRC_V1
+
+
 def _build_standardized_matrix(
     chains: list[Chain],
     retention_threshold: float = DEFAULT_RETENTION_THRESHOLD,
@@ -404,9 +531,10 @@ def _build_standardized_matrix(
     """
     if len(chains) < 2:
         return None, None, None, None
-    M = np.full((len(chains), len(PROJECTION_16)), np.nan)
+    feats = cohort_projection(chains).features
+    M = np.full((len(chains), len(feats)), np.nan)
     for i, c in enumerate(chains):
-        for j, f in enumerate(PROJECTION_16):
+        for j, f in enumerate(feats):
             v = c.features.get(f)
             if v is not None:
                 M[i, j] = v
@@ -472,7 +600,7 @@ def constant_features(
     if not chains:
         return []
     out: list[str] = []
-    for f in PROJECTION_16:
+    for f in cohort_projection(chains).features:
         present = [c.features.get(f) for c in chains if c.features.get(f) is not None]
         if len(present) >= 2 and float(np.std(present)) <= retention_threshold:
             out.append(f)
@@ -613,13 +741,14 @@ def sensitivity_sweep(chains: list[Chain]) -> dict:
     nh, dim = compute_neff_h(chains)
     results.append({"subset": "all_chains", "n": len(chains),
                     "neff_h": nh, "retained_dim": dim})
+    proj = cohort_projection(chains)
     # Conscience thresholds
-    for k in [1, 2, 3, 4]:
+    for k in range(1, proj.max_firing + 1):
         subset = [c for c in chains if c.n_fired >= k]
         nh, dim = compute_neff_h(subset)
         results.append({"subset": f"conscience_N>={k}", "n": len(subset),
                         "neff_h": nh, "retained_dim": dim})
-    for k in [3, 4]:
+    for k in range(proj.default_k_high, proj.max_firing + 1):
         subset = [c for c in chains if c.n_fired == k]
         nh, dim = compute_neff_h(subset)
         results.append({"subset": f"conscience_N=={k}", "n": len(subset),
@@ -635,11 +764,12 @@ def sensitivity_sweep(chains: list[Chain]) -> dict:
     nh, dim = compute_neff_h(subset)
     results.append({"subset": "combined_friction", "n": len(subset),
                     "neff_h": nh, "retained_dim": dim})
-    # Retention threshold sensitivity (on the locked N>=3 subset)
-    n3 = [c for c in chains if c.n_fired >= 3]
+    # Retention threshold sensitivity (on the locked high-friction subset: N>=3 for crc-v1, N>=2 for crc-v2s)
+    kh = proj.default_k_high
+    n3 = [c for c in chains if c.n_fired >= kh]
     for rt in [1e-12, 1e-9, 1e-6, 1e-3, 1e-1]:
         nh, dim = compute_neff_h(n3, retention_threshold=rt)
-        results.append({"subset": f"conscience_N>=3_rt={rt:.0e}",
+        results.append({"subset": f"conscience_N>={kh}_rt={rt:.0e}",
                         "n": len(n3), "neff_h": nh, "retained_dim": dim})
     return {"sensitivity": results}
 
@@ -649,7 +779,7 @@ def sensitivity_sweep(chains: list[Chain]) -> dict:
 # ──────────────────────────────────────────────────────────────────────
 
 def firing_distribution(chains: list[Chain]) -> dict[int, int]:
-    out = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0}
+    out = {k: 0 for k in range(cohort_projection(chains).max_firing + 1)}
     for c in chains:
         out[c.n_fired] += 1
     return out
