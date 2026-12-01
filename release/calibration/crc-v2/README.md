@@ -106,8 +106,8 @@ Dump must be at `/home/emoore/0612_prod_traces`. Outputs are deterministic modul
 ## Inputs on trace format 3.3.0 (2026-12-01)
 
 Format 3.3.0 ships no free-form text at DETAILED (Eric's rule: "Details is for numbers/constants never free form text"), so the DSDMA flag list moved to FULL. The crc-v2 thresholds are unchanged. Two inputs change source:
-- `correlated_action:informational_asymmetry` and the k-means `flags_total` feature use only the per-agent total of DSDMA flags. On 3.3.0, `scripts/01b_aggregate_agents_v2.py` reads the integer `DMA_RESULTS.dsdma_flag_count` when the list is absent. The agent session has been asked to emit it at GENERIC.
-- `correlated_action:participation_exclusion` counts distinct DSDMA domains, so it needs the domain value as a token below FULL. The server session reported that Eric kept the domain below FULL.
+- `correlated_action:informational_asymmetry` and the k-means `flags_total` feature use only the per-agent total of DSDMA flags. On 3.3.0, `scripts/01b_aggregate_agents_v2.py` reads the integer `DMA_RESULTS.dsdma.flag_count` (GENERIC; 0 when there are no flags) when the list is absent.
+- `correlated_action:participation_exclusion` counts distinct DSDMA domains, so it needs the domain value below FULL. `dsdma.domain` and the flat `dsdma_domain` stay at DETAILED as a short label (≤64 characters; some configured domains contain spaces). Distinct values are counted as before.
 
 Every other input (model, cost_usd, pdma has_conflicts, cognitive_state, conscience_passed, the federation key id) is unchanged.
 
