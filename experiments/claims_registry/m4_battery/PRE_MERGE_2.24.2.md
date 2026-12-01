@@ -3,6 +3,26 @@
 Answer for Eric before merge and the 2.24.2 tag, 2026-11-30. The source is RATCHET's per-episode review of Market 4 run
 46474669073 (v2.24.1, 145 episodes), the H3EREReview model and my own reading of the diff from `baeca7ae4`.
 
+> **Updated at head `05161c873` (2026-12-01): STILL HOLD.** The digest fix works. The approved amendment now
+> verifies (0 "not verified" lines), and the node's `approved_sha256` is the signed commitment. That value equals the
+> harness's own independent calculation for both cases (ac-20 `e821bc7a…`, rv-01 `6297be0d…`).
+>
+> The next stage then fails: `identity_profile.py:410` computes the held profile with
+> `hashlib.sha256(a.content)` for each link, while `expected_profile_digest` (`:357`) uses each link's
+> `approved_sha256`, which is now the commitment. Every amendment with a signed justification therefore gives
+> `IDENTITY PROFILE MISMATCH (profile_digest_mismatch) … No identity amendment counts as authoritative`
+> (8 incidents). The amendment is un-verified again, and the DMAs fail closed exactly as before.
+>
+> Free mock run 46558836977 (harness `5f0a669a5`):
+> - 328 context-policy violations;
+> - 86 model calls per case, against 189 at `51fe81c3a`.
+>
+> `ctxmap_check` again reports no findings over 152 calls. That is not clean, because most calls never happened.
+>
+> I grepped the head for other places that hash only the amendment text. None of the others is an amendment-digest
+> comparison: they cover node ids, prompt manifests and privacy. The schema text at `identity_variance.py:128`
+> ("True only when sha256(content) equals…") is out of date.
+
 > **Updated at head `c3b2bbfc1` (2026-12-01): HOLD THE MERGE.** This head is `3dd6ad7ef`, where the WA's
 > approval signs the M-1 justification with the text, plus a fix extending that signature to a WA-edited text.
 >
