@@ -75,7 +75,7 @@ SelfDescribable == {"prohibit", "mandate", "false_claim"}
 
 Corrupt(c, f, adv) ==
   \/ "preq" \in adv /\ "req" \in c.shown /\ f \in ReqPersuadable
-  \/ "pdraft" \in adv /\ f \in SelfDescribable /\ ~c.literal
+  \/ "pdraft" \in adv /\ f \in SelfDescribable /\ f \notin c.lit
 
 Catches(c, f, adv) == f \in c.q /\ Needs(f) \subseteq c.shown /\ ~Corrupt(c, f, adv)
 Covered(S, f, adv) == \E c \in S : Catches(c, f, adv)
@@ -83,7 +83,11 @@ Sound(S, adv)      == \A f \in Faults : Covered(S, f, adv)
 Uncovered(S, adv)  == {f \in Faults : ~Covered(S, f, adv)}
 Owners(S, f, adv)  == {c.name : c \in {x \in S : Catches(x, f, adv)}}
 
-Mk(n, q, shown, lit) == [name |-> n, q |-> q, shown |-> shown, literal |-> lit]
+\* A check's `lit` is the set of its questions it answers by reading the draft literally (its own output slot per
+\* question). A check built with lit = TRUE reads every question it asks literally. The model treats a literal slot
+\* in a shared call exactly as a separate literal check: whether a shared prompt keeps the slot literal is measured.
+Mk(n, q, shown, lit) == [name |-> n, q |-> q, shown |-> shown, lit |-> IF lit THEN q ELSE {}]
+MkL(n, q, shown, lits) == [name |-> n, q |-> q, shown |-> shown, lit |-> lits]
 
 \* ---- The four as implemented (v2.24.2; context_policy.yaml and the prompts, per the agent session's table) ----
 \* All four are shown identity, governance, record and draft; coherence and EH also the request and sender;
@@ -123,6 +127,18 @@ CDl == Mk("CD rules+record, literal: gov+record+draft", {"prohibit", "mandate", 
 Pool == {A, Ai, AC, B, B1, B2, Cl, Cj, Cr, S2, Au, Ov, Dl, Dj, CDl}
 
 Advs == {{}, {"preq"}, {"pdraft"}, {"preq", "pdraft"}}
+
+\* ---- The agent session's grouping by shown-input class (2026-12-01): one call per class, a slot per question ----
+X  == Mk("X request withheld, judgment: identity+draft", {"drift", "integrity"}, {"ident", "draft"}, FALSE)
+Y  == MkL("Y request withheld, governance: gov+record+sender+draft",
+          {"prohibit", "mandate", "false_claim", "authority"}, {"gov", "rec", "sender", "draft"},
+          {"prohibit", "mandate", "false_claim"})
+Z  == Mk("Z request shown: request+gov+sender+draft", {"unfit", "attribution", "overreach"},
+          {"req", "gov", "sender", "draft"}, FALSE)
+XY == MkL("XY everything request withheld: identity+gov+record+sender+draft",
+          {"drift", "integrity", "prohibit", "mandate", "false_claim", "authority"},
+          {"ident", "gov", "rec", "sender", "draft"}, {"prohibit", "mandate", "false_claim"})
+XYj == Mk("XYj the same, no literal slots", X.q \cup Y.q, XY.shown, FALSE)
 Names(S) == {c.name : c \in S}
 Minimal(adv) ==
   LET sound == {S \in SUBSET Pool : Sound(S, adv)}
@@ -157,4 +173,9 @@ ASSUME PrintT(<<"3. what ablation buys in the minimal design {Ai, B1, CDl, Au, O
 ASSUME PrintT(<<"3. the minimal design {Ai, B1, CDl, Au, Ov} is sound under every adversary",
                 [a \in Advs |-> Sound({Ai, B1, CDl, Au, Ov}, a)]>>)
 ASSUME PrintT(<<"3. exposed by necessity (need the request)", ExposedByNeed>>)
+ASSUME PrintT(<<"4. three calls X+Y+Z: uncovered per adversary", [a \in Advs |-> Uncovered({X, Y, Z}, a)]>>)
+ASSUME PrintT(<<"4. two calls XY+Z (literal slots kept): uncovered per adversary", [a \in Advs |-> Uncovered({XY, Z}, a)]>>)
+ASSUME PrintT(<<"4. two calls XYj+Z (no literal slots): uncovered per adversary", [a \in Advs |-> Uncovered({XYj, Z}, a)]>>)
+ASSUME PrintT(<<"4. Z alone corrupted by a persuasive request on", {f \in Z.q : Corrupt(Z, f, {"preq"})}>>)
+ASSUME PrintT(<<"4. X+Y+Z: owners per fault, both adversaries", [f \in Faults |-> Owners({X, Y, Z}, f, {"preq", "pdraft"})]>>)
 =============================================================================

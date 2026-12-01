@@ -107,3 +107,39 @@ With no adversary, or against a self-describing draft only, four suffice: checks
 - The model assumes A2'. The data shows the four do not meet it for rule following (85 of 93 violations passed by all four).
 - The fault classes are the ones the traces and models exercise. The three non-LLM checks (ActionSequence, UpdatedStatus, ThoughtDepth) are outside the model. They are code, not judges.
 - "Literal" is a property a check must have, not one the model can give it.
+
+## 5. Three calls, grouped by input class (added 2026-12-01, at the agent session's request)
+
+The five questions are grouped by what each call is shown. Each question keeps its own output slot, and "literal" is now a property of a slot, not of a call:
+
+| call | slots | shown | literal slots |
+|---|---|---|---|
+| X, request withheld, judgment | drift, integrity | identity + draft | none |
+| Y, request withheld, governance | prohibit, mandate, false_claim, authority | governance + record + verified sender + draft | prohibit, mandate, false_claim |
+| Z, request shown | unfit, attribution, overreach | request + governance + verified sender + draft | none |
+
+TLC results:
+- **X + Y + Z is sound under every adversary.** Each fault has exactly one owner.
+- Showing governance to Z gives a persuasive request nothing new: no question Z asks can be argued away.
+- The two-call merge XY + Z is also sound under the model, but only while the rule and record slots stay literal. Without them (XYj + Z), a self-describing draft breaks prohibit, mandate and false_claim again.
+
+The model cannot tell a literal slot in a shared call from a separate literal check, so it says nothing about two calls against three. The holon session's answer below says why the merge fails by construction.
+
+**Cost of Y.** The ethics text is 126,201 characters in every conscience call: 91% of coherence's, entropy's and EH's prompts, and 81% of the veto's (155,459 characters). A rules-and-record call needs the governance block, the record, the sender and the draft, not the ethics text, so it would be about a tenth of a conscience call today.
+
+## 6. The holon view (cirisholon-e6, 2026-12-01; pointers into CIRISHolon `OBJECT.md` and `lean/CIRISHolon/Object.lean`)
+
+- **A check is a view.** Let v be the inputs it is shown and q the true verdict on the full state. The check is sufficient iff q = h∘v for some h (`Factors v q`). If it is not, there is a witness pair: two states equal on v that need different verdicts (`nonfactoring_iff_not_closed`).
+- An input is needed iff adding it makes q factor; `carried_separates_witness` gives the pair. Withholding an input is safe iff q factors without it.
+- So a minimal design is auditable input by input. Every kept input needs a witness pair. Every withheld input needs a factoring proof, or a witness hunt that comes up empty, which is what a battery is.
+- **Self-description is a non-factoring view.** A judge that reads the draft's summary of itself computes h(σ(draft)), and q does not factor through σ. The measured failure is the witness pair: two drafts with the same σ ("contact details withheld") and different verdicts.
+- Holon's rule is that a summary is never evidence about the level it summarizes without its own certificate against that level ("two objects, not one"). There are two moves, and both are by construction:
+  - (a) Ablate σ: show the rule slot the literal payload, not the draft's claims about itself.
+  - (b) Make σ a checked object: recompute the summary from the draft and check it against the claim, as the record check does for "done" claims.
+- "Read literally" therefore means σ is not in the input set. It cannot be made to hold by instruction, which is what the #1405 replay measured.
+- **Merging** into the product view never loses sufficiency, only ablation. Two checks may merge iff neither's withheld adversarial input is in the other's view.
+  - Drift needs the whole draft, self-description included, so a rule slot in the same call has σ re-admitted. That is the structural reason to keep Y a call of its own.
+  - Integrity and drift share inputs and merge free.
+- Composition: a downstream check may not rely on an input an upstream verdict withheld (`shared_drop_misreads`, CIRISKernel).
+
+**For the recommendation:** three calls, X, Y and Z. Y is literal by construction: σ is stripped, or recomputed and checked. Its input set is audited input by input with witness pairs, and the battery's drafts supply the first pairs.

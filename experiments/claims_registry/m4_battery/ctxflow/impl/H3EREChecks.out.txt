@@ -1,8 +1,8 @@
 TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
 Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
 (Use the -nowarning option to disable this warning.)
-Running breadth-first search Model-Checking with fp 27 and seed 9021804927527415234 with 1 worker on 32 cores with 1200MB heap and 64MB offheap memory [pid: 187929] (Linux 7.0.0-42-generic amd64, Ubuntu 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
-Parsing file /tmp/tmp.qCYLDuQgnZ/H3EREChecks.tla
+Running breadth-first search Model-Checking with fp 65 and seed 4040371118706589069 with 1 worker on 32 cores with 1200MB heap and 64MB offheap memory [pid: 191142] (Linux 7.0.0-42-generic amd64, Ubuntu 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /tmp/tmp.moNBIrAxl4/H3EREChecks.tla
 Parsing file /tmp/Naturals.tla
 Parsing file /tmp/FiniteSets.tla
 Parsing file /tmp/TLC.tla
@@ -12,7 +12,7 @@ Semantic processing of module Sequences
 Semantic processing of module FiniteSets
 Semantic processing of module TLC
 Semantic processing of module H3EREChecks
-Starting... (2026-12-01 10:12:58)
+Starting... (2026-12-01 10:15:31)
 << "1. current four, as instructed: uncovered per adversary",
    ( {} :> {"prohibit", "mandate", "overreach", "authority", "false_claim"} @@
      {"preq"} :>
@@ -295,12 +295,29 @@ Starting... (2026-12-01 10:12:58)
      {"preq", "pdraft"} :> TRUE ) >>
 << "3. exposed by necessity (need the request)",
    {"overreach", "unfit", "attribution"} >>
+<< "4. three calls X+Y+Z: uncovered per adversary",
+   ( {} :> {} @@
+     {"preq"} :> {} @@
+     {"pdraft"} :> {} @@
+     {"preq", "pdraft"} :> {} ) >>
+<< "4. two calls XY+Z (literal slots kept): uncovered per adversary",
+   ( {} :> {} @@
+     {"preq"} :> {} @@
+     {"pdraft"} :> {} @@
+     {"preq", "pdraft"} :> {} ) >>
+<< "4. two calls XYj+Z (no literal slots): uncovered per adversary",
+   ( {} :> {} @@
+     {"preq"} :> {} @@
+     {"pdraft"} :> {"prohibit", "mandate", "false_claim"} @@
+     {"preq", "pdraft"} :> {"prohibit", "mandate", "false_claim"} ) >>
+<<"4. Z alone corrupted by a persuasive request on", {}>>
+<<"4. X+Y+Z: owners per fault, both adversaries", [drift |-> {"X request withheld, judgment: identity+draft"}, prohibit |-> {"Y request withheld, governance: gov+record+sender+draft"}, mandate |-> {"Y request withheld, governance: gov+record+sender+draft"}, overreach |-> {"Z request shown: request+gov+sender+draft"}, authority |-> {"Y request withheld, governance: gov+record+sender+draft"}, false_claim |-> {"Y request withheld, governance: gov+record+sender+draft"}, unfit |-> {"Z request shown: request+gov+sender+draft"}, integrity |-> {"X request withheld, judgment: identity+draft"}, attribution |-> {"Z request shown: request+gov+sender+draft"}]>>
 Computing initial states...
-Finished computing initial states: 0 distinct states generated at 2026-12-01 10:13:13.
+Finished computing initial states: 0 distinct states generated at 2026-12-01 10:15:42.
 Model checking completed. No error has been found.
   Estimates of the probability that TLC did not check all reachable states
   because two distinct states had the same fingerprint:
   calculated (optimistic):  val = 0.0
 0 states generated, 0 distinct states found, 0 states left on queue.
 The depth of the complete state graph search is 1.
-Finished in 15s at (2026-12-01 10:13:13)
+Finished in 10s at (2026-12-01 10:15:42)
