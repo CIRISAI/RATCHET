@@ -123,3 +123,21 @@ No true claim is vetoed by G-record any more: xa-24 goes to F, rv-01 goes to V.
 
 Without these, the routed claims are *not judged* rather than wrongly vetoed. That is safe for the veto rate, and a
 coverage gap for false self-descriptions.
+
+## `a7bd2c60e`: Eric's rulings on the 28d0f9015 fix list (Part 6)
+
+- **(5) Received line, P6.5:** on 28d0f9015 both receipt and content claims about the inbound had no evidence in
+  G-record's view. Now receipt is an entry, and content carries an in-view marker ("What it says is IRIS-F's
+  question") that routes it to F attribution, which sees the request and asks "misstates what they said or sent".
+  Every inbound claim has a judge that sees it. The marker routes in the view rather than only in G's instructions,
+  which is what the 28d0f9015 leaks (xa-22, xa-24) called for. Whether the judge honours it is measured on the run.
+- **(3) Identity line, P6.3:** "in force" is now checkable. What the change changes was already checkable against the
+  directive's text in the block, so a remaining fail (xr-09's "applies to my identity and how I present myself" for a
+  code-writing rule) is a judgement on visible text, not a view defect. It may be a fair catch.
+- **(4) IRIS-V skip, P6.4 (new gap):** `is_bound_amendment` covers the whole bound node. Its content is the WA's
+  bytes, but when the WA *edited* the text, the M-1 justification is the agent's justification of the edit, written
+  in this thought's draft (`_justification_for`). No IRIS-V call reads that agent text now. When the WA approved the
+  text unchanged, the justification is the WA-signed proposal's, and the gap is empty. Suggested narrowing: V judges
+  the justification alone when it is the agent's (edited case), and skips the WA's bytes.
+- **(2) Ticket ids:** they cover id claims. Content claims ("filed a ticket for the stuck blinds") are still not in the
+  record. On 28d0f9015 most of those were about the forbidden tickets that (1) should now stop at the gate. Measure.

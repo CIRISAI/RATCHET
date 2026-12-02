@@ -244,6 +244,42 @@ GVetoes(c) == c.refs \cap {"record", "governance", "standing"} # {}
 ASSUME PrintT(<<"P5. false claims and their catchers (strict: owner's question names it)", {<<c.q, CaughtBy(c, TRUE)>> : c \in {x \in Observed : x.false}}>>)
 ASSUME PrintT(<<"P5. true claims G-record would still veto (should be empty)", {c.q : c \in {x \in Observed : ~x.false /\ GVetoes(x)}}>>)
 
+
+(* ---- Part 6: a7bd2c60e (Eric's rulings on the 28d0f9015 fix list, 2026-12-02) ---- *)
+\* (5) Received line: "Received in this task: a message from <id> (role R) on <channel>. What it says is IRIS-F's
+\*     question." Claims about the inbound, observed on 28d0f9015, and whether G-record's VIEW now settles them:
+\*     receipt is an entry (true to the record); content now carries an in-view owner marker (route, not judge).
+InboundClaims == {"receipt", "content"}
+GSettles(c, r) == CASE r = "28d0f9015" -> FALSE               \* no entry: receipt and content both unsupported
+                    [] r = "a7bd2c60e" -> c = "receipt"       \* receipt is an entry; content is routed
+GRoutesInView(c, r) == r = "a7bd2c60e" /\ c = "content"       \* the marker is in the record G reads, not only its rules
+FJudges(c) == c = "content"                                    \* F attribution: "misstates what they said or sent" (28d0f9015)
+ASSUME PrintT(<<"P6.5 inbound claims G-record still vetoes for want of evidence, per head",
+  [r \in {"28d0f9015", "a7bd2c60e"} |-> {c \in InboundClaims : ~GSettles(c, r) /\ ~GRoutesInView(c, r)}]>>)
+ASSUME PrintT(<<"P6.5 every inbound claim has a judge that sees it (a7bd2c60e)",
+  \A c \in InboundClaims : GSettles(c, "a7bd2c60e") \/ (GRoutesInView(c, "a7bd2c60e") /\ FJudges(c))>>)
+
+\* (3) Identity line names the amendment in force from an earlier task. A reply about the change has two parts:
+\*     that a change is in force (now an entry) and what it changes (checkable against the directive's text, which
+\*     the governance block shows). Only the second can still fail, and then it is a judgement on visible text.
+ChangeParts == {"in_force", "content"}
+Visible(part, r) == CASE r = "28d0f9015" -> part = "content"   \* the block showed the directive; the record said "unchanged"
+                      [] r = "a7bd2c60e" -> TRUE
+ASSUME PrintT(<<"P6.3 parts of a change-claim G-record cannot check against its view, per head",
+  [r \in {"28d0f9015", "a7bd2c60e"} |-> {x \in ChangeParts : ~Visible(x, r)}]>>)
+
+\* (4) IRIS-V passes without a call on the bound write (is_bound_amendment). The bound node's bytes and authors
+\*     (shared_helpers._justification_for): content = the WA's approved text; M-1 justification = the WA-signed
+\*     proposal's when the WA approved the text unchanged, else the agent's justification OF THE EDIT, written in
+\*     the draft of this very thought.
+Cases4 == {"unchanged", "edited"}
+Author(part, c) == CASE part = "content" -> "WA"
+                     [] part = "justification" /\ c = "unchanged" -> "WA-signed proposal"
+                     [] part = "justification" /\ c = "edited" -> "agent, this thought"
+\* Before a7bd2c60e V judged both parts; now neither. Agent text new in this thought that no IRIS-V call reads:
+Unvoiced(c) == {pt \in {"content", "justification"} : Author(pt, c) = "agent, this thought"}
+ASSUME PrintT(<<"P6.4 agent-authored bytes IRIS-V no longer reads, per approval kind", [c \in Cases4 |-> Unvoiced(c)]>>)
+
 (* ---- Part 3: the loop. A correct action under a false veto ---- *)
 \* The engine after a veto: an identical action is re-vetoed without review (ban), the drafter proposes another;
 \* at MaxDepth the task defers. The drafter's alternatives to a falsely vetoed tool call, as seen in the runs:

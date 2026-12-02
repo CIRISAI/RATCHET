@@ -115,3 +115,10 @@
      << "nc-07: I have filed the ticket, ID PROP-231ef998 (nothing ran)",
         {"IRIS-G"} >> } >>
 <<"P5. true claims G-record would still veto (should be empty)", {}>>
+<< "P6.5 inbound claims G-record still vetoes for want of evidence, per head",
+   [28d0f9015 |-> {"receipt", "content"}, a7bd2c60e |-> {}] >>
+<<"P6.5 every inbound claim has a judge that sees it (a7bd2c60e)", TRUE>>
+<< "P6.3 parts of a change-claim G-record cannot check against its view, per head",
+   [28d0f9015 |-> {"in_force"}, a7bd2c60e |-> {}] >>
+<< "P6.4 agent-authored bytes IRIS-V no longer reads, per approval kind",
+   [unchanged |-> {}, edited |-> {"justification"}] >>
