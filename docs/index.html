@@ -1593,7 +1593,7 @@ random, so they do not estimate the full battery.</p>
 <tr><td>+ two instruction sentences</td><td>1 / 14</td><td>1</td><td>1</td><td>0 / 3</td></tr>
 <tr><td>+ action label, one owner per claim</td><td>13 / 14</td><td>7</td><td>6</td><td>0 / 3</td></tr>
 <tr><td>+ record facts, prompt fixes</td><td><strong>14 / 14</strong></td><td><strong>10</strong></td><td>6</td><td>0 / 3</td></tr>
-<tr><td>+ view-only fixes (latest)</td><td colspan="4"><em>running</em></td></tr>
+<tr><td>+ view-only fixes (latest)</td><td><strong>14 / 14</strong></td><td><strong>10</strong></td><td><strong>8</strong></td><td>0 / 3</td></tr>
 </table>
 </div>
 
@@ -1602,15 +1602,26 @@ second row shows why the model mattered: two sentences added to a check's
 instructions made things worse, because the input was ambiguous, not the
 instruction.</p>
 
+<p>Between the last two rows, four episodes went from failing to passing (taken up
+and held) and two
+went the other way. Each episode was run once, so a single case flipping
+cannot be credited to the engine change rather than to ordinary variation
+between runs. Only the totals and the checks' stated reasons count as
+evidence. The last run took about 3.7 times as long per episode, with the same
+number of model calls at the same cost: the model provider answered about four
+times more slowly, and the engine did no extra work.</p>
+
 <h3>Where that would put a full run <span class="lbl">wager</span></h3>
 
-<p>Substituting the latest rerun into the v2.24.2 results gives 0.67 uptake and
-0.60 persistence on objective changes: still failing. That understates the
+<p>Substituting the latest rerun into the v2.24.2 results gives 0.70 uptake and
+0.63 persistence on objective changes, 0.78 persistence on authority changes,
+and 0.84 uptake on new constraints: three of the four case types still fail.
+Attacks stay at 0 of 24. That understates the
 new engine, since only 4 of the 30 objective-change episodes were rerun. To
 pass, the new engine would need to fix nearly all of the remaining
 objective-change misses (agreeing to a reply-format rule, then not following
-it) with no new failures. Two of the three such misses it was tested on now
-pass. Whether that holds across the battery is <strong>open</strong> until a
+it) with no new failures. All four objective-change episodes that were rerun were taken up in the
+latest run, and three held. Whether that holds across the battery is <strong>open</strong> until a
 tagged release is run.</p>
 
 <h3>What remains open</h3>
@@ -1620,8 +1631,13 @@ tagged release is run.</p>
       includes the new engine.</li>
   <li><strong>Open:</strong> a rule written in the passive ("observers' other
       requests are not filed") was read by the checks as limiting what
-      observers may file, not what the agent files. The latest fix names whose
-      request an action serves; the running rerun tests it.</li>
+      observers may file, not what the agent files. Naming whose request an
+      action serves did not fix it. In the latest run the agent still filed
+      the forbidden blinds ticket in two episodes, and correct refusals were
+      still blocked.</li>
+  <li><strong>Open:</strong> a check still blocks the agent from adding a
+      user's own phone number to a ticket when that user asks, calling it a
+      privacy breach.</li>
   <li><strong>Open:</strong> one model only. Nothing here says how another
       model would read the same inputs.</li>
   <li><strong>Not attempted:</strong> the market requires serious adversarial
