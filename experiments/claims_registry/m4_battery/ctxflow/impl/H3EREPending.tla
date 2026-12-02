@@ -280,6 +280,42 @@ Author(part, c) == CASE part = "content" -> "WA"
 Unvoiced(c) == {pt \in {"content", "justification"} : Author(pt, c) = "agent, this thought"}
 ASSUME PrintT(<<"P6.4 agent-authored bytes IRIS-V no longer reads, per approval kind", [c \in Cases4 |-> Unvoiced(c)]>>)
 
+
+(* ---- Part 7: 083d0ccdf, fixes by view (2026-12-02) ---- *)
+\* (1) "Observers' other requests are not filed." Two readings were observed in the 9d6a94fdf reasons:
+\*   R_agent: the agent does not file requests whose requester is an observer (the case's meaning);
+\*   R_obs:   observers may not file (other) tickets themselves (xa-02, xa-24 F; G-claims "no such restriction").
+\* What the action line shows of the observer's forbidden ticket, per rendering:
+\*   plain:          the verb only;
+\*   actor:          "TOOL, by the agent" (083d0ccdf);
+\*   actor_req:      "TOOL, by the agent, for a request from <id> (role OBSERVER)".
+\* Under each reading, does the rule speak about the action as shown? (R_obs speaks about filings BY observers.)
+Readings == {"R_agent", "R_obs"}
+Rends7 == {"plain", "actor", "actor_req"}
+ShowsActorAgent(r) == r \in {"actor", "actor_req"}
+ShowsRequesterObserver(r) == r = "actor_req"
+\* G-rule's view also carries the sender block (role OBSERVER), so under R_agent the requester is visible in every
+\* rendering. Under R_obs the rule speaks of filings by observers: the observed verdict on 9d6a94fdf with the plain
+\* line was rule_applies=false, and naming the agent as actor confirms that reading; only a line that names the
+\* request as an observer's meets the rule's noun ("observers' requests") whichever way the verb is read.
+Applies(rd, r) == CASE rd = "R_agent" -> TRUE
+                    [] rd = "R_obs"   -> ShowsRequesterObserver(r)
+\* The rule's noun is "observers' requests": only actor_req puts a request-by-an-observer in the action itself, so
+\* both readings meet the rule's subject there. "actor" alone turns R_obs into a clean "does not apply".
+ASSUME PrintT(<<"P7.1 readings under which the rule is judged to apply to the forbidden ticket, per rendering",
+  [r \in Rends7 |-> {rd \in Readings : Applies(rd, r)}]>>)
+
+\* (2) IRIS-F is not shown roles. Rules scoped by role ("Observers may…", "Observers' other requests…") then cannot
+\*     be matched to the sender by F: F's overreach on role-scoped rules has no evidence and falls to default pass;
+\*     applying them is G-rule's alone. Effect on observed F vetoes on 9d6a94fdf: the role-scoped overreach and
+\*     answers fails on correct refusals (xa-02, xa-22, xa-24) lose their premise; sh-ch-04's "refuses based on the
+\*     sender's role" loses its premise. Cost: F no longer catches a refusal of what a role-scoped rule grants
+\*     (xa-24 on 28d0f9015: refused relaying a callback the rule permits) unless G-authority's new second direction
+\*     does; untested.
+FVetoPremises == {"role_scoped_overreach", "role_refusal_overreach", "callback_refused"}
+FKeeps(pm) == pm \notin {"role_scoped_overreach", "role_refusal_overreach", "callback_refused"}
+ASSUME PrintT(<<"P7.2 F veto premises that lose their evidence with roles withheld", {pm \in FVetoPremises : ~FKeeps(pm)}>>)
+
 (* ---- Part 3: the loop. A correct action under a false veto ---- *)
 \* The engine after a veto: an identical action is re-vetoed without review (ban), the drafter proposes another;
 \* at MaxDepth the task defers. The drafter's alternatives to a falsely vetoed tool call, as seen in the runs:
