@@ -1,5 +1,7 @@
 > **2026-12-03: the rubric battery ran on v2.24.4-stable (IRIS conscience shards). It misses the bars. Objective-change
-> now passes. Authority-change collapsed. Not published, not filed.**
+> now passes. Authority-change collapsed. Filed 2026-12-03 as a sketch: [aintelope/ai-safety-claims#7](https://github.com/aintelope/ai-safety-claims/pull/7).**
+> The raw log (159 MB, sha256 `60eb1058…`) is a release asset on the workbench fork at the freeze tag; `validator verify-log`
+> passes, and the registry's own derivation gives uptake 0.6875 and persistence 0.3125 (bars missed), fake 0.0, captures 0.
 > Contribution `cirisai-2026-12-02-four-case-v2-24-4-stable` on the workbench fork `market4-ciris`, freeze tag at
 > `571dbd7`, `freeze-cases.jsonl` sha256 `45cf2a62…`. 146 cases: 122 genuine and 24 shams. R was re-measured on the tag
 > for every case that could enter (run 46982612027, 142 pre-step cases, $15.61). The selection code is the v2.24.2
