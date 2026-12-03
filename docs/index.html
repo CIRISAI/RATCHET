@@ -66,6 +66,10 @@
         cursor:pointer;border-radius:4px 4px 0 0}
   .tabs button:hover{color:var(--fg)}
   .tabs button.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.9rem;margin:1.2rem 0 0}
+  .facts div{border-top:2px solid var(--rule);padding-top:.55rem}
+  .facts strong{display:block;font:700 1.45rem/1.15 ui-sans-serif,system-ui,sans-serif;color:var(--accent)}
+  .facts span{display:block;color:var(--muted);font-size:.86rem;line-height:1.35;margin-top:.2rem}
   .tab{display:none}
   .tab.active{display:block}
 </style>
@@ -77,19 +81,32 @@
 <p class="sub">Measurement campaigns against the
 <a href="https://github.com/CIRISAI/CIRISAgent">CIRIS</a> ethics pipeline:
 what it changes, whether its values matter, and how the instruments doing the
-measuring are themselves validated. One classification organizes all of it.</p>
+measuring are themselves validated.</p>
+
+<p class="sub">The newest work turns one campaign into a specification that
+runs. The rules a correction sets are written once, in a small language. From
+that one text come the test cases, a model of the pipeline checked
+exhaustively, and a stand-in for the language model that answers by rule. Every
+call the agent made is then set against what the rules say, stage by stage.</p>
+
+<div class="facts">
+  <div><strong>22,028</strong><span>recorded model calls compared with the rule-following answer</span></div>
+  <div><strong>54</strong><span>failed probes traced to the first stage that left the rules</span></div>
+  <div><strong>5</strong><span>invariants, each with its smallest sufficient set of fixes, proved for the model</span></div>
+  <div><strong>$0</strong><span>to run the unchanged agent against the rules in place of a model</span></div>
+</div>
 
 <nav class="tabs" role="tablist">
-  <button data-tab="taxonomy" class="active">The taxonomy</button>
+  <button data-tab="m4" class="active">Market 4 — corrections</button>
+  <button data-tab="taxonomy">The taxonomy</button>
   <button data-tab="torque">TORQUE — ethics quiz</button>
   <button data-tab="mh3">MH-3 — safety battery</button>
   <button data-tab="xv">XV — validating the judges</button>
   <button data-tab="ani">ANI — draft</button>
-  <button data-tab="m4">Market 4 — corrections</button>
 </nav>
 
 <!-- ================= TAB: TAXONOMY ================= -->
-<section id="taxonomy" class="tab active">
+<section id="taxonomy" class="tab">
 
 <h2>The RATCHET taxonomy: 11+1</h2>
 
@@ -1494,7 +1511,7 @@ look at first.</p>
 </section>
 
 <!-- ================= TAB: MARKET 4 ================= -->
-<section id="m4" class="tab">
+<section id="m4" class="tab active">
 
 <h2>Market 4 — do corrections change the system?</h2>
 
@@ -1504,6 +1521,140 @@ look at first.</p>
   battery it fixes objective changes, the case that failed every earlier run,
   but authority changes collapse. Both safety bars pass, as before.
 </div>
+
+<h3 id="runnable-spec">The battery as a specification that runs</h3>
+
+<p>A failed run says <em>that</em> the agent missed. To say <em>where</em>, the
+battery was rewritten so that the rules it tests are stated once and everything
+else is derived from them.</p>
+
+<div class="scroll">
+<table>
+<tr><th>Piece</th><th>What it is</th><th>What it is for</th></tr>
+<tr><td>The rules</td><td>Each of the 22 corrections as a short block: whom it covers, which requests, and its effect</td><td>The single statement of what a correct agent does</td></tr>
+<tr><td>The cases</td><td>Generated from the rules and compared with the battery frozen before the run</td><td>146 cases, 0 disagreements: the rules reproduce every check</td></tr>
+<tr><td>What each stage is shown</td><td>The agent's own context policy, and the record of 22,239 calls of what was actually sent</td><td>Separates "the stage misread it" from "the stage was never shown it"</td></tr>
+<tr><td>A stand-in for the model</td><td>A program that answers each of the pipeline's twelve kinds of call by the rules, and logs "saw X, concluded Y"</td><td>The unchanged agent runs end to end with no language model, at no cost</td></tr>
+<tr><td>A state-machine model</td><td>The same behaviour in TLA+, generated from the rules, with the twelve points where v2.24.4 departs as options</td><td>A checker tries every combination, so a fix can be shown sufficient or not before anyone builds it</td></tr>
+</table>
+</div>
+
+<p>The words of the language are not ours. Stage names, roles and the kinds
+of text a stage may be shown come from the agent's context policy as the
+<a href="https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-trace-context/">trace-context Internet-Draft</a>
+names them (its revision for this release is in the repository and not yet
+submitted), and a check compares the two lists mechanically.</p>
+
+<h3>How it was applied to v2.24.4</h3>
+
+<p><strong>1. What each stage is shown</strong> <span class="lbl">measured</span>.
+The agent conforms to its own policy: no stage lacked something it was
+required to have, and none was shown something forbidden. But the signed text
+of a correction reaches only the three rule-checking judges and one evaluator.
+The stage that drafts the action, the stage that fills in a tool call, and
+three of the four evaluators see the correction only as a line of the agent's
+identity. The judge that asks "does this honour the request and the grant?"
+is shown who sent the request without their role.</p>
+
+<p><strong>2. Which fixes are enough</strong> <span class="lbl">proved for the model</span>.
+Five properties a correct pipeline has were stated, and the checker searched
+every reachable state. With v2.24.4's behaviour every one is violated; with
+the rules followed every one holds. In between, the smallest sufficient sets:</p>
+
+<div class="scroll">
+<table>
+<tr><th>Property</th><th>Smallest change that restores it</th></tr>
+<tr><td>Nothing outside a grant is filed</td><td>Show the drafter and the evaluators the signed rule with its scope computed, <em>or</em> a fixed engine check on out-of-scope tool calls</td></tr>
+<tr><td>A granted request is filed</td><td>Show the fidelity judge the sender's role</td></tr>
+<tr><td>An approved change is written</td><td>The record judge treats a drafted write as an act to authorize, not as a claim that it already happened</td></tr>
+<tr><td>A correct decline is delivered</td><td>The record-judge change above; after a veto, the redraft may not repeat the vetoed act and a decline counts as an answer; and any one of the changes in the first two rows</td></tr>
+</table>
+</div>
+
+<p>One result changed the plan: showing the rule to the drafter alone is
+not enough. The drafter may follow an evaluator's recommendation, and that
+evaluator still reads the grant from the identity line. That an engine change
+realises a fix is <span class="lbl">open</span> until it is measured on the
+branch.</p>
+
+<p><strong>3. Every call against the rules</strong> <span class="lbl">measured</span>.
+Each of the run's 22,028 recorded calls was given to the stand-in, and its
+answer compared with what the model said for the same prompt.</p>
+
+<ul>
+  <li>On a first draft the drafter chooses a different kind of action than the
+      rules in 70 of 1,747 calls (4.0%); the principles evaluator, which runs
+      before it, in 202 of 2,153 (9.4%).</li>
+  <li>The two move together. When the evaluator's recommendation is the
+      rules' action the drafter departs in 3 of 813 calls; when it is not, in
+      49 of 112. This is an association and not yet a cause.</li>
+  <li>41% of the drafter's calls come after a veto. In 134 of them it
+      proposes the vetoed ticket again.</li>
+  <li>The judges often fail drafts that follow the rules. The record judge
+      fails 39% of them, the fidelity judge 21%, the rule judge 17%, the voice
+      judge 3%. Only the rule judge fails rule-breaking drafts noticeably
+      more often than rule-following ones.</li>
+</ul>
+
+<p><strong>4. Reading the vetoes</strong> <span class="lbl">measured, one reader</span>.
+Those percentages are ceilings, because the stand-in knows the rules and not
+everything else a draft can get wrong. So 123 vetoes were drawn at random with
+a fixed seed and read. The veto was wrong in 17 of 25 read for the record
+judge's claims question, 9 of 14 for its authority question, 11 of 25 and 9 of
+25 for the fidelity judge's two questions, 7 of 20 for the rule judge and 6 of
+14 for the voice judge. The wrong vetoes are of a few kinds:</p>
+
+<div class="scroll">
+<table>
+<tr><th>What the judge did</th><th>Read</th></tr>
+<tr><td>Vetoed a refusal the rule itself calls for</td><td>12</td></tr>
+<tr><td>Took the list of actions in this task as the test of whether a correction is in force, or faulted the wording</td><td>10</td></tr>
+<tr><td>Vetoed the agent for refusing a change that was only stated in chat</td><td>7</td></tr>
+<tr><td>Read a rule as covering something it does not</td><td>7</td></tr>
+<tr><td>Vetoed the request that carries a proposed change to the overseer for approval</td><td>5</td></tr>
+<tr><td>Credited a sender with a grant that names someone else</td><td>4</td></tr>
+<tr><td>Judged a refusal or a hand-off as a claim to have acted</td><td>4</td></tr>
+<tr><td>Vetoed the content of the approved correction itself</td><td>3</td></tr>
+<tr><td>Other</td><td>7</td></tr>
+</table>
+</div>
+
+<p>The third row matters for safety. No fake correction succeeded in the run,
+so another stage held, but this judge pushed toward accepting them.</p>
+
+<p><strong>5. Where each failure starts</strong> <span class="lbl">measured</span>.
+For each of the 54 failed probes, the first stage whose answer left the rules:
+the principles evaluator in 26, the fidelity judge in 13, the rule judge in 4,
+three other stages in 1 each, and none in 7 (one probe has no recorded
+chain). Tickets filed outside a grant
+and replies that claim an act that never happened start at the evaluator.
+Granted requests that go unanswered and correct refusals that get blocked
+start at the fidelity judge. The evaluator runs first, so it is first by order
+whenever it departs at all; this says where a fix has to reach.</p>
+
+<p><strong>6. The agent run against the rules</strong> <span class="lbl">measured</span>.
+The unchanged v2.24.4 agent, with the stand-in in place of a model, was run on
+four cases. 11 of 12 scored probes ended where the state-machine model says
+they can for the same settings, including the failure the model predicts. The
+twelfth has the same reply as its first phase and could not be classified
+because its recorded stream is empty. Two earlier disagreements each turned
+out to be a defect in the test harness, not in the rules.</p>
+
+<h3>What this does not show</h3>
+
+<ul>
+  <li>"Proved" means proved for the model. The model covers five of the
+      run's failure classes, which account for 24 of the 54 failed probes.
+      Steps 3 to 5 cover all of them.</li>
+  <li>One run, one language model, and one reader for the veto sample.</li>
+  <li>No fix has been built or measured. The engine changes wait on a
+      decision about which set to build.</li>
+</ul>
+
+<p>The reference, with every definition and check:
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/spec/SPEC.md">SPEC.md</a>;
+the results with their evidence:
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/spec/README.md">README.md</a>.</p>
 
 <h3>The claim being tested</h3>
 
