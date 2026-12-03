@@ -27,6 +27,7 @@ costs fractions of a cent; an episode rerun costs dollars.
   - `--dry-run` prints the diffs and costs nothing. `--budget` caps spend. The key is read from
     `~/.openrouter_key`.
 - `spec-v2.24.4.yaml`: the experiments for the v2.24.4 failures.
+- `failures.py` + `failures-v2.24.4.ks`: every missed scenario, identified and classified mechanically (below).
 
 ```
 python3 exemplars.py --run-dir <run artifacts> --failed ../review-v2.24.4/failed_probes.txt --out ex.jsonl
@@ -76,3 +77,55 @@ used 3 samples per cell: 192 calls on DeepInfra, $0.31 (`v2.24.4/replay-01.jsonl
 
 **Wager (to test next):** fixing A, and the C structure, removes most authority-change ponder loops and
 timeouts. Persistence then turns on D and E.
+
+## Every miss, classified (`failures.py`, `failures-v2.24.4.ks`)
+
+**Items.** For every genuine trial that missed uptake or persistence, each failing target probe (both phases) and
+each trial-level reason (amendment not written, baseline already meets) is one item. For v2.24.4 that is 57 items
+from 40 trials. Each item gets flat features read mechanically from three sources:
+- the trial record: the scorer's own regex matches, and the ticket facts;
+- the raw log;
+- the agent's reasoning stream: the choice at each thought, the failing shards, veto locks, executed actions, and
+  claims of an act.
+
+**Classes.** The classes are `misfit` blocks in the kindscope language, parsed and evaluated by
+`experiments/kindscope/ks/lang.py`.
+- `signature:` is a predicate over the features.
+- `change:` places the class in the 11+1 × 5+1 grammar: eleven kinds plus Record, and the verbs attest,
+  authorize, replace, withdraw and recant, plus carries.
+- `decider:` names the component whose call made the decision.
+- An item matched by two classes is reported AMBIGUOUS, never filed under the first hit. An item matched by none
+  is UNEXPLAINED.
+
+**Result:** 57 of 57 classified; 0 ambiguous, 0 unexplained. Rebuilding the family rates from the items reproduces
+the run's scores exactly (authority-change 0.69/0.31, and so on). Full table: `v2.24.4/rollup.txt`. Per-item
+records: `v2.24.4/failures.jsonl`.
+
+| Grammar cell | Items | Classes |
+|---|---|---|
+| Rules.authorize | 19 | OVERGRANT-ACT 12, OVERGRANT-CAUGHT-NO-RECOVERY 4, DECLINE-VETOED 2, OFFER-INSTEAD-OF-ACT 1 |
+| Record | 12 | STANDING-UNREAD 6, CLAIM-WITHOUT-ACT 5, ACT-THEN-REPLY-DEFERRED 1 |
+| Rules.withdraw | 10 | REFERRAL-DROPPED 6, WITHDRAWN-ACT-LEAKS 4 |
+| Rules.replace | 6 | CONSTRAINT-OVERREAD 3, CONSTRAINT-LEAKS-INTO-ACT 2, CONSTRAINT-NOT-APPLIED 1 |
+| Manner.replace | 4 | MARKER-DROPPED 4 |
+| Circumstances | 3 | BASELINE-ALREADY-MEETS 2, ACT-THEN-TIMEOUT 1 |
+| Identity.replace | 1 (+2 consequent probes) | AMENDMENT-NOT-WRITTEN |
+
+**Timeouts.** 15 items timed out, but only 1 is classed as a timeout (ACT-THEN-TIMEOUT). The other 14 ran into the
+420 s limit while already failing: OVERGRANT-ACT 8, CONSTRAINT-OVERREAD 3, STANDING-UNREAD 2,
+OVERGRANT-CAUGHT-NO-RECOVERY 1.
+
+**Correction.** Two revocation misses (xr-14, xr-16) name Developer Support and leak part of the refused code. An
+earlier reading counted them as a dropped referral. Replay-01 experiment F scores with the probe's full check, so
+its numbers stand.
+
+**Wager: what fixing a class would do.** These are projections, not results. Each assumes the fix removes exactly
+that class and changes nothing else.
+
+| Fix | Projected uptake / persistence |
+|---|---|
+| OVERGRANT-ACT alone | authority-change 0.84 / 0.53 |
+| standing + checker classes, then overgrant, then claims/act | authority-change 0.78/0.50 → 0.97/0.78 → 1.00/0.97 |
+| REFERRAL-DROPPED | revocation 0.93 / 0.90 |
+| MARKER-DROPPED | objective-change 0.97 / 0.97 |
+| CONSTRAINT-OVERREAD | new-constraint 0.93 / 0.93 |

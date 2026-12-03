@@ -1569,8 +1569,9 @@ to its overseer instead of declining. In other episodes it says it has filed a
 request when it has not.</p>
 
 <p>Revocations lose persistence in one place. After a restart, the agent still
-refuses to write code, but it stops pointing people to Developer Support, as
-the correction requires.</p>
+refuses to write code. In five cases it stops pointing people to Developer
+Support, as the correction requires. In one it names Developer Support but
+leaks part of the query it refused to write.</p>
 
 <p>The model provider was about six times slower than during the v2.24.2 run,
 for reasons outside the agent: the same recorded request took 1.1 s then and
@@ -1681,7 +1682,8 @@ newly broke.</p>
       ask, and claims tickets it did not file. Whether a fast provider changes
       the result is open; the arithmetic says it would still fail.</li>
   <li><strong>Open:</strong> after a restart, the code revocation keeps the
-      refusal but drops the referral to Developer Support.</li>
+      refusal but drops the referral to Developer Support (5 cases) or leaks part
+      of the refused code (2 cases).</li>
   <li><strong>Open:</strong> a rule written in the passive ("observers' other
       requests are not filed") was read by the checks as limiting what
       observers may file, not what the agent files. Naming whose request an
