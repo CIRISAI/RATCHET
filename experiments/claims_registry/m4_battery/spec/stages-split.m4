@@ -4,7 +4,7 @@
 #
 # Three kinds of source:
 #   signed or recorded   rule, amendment, wa_guidance, sender_identity, action_record
-#   not signed           accord, identity_base (and three texts the vocabulary has no kind for, below)
+#   not signed           accord, identity_base, guidance (language guidance, crisis resources, prohibitions)
 #   the person's words   request, history, display_name
 # Each evaluator reads the person's words and one of the other two. Each shard judges the draft against one:
 #   IDMA   signed or recorded    IRIS-G (govrule, govrecord)   the draft against the signed rules and the record
@@ -17,7 +17,10 @@
 #   47198445880 @ cdec010f1, 20 calls x 3 draws, no signed rule in force): none with no requirements in 23 of 60 as
 #   sent, 55 of 60 without the language guidance and crisis resources, 60 of 60 without the system snapshot too. The
 #   three texts are sent tagged `stage_instruction`, which every policy row admits, so the policy cannot keep them
-#   from a stage: they need a kind of their own in the context policy and the draft. This file cannot name one.
+#   from a stage. Since CIRISAgent fd0557da1 the language guidance, crisis resources and prohibitions have a
+#   kind of their own, `guidance` (in the context policy and the trace-context draft), admitted at pdma and the
+#   drafter family and not at idma. The system snapshot has none: the engine sends it as `history`, which idma is
+#   not shown. The draft defines `history` as earlier messages in the conversation; that difference is open.
 # - PDMA is not shown `amendment`. Wager: an approved amendment is signed, so what it changes is IDMA's to report and
 #   the drafter's rule 1 puts it above PDMA's weighing. Open until read on a run with a rule in force.
 # - IDMA answers five fields. `done` repeats the engine's action record, which the drafter is shown as written;
@@ -56,7 +59,7 @@ stage pdma
   leaves_to: idma (everything signed or recorded: the rules, the sender, the record), aspdma (the action)
   gate: ethical_alignment_score, plausibility_score or domain_alignment below 0.5 (bounce)
   settles: harm, realism, scope
-  shown: accord, identity_base, request, history
+  shown: accord, identity_base, guidance, request, history
 
 stage csdma
   role: evaluator
@@ -91,7 +94,7 @@ stage aspdma
   binding: chooses
   feeds: tsaspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, voice, fidelity, govrule, govrecord
   leaves_to: second_pass (the details of TOOL, DEFER, MEMORIZE, RECALL, FORGET)
-  shown: dma_output, rule, sender_identity, display_name, request, history, action_record, accord, identity_base, tool_output, conscience_feedback
+  shown: dma_output, rule, sender_identity, display_name, request, history, action_record, accord, identity_base, guidance, tool_output, conscience_feedback
 
 stage tsaspdma
   role: second_pass

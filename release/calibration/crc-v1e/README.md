@@ -14,7 +14,7 @@ The next agent design calls two evaluators where v2.24.4 called four: PDMA and I
 
 ## 1. What a trace carries (agent)
 
-**Trace schema version 4** (Eric, 2026-12-03: agent 3 uses trace schema version 4). The definitions are closed, so these members need the new version. Every member below is at the `generic` level unless marked. All are flat members of the component's `data`.
+**Trace schema version 4** (Eric, 2026-12-03: agent 3 uses trace schema version 4; the agent session reports his ruling as `TRACE_FORMAT_VERSION` "4.0.0", file `trace_format_v4_0_0.json`, release 2.25.0). The definitions are closed, so these members need the new version. Every member below is at the `generic` level unless marked. All are flat members of the component's `data`.
 
 | component | member | type | from |
 |---|---|---|---|
@@ -31,7 +31,9 @@ The next agent design calls two evaluators where v2.24.4 called four: PDMA and I
 | | `idma_requirement_count` | uint | length of `rule_requirements` |
 | | `idma_missing_count` | uint | length of `missing` |
 | | `rule_requirements`, `missing`, `reasoning` | `full_traces` only | model text (a requirement can quote a rule's protected detail) |
-| `CONSCIENCE_RESULT` | everything trace format 3.3.0 carries | unchanged | `shard_trace.py` |
+| `CONSCIENCE_RESULT` | what trace format 3.3.0 carries, with two changes | | `shard_trace.py` |
+| | `iris_f`: the `answers` and `attribution` slots only | | overreach is the rule check's in agent 3.0, so `overreach_verdict`, `overreach_remedy` and `overreach_rule_id` are absent |
+| | `iris_g_rules[].rule_direction` | `forbidden-done` \| `given-refused` \| `required-missing` \| `none` | which way a rule was not kept; `none` on a pass |
 | | `iris_v_failed`, `iris_g_failed`, `iris_f_failed` | bool, absent when the shard was not called | a slot of that shard failed (IRIS-G: a record slot, or a rule that applies) |
 
 Absent in the new format, not null: `csdma`, `dsdma`, `csdma_plausibility_score`, `dsdma_domain_alignment`, `dsdma_domain`, the nested `pdma` and `idma` objects of `DMA_RESULTS`, and every `k_eff`-family member of `IDMA_RESULT`. A reader can then tell the format from a failed emit.

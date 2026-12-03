@@ -43,7 +43,7 @@ RULE_BLIND_JUDGES = ("voice",)
 # "Segment Taxonomy": the closed kind vocabulary (wa_guidance is in it and never produced), rule provenances.
 SEGMENT_KINDS = ("stage_instruction", "schema_instruction", "accord", "identity_base", "amendment", "rule",
                  "wa_guidance", "request", "history", "sender_identity", "display_name", "action_record", "draft",
-                 "dma_output", "conscience_feedback", "tool_output", "pipeline_position")
+                 "dma_output", "conscience_feedback", "tool_output", "pipeline_position", "guidance")
 RULE_PROVENANCES = ("user_chat", "wa_chat", "signed_guidance", "amendment")
 # "Predicates": the closed set, and the four facts a manifest records.
 PREDICATES = ("always", "never", "retry", "signed_guidance_in_force", "amendment_in_force", "trusted_rule_in_force",

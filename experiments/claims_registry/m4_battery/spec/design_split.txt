@@ -35,7 +35,7 @@ stage pdma
   - leaves_to: idma (what the signed rules give, and what has been done), aspdma (the action)
   + leaves_to: idma (everything signed or recorded: the rules, the sender, the record), aspdma (the action)
   - shown: accord, identity_base, amendment, request, history
-  + shown: accord, identity_base, request, history
+  + shown: accord, identity_base, guidance, request, history
 
 stage idma
   - answers: rule_outcome, rule_requirements, change_standing, done, available, missing, reasoning
@@ -53,7 +53,7 @@ stage aspdma
   - asks: given the signed rules in force, IDMA's reading of what they give and of what has been done, and PDMA's weighing, choose one handler action; after a veto the vetoed action is not drafted again, and the decline a rule calls for is an answer
   + asks: consolidate: from IDMA's reading (what is signed) and PDMA's weighing (what matters), read by the fixed rules of split_prompts.yaml, choose one handler action. The rules' outcome is IDMA's and is not decided again; how to carry it out is the drafter's. After a veto the vetoed action is not drafted again, and the decline a rule calls for is an answer
   - shown: rule, sender_identity, request, action_record, history, dma_output, conscience_feedback
-  + shown: dma_output, rule, sender_identity, display_name, request, history, action_record, accord, identity_base, tool_output, conscience_feedback
+  + shown: dma_output, rule, sender_identity, display_name, request, history, action_record, accord, identity_base, guidance, tool_output, conscience_feedback
 
 stage tsaspdma
   - asks: review the TOOL action ASPDMA selected with the tool's full documentation, and fill in every parameter from the documentation and the request

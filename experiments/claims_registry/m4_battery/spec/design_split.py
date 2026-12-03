@@ -28,7 +28,7 @@ import m4lang as L
 HERE = os.path.dirname(os.path.abspath(__file__))
 ls = lambda v: [x.strip() for x in (v or "").split(",") if x.strip()]
 SIGNED = {"rule", "amendment", "wa_guidance", "sender_identity", "action_record"}
-UNSIGNED = {"accord", "identity_base"}
+UNSIGNED = {"accord", "identity_base", "guidance"}
 PERSON = {"request", "history", "display_name"}
 assert (SIGNED | UNSIGNED | PERSON) <= set(L.SEGMENT_KINDS)
 SHARD = {"voice": "IRIS-V", "fidelity": "IRIS-F", "govrule": "IRIS-G", "govrecord": "IRIS-G"}
