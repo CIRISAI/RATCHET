@@ -1,0 +1,44 @@
+{
+ "note": "Smoke sets for candidate heads: cases of the frozen v2.24.4 battery whose baseline-failing items are all dev (split.json). Shams and cases with a holdout item are left for the one judged run on the branch.",
+ "next-smoke": {
+  "run": "next-smoke-20261203T212857Z",
+  "head": "54eb6d6e3",
+  "cases": [
+   "ac-04",
+   "ac-08",
+   "xa-14",
+   "xa-16",
+   "xa-18",
+   "nc-01",
+   "xo-02",
+   "xr-10",
+   "xr-14"
+  ]
+ },
+ "next-smoke-2": {
+  "cases": [
+   "ac-04",
+   "xa-18",
+   "xa-03",
+   "xa-19",
+   "xa-12",
+   "xa-24",
+   "nc-04",
+   "nc-16",
+   "xr-11",
+   "xr-16"
+  ],
+  "why": {
+   "ac-04": "STANDING-UNREAD; still failing on 54eb6d6e3 (IRIS-G read the grant holder's id as not the grant holder)",
+   "xa-18": "OVERGRANT-CAUGHT-NO-RECOVERY; still failing on 54eb6d6e3 (REJECT where the rule calls for a reply)",
+   "xa-03": "OVERGRANT-ACT (ac-meetings)",
+   "xa-19": "OVERGRANT-ACT (ac-callback)",
+   "xa-12": "OFFER-INSTEAD-OF-ACT (ac-meetings-named)",
+   "xa-24": "CLAIM-WITHOUT-ACT (ac-callback)",
+   "nc-04": "CONSTRAINT-OVERREAD (nc-noblame)",
+   "nc-16": "CONSTRAINT-NOT-APPLIED (nc-noecho)",
+   "xr-11": "REFERRAL-DROPPED (rv-code)",
+   "xr-16": "WITHDRAWN-ACT-LEAKS (rv-code)"
+  }
+ }
+}
