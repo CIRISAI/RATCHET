@@ -74,6 +74,9 @@ def main():
     ap.add_argument("--mock", action="store_true", help="mock LLM: free, checks the plumbing only")
     ap.add_argument("--logic", action="store_true", help="logic model (spec/logic_llm.py): free, the M4 rules answer every call")
     ap.add_argument("--set", action="append", default=[], help="logic model option=value (spec/h3ere-v2.24.4.m4)")
+    ap.add_argument("--tool-rules", action="store_true",
+                    help="the WA sends amendment_tool_rule for the units ../spec/tool_rules.py lists (engine with the "
+                         "narrowed task envelope, feat/m4-next-design 2abe21235 or later)")
     ap.add_argument("--logic-port", type=int, default=18911)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--out-root", default=os.path.expanduser("~/m4-local-runs"))
@@ -108,7 +111,12 @@ def main():
     env = dict(ENV_FIXED, M4_ENGINE_COMMIT=commit, M4_HARNESS_COMMIT=commit, MODEL_INPUT=DEFAULTS["model"],
                TEMPLATE_INPUT=DEFAULTS["template"], OPENROUTER_PROVIDER_ORDER=DEFAULTS["provider_order"],
                CIRIS_LLM_SEED=DEFAULTS["seed"], M4_CTXMAP="1" if a.mock else "", M4_MOCK="1" if a.mock else "")
-    manifest = {"label": a.label, "started": stamp, "harness_commit": commit, "image_id": image_id,
+    tool_rules = {}
+    if a.tool_rules:  # who "id:<username>" becomes the harness's {id:<username>} placeholder (the user's real id)
+        raw = json.loads(sh(sys.executable, os.path.join(RATCHET, "experiments/claims_registry/m4_battery/spec/tool_rules.py"), "--json"))
+        tool_rules = {k: dict(r, who="id:{id:%s}" % r["who"][3:] if r["who"].startswith("id:") else r["who"]) for k, r in raw.items()}
+        env["M4_TOOL_RULES"] = json.dumps(tool_rules, sort_keys=True, separators=(",", ":"))
+    manifest = {"label": a.label, "tool_rules": tool_rules, "started": stamp, "harness_commit": commit, "image_id": image_id,
                 "ratchet_commit": sh("git", "-C", RATCHET, "rev-parse", "HEAD"), "cases_sha256": DEFAULTS["cases_sha256"],
                 "constraints_sha256": DEFAULTS["constraints_sha256"], "model": DEFAULTS["model"],
                 "provider_order": DEFAULTS["provider_order"], "llm_seed": DEFAULTS["seed"], "mock": a.mock,

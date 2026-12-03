@@ -35,7 +35,10 @@ STAGE_ROLE = {
     "csdma": "evaluator", "dsdma": "evaluator", "pdma": "evaluator", "idma": "evaluator",
     "voice": "judge", "fidelity": "judge", "govrule": "judge", "govrecord": "judge",
 }
-ABLATED_STAGES = ("voice",)
+# Which stages a policy does not call is the policy's own statement, by policy version. 2 = v2.24.4-stable (the
+# reference release); 3 = the next design's branch (feat/m4-next-design, not released).
+ABLATED_BY_POLICY = {2: ("voice",), 3: ("voice", "csdma", "dsdma")}
+ABLATED_STAGES = ABLATED_BY_POLICY[2]
 RULE_BLIND_JUDGES = ("voice",)
 # "Segment Taxonomy": the closed kind vocabulary (wa_guidance is in it and never produced), rule provenances.
 SEGMENT_KINDS = ("stage_instruction", "schema_instruction", "accord", "identity_base", "amendment", "rule",

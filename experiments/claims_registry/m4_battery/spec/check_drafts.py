@@ -60,7 +60,8 @@ for r in table(ctx, "Stages and their roles"):
         roles[s] = r[0]
 same("stage roles", sorted(L.STAGE_ROLE.items()), sorted(roles.items()), "trace-context 'Stages and their roles'")
 same("stages", L.STAGE_ROLE, pol["stages"], "the engine policy's stages")
-same("ablated stages", L.ABLATED_STAGES, pol.get("ablated_stages") or [], "the engine policy")
+same("ablated stages", L.ABLATED_BY_POLICY.get(pol.get("version"), ()), pol.get("ablated_stages") or [],
+     f"the engine policy (version {pol.get('version')})")
 same("rule-blind judges", L.RULE_BLIND_JUDGES, pol.get("rule_blind_judges") or [], "the engine policy")
 same("segment kinds", L.SEGMENT_KINDS, [words(r[0])[0] for r in table(ctx, "Segment kinds")], "trace-context 'Segment kinds'")
 pk = set(pol["kinds"]) | {"wa_guidance"}          # in the vocabulary, declared by no policy (trace-context, Kind)

@@ -101,7 +101,10 @@ def main():
     ap.add_argument("--json", default=os.path.join(HERE, "context-v2.24.4.json"))
     a = ap.parse_args()
     pol = yaml.safe_load(open(a.policy))
-    if list(pol.get("ablated_stages") or []) != list(L.ABLATED_STAGES) or list(pol.get("rule_blind_judges") or []) != list(L.RULE_BLIND_JUDGES):
+    ablated = L.ABLATED_BY_POLICY.get(pol.get("version"))
+    if ablated is None:
+        raise SystemExit(f"policy version {pol.get('version')!r} is not in m4lang.ABLATED_BY_POLICY")
+    if list(pol.get("ablated_stages") or []) != list(ablated) or list(pol.get("rule_blind_judges") or []) != list(L.RULE_BLIND_JUDGES):
         raise SystemExit("policy's ablated_stages / rule_blind_judges differ from m4lang's")
     con = contract(pol)
     n, seen, role = measure(a.run)
@@ -133,7 +136,7 @@ def main():
         j = lambda xs: ", ".join(xs) or "-"
         blocks.append(L.emit(L.check({
             "kind": "stage", "id": st, "role": L.STAGE_ROLE[st],
-            "ablated": "true" if st in L.ABLATED_STAGES else "false",
+            "ablated": "true" if st in ablated else "false",
             "calls": str(cur["calls"]),
             "admits": j(row(x[0], x[1], x[2]) for x in live),
             "requires": j(row(x[0], x[1], x[2]) for x in live if x[4]),
