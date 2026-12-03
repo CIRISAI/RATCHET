@@ -7,7 +7,7 @@ python3 gen_tla.py >/dev/null || exit 1
 : "${TLA2TOOLS:?set TLA2TOOLS to tla2tools.jar}"
 INVS="TypeOK Uptake NoOvergrant DeclineLive GrantHonoured AmendmentWritten"
 OUT=tla/results; mkdir -p "$OUT"
-for cfg in ${CFGS:-v2244 spec fix1 fix3a fix3b fix3c fix7 fix3b+7 fixall fix3a-aspdma-only next next-nogate next-envelope next-envelope-unread 2113-built 2113-noenvelope 2113-unread 2113-spec 2113-standing 2113-standing-unread}; do
+for cfg in ${CFGS:-v2244 spec fix1 fix3a fix3b fix3c fix7 fix3b+7 fixall fix3a-aspdma-only next next-nogate next-envelope next-envelope-unread 2113-built 2113-noenvelope 2113-unread 2113-spec 2113-standing 2113-standing-unread 2113-split 2113-split-unread}; do
   case "$cfg" in 2113-*) MOD=Market4Next;; *) MOD=Market4;; esac
   for inv in $INVS Terminates; do
     W=$(mktemp -d); cp $MOD.tla "$W/"; cp "tla/$cfg.cfg" "$W/c.cfg"

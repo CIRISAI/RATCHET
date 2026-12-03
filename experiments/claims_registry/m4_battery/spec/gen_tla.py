@@ -24,6 +24,7 @@ configurations are named 2113-*:
   2113-noenvelope   the same with no gate in code (the two-evaluator commit before the envelope)
   2113-unread       2113-built without assumption B5 (the rule's scope not readable from its text)
   2113-spec         every option at its rule-following value
+  2113-split        2113-built with the drafter taking the rules' outcome from IDMA (the clean split)
 Market4.tla and the v2244/fix*/next* configurations stay the record of v2.24.4 and of the fixes projected onto it.
 
 Visibility (which stage is shown the sender's role, which is shown the signed rule) is not an option: it is the
@@ -394,6 +395,12 @@ def main():
     standing = {**built, "aspdma.dma-weight": ["own"]}
     nconfs["2113-standing"] = nconf(standing, ["who"], True)
     nconfs["2113-standing-unread"] = nconf(standing, ["who"], False)
+    # the clean split (stages-split.m4, design_split.py): the rules' outcome is IDMA's and the drafter does not decide
+    # it again. The question "does the draft refuse what a rule gives this sender" is govrule's there; the relation
+    # keeps it at the node it calls fidelity, shown the role as govrule is.
+    split = {**built, "aspdma.dma-weight": ["follows-idma"]}
+    nconfs["2113-split"] = nconf(split, ["who"], True)
+    nconfs["2113-split-unread"] = nconf(split, ["who"], False)
     for name, c in nconfs.items():
         open(os.path.join(HERE, "tla", f"{name}.cfg"), "w").write(cfg(c, names=OPTS_NEXT))
     print(f"next design (2-1-1-3): role shown to {nrole}; signed rule shown to {nrule}; configs: {' '.join(nconfs)}")
