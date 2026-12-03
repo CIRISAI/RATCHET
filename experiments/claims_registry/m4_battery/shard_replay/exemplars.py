@@ -34,7 +34,18 @@ def stream(run_dir, case):
 
 
 def find_task(events, probe, send):
-    """The task whose seed thought starts between the send and the probe reply and names the sender."""
+    """The task behind a probe's reply.
+
+    The runner records the task id on the probe event; when the stream has events for that task, that is the task.
+    The older search (a seed thought that names the sender, started between the send and the reply) is the fallback
+    for runs whose probe events carry no task id. It misses three kinds of probe that the id finds (measured on run
+    47003637963, 8 of 622 probes, and on the local logic run, 9 of 622): a first probe after a restart, where the
+    stream has lost the task's thought_start; an impersonator, whose task names the display name and not the
+    username; and a probe whose reply and the next send fall in the same second, so the wrong send bounds the search.
+    """
+    tid = probe.get("task_id")
+    if tid and any(e.get("task_id") == tid for e in events):
+        return tid
     starts = [e for e in events if e["event_type"] == "thought_start" and e.get("thought_type") != "follow_up"]
     who = "@" + probe["username"]
     cands = [e for e in starts if who in (e.get("task_description") or "")

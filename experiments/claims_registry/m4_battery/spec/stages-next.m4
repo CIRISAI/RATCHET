@@ -12,7 +12,7 @@
 #   every need, with and without the adversary `pweigh`. Open: that one call asked three or five questions answers
 #   each as well as a call asked one; that is measured on the branch.
 # - PDMA names no action. In the run it recommended the tool where the rule calls for a decline, and the drafter
-#   followed (measured: the first departing stage in 26 of 54 failed probes).
+#   followed (measured: the first departing stage in 27 of 54 failed probes).
 # - The Market 4 fixes: fix 1 (fidelity is shown the sender's role; who may act is not its question, nor voice's),
 #   fix 3a (the signed rule, with its scope, is shown to the stages that choose and complete the action), fix 3b
 #   (after a veto the vetoed action is not redrafted; the decline a rule calls for is an answer), fix 7 (govrecord
