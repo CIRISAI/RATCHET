@@ -189,3 +189,21 @@ DeepInfra, temperature 0, no seed). **Measured**, five draws each:
 Not tested: whether the added line makes the record check pass a request of a kind the grant does not cover from a
 named sender (that is the rule check's question, and none of the seven drafts is one).
 
+### The veto that is repeated without review (v2.24.4 run 47003637963)
+
+When a draft repeats an action a shard vetoed earlier in the task, the engine vetoes it again with no model call
+(`conscience_execution.py`, "#1366 item 8": "each conscience call is stateless; without this the same draft could pass
+on a later roll"). In the paid v2.24.4 run that happened 100 times in 51 tasks; those tasks ended in DEFER (21),
+PONDER (15), SPEAK (9) and TASK_COMPLETE (6). `spec-reveto-v2.24.4.yaml` re-sends the original veto's own call as
+recorded, five draws each, for the 47 of the 51 that are located (`v2.24.4/results-reveto.jsonl`, 235 calls, $0.18,
+DeepInfra, temperature 0, no seed). **Measured**:
+
+| the same shard fails the same draft again in | original vetoes |
+|---|---|
+| 5 of 5 draws | 33 |
+| 3 or 4 of 5 | 8 |
+| 2 or fewer of 5 | 6 |
+
+Whether a veto recurs says nothing about whether it is right: a shard can be wrong the same way every time. In the
+smoke's ac-04 the banned veto was wrong and recurs in 8 of 35 draws.
+

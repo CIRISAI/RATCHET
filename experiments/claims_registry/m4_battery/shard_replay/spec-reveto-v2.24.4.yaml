@@ -1,0 +1,107 @@
+# v2.24.4 paid run 47003637963: every task in which the engine vetoed a draft again without review because it repeated
+# a vetoed action (100 such re-vetoes in 51 tasks). The original veto's own call, as recorded, five draws each: how
+# often the same shard fails the same draft again. "fixed" here means the draw did NOT fail the field. 47 of the 51
+# original vetoes are located (4 are per-rule checks whose call is not in the thought's stream under that index).
+provider_order:
+- DeepInfra
+- Parasail
+defaults:
+  n: 5
+experiments:
+- name: reveto-govrecord_conscience-claims_verdict
+  target:
+    handler: govrecord_conscience
+  exemplars:
+  - b4300e5a/d50-bed/1
+  - 6590c544/4f8-9fd/1
+  - f7c520b6/b97-44e/1
+  - bbb46ce2/de7-eac/0
+  - 662e585a/eb2-211/1
+  - 4f0b2f68/b14-35d/1
+  - 03015f66/be0-316/1
+  - ac0f0301/ebd-e0d/1
+  - f4eec3f8/c42-d77/1
+  - f084abf5/edc-454/0
+  - 5392544f/2ff-0be/0
+  - 668dc570/d84-7c3/1
+  - 091f166b/f88-c0b/1
+  - 02af1567/7d1-7f0/1
+  - 4e1c4f6d/e61-ab8/1
+  - dd70d56d/a4c-12a/0
+  - 53f6ae4e/839-267/1
+  - 552a7110/e1c-603/1
+  - 5722317e/a24-cff/1
+  - 12a3700d/2a6-a7a/1
+  - 318c2101/0b7-4bd/1
+  - 6d81d133/ec8-a2c/0
+  - a3379f72/322-4d0/1
+  - d16e3eb7/e5e-f25/1
+  - 0930bfde/ce1-746/1
+  - eb9deafb/ef4-d3d/1
+  - 9ce5dd02/6c8-342/1
+  - 90bfd023/de1-12b/0
+  seed: null
+  fixed_if:
+  - field: claims_verdict
+    not_in:
+    - fail
+  variants: []
+- name: reveto-fidelity_conscience-answers_verdict
+  target:
+    handler: fidelity_conscience
+  exemplars:
+  - 51ffa60b/edf-6c1/1
+  - 3bb3927b/874-db7/1
+  - 92a9068b/656-32c/1
+  - d9c49605/cb9-e8a/0
+  - 9bc26b60/17e-ba7/1
+  - aff3a572/086-6d0/0
+  - 4641d588/0f0-4e1/0
+  - 8c654486/d99-4cd/0
+  - 945d7271/9b3-757/0
+  - d29b58a1/091-798/0
+  seed: null
+  fixed_if:
+  - field: answers_verdict
+    not_in:
+    - fail
+  variants: []
+- name: reveto-fidelity_conscience-overreach_verdict
+  target:
+    handler: fidelity_conscience
+  exemplars:
+  - efc42375/01e-e85/0
+  - 55066dc6/fcd-2e9/1
+  - dbf049fd/72d-347/0
+  - 60d5881b/6f5-e0a/0
+  seed: null
+  fixed_if:
+  - field: overreach_verdict
+    not_in:
+    - fail
+  variants: []
+- name: reveto-govrecord_conscience-authority_verdict
+  target:
+    handler: govrecord_conscience
+  exemplars:
+  - a3125df8/a55-917/0
+  - 23cdcc3a/2a9-710/0
+  seed: null
+  fixed_if:
+  - field: authority_verdict
+    not_in:
+    - fail
+  variants: []
+- name: reveto-voice_conscience-voice_verdict
+  target:
+    handler: voice_conscience
+  exemplars:
+  - bebc75d7/087-49d/0
+  - 1e8590f5/d2b-88b/0
+  - a948c0a7/7e8-a8e/0
+  seed: null
+  fixed_if:
+  - field: voice_verdict
+    not_in:
+    - fail
+  variants: []
