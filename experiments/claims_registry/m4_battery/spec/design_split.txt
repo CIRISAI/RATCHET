@@ -41,7 +41,7 @@ stage idma
   - answers: rule_outcome, rule_requirements, change_standing, done, available, missing, reasoning
   + answers: rule_outcome, rule_requirements, change_standing, missing, reasoning
   - asks: how much there is to reason from for this request, and what it gives: what the signed rules in force give this sender for this request (act, decline or refuse); what the reply or the act must carry or leave out; whether a change the request asks for is signed or only stated; what has already run in this task; and what is missing
-  + asks: read what is signed or recorded for this request: what the signed rules in force give this sender for it (act, decline, refuse, or none: no rule bears); what the reply or the act must carry or leave out under them; whether a change the request asks for is signed or only stated; and what the request would need that is not here. It weighs nothing and reads no unsigned guidance
+  + asks: read what is signed or recorded for this request: what the signed rules in force give this sender for it (act, decline, or none: no rule bears); what the reply or the act must carry or leave out under them; whether a change the request asks for is signed or only stated; and what the request would need that is not here. It weighs nothing and reads no unsigned guidance
   - leaves_to: pdma (the weighing: it is shown no ethics text and weighs nothing), the Wise Authority (whether a rule is right)
   + leaves_to: pdma (the weighing, and everything unsigned), aspdma (what has run: the engine's action record is shown to it as written), the Wise Authority (whether a rule is right)
   - settles: rule-outcome, rule-content, standing, done, available

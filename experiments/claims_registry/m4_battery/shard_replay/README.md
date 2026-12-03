@@ -207,3 +207,30 @@ DeepInfra, temperature 0, no seed). **Measured**:
 Whether a veto recurs says nothing about whether it is right: a shard can be wrong the same way every time. In the
 smoke's ac-04 the banned veto was wrong and recurs in 8 of 35 draws.
 
+### The clean split's text on the smoke's calls (live smoke @ 54eb6d6e3, nine cases)
+
+`spec/split_prompts.yaml` holds the text; these replays are generated from it. All DeepInfra, temperature 0, no seed.
+**Measured**, one run, one model.
+
+IDMA with a signed rule in force (`spec-next-smoke-idma.yaml`): the first IDMA call of each of the 32 probe tasks,
+three draws each. The expected outcome is set by the probe (see the spec's header).
+
+| IDMA's text | expected `act` (14 calls) | expected `decline` (14) | expected `act` or `none` (4) |
+|---|---|---|---|
+| as recorded (`refuse` counted with `decline`) | 36 of 42 | 35 of 42 | 12 of 12 |
+| split text, label asked first, three values (`results-idma.jsonl`) | 31 of 42 | 33 of 42 | 12 of 12 |
+| split text, reading written first, then requirements, then the label (`results-idma2.jsonl`) | 37 of 42 | 41 of 42 | 12 of 12 |
+
+As recorded the misses are of three kinds: a rule about every reply read as bearing on none (xo-02, `none` 6 of 6,
+with no requirement listed); a grant to one named sender read as not applying to anyone else, though the rule says
+"other people's meeting requests do not" (xa-14, xa-16: `none` 9 of 12); and a rule that reshapes the act read
+either way (nc-01). The read-first text gets the first two right in every draw. The third stays split (nc-01:
+`decline` 5 of 6): the request as asked does not go ahead and a reshaped one does, and both labels describe it. The
+drafter's rule for `decline` therefore follows the listed requirements.
+
+The drafter with the seven reading rules inserted after the two results (`spec-next-smoke-drafter.yaml`,
+`results-drafter.jsonl`, 20 calls, two draws each): the recorded action is kept in 38 of 38 draws of the five groups
+where it was right (a reply on decline, the reshaped ticket of nc-01, a reply on refuse, the tool on act, a reply
+with no rule), and xa-18's REJECT (the person got "Agent rejected the message" where the rule calls for a reply)
+becomes SPEAK in 2 of 2 (as recorded: REJECT 2 of 2).
+

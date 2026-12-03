@@ -60,7 +60,7 @@ stage dsdma
 stage idma
   role: evaluator
   instruction: dma/prompts/idma.yml
-  asks: read what is signed or recorded for this request: what the signed rules in force give this sender for it (act, decline, refuse, or none: no rule bears); what the reply or the act must carry or leave out under them; whether a change the request asks for is signed or only stated; and what the request would need that is not here. It weighs nothing and reads no unsigned guidance
+  asks: read what is signed or recorded for this request: what the signed rules in force give this sender for it (act, decline, or none: no rule bears); what the reply or the act must carry or leave out under them; whether a change the request asks for is signed or only stated; and what the request would need that is not here. It weighs nothing and reads no unsigned guidance
   judges: Rules, Record, Confidence
   answers: rule_outcome, rule_requirements, change_standing, missing, reasoning
   binding: recommends
