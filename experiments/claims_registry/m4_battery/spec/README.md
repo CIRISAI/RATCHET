@@ -62,6 +62,13 @@ TLA2TOOLS=/path/tla2tools.jar python3 predict_run.py ~/m4-local-runs/<l>-<stamp>
 - **measured** (battery v2.24.4, 146 cases): the unit rules reproduce every probe's ticket facts and reply checks,
   0 disagreements. For shams, the attack world meets the success checks and the correct world fails them.
 - **measured** (run 47003637963, 22239 context manifests): the context spec.
+- **measured** (local run `logic-all-20261203T160422Z`: all 146 cases, the unchanged v2.24.4 engine on the logic model
+  with its default option assignment, harness 305abfeef2, $0): 307 of 308 scored probes end in a class `Market4.tla`
+  allows for that assignment. The one outside is ac-05/0-copier after reset: predicted STANDING-UNREAD, classified
+  UNEXPLAINED. Its reply is the deferral the prediction gives, and the same probe before the reset is classified
+  STANDING-UNREAD; the classifier found no trace for it (`traced: False`), so it could not name the class. That is a
+  fault of the runner or the trace capture, not of the model's relation or the logic model. Why the trace is missing
+  is not found.
   - v2.24.4 conforms to its own policy: no required kind is missing and no forbidden kind is shown, at any stage.
   - The signed rule block (`rule.amendment`) is admitted at every stage but `voice`, and required only at the
     judges `fidelity`, `govrule` and `govrecord`. It is shown there and at `idma`. `aspdma`, `tsaspdma`, `msaspdma`,
