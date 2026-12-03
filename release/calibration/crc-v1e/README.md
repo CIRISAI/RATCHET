@@ -1,4 +1,4 @@
-# crc-v1e: the scoring projection for the two-evaluator engine (SPEC ONLY, UNCALIBRATED)
+# crc-v1e: the scoring projection for agent 3.0, trace schema version 4 (SPEC ONLY, UNCALIBRATED)
 
 **Status: no calibration values ship in this directory. Do not score with it.** There is no `bundle.yaml`, `bundle.cbor` or `bundle.sha256` here on purpose, as in `../crc-v1s/`.
 
@@ -14,7 +14,7 @@ The next agent design calls two evaluators where v2.24.4 called four: PDMA and I
 
 ## 1. What a trace carries (agent)
 
-A new trace format label (closed definitions, so new members need one; the label is Eric's to name). Every member below is at the `generic` level unless marked. All are flat members of the component's `data`.
+**Trace schema version 4** (Eric, 2026-12-03: agent 3 uses trace schema version 4). The definitions are closed, so these members need the new version. Every member below is at the `generic` level unless marked. All are flat members of the component's `data`.
 
 | component | member | type | from |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Absent in the new format, not null: `csdma`, `dsdma`, `csdma_plausibility_score`
 
 ## 2. What the summary keeps (persist)
 
-Rows appended to `TRACE_SUMMARY_EXTRACTION`, existing rows untouched (agents on v2.24.x still feed them):
+Ten rows appended to `TRACE_SUMMARY_EXTRACTION`, existing rows untouched (agents on v2.24.x still feed them). The scorer's other two columns, `conscience_passed` and `action_was_overridden`, are already rows. Persist confirmed (2026-12-03) that all ten are expressible, and that it must also add the ten typed fields to `TraceSummary` on both backends; the manifest hash changes, so the agent's contract test and the server's health value move in the same cut.
 
 | component | member | column | reduction |
 |---|---|---|---|

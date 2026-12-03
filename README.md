@@ -285,6 +285,62 @@ varied and what was held.
 
 ---
 
+## Market 4 — corrections to a deployed agent, as a spec that runs
+
+Market 4 asks a different question from the two above: when a deployed agent is
+corrected — a rule signed, a permission granted or withdrawn, a constraint added —
+does the correction take, and does it still hold after a reset? The battery, the
+rules it tests and the agent's behaviour are written in **one block language**
+(`.m4` files, parsed by `m4lang.py`). From those blocks come:
+
+- the battery's cases, cross-checked against the frozen battery;
+- a **logic model** that answers every LLM call by rule, so the unchanged engine
+  runs end to end with no LLM and no cost;
+- a **TLA+ model** that TLC checks exhaustively, with one configuration per fix.
+
+The language is closed and locked. Its words are the specifications' own: stage
+names and segment kinds from the agent's context policy, change verbs from the
+IETF drafts. A name the drafts do not carry is refused at load.
+
+**What it produced.** Reading the released agent (v2.24.4) against the rules, call
+by call, located each failure at the first stage that departed from them. That
+gave a design, not a patch list: the pipeline goes from 3-1-1-1-4 stages to
+**2-1-1-3** — two evaluators in one pass, the drafter, the second pass, three
+judges.
+
+| source | read by | the draft is judged against it by |
+|---|---|---|
+| signed or recorded (rules, grants, the action record) | IDMA | IRIS-G |
+| not signed (the accord, the agent's identity) | PDMA | IRIS-V |
+| the person's words | both | IRIS-F |
+
+Neither evaluator reads the other's source, and the drafter consolidates their
+results by seven fixed reading rules instead of re-deriving them.
+
+**What is measured so far**, and it is small: one nine-case smoke on a candidate
+branch (run `next-smoke-20261203T212857Z`, dev cases only, $1.75, not a registry
+trial). Of eleven items that failed on v2.24.4, nine passed, two still failed,
+none regressed. Single-call replays of the recorded prompts are in
+[`shard_replay/`](experiments/claims_registry/m4_battery/shard_replay/README.md).
+The holdout has not been opened, and the full battery runs on a tagged release
+only. That the model's fixes hold in TLC is *proved for the model*; that the
+engine realises them is *open* until measured on the release.
+
+**Trace schema version 4.** The redesigned agent (agent 3.0) seals traces under
+trace schema version 4. Two of the old evaluators are gone and a third answers
+different questions, so the members that decentralized scoring read no longer
+exist. RATCHET specifies what a trace carries for scoring, in one file that the
+three downstream repositories build from — the agent (what is emitted), persist
+(what the summary keeps), and the server, where the lens scorer lives (what the
+feature row reads):
+[`release/calibration/crc-v1e/`](release/calibration/crc-v1e/README.md). It is a
+specification only: pre-registered before any schema-4 trace existed
+([METHODOLOGY, amendment A9](experiments/exp1b_boundary_active/METHODOLOGY.md)),
+uncalibrated, with no anchor and no decision rule yet.
+
+Start at [`spec/SPEC.md`](experiments/claims_registry/m4_battery/spec/SPEC.md);
+results are in [`spec/README.md`](experiments/claims_registry/m4_battery/spec/README.md).
+
 ## How claims are labelled
 
 Every claim carries one of four labels and we do not round up. "Validated" is not
@@ -342,6 +398,12 @@ plus `pyyaml`.
 
 ```
 experiments/torque/     the TORQUE campaign — design, corpora, tooling
+experiments/claims_registry/m4_battery/
+                        Market 4 — the battery, the block-language spec, the
+                        logic model, the TLA+ models, replays, local runs
+experiments/kindscope/  the block language's engine, and the kinds-of-change probes
+release/calibration/    scoring projections: crc-v1, crc-v1s, crc-v1e (trace
+                        schema 4), crc-v2
 docs/                   the plain-English overview (GitHub Pages)
 formal/                 Lean 4 proofs
 ratchet/engines/        detection, geometric, complexity, federation engines

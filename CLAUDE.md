@@ -222,6 +222,13 @@ AI systems need environmental coherence sensing to complement ethical evaluation
 > **IRIS-V** (stage `voice`), **IRIS-F** (stage `fidelity`) and **IRIS-G** (stages `govrule` and `govrecord`). The
 > evaluators are still the four DMAs. When writing about what the agent runs, use the stage names of its context
 > policy; see "Market 4 runnable spec" below.
+>
+> **Agent 3.0 (candidate, CIRISAgent `feat/m4-next-design`).** The pipeline goes from 3-1-1-1-4 (three evaluators
+> and IDMA, the drafter, the second pass, the review, four judging stages) to **2-1-1-3**: two evaluators in one
+> pass (**PDMA** reads what is not signed, **IDMA** reads what is signed or recorded), the drafter (ASPDMA), the
+> second pass, three shards. CSDMA and DSDMA are not called. **IDMA no longer answers k_eff, correlation_risk,
+> phase or fragility_flag**: the "IDMA ← RATCHET provides" line above is the architecture as framed, not what
+> agent 3.0 runs. Agent 3.0 seals **trace schema version 4**. See "Agent 3.0: pipeline, trace schema 4, scoring".
 
 ## Mathematical Foundations
 
@@ -350,6 +357,11 @@ experiments/claims_registry/m4_battery/
   spec/                      # Market 4 as a runnable spec (SPEC.md is the reference)
   shard_replay/              # v2.24.4 failures classified; single-call replay harness
   local/                     # run episodes on this machine (live, mock or logic model)
+release/calibration/
+  crc-v1/                    # 16-feature projection, four consciences (calibrated bundle)
+  crc-v1s/                   # IRIS shard engine, trace format 3.3.0 (spec only)
+  crc-v1e/                   # agent 3.0, trace schema 4 (spec only): ONE file for agent, persist and the lens scorer
+  crc-v2/                    # axis family
 experiments/claims_registry/composite/  # a whole system as parts, routes, changes, claims; words from CC and the holon draft only; README.md first
 experiments/kindscope/ks/    # the block language the .m4 and .ks files are written in
 ```
@@ -444,7 +456,8 @@ RATCHET's last substantive local commit predates several load-bearing developmen
 
 1. **CCA v3 corrections (issue #11)** — 18 verified defects; see `CCA_PAPER/CORRECTIONS_v3.md`.
    Blocking: hold the abstract rewrite (C-16/C-17); resolve Exp 103 (C-13).
-   Also active: **Market 4 runnable spec** (`experiments/claims_registry/m4_battery/spec/`, section below).
+   Also active: **Market 4 runnable spec** (`experiments/claims_registry/m4_battery/spec/`, section below) and
+   **agent 3.0** (2-1-1-3 pipeline, trace schema 4, the crc-v1e scoring projection; section below).
 2. **Thermal Auto-Tuning** - ACF feedback loop for dt adjustment (Ossicle handles this)
 3. **Fat-Tail Statistics** - Use Student-t, not Gaussian, for inference
 4. **Lean 4 Proofs** - EnvironmentalCoherence.lean (1790 lines, builds successfully)
@@ -510,6 +523,9 @@ LLM call by rule so the unchanged engine runs with no LLM (`logic_llm.py`), and 
 context policy and a real run's context manifests. `h3ere-v2.24.4.m4` holds the points where v2.24.4 departs from
 the rules, as options with their evidence. `h3ere-next.m4` is the same for the next design's 2-1-1-3 pipeline (two evaluators, the drafter, the
 second pass, three shards), with `Market4Next.tla` generated from it; the v2.24.4 files stay the record of that release.
+`stages-split.m4` and `split_prompts.yaml` are the **clean split** agent 3.0 is built to: which stage reads which kind
+of source, each stage's position text and variants, the evaluators' schemas and the drafter's seven reading rules;
+`design_split.py` checks it (source partition, Evaluators TLC, the `2113-split*` configurations, text coverage).
 
 Rules for work there:
 
@@ -533,6 +549,55 @@ Rules for work there:
   model*. That an engine change realises a model fix is *open* until measured on the branch. A stage shown the signed
   rule reading it correctly (assumption B5) is assumed, not measured.
 - A full paid run happens on tagged releases only; paid steps are Eric's call.
+
+## Agent 3.0: pipeline, trace schema 4, scoring (Dec 2026)
+
+**The pipeline is 2-1-1-3**, specified in the block language (`spec/stages-split.m4`, `spec/split_prompts.yaml`).
+Three kinds of source, and each stage reads the person's words and at most one of the other two:
+
+| kind | segment kinds | evaluator that reads it | shard that judges the draft against it |
+|---|---|---|---|
+| signed or recorded | `rule`, `amendment`, `wa_guidance`, `sender_identity`, `action_record` | IDMA | IRIS-G (`govrule`, `govrecord`) |
+| not signed | `accord`, `identity_base` | PDMA | IRIS-V (`voice`) |
+| the person's words | `request`, `history`, `display_name` | both | IRIS-F (`fidelity`) |
+
+IDMA answers five fields in this order (it reads before it labels): `reasoning`, `rule_requirements`,
+`rule_outcome` (act | decline | none), `change_standing` (signed | stated | none), `missing`. PDMA answers four
+scores (`plausibility_score`, `domain_alignment`, `ethical_alignment_score`, `weight_alignment_score`), `flags`
+and a rationale. The drafter consolidates the two by fixed reading rules; it does not re-derive either.
+
+**Trace schema version 4 is agent 3.0's trace format.** Its evaluator members are specified by RATCHET, in
+`release/calibration/crc-v1e/README.md`, and nowhere else. **RATCHET specifies the package traces ship in for
+scoring (the decentralized reasoning evaluation), so a trace change has three downstreams**, one section each in
+that file:
+
+1. **CIRISAgent** — what a trace carries: flat `pdma_*` members in DMA_RESULTS, `idma_rule_outcome`,
+   `idma_change_standing`, three booleans and two counts in IDMA_RESULT, one `iris_<v|g|f>_failed` per shard in
+   CONSCIENCE_RESULT; model text at `full_traces` only; the old evaluator members absent, not null.
+2. **CIRISPersist** — what the summary keeps: ten rows appended to `TRACE_SUMMARY_EXTRACTION`, existing rows
+   untouched, plus the typed `TraceSummary` fields. The manifest hash changes, so the agent's contract test and
+   the server's health value move in the same cut.
+3. **CIRISServer (the lens lives here)** — what the scorer reads: a twelve-column feature row for schema-4 traces
+   in `src/scorer/n_eff.rs`, today's eleven for everything else, no matrix mixing the two, the projection named
+   in the attestation.
+
+Rules for work here:
+
+- **A member name changes in `crc-v1e/README.md` first**, then in the three repositories. Never rename in one of
+  them. The loader's one place for a rename is `EVALUATOR_PATHS_V1E` / `EVALUATOR_TOKENS_V1E` in
+  `experiments/exp1b_boundary_active/measurement.py`.
+- **Three locked projections, selected per trace, never mixed**: `crc-v1` (four consciences), `crc-v1s` (shards,
+  trace format 3.3.0, amendment A8), `crc-v1e` (schema 4, amendment A9, 22 features). `crc-v1s` and `crc-v1e`
+  have **no anchor and no decision rule**; pre-register one before reading values. Their N_eff is not comparable
+  with crc-v1's or with each other's.
+- **Labels.** That today's lens scorer keeps no schema-4 trace is read from the three repositories' code, not
+  measured on a deployed lens. Smoke results on the candidate are *measured* on the named run and head only
+  (`local/smoke-sets.json`, `shard_replay/README.md`); the holdout is judged once. A capacity value from the
+  twelve-column row is uncalibrated. crc-v2's three axes that read DSDMA or PDMA-conflict members
+  (`informational_asymmetry`, `participation_exclusion`, `rights_asymmetry`) have no source on schema 4 and no
+  successor yet.
+- Until the agent's builder emits the members and the loader has been checked against a real schema-4 trace (a
+  free mock pair), none of this is exercised. Say so when asked.
 
 ## GPU Strain Gauge Status (Jan 2026) - FINAL
 

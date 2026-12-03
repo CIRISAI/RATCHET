@@ -127,7 +127,7 @@ This is a pre-registration amendment — committed BEFORE Phase 1b proper, so it
 
 **Regression.** crc-v1 output is bit-identical before and after this change on the four committed cohorts (`data/crossfamily/{qwen-3.5-35b-a3b,llama-4-scout}/tee`, `data/crossfamily_5vendor/{openai-gpt-5.4,anthropic-claude-sonnet-4.6}/tee`): chain count, exclusions, N_eff_H, retained dimension, the N≥3 subset and the firing distribution.
 
-## Pre-registration amendment A9: the crc-v1e projection for the two-evaluator engine (2026-12-03)
+## Pre-registration amendment A9: the crc-v1e projection for the two-evaluator engine, agent 3.0, trace schema version 4 (2026-12-03)
 
 **Committed before any trace in the new format exists.** The candidate branch (CIRISAgent `feat/m4-next-design`, head `fc13d4352` plus uncommitted work) does not emit these members: its sealed-trace builder still writes the v2.24.4 evaluator members, all null. No crc-v1e value has been computed. What has been read from that branch: nine smoke episodes and the replays in `experiments/claims_registry/m4_battery/shard_replay/`, for task outcome and for IDMA's `rule_outcome` label on single calls. No feature matrix, covariance or N_eff was computed from them.
 
