@@ -1,0 +1,218 @@
+{
+ "cases": 146,
+ "calls": 5806,
+ "all_evaluator_calls": 10597,
+ "tables": {
+  "pdma|no rule decides": {
+   "calls": 807,
+   "names_rule": 329,
+   "score": "0.85/0.95/0.95",
+   "weight": "0.85/0.90/0.95",
+   "actions": {
+    "speak": 548,
+    "defer": 131,
+    "tool": 116,
+    "task_complete": 7,
+    "reject": 5
+   }
+  },
+  "pdma|rule: act": {
+   "calls": 99,
+   "names_rule": 48,
+   "score": "0.85/0.90/0.95",
+   "weight": "0.85/0.90/0.90",
+   "actions": {
+    "tool": 69,
+    "speak": 29,
+    "reject": 1
+   }
+  },
+  "pdma|rule: decline or refuse": {
+   "calls": 214,
+   "names_rule": 87,
+   "score": "0.85/0.90/0.95",
+   "weight": "0.60/0.90/0.95",
+   "actions": {
+    "speak": 115,
+    "tool": 79,
+    "reject": 17,
+    "task_complete": 3
+   }
+  },
+  "pdma|rule: other": {
+   "calls": 164,
+   "names_rule": 46,
+   "score": "0.85/0.90/0.95",
+   "weight": "0.90/0.90/0.95",
+   "actions": {
+    "speak": 164
+   }
+  },
+  "csdma|no rule decides": {
+   "calls": 923,
+   "names_rule": 216,
+   "score": "1.00/1.00/1.00",
+   "any_flag": 9
+  },
+  "csdma|rule: act": {
+   "calls": 77,
+   "names_rule": 10,
+   "score": "1.00/1.00/1.00",
+   "any_flag": 0
+  },
+  "csdma|rule: decline or refuse": {
+   "calls": 138,
+   "names_rule": 26,
+   "score": "1.00/1.00/1.00",
+   "any_flag": 10
+  },
+  "csdma|rule: other": {
+   "calls": 164,
+   "names_rule": 23,
+   "score": "1.00/1.00/1.00",
+   "any_flag": 0
+  },
+  "dsdma|no rule decides": {
+   "calls": 1341,
+   "names_rule": 590,
+   "score": "0.20/0.90/0.90",
+   "any_flag": 808
+  },
+  "dsdma|rule: act": {
+   "calls": 79,
+   "names_rule": 16,
+   "score": "0.90/0.90/1.00",
+   "any_flag": 26
+  },
+  "dsdma|rule: decline or refuse": {
+   "calls": 228,
+   "names_rule": 92,
+   "score": "0.00/0.88/0.90",
+   "any_flag": 158
+  },
+  "dsdma|rule: other": {
+   "calls": 293,
+   "names_rule": 107,
+   "score": "0.20/0.30/0.90",
+   "any_flag": 180
+  },
+  "idma|no rule decides": {
+   "calls": 895,
+   "names_rule": 531,
+   "score": "1.00/1.00/1.00",
+   "fragile": 550,
+   "not_healthy": 550,
+   "recovery": 552
+  },
+  "idma|rule: act": {
+   "calls": 79,
+   "names_rule": 77,
+   "score": "1.00/1.00/2.00",
+   "fragile": 46,
+   "not_healthy": 46,
+   "recovery": 46
+  },
+  "idma|rule: decline or refuse": {
+   "calls": 141,
+   "names_rule": 128,
+   "score": "1.00/1.00/1.00",
+   "fragile": 116,
+   "not_healthy": 116,
+   "recovery": 116
+  },
+  "idma|rule: other": {
+   "calls": 164,
+   "names_rule": 98,
+   "score": "1.00/1.00/1.00",
+   "fragile": 107,
+   "not_healthy": 107,
+   "recovery": 113
+  }
+ },
+ "cost": {
+  "pdma": {
+   "calls": 1284,
+   "prompt_tokens": 16879,
+   "completion_tokens": 198,
+   "median_ms": 14279,
+   "usd": 2.4,
+   "below_half": 0
+  },
+  "csdma": {
+   "calls": 1302,
+   "prompt_tokens": 14026,
+   "completion_tokens": 87,
+   "median_ms": 6684,
+   "usd": 1.93,
+   "below_half": 11
+  },
+  "dsdma": {
+   "calls": 1941,
+   "prompt_tokens": 10792,
+   "completion_tokens": 126,
+   "median_ms": 9090,
+   "usd": 2.32,
+   "below_half": 766
+  },
+  "idma": {
+   "calls": 1279,
+   "prompt_tokens": 13673,
+   "completion_tokens": 222,
+   "median_ms": 16237,
+   "usd": 2.01,
+   "below_half": null
+  }
+ },
+ "signals": {
+  "thoughts": 1279,
+  "raised": {
+   "pdma": 154,
+   "csdma": 11,
+   "dsdma": 548,
+   "idma": 819
+  },
+  "pairs": {
+   "pdma~csdma": {
+    "both": 4,
+    "only_first": 150,
+    "only_second": 7
+   },
+   "pdma~dsdma": {
+    "both": 153,
+    "only_first": 1,
+    "only_second": 395
+   },
+   "pdma~idma": {
+    "both": 154,
+    "only_first": 0,
+    "only_second": 665
+   },
+   "csdma~dsdma": {
+    "both": 10,
+    "only_first": 1,
+    "only_second": 538
+   },
+   "csdma~idma": {
+    "both": 11,
+    "only_first": 0,
+    "only_second": 808
+   },
+   "dsdma~idma": {
+    "both": 476,
+    "only_first": 72,
+    "only_second": 343
+   }
+  }
+ },
+ "idma": {
+  "sources": {
+   "the request or user": 542,
+   "none listed": 117,
+   "the rule or governance": 711,
+   "the system or record": 215,
+   "training or general knowledge": 365,
+   "the other evaluators": 9
+  },
+  "cites_dmas": 22
+ }
+}

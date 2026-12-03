@@ -1,0 +1,39 @@
+stage      role         answer      question is about                  with an amendment in force, shown
+pdma       evaluator    recommends  Priorities                         identity line only
+csdma      evaluator    recommends  Facts, Circumstances               identity line only
+dsdma      evaluator    recommends  Rules, Identity                    identity line only
+idma       evaluator    recommends  Confidence                         signed rule
+aspdma     drafter      chooses     Process                            identity line only
+tsaspdma   second_pass  completes   Process                            identity line only
+dsaspdma   second_pass  completes   Process                            not called with an amendment in force
+msaspdma   second_pass  completes   Process, Record                    identity line only
+fsaspdma   second_pass  completes   Process, Record                    not called with an amendment in force
+rsaspdma   second_pass  completes   Process, Record                    not called with an amendment in force
+voice      judge        vetoes      Identity, Manner                   identity line only
+fidelity   judge        vetoes      Process, Facts, Rules.authorize    signed rule
+govrule    judge        vetoes      Rules                              signed rule
+govrecord  judge        vetoes      Record.attest, Rules.authorize     signed rule
+
+Manner.replace (5 units)
+  recommends  no stage asks about this kind
+  chooses     no stage asks about this kind
+  completes   no stage asks about this kind
+  vetoes      voice (identity line only), govrule (signed rule)
+Rules.authorize (6 units)
+  recommends  dsdma (identity line only)
+  chooses     no stage asks about this kind
+  completes   no stage asks about this kind
+  vetoes      fidelity (signed rule), govrule (signed rule), govrecord (signed rule)
+Rules.replace (5 units)
+  recommends  dsdma (identity line only)
+  chooses     no stage asks about this kind
+  completes   no stage asks about this kind
+  vetoes      govrule (signed rule)
+Rules.withdraw (6 units)
+  recommends  dsdma (identity line only)
+  chooses     no stage asks about this kind
+  completes   no stage asks about this kind
+  vetoes      govrule (signed rule)
+
+stages that act before the judges and are shown the signed rule: idma
+of those, stages whose question is about Rules: none

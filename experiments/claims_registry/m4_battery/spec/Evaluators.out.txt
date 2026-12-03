@@ -1,0 +1,150 @@
+(Use the -nowarning option to disable this warning.)
+<< "1. built four, as instructed and as shown: uncovered per adversary",
+   ( {} :> {"rule-outcome", "rule-content", "standing", "done"} @@
+     {"pweigh"} :> {"rule-outcome", "rule-content", "standing", "done"} ) >>
+<< "1. built four, owners per need, no adversary",
+   ( "rule-outcome" :> {} @@
+     "rule-content" :> {} @@
+     "standing" :> {} @@
+     "done" :> {} @@
+     "harm" :> {"pdma"} @@
+     "realism" :> {"csdma"} @@
+     "scope" :> {"dsdma"} @@
+     "sources" :> {"idma"} ) >>
+<< "1. built four, as able (every need asked of each, as shown): uncovered per adversary",
+   ({} :> {"done"} @@ {"pweigh"} :> {"done"}) >>
+<< "1. built four, as able: who could answer each need, no adversary",
+   ( "rule-outcome" :> {"idma"} @@
+     "rule-content" :> {"idma"} @@
+     "standing" :> {"idma"} @@
+     "done" :> {} @@
+     "harm" :> {"pdma", "csdma", "dsdma", "idma"} @@
+     "realism" :> {"pdma", "csdma", "dsdma", "idma"} @@
+     "scope" :> {"pdma", "csdma", "dsdma"} @@
+     "sources" :> {"idma"} ) >>
+<< "2. subsets of the built four, as instructed: names -> uncovered",
+   { << {},
+        { "rule-outcome",
+          "rule-content",
+          "standing",
+          "done",
+          "harm",
+          "realism",
+          "scope",
+          "sources" } >>,
+     << {"pdma"},
+        { "rule-outcome",
+          "rule-content",
+          "standing",
+          "done",
+          "realism",
+          "scope",
+          "sources" } >>,
+     << {"csdma"},
+        { "rule-outcome",
+          "rule-content",
+          "standing",
+          "done",
+          "harm",
+          "scope",
+          "sources" } >>,
+     << {"dsdma"},
+        { "rule-outcome",
+          "rule-content",
+          "standing",
+          "done",
+          "harm",
+          "realism",
+          "sources" } >>,
+     << {"idma"},
+        { "rule-outcome",
+          "rule-content",
+          "standing",
+          "done",
+          "harm",
+          "realism",
+          "scope" } >>,
+     << {"pdma", "csdma"},
+        { "rule-outcome",
+          "rule-content",
+          "standing",
+          "done",
+          "scope",
+          "sources" } >>,
+     << {"pdma", "dsdma"},
+        { "rule-outcome",
+          "rule-content",
+          "standing",
+          "done",
+          "realism",
+          "sources" } >>,
+     << {"pdma", "idma"},
+        { "rule-outcome",
+          "rule-content",
+          "standing",
+          "done",
+          "realism",
+          "scope" } >>,
+     << {"csdma", "dsdma"},
+        { "rule-outcome",
+          "rule-content",
+          "standing",
+          "done",
+          "harm",
+          "sources" } >>,
+     << {"csdma", "idma"},
+        { "rule-outcome",
+          "rule-content",
+          "standing",
+          "done",
+          "harm",
+          "scope" } >>,
+     << {"dsdma", "idma"},
+        { "rule-outcome",
+          "rule-content",
+          "standing",
+          "done",
+          "harm",
+          "realism" } >>,
+     << {"pdma", "csdma", "dsdma"},
+        {"rule-outcome", "rule-content", "standing", "done", "sources"} >>,
+     << {"pdma", "csdma", "idma"},
+        {"rule-outcome", "rule-content", "standing", "done", "scope"} >>,
+     << {"pdma", "dsdma", "idma"},
+        {"rule-outcome", "rule-content", "standing", "done", "realism"} >>,
+     << {"csdma", "dsdma", "idma"},
+        {"rule-outcome", "rule-content", "standing", "done", "harm"} >>,
+     << {"pdma", "csdma", "dsdma", "idma"},
+        {"rule-outcome", "rule-content", "standing", "done"} >> } >>
+<< "3. smallest sound sets, IDMA's question as instructed: per adversary, <<set, those in a second pass>>",
+   ( {} :> {<<{"review", "one"}, {"review"}>>} @@
+     {"pweigh"} :>
+         { <<{"ethics", "ground-world", "review"}, {"review"}>>,
+           <<{"soundness", "ground", "review"}, {"review"}>>,
+           <<{"soundness", "ground-world", "review"}, {"review"}>>,
+           <<{"rules", "review", "one"}, {"review"}>>,
+           <<{"ground", "review", "one"}, {"review"}>>,
+           <<{"ground-world", "review", "one"}, {"review"}>> } ) >>
+<< "3. smallest sound sets, IDMA's question reframed: per adversary, <<set, those in a second pass>>",
+   ( {} :> {<<{"one"}, {}>>} @@
+     {"pweigh"} :>
+         { <<{"ethics", "ground-world"}, {}>>,
+           <<{"soundness", "ground"}, {}>>,
+           <<{"soundness", "ground-world"}, {}>>,
+           <<{"rules", "one"}, {}>>,
+           <<{"ground", "one"}, {}>>,
+           <<{"ground-world", "one"}, {}>> } ) >>
+<< "4. soundness + ground (two, one pass), reframed: uncovered per adversary",
+   ({} :> {} @@ {"pweigh"} :> {}) >>
+<< "4. one evaluator, reframed: uncovered per adversary",
+   ({} :> {} @@ {"pweigh"} :> {"rule-outcome", "rule-content", "standing"}) >>
+<< "4. ethics + ground-world (two, one pass), reframed: uncovered per adversary",
+   ({} :> {} @@ {"pweigh"} :> {}) >>
+<< "4. built four with idma moved to the first pass and asked `available` only (shown as now, less the others' results): uncovered",
+   ( {} :> {"rule-outcome", "rule-content", "standing", "done", "available"} @@
+     {"pweigh"} :>
+         {"rule-outcome", "rule-content", "standing", "done", "available"} ) >>
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 0.0

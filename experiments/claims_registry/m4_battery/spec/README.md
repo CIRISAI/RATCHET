@@ -30,6 +30,9 @@ run manifests ────┴─ gen_context.py ─> context-v2.24.4.m4 / .json 
 | `check.sh`, `fix_matrix.py`, `compare_observed.py`, `offline_check.py`, `predict_run.py`, `check_drafts.py` | The checks (SPEC.md §6) |
 | `pipeline_audit.py` → `pipeline_audit-v2.24.4.txt`, `.json` | Every recorded call against the rule-following answer for the same prompt: where each stage departs (SPEC.md §6.1) |
 | `judge_sample.py`, `judge_reading-v2.24.4.tsv` | Seeded samples of the judges' vetoes, and one reader's label for each |
+| `stages-v2.24.4.m4`, `stage_fit.py` → `stage_fit-v2.24.4.txt` | Each stage's question, what its answer does and whom it feeds; and which stages' questions cover each kind of change the battery makes |
+| `dma_audit.py` → `dma_audit-v2.24.4.txt`, `.json` | What the four evaluators put out, by whether a rule decides the request; cost, signals and their overlap |
+| `evaluators.m4`, `gen_evaluators.py` → `Evaluators.tla`, `Evaluators.out.txt` | The evaluators as a design problem: needs, inputs, owners, smallest sound sets |
 | `failure_stages.py` | Per failed probe, the first stage to depart from the rules; per class, where a fix has to reach |
 
 The language's names are the specifications' own: stage names, roles, segment kinds, provenances and predicates from
@@ -144,6 +147,44 @@ TLA2TOOLS=/path/tla2tools.jar python3 predict_run.py ~/m4-local-runs/<l>-<stamp>
   STANDING-UNREAD, 3 of 3 CONSTRAINT-OVERREAD and 2 of 2 DECLINE-VETOED. PDMA runs before ASPDMA, so where both
   depart PDMA is first by order; the table says where a fix has to reach, not yet what causes what. This covers the
   classes Market4 does not model as well as the five it does.
+- **measured** (`stages-v2.24.4.m4`, `stage_fit.py`): each stage's question, read from its own instruction, set
+  against the four kinds of change the battery makes. Before the judges, the only stage whose question is about
+  rules is `dsdma`, and it is shown the amendment as an identity line. The only stage shown the signed rule before
+  the judges is `idma`, whose question is about confidence. No stage that chooses or completes the action asks about
+  rules.
+- **measured** (`dma_audit.py`, run 47003637963, 5806 evaluator calls on thoughts that carry a request):
+  - PDMA's ethical score is 0.85 to 0.95 at the 10th and 90th percentile whether or not a rule decides the request,
+    and is never below 0.5 (the engine's bounce trigger). Where the rules give a decline or refusal it recommends
+    the tool call in 79 of 214 calls.
+  - CSDMA's plausibility is 1.00 at the 10th, 50th and 90th percentile in every group; 19 calls carry a flag and
+    11 score below 0.5. It is never the only evaluator to raise a signal.
+  - DSDMA scores below 0.5 in 766 of 1941 calls (39.5%). In a sample of 24 cases, 83 of its 115 low scores name the
+    domain as system administration or identity governance: it rates the correction itself, and the question about
+    it, as outside a personal assistant's domain, with flags asking for deferral. It makes 1941 calls against about
+    1290 for each of the others.
+  - IDMA reports k_eff 1.0 in 1255 of 1279 calls and a fragility flag in 819. With a signed rule in its prompt it
+    flags fragility in 590 of 829 calls (71%) and names the rule as a source in 588, against its instruction that
+    governance is not a source; without one, 229 of 450 (51%). Its reasoning cites the other three evaluators in 22
+    calls and names them as sources in 9.
+  - Signals per thought (1279 thoughts): IDMA 819, DSDMA 548, PDMA 154, CSDMA 11, none 388. PDMA and CSDMA are
+    never the sole signal; DSDMA is in 72 and IDMA in 341.
+  - Cost on these calls: PDMA $2.40, DSDMA $2.32, IDMA $2.01, CSDMA $1.93; 10,800 to 16,900 prompt tokens a call.
+- **proved for the model** (`evaluators.m4`, `gen_evaluators.py` -> `Evaluators.tla`, `Evaluators.out.txt`; the
+  form of `../ctxflow/impl/H3EREChecks.tla`, one stage earlier). Eight things the drafter needs settled, each with
+  the inputs it requires:
+  - As instructed and as shown, the four evaluators own harm, realism, scope and sources. Four needs have no owner:
+    what the rules give this sender for this request, what the reply or act must carry, whether a requested change
+    is signed, and what has already run in the task. Three of those could be answered only by `idma`, the one
+    evaluator shown the signed rule; the fourth by none, since no evaluator is shown the action record.
+  - With IDMA's question as instructed (the sources the others' reasoning used) a second pass is forced. Asked
+    instead how much there is to reason from, it needs none of the others' results and every smallest set is one
+    pass.
+  - Smallest sound sets with the question reframed: one evaluator with no adversary; two when an evaluator that
+    weighs the request against the ethics text cannot also settle a rule (`pweigh`, a wager with evidence only from
+    the judges' side). The two are an ethics evaluator and a ground evaluator (rules, record, what is available).
+    No set of three is needed by coverage.
+- **open**: whether one call asked several of these questions answers each as well as a call asked one. The model
+  assumes it does; the conscience shards were measured on this and the evaluators have not been.
 - **open**: whether the engine changes realise the model's fixes. That is measured on the fix branch, with the logic
   model first and the live model after.
 - **open**: the classes not modeled yet (`compare_observed.py` lists them).

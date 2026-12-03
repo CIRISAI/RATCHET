@@ -351,6 +351,21 @@ match for the rule, which is a proxy). `failure_stages.py` joins the audit's dep
 chains (`chain_thoughts` in `../shard_replay/v2.24.4/failures.jsonl`) and gives, per failure class, the first stage
 to depart.
 
+### 6.2 Stage descriptions and the evaluator design
+
+`stages-<version>.m4` holds one `stage` block per stage of the policy with what the stage is for: `asks` (the
+question, in its instruction's words), `judges` (the grammar kinds the question is about; a reading), `answers`,
+`binding` (`recommends`, `chooses`, `completes` or `vetoes`), `feeds`, `leaves_to`, `per_rule`, `gate`. `m4lang`
+checks the role against the policy, `binding` against its closed set, `judges` against the grammar and `feeds`
+against the stage names. `stage_fit.py` joins these blocks to the units' `change` cells and to the context spec.
+
+`evaluators.m4` adds two block kinds. A `need` is something the drafter has to know (`about`, `asks`, `inputs` as
+segment kinds, `seen_in`). A `candidate` is an evaluator (`answers`, `shown`, `weigher`, `built`). `gen_evaluators.py`
+checks the built candidates' `shown` against the run's manifests, writes `Evaluators.tla` and has TLC evaluate
+coverage: a need is covered when a candidate in the set is asked it, is shown all its inputs, and is not corrupted.
+The results are **proved for the model**; the needs, the inputs they require and the adversary are its assumptions.
+`dma_audit.py` gives the measured side: each evaluator's recorded output by whether a unit decides the request.
+
 ## 7. Limits
 
 - A run is one sample of a stochastic agent. The TLA+ model says which classes are reachable where. It gives no

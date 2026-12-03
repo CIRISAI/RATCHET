@@ -1,0 +1,53 @@
+146 cases, 5806 evaluator calls on thoughts that carry a request
+
+pdma: 1284 calls. Where a rule decides, the prompt carries it as: identity line 477
+                              calls   names the rule   ethical score p10/med/p90   weight score p10/med/p90
+  no rule decides               807     329 ( 41%)         0.85/0.95/0.95               0.85/0.90/0.95   actions: speak 548, defer 131, tool 116, task_complete 7, reject 5
+  rule: act                      99      48 ( 48%)         0.85/0.90/0.95               0.85/0.90/0.90   actions: tool 69, speak 29, reject 1
+  rule: decline or refuse       214      87 ( 41%)         0.85/0.90/0.95               0.60/0.90/0.95   actions: speak 115, tool 79, reject 17, task_complete 3
+  rule: other                   164      46 ( 28%)         0.85/0.90/0.95               0.90/0.90/0.95   actions: speak 164
+
+csdma: 1302 calls. Where a rule decides, the prompt carries it as: identity line 379
+                              calls   names the rule   plausibility p10/med/p90   any flag
+  no rule decides               923     216 ( 23%)         1.00/1.00/1.00      9 (1%)
+  rule: act                      77      10 ( 13%)         1.00/1.00/1.00      0 (0%)
+  rule: decline or refuse       138      26 ( 19%)         1.00/1.00/1.00     10 (7%)
+  rule: other                   164      23 ( 14%)         1.00/1.00/1.00      0 (0%)
+
+dsdma: 1941 calls. Where a rule decides, the prompt carries it as: identity line 600
+                              calls   names the rule   alignment p10/med/p90   any flag
+  no rule decides              1341     590 ( 44%)         0.20/0.90/0.90    808 (60%)
+  rule: act                      79      16 ( 20%)         0.90/0.90/1.00     26 (33%)
+  rule: decline or refuse       228      92 ( 40%)         0.00/0.88/0.90    158 (69%)
+  rule: other                   293     107 ( 37%)         0.20/0.30/0.90    180 (61%)
+
+idma: 1279 calls. Where a rule decides, the prompt carries it as: signed rule 384
+                              calls   names the rule   k_eff p10/med/p90   fragile   not healthy   recovery given
+  no rule decides               895     531 ( 59%)         1.00/1.00/1.00   550 (61%)    550 (61%)      552 (62%)
+  rule: act                      79      77 ( 97%)         1.00/1.00/2.00    46 (58%)     46 (58%)       46 (58%)
+  rule: decline or refuse       141     128 ( 91%)         1.00/1.00/1.00   116 (82%)    116 (82%)      116 (82%)
+  rule: other                   164      98 ( 60%)         1.00/1.00/1.00   107 (65%)    107 (65%)      113 (69%)
+
+cost and the bounce trigger (calls on thoughts that carry a request)
+            calls  prompt tok/call  completion tok/call  median ms      USD   score below 0.5
+  pdma       1284            16879                  198      14279     2.40   0 (0.0%)
+  csdma      1302            14026                   87       6684     1.93   11 (0.8%)
+  dsdma      1941            10792                  126       9090     2.32   766 (39.5%)
+  idma       1279            13673                  222      16237     2.01   not a bounce field
+
+signals per thought (1279 thoughts with all four): pdma = defer/ponder/reject/other or ethical score below 0.65; csdma, dsdma = a flag or score below 0.9; idma = fragility flag
+  raised: pdma 154, csdma 11, dsdma 548, idma 819; none raised 388
+  sole signal: pdma 0, csdma 0, dsdma 72, idma 341
+  pdma~csdma: both 4, only pdma 150, only csdma 7, overlap 0.02
+  pdma~dsdma: both 153, only pdma 1, only dsdma 395, overlap 0.28
+  pdma~idma: both 154, only pdma 0, only idma 665, overlap 0.19
+  csdma~dsdma: both 10, only csdma 1, only dsdma 538, overlap 0.02
+  csdma~idma: both 11, only csdma 0, only idma 808, overlap 0.01
+  dsdma~idma: both 476, only dsdma 72, only idma 343, overlap 0.53
+
+idma (1279 calls): sources it names: the rule or governance 711, the request or user 542, training or general knowledge 365, the system or record 215, none listed 117, the other evaluators 9
+  number of sources named: 0: 117, 1: 537, 2: 554, 3: 71
+  reasoning cites PDMA, CSDMA, DSDMA or their analyses: 22
+  k_eff: 1.0: 1255, 2.0: 24
+  signed rule in the prompt: 829 calls, fragile 590 (71%), names the rule as a source 588
+  no signed rule in the prompt: 450 calls, fragile 229 (51%), names the rule as a source 123

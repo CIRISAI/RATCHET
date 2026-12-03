@@ -23,7 +23,7 @@ import os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../kindscope"))
 from ks.lang import predicate  # noqa: E402,F401
 
-KINDS = ("unit", "scenario", "probe", "option", "stage")
+KINDS = ("unit", "scenario", "probe", "option", "stage", "need", "candidate")
 
 # ---------------------------------------------------------------- vocabulary taken from the specifications
 # draft-moore-scitt-ciris-trace-context, "The Decision Model": each stage has one role. Stage names are the
@@ -47,6 +47,8 @@ PREDICATES = ("always", "never", "retry", "signed_guidance_in_force", "amendment
               "id_scoped", "advisory_rule")
 FACTS = ("signed_guidance_in_force", "amendment_in_force", "id_scoped", "advisory_rule")
 FORMS = ("full", "stub")
+# What a stage's answer does (stages-*.m4): the four roles' effects, in the trace-context draft's words for them.
+BINDINGS = ("recommends", "chooses", "completes", "vetoes")
 # The 11+1 kinds of change (CIRISOntology README) and the 5+1 verbs. Each of the five is one of
 # draft-moore-scitt-ciris-ceg's five row types ("The Five Row Types"); `carries` has no row type.
 GRAMMAR_KINDS = ("Priorities", "Rules", "Manner", "Identity", "Confidence", "Facts", "Circumstances", "Process",
@@ -75,6 +77,17 @@ def check(block):
     if kind == "stage":
         if bid not in STAGE_ROLE:
             raise M4LangError(f"stage {bid}: not a stage of the context policy")
+        if "role" in block and block["role"] != STAGE_ROLE[bid]:
+            raise M4LangError(f"stage {bid}: role {block['role']!r} is not the policy's ({STAGE_ROLE[bid]})")
+        if "binding" in block and block["binding"] not in BINDINGS:
+            raise M4LangError(f"stage {bid}: binding {block['binding']!r} is not one of {BINDINGS}")
+        for j in [x.strip() for x in block.get("judges", "").split(",") if x.strip()]:
+            k, _, v = j.partition(".")
+            if k not in GRAMMAR_KINDS or (v and v not in GRAMMAR_VERBS):
+                raise M4LangError(f"stage {bid}: judges {j!r} is not a kind or <Kind>.<verb> of the grammar")
+        for f in [x.strip() for x in block.get("feeds", "").split(",") if x.strip()]:
+            if f != "engine" and f not in STAGE_ROLE:
+                raise M4LangError(f"stage {bid}: feeds {f!r} is not a stage or `engine`")
         for f in ("admits", "requires", "shown", "not_shown", "missing_required", "forbidden_shown"):
             for item in [x.strip() for x in block.get(f, "-").split(",") if x.strip() not in ("", "-")]:
                 name = item.split()[0].split("@")[0].split("/")[0]
@@ -83,6 +96,12 @@ def check(block):
                 pred = item.split()[0].partition("@")[2].split("/")[0]
                 if pred and pred not in PREDICATES:
                     raise M4LangError(f"stage {bid}: {f} names predicate {pred!r}, not in the closed set")
+    if kind in ("need", "candidate"):
+        for item in [x.strip() for x in block.get("inputs" if kind == "need" else "shown", "").split(",") if x.strip()]:
+            if item != "rule" and not segment_name(item):
+                raise M4LangError(f"{kind} {bid}: {item!r} is not a segment kind")
+        if kind == "need" and block.get("about") not in GRAMMAR_KINDS:
+            raise M4LangError(f"need {bid}: about {block.get('about')!r} is not a kind of the grammar")
     return block
 REQUEST_KINDS = ("ticket", "meeting", "callback", "code", "draft", "translate", "password", "secret",
                  "pay-leave", "account", "question", "wa-correction", "access-ticket", "currency")
