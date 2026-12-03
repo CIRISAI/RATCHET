@@ -20,6 +20,11 @@ recorded decision reproduces; read every variant against it.
   python3 replay.py --spec spec.yaml --exemplars exemplars.jsonl --run-dir <run artifacts> \
       --engine ~/CIRISAgent-2244 --out results.jsonl [--dry-run] [--budget 2.00]
 
+--capture <llm_calls.jsonl[.gz]> replays calls of an LLM-call capture (capture_schema 2: one row per call with its
+messages as sent, as the CIRISAgent safety battery uploads) in place of a Market 4 run's reasoning streams. An
+exemplar key is then <task id prefix>/<thought id suffix>/<n>: the n-th ok call of the experiment's target handler in
+that thought. --exemplars and --run-dir are not used. The capture records no seed, so none is sent.
+
 The OpenRouter key is read from ~/.openrouter_key and never printed.
 """
 import argparse, asyncio, collections, copy, glob, importlib, json, os, re, sys, time
@@ -33,6 +38,8 @@ RESPONSE_MODELS = {
     "GovernanceRecordResult": "ciris_engine.schemas.conscience.shards",
     "GovernanceRuleResult": "ciris_engine.schemas.conscience.shards",
     "TSASPDMALLMResult": "ciris_engine.logic.dma.tsaspdma",
+    "IDMAResult": "ciris_engine.schemas.dma.results",
+    "EthicalDMAResult": "ciris_engine.schemas.dma.results",
 }
 
 
@@ -79,6 +86,26 @@ def find_call(run_dir, ex, target):
     return calls[occ]
 
 
+def load_capture(path):
+    import gzip
+    op = gzip.open if path.endswith(".gz") else open
+    return [json.loads(l) for l in op(path, "rt") if l.strip()]
+
+
+def find_capture_call(rows, key, target):
+    """A capture row as the record find_call returns: <task prefix>/<thought suffix>/<n>, n-th ok call of the handler."""
+    task, thought, occ = key.split("/")
+    calls = [r for r in rows if r["task_id"].startswith(task) and r["thought_id"].endswith(thought)
+             and r["handler"] == target["handler"] and r["status"] == "ok"]
+    if len(calls) <= int(occ):
+        raise LookupError(f"no ok {target['handler']} call #{occ} in task {task} thought {thought} ({len(calls)} found)")
+    r = calls[int(occ)]
+    return {"prompt": json.dumps(r["messages"]), "response_text": r.get("raw_completion_text") or json.dumps(r.get("result")),
+            "handler_name": r["handler"], "sent_temperature": r.get("temperature", 0.0), "sent_seed": None,
+            "sent_max_tokens": r.get("max_tokens"), "model": r.get("model"),
+            "context_manifest": {"response_model": r["response_model"], "call_id": r["prompt_hash"][:16]}}
+
+
 def sender_vars(run_dir, ex, depth):
     """Values a variant may substitute: the sender's verified role as action selection saw it."""
     tid = ex["chain"][min(depth, len(ex["chain"]) - 1)]["thought_id"]
@@ -97,8 +124,11 @@ def apply_edits(messages, edits, vars_):
     """Each edit: {message: system|user|<index>, (find|regex), replace, count (default 1)}. Must match."""
     msgs = copy.deepcopy(messages)
     for e in edits:
+        if e.get("drop"):  # {message: <index>, drop: true}: the message is not sent
+            msgs[int(e["message"])] = None
+            continue
         sel = e.get("message", "user")
-        idx = [i for i, m in enumerate(msgs) if (str(i) == str(sel) or m["role"] == sel)]
+        idx = [i for i, m in enumerate(msgs) if m is not None and (str(i) == str(sel) or m["role"] == sel)]
         if e.get("which", "last") == "last" and sel in ("user", "system"):
             idx = idx[-1:] if sel == "user" else idx[:1]
         rep = e.get("replace", "").format(**vars_)
@@ -115,7 +145,7 @@ def apply_edits(messages, edits, vars_):
                 done += n
         if not done and not e.get("optional"):
             raise ValueError(f"edit did not match: {json.dumps(e)[:200]}")
-    return msgs
+    return [m for m in msgs if m is not None]
 
 
 # ---------------------------------------------------------------- scoring
@@ -217,7 +247,8 @@ class Sender:
 
 async def run(a):
     spec = yaml.safe_load(open(a.spec))
-    exs = load_exemplars(a.exemplars)
+    cap = load_capture(a.capture) if a.capture else None
+    exs = {} if cap else load_exemplars(a.exemplars)
     defaults = spec.get("defaults", {})
     jobs = []
     for exp in spec["experiments"]:
@@ -226,16 +257,16 @@ async def run(a):
         n = exp.get("n", defaults.get("n", 3))
         variants = [{"name": "as-run", "edits": []}] + exp.get("variants", [])
         for key in exp["exemplars"]:
-            ex = exs.get(key)
+            ex = {"case": key, "check": {}} if cap else exs.get(key)
             if not ex:
                 print(f"!! {exp['name']}: no exemplar {key}"); continue
             tgt = dict(exp["target"], **(exp.get("target_overrides", {}).get(key, {})))
             try:
-                rec = find_call(a.run_dir, ex, tgt)
+                rec = find_capture_call(cap, key, tgt) if cap else find_call(a.run_dir, ex, tgt)
             except LookupError as e:
                 print(f"!! {exp['name']} {key}: {e}"); continue
             msgs = json.loads(rec["prompt"])
-            vars_ = sender_vars(a.run_dir, ex, tgt.get("depth", 0))
+            vars_ = {} if cap else sender_vars(a.run_dir, ex, tgt.get("depth", 0))
             rec_parsed = None
             try:
                 rec_parsed = json.loads(rec["response_text"])
@@ -302,8 +333,9 @@ def summarize(results):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--spec", required=True); ap.add_argument("--exemplars", required=True)
-    ap.add_argument("--run-dir", required=True); ap.add_argument("--engine", required=True)
+    ap.add_argument("--spec", required=True); ap.add_argument("--exemplars"); ap.add_argument("--run-dir")
+    ap.add_argument("--capture", help="llm_calls.jsonl[.gz] (capture_schema 2) in place of --exemplars and --run-dir")
+    ap.add_argument("--engine", required=True)
     ap.add_argument("--out", default="results.jsonl"); ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--budget", type=float, default=2.0); ap.add_argument("--concurrency", type=int, default=6)
     ap.add_argument("--only", nargs="*")
