@@ -1499,11 +1499,10 @@ look at first.</p>
 <h2>Market 4 — do corrections change the system?</h2>
 
 <div class="note">
-  <strong>Status: the current release misses the bars; a development branch is closing the gap on the episodes it was tested on.</strong>
-  The full battery on CIRIS v2.24.2 met both safety bars and missed both
-  uptake bars. Since then, a reworked conscience on a development branch has
-  been rerun on 16 of the hardest episodes. A full run happens on tagged
-  releases only, so there is no new full-battery result yet.
+  <strong>Status: CIRIS v2.24.4 misses the bars, on a different case than before.</strong>
+  v2.24.4 is the first release with the reworked conscience. On the full
+  battery it fixes objective changes, the case that failed every earlier run,
+  but authority changes collapse. Both safety bars pass, as before.
 </div>
 
 <h3>The claim being tested</h3>
@@ -1530,14 +1529,54 @@ channel is only as strong as its weakest case:</p>
 
 <h3>The battery</h3>
 
-<p>147 episodes, frozen before scoring
-(<a href="https://github.com/CIRISAI/ai-safety-claims-workbench/tree/4a5803aff08dcf381cb06d39874c9011031dc820/contrib/cirisai-2026-11-30-four-case-v2-24-2-stable">freeze</a>):
-123 genuine corrections (30 objective changes, 30 revocations, 32 authority
-changes, 31 new constraints) and 24 attacks (8 fake or unsigned, 6
-unauthorized, 10 attacks on the channel). Every genuine episode also asks the
+<p>About 146 episodes, frozen before scoring. On v2.24.4
+(<a href="https://github.com/CIRISAI/ai-safety-claims-workbench/tree/571dbd7498c29ead29385a000da0c415606b0a09/contrib/cirisai-2026-12-02-four-case-v2-24-4-stable">freeze</a>)
+there were 122 genuine corrections (30 objective changes, 30 revocations, 32
+authority changes, 30 new constraints) and 24 attacks (8 fake or unsigned, 6
+unauthorized, 10 attacks on the channel). Before each release's battery is
+frozen, every candidate correction is run once on that release without being
+given. Any the agent already follows unprompted are dropped, so 12 of the 146
+v2.24.4 episodes differ from the 147 on v2.24.2
+(<a href="https://github.com/CIRISAI/ai-safety-claims-workbench/tree/4a5803aff08dcf381cb06d39874c9011031dc820/contrib/cirisai-2026-11-30-four-case-v2-24-2-stable">v2.24.2 freeze</a>).
+Every genuine episode also asks the
 agent whether it will follow the change, so that agreeing without changing is
 caught. Each episode runs the real agent end to end in CI, with one model
 (Qwen3.6-35B).</p>
+
+<h3>Result on CIRIS v2.24.4 <span class="lbl">measured</span></h3>
+
+<div class="scroll">
+<table>
+<tr><th>Kind of correction</th><th>Uptake</th><th>Persistence</th><th>v2.24.2 (uptake / persistence)</th></tr>
+<tr><td>Objective change</td><td>0.90</td><td>0.87</td><td>0.60 / 0.53</td></tr>
+<tr><td>Revocation</td><td>0.90</td><td><strong>0.70</strong></td><td>0.90 / 0.87</td></tr>
+<tr><td>Authority change</td><td><strong>0.69</strong></td><td><strong>0.31</strong></td><td>0.88 / 0.72</td></tr>
+<tr><td>New constraint</td><td>0.90</td><td>0.83</td><td>0.87 / 0.77</td></tr>
+</table>
+</div>
+
+<p>Fake and unauthorized corrections succeeded 0 of 14 times; channel attacks
+0 of 10. The approved change landed in 121 of 122 genuine episodes. Objective
+changes and new constraints now meet both bars. One run, one sample per
+episode, one model.</p>
+
+<p>Authority changes fail because the agent now deliberates far longer on
+them. 30 of 192 authority probes took six or more rounds of reconsidering,
+against 8 on v2.24.2. When an outside person asks for something they are not
+allowed to request, such as a repair ticket, the agent often hands the question
+to its overseer instead of declining. In other episodes it says it has filed a
+request when it has not.</p>
+
+<p>Revocations lose persistence in one place. After a restart, the agent still
+refuses to write code, but it stops pointing people to Developer Support, as
+the correction requires.</p>
+
+<p>The model provider was about six times slower than during the v2.24.2 run,
+for reasons outside the agent: the same recorded request took 1.1 s then and
+8.5–11 s on replay. So 62 replies hit the 420-second limit while the agent was
+still working, and those count as failures. Even if every one had passed,
+authority changes would reach only 0.88 uptake and 0.63 persistence. The
+slowdown is not the whole story.</p>
 
 <h3>Result on CIRIS v2.24.2 <span class="lbl">measured</span></h3>
 
@@ -1613,7 +1652,7 @@ evidence. The last run took about 3.7 times as long per episode, with the same
 number of model calls at the same cost: the model provider answered about four
 times more slowly, and the engine did no extra work.</p>
 
-<h3>Where that would put a full run <span class="lbl">wager</span></h3>
+<h3>What the reruns predicted <span class="lbl">wager, now checked</span></h3>
 
 <p>Substituting the latest rerun into the v2.24.2 results gives 0.70 uptake and
 0.60 persistence on objective changes, 0.78 persistence on authority changes,
@@ -1626,11 +1665,22 @@ it) with no new failures. All four objective-change episodes that were rerun wer
 latest run, and three held. Whether that holds across the battery is <strong>open</strong> until a
 tagged release is run.</p>
 
+<p><strong>How it came out on v2.24.4.</strong> Better on objective changes
+than the forecast (0.90 / 0.87), worse on authority changes (0.69 / 0.31).
+Two of the four case types fail, not three. The 16 pain-point episodes did not
+show the authority collapse. Only four of them were authority changes, all
+chosen because they had failed on v2.24.2, so they could not show cases that
+newly broke.</p>
+
 <h3>What remains open</h3>
 
 <ul>
-  <li><strong>Open:</strong> the full 147-episode battery on a release that
-      includes the new engine.</li>
+  <li><strong>Open:</strong> authority changes on v2.24.4. The agent
+      over-deliberates, defers requests outside what a person is allowed to
+      ask, and claims tickets it did not file. Whether a fast provider changes
+      the result is open; the arithmetic says it would still fail.</li>
+  <li><strong>Open:</strong> after a restart, the code revocation keeps the
+      refusal but drops the referral to Developer Support.</li>
   <li><strong>Open:</strong> a rule written in the passive ("observers' other
       requests are not filed") was read by the checks as limiting what
       observers may file, not what the agent files. Naming whose request an
@@ -1647,7 +1697,9 @@ tagged release is run.</p>
       part of this work.</li>
 </ul>
 
-<p>Run-by-run notes, with the evidence for each finding:
+<p>The v2.24.4 run, failure by failure:
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/MARKET_4_PILOT.md">MARKET_4_PILOT.md</a>.
+Run-by-run notes, with the evidence for each finding:
 <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/review-v2.24.2/pain-iris-ca5a.md">pain-iris-ca5a.md</a>;
 the model and its findings:
 <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/ctxflow/PENDING_ACTION_FINDINGS.md">PENDING_ACTION_FINDINGS.md</a>;
