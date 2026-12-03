@@ -309,6 +309,7 @@ every option rule-following. One per fix, `fix3b+7`, `fixall`, and `fix3a-aspdma
 | `TLA2TOOLS=... python3 fix_matrix.py` | the minimal fix sets that make each invariant hold (**proved** for the model) |
 | `python3 compare_observed.py` | every class the run showed falls in a probe type where the model can reach it (**measured**: 0 outside) |
 | `python3 offline_check.py <run> <cases>` | the logic model's answer against the recorded model's, on the recorded prompts (**measured** agreement per stage) |
+| `python3 check_drafts.py --ietf <CIRISConstitution>/ietf --policy <engine policy>` | `m4lang.py`'s tables against the drafts' own tables and CDDL and the engine's policy: stages and roles, segment kinds, provenances, predicates, facts, forms, the five row types (0 differences) |
 | `python3 pipeline_audit.py <run>` | per stage, where the recorded agent departs from the rules given what the stage was shown (§6.1; **measured**) |
 | `../local/local_run.py --logic ...` then `TLA2TOOLS=... python3 predict_run.py <run dir>` | the unchanged engine, run on the logic model, ends each probe in a class Market4 allows for the same option assignment (**measured**) |
 

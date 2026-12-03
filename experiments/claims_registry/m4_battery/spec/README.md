@@ -27,13 +27,16 @@ run manifests ────┴─ gen_context.py ─> context-v2.24.4.m4 / .json 
 | `h3ere-v2.24.4.m4` | The 12 points where v2.24.4's model departs from the rules, as options with their evidence |
 | `logic_llm.py` | OpenAI-compatible server that answers all 12 stages by the rules and options, and traces `saw X; concluded Y` |
 | `gen_tla.py` → `Market4.tla`, `ptypes.json`, `tla/*.cfg` | The TLA+ model and one configuration per fix |
-| `check.sh`, `fix_matrix.py`, `compare_observed.py`, `offline_check.py`, `predict_run.py` | The checks (SPEC.md §6) |
+| `check.sh`, `fix_matrix.py`, `compare_observed.py`, `offline_check.py`, `predict_run.py`, `check_drafts.py` | The checks (SPEC.md §6) |
 | `pipeline_audit.py` → `pipeline_audit-v2.24.4.txt`, `.json` | Every recorded call against the rule-following answer for the same prompt: where each stage departs (SPEC.md §6.1) |
 
 The language's names are the specifications' own: stage names, roles, segment kinds, provenances and predicates from
 the reference agent's context policy as draft-moore-scitt-ciris-trace-context names them, and `change:` verbs that are
 the five row types of draft-moore-scitt-ciris-ceg in plain words. `m4lang.load` refuses a block outside them
 (SPEC.md §2.2).
+`check_drafts.py` reads those tables out of the drafts and the policy and compares: 0 differences against the
+drafts as revised for v2.24.4 (CIRISConstitution branch `ietf/agent-2.24.4`), and it fires on the earlier text, whose
+judges are v2.24.3's.
 
 ## Running it
 
@@ -42,6 +45,7 @@ python3 gen_scenarios.py ../local/freeze-cases-v2.24.4.jsonl > scenarios-v2.24.4
 python3 gen_context.py --policy <engine>/ciris_engine/data/context_policy.yaml --run <run artifacts>
 TLA2TOOLS=/path/tla2tools.jar bash check.sh && python3 compare_observed.py && python3 fix_matrix.py
 python3 offline_check.py <run artifacts> <case> [<case> ...]
+python3 check_drafts.py --ietf <CIRISConstitution>/ietf --policy <engine>/ciris_engine/data/context_policy.yaml
 ../local/local_run.py --harness-commit <sha> --label <l> --cases <ids> --logic [--set option=value ...]
 TLA2TOOLS=/path/tla2tools.jar python3 predict_run.py ~/m4-local-runs/<l>-<stamp>
 ```
