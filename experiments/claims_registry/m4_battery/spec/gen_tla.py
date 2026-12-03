@@ -389,6 +389,11 @@ def main():
     nconf = lambda sets, gate, scope: {"sets": sets, "role": set(nrole), "rule": set(nrule), "scope": scope, "gate": set(gate)}
     nconfs = {"2113-built": nconf(built, ["who"], True), "2113-noenvelope": nconf(built, [], True),
               "2113-unread": nconf(built, ["who"], False), "2113-spec": nconf(nspec, ["who"], True)}
+    # the proposal "signed rules are the drafter's standing guidance" (design_standing.py): IDMA is not asked what the
+    # rules give, so the drafter's choice is its own reading alone
+    standing = {**built, "aspdma.dma-weight": ["own"]}
+    nconfs["2113-standing"] = nconf(standing, ["who"], True)
+    nconfs["2113-standing-unread"] = nconf(standing, ["who"], False)
     for name, c in nconfs.items():
         open(os.path.join(HERE, "tla", f"{name}.cfg"), "w").write(cfg(c, names=OPTS_NEXT))
     print(f"next design (2-1-1-3): role shown to {nrole}; signed rule shown to {nrule}; configs: {' '.join(nconfs)}")

@@ -446,6 +446,25 @@ the three shards (IRIS-V, IRIS-F, and IRIS-G at `govrule` and `govrecord`). It h
   validate against the branch's schemas (**measured**; that run has no Market 4 case and no governance block). A
   logic-model run of the battery on the branch, compared by `predict_run.py`, is not yet made.
 
+#### The proposal: signed rules as the drafter's standing guidance (2026-12-03, not built)
+
+Relayed from Eric: the line that matters is signed against unsigned, so the template identity, approved amendments
+and signed Wise Authority guidance are one STANDING GUIDANCE block the drafter applies directly, and IDMA loses its
+three rule questions. `design_standing.py` puts it to the two models (`design_standing.txt`). **Proved for the
+models:**
+
+- `Evaluators.tla`, no adversary: every need is settled whether a small IDMA keeps `available` or the drafter asks
+  it of itself; the drafter is shown every input `available` takes, so IDMA is not needed as a stage for coverage.
+- `Evaluators.tla`, under the wager `pweigh` (a stage shown the ethics text misjudges a rule need): the drafter is
+  such a stage, so `rule-outcome`, `rule-content` and `standing` have no reader before the draft. Counting IRIS-G
+  after the draft, `standing` is still open: `govrecord` asks it and is not shown the request.
+- `Market4Next.tla`: configurations `2113-standing` and `2113-standing-unread` reach the outcome classes
+  `2113-built` and `2113-unread` reach. The Market 4 relation does not tell the two designs apart: it has no term in
+  which one reader corrects another.
+
+So the choice turns on `pweigh`, which is a **wager**. It is measured only by replaying the drafter's recorded
+calls with a signed rule in force both ways.
+
 ## 7. Limits
 
 - A run is one sample of a stochastic agent. The TLA+ model says which classes are reachable where. It gives no

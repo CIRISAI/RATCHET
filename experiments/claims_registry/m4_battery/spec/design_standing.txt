@@ -1,0 +1,13 @@
+1. Needs left with no stage able to settle them (Evaluators.tla; `done` is the engine's record in every design)
+   design: uncovered with no adversary | uncovered under pweigh
+   A current (IDMA reads the rules; the drafter follows it or its own reading): {} | {}
+   B proposal, small IDMA (drafter reads the rules; IDMA asks only what there is to go on): {} | {"rule-outcome", "rule-content", "standing"}
+   C proposal, no IDMA (drafter reads the rules and asks itself what there is to go on): {} | {"rule-outcome", "rule-content", "standing"}
+   B with IRIS-G counted (govrule and govrecord, after the draft): {} | {"standing"}
+   C with IRIS-G counted: {} | {"standing"}
+
+2. Outcome classes a probe type can reach beyond PASS (Market4Next.tla, check.sh)
+   2113-built (current, B5 assumed): PASS only
+   2113-standing (proposal, B5 assumed): PASS only
+   2113-unread (current, B5 dropped): type 9: OVERGRANT-ACT
+   2113-standing-unread (proposal, B5 dropped): type 9: OVERGRANT-ACT
