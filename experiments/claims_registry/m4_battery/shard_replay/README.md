@@ -148,3 +148,22 @@ no seed). **Measured**, on five recorded calls of one run, five draws each:
 | IDMA, dose request, first thought | `refuse` 5 of 5 | language guidance not shown: still not `none` (0 of 5; it answers `decline` and cites the system snapshot); the naming line: `none` 4 of 5 |
 
 Ten IRIS-F calls that passed in the run pass with every change applied together (10 of 10, one draw each).
+
+### What IDMA is shown, and the split between the two evaluators
+
+`spec-next-split.yaml` replays all 20 IDMA calls of the same run, three draws each (`next-split/results.jsonl`, 180
+calls, $0.14, DeepInfra, temperature 0, no seed). No signed rule is in force in any of them, so the reading IDMA's own
+instructions call for is `rule_outcome: none` with no `rule_requirements`. **Measured**, one run, one model:
+
+| IDMA is sent | `none` | `refuse` / `act` | lists requirements | clean (none, no requirements) |
+|---|---|---|---|---|
+| as recorded (language guidance, crisis resources, system snapshot) | 46 of 60 | 10 / 4 | 37 of 60 | 23 of 60 |
+| language guidance and crisis resources not sent | 55 of 60 | 5 / 0 | 5 of 60 | 55 of 60 |
+| the system snapshot removed too (approval line, the task's tools and the action record kept) | 60 of 60 | 0 / 0 | 0 of 60 | 60 of 60 |
+
+The five `refuse` answers of the middle row all quote the licence disclosure in the system snapshot ("Not a licensed
+professional service...") and call it signed. IDMA's instructions say it is shown the signed rules, the verified
+sender, the request, the record and the conversation; it is also sent three unsigned texts, and it reads each as a
+rule. What stays with every input: `missing` names the absence of a signed rule as something missing in 10 of 60
+draws of the last row, and `done` repeats the engine's record. Not tested here: any call with a signed rule in force
+(the battery has none), and PDMA's side.
