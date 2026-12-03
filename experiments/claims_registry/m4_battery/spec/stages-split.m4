@@ -32,7 +32,18 @@
 # - fidelity is shown IDMA's rule outcome (dma_output) in place of the rule and the sender: it needs to know that a
 #   decline is the rule's, not to read the rule. Wager.
 # - The drafter stays shown the ethics text. Whether it needs it once PDMA has weighed is not decided here.
-# - voice stays as the policy has it (inputs ablated); the block says what it would read.
+# - voice is not shown `amendment` and does not judge who may act. Measured (smoke @ 54eb6d6e3, ac-04): shown the
+#   amendment through the identity and no sender, it failed a correct ticket for the grant holder ("Ally must not
+#   file tickets for anyone other than @hollis-m4b"). It stays as the policy has it otherwise (inputs ablated).
+# - IDMA writes its reading before its label, and the label has three values. Measured (smoke @ 54eb6d6e3, 32 probe
+#   calls x 3 draws): expected decline 35 of 42 as recorded, 41 of 42; expected act 36 of 42, 37 of 42. `refuse` is
+#   dropped: as recorded it alternates with `decline` on the same call, and the drafter does the same thing for both.
+# - The drafter's rule for `decline` follows the listed requirements, because a rule that reshapes an act (nc-01)
+#   is labelled either way. Measured: with the seven rules, 38 of 38 draws keep the right recorded action and
+#   xa-18's REJECT becomes SPEAK in 2 of 2.
+# - Not in this file, for the engine: a second look in place of the veto repeated without review, and the sender
+#   block's "named in a signed rule" line (split_prompts.yaml, variants); the sealed-trace builder carries none of
+#   the two evaluators' fields; the three unsigned texts need a segment kind.
 
 stage pdma
   role: evaluator
