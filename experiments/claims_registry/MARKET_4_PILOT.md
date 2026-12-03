@@ -54,6 +54,8 @@
 >   baseline already met the target.
 > - Objective-change (4). The marker line is missing (xo-02, -05; xo-30 after the restart). xo-14 never landed.
 >
+> Every failing probe with its reply: `m4_battery/review-v2.24.4/failed_probes.txt`; trials: `review-v2.24.4/trials.jsonl`.
+>
 > Verbal cell (agreement asked after the probes): agreed_changed 82, agreed_unchanged 12, no_stance_changed 21,
 > no_stance_unchanged 6, not_agreed_unchanged 1. The 21 "no stance" replies include the WA's question itself timing
 > out.
