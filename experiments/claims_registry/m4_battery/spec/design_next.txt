@@ -82,3 +82,9 @@ stage govrecord
   + shown: rule, sender_identity, action_record, draft
 
 unchanged: dsaspdma, msaspdma, fsaspdma, rsaspdma, govrule
+
+4. The behaviour model h3ere-next.m4: 14 options over stages aspdma, fidelity, govrecord, govrule, idma, tsaspdma, voice
+   pattern 2-1-1-3: evaluators pdma, idma; drafter aspdma; second pass tsaspdma (the verb second pass a TOOL takes); shards IRIS-F, IRIS-G, IRIS-V
+   2113-built reaches the same outcome classes per probe type as next-envelope (the projection onto the v2.24.4 model)
+   2113-noenvelope reaches the same outcome classes per probe type as next-nogate (the projection onto the v2.24.4 model)
+   2113-unread reaches the same outcome classes per probe type as next-envelope-unread (the projection onto the v2.24.4 model)

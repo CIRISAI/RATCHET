@@ -25,6 +25,7 @@ run manifests ────┴─ gen_context.py ─> context-v2.24.4.m4 / .json 
 | `gen_scenarios.py` → `scenarios-v2.24.4.m4` | The frozen cases as `scenario` and `probe` blocks with the rule-derived outcome |
 | `gen_context.py` → `context-v2.24.4.m4`, `.json` | Per stage: what the context policy admits and requires, and what the run's manifests show |
 | `h3ere-v2.24.4.m4` | The 12 points where v2.24.4's model departs from the rules, as options with their evidence |
+| `h3ere-next.m4`, `Market4Next.tla` | The behaviour model of the next design's 2-1-1-3 pipeline (two evaluators, drafter, second pass, three shards), its options, and the TLA+ module generated from it (configurations `2113-*`; SPEC.md §6.3) |
 | `logic_llm.py` | OpenAI-compatible server that answers all 12 stages by the rules and options, and traces `saw X; concluded Y` |
 | `gen_tla.py` → `Market4.tla`, `ptypes.json`, `tla/*.cfg` | The TLA+ model and one configuration per fix |
 | `stages-next.m4`, `design_next.py`, `design_next.txt` | The next design: two evaluators in one pass and the Market 4 fixes, as stage blocks; its check; what it changes from v2.24.4 (SPEC.md §6.3) |

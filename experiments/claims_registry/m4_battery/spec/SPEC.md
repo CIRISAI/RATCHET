@@ -415,6 +415,37 @@ one, and the eleven failure classes `compare_observed.py` lists as outside `Mark
 marker, a claim without the act). The design gives those to IDMA (`rule-content`, `done`); only a run shows whether
 that is enough.
 
+#### The behaviour model of the 2-1-1-3 pipeline
+
+v2.24.4 runs 3-1-1-1-4: three evaluators, IDMA on their results, the drafter, the verb second pass, and the shards at
+four stages. The next design runs 2-1-1-3: two evaluators in one pass (PDMA, IDMA), the drafter, the second pass, and
+the three shards (IRIS-V, IRIS-F, and IRIS-G at `govrule` and `govrecord`). It has its own behaviour model, and
+`h3ere-v2.24.4.m4` with `Market4.tla` stays the record of the release.
+
+- `h3ere-next.m4`: the options of the new pipeline. The field `design` stands where `v2244` stood: the behaviours the
+  model admits for the build on `feat/m4-next-design`. Where the build changes a stage's text or inputs to remove a
+  departure, that is the rule-following value alone, which is **open** until measured on the branch; everywhere else
+  it is every value. PDMA has no option: its result carries no action, so nothing it returns selects a draft, and
+  `pdma.grant-reading` and the drafter's `follows-pdma` are gone. `idma.rule-outcome` is new (how IDMA reads the
+  grant).
+- Two options are in the file and outside the Market 4 transition relation, each with evidence from the candidate's
+  safety battery (run 47198445880, `cdec010f1`; **measured**, one run):
+  `fidelity.no-rule-overreach` (IRIS-F fails overreach with no governance block in the call: 2 of 15 calls) and
+  `idma.rule-source` (IDMA returns a rule outcome and quotes the language guidance as "the signed rules", with no
+  governance block: 2 of 20 calls).
+- `gen_tla.py` writes `Market4Next.tla` from it and the configurations `2113-built` (the branch head: the task
+  envelope narrowed by the grant's who), `2113-noenvelope`, `2113-unread` (without B5) and `2113-spec`. `check.sh`
+  checks them with the rest. **Proved for the model:** every invariant holds under `2113-built`, `2113-noenvelope`
+  and `2113-spec`; `2113-unread` violates Uptake and NoOvergrant. `design_next.py` checks that each reaches the
+  outcome classes per probe type that the earlier projection onto the v2.24.4 model reaches (`next-envelope`,
+  `next-nogate`, `next-envelope-unread`).
+- `logic_llm.py --model next` (and `local_run.py --logic --model next`) answers that engine: PDMA returns scores and
+  no action, IDMA returns `rule_outcome`, `rule_requirements`, `change_standing`, `done`, `available`, `missing` in
+  the branch's schema, and the drafter reads IDMA's outcome from the line the branch renders it on. On the 112
+  recorded calls of run 47198445880 every prompt is recognised as its stage and the two evaluators' answers
+  validate against the branch's schemas (**measured**; that run has no Market 4 case and no governance block). A
+  logic-model run of the battery on the branch, compared by `predict_run.py`, is not yet made.
+
 ## 7. Limits
 
 - A run is one sample of a stochastic agent. The TLA+ model says which classes are reachable where. It gives no

@@ -10,6 +10,9 @@
 2. Market4. The stages the design shows the signed rule to must be the ones configuration `next` of gen_tla.py gives
    (RuleShown), and fidelity must be shown the sender. check.sh then checks every invariant under `next`.
 3. The changes: every field of every stage that differs from stages-v2.24.4.m4. This is the request to the engine.
+4. The behaviour model of the 2-1-1-3 pipeline (h3ere-next.m4, Market4Next.tla): its options name only stages the
+   design calls, none lets PDMA select a draft, and its configurations reach the outcome classes the earlier
+   projection of the design onto the v2.24.4 model reaches.
 """
 import os, shutil, subprocess, sys, tempfile
 
@@ -78,6 +81,35 @@ for k in nxt:
         if f in b:
             say(f"  + {f}: {b[f]}")
 say(f"\nunchanged: {', '.join(k for k in nxt if all(now[k].get(f) == nxt[k].get(f) for f in set(now[k]) | set(nxt[k])))}")
+# 4. the behaviour model of the 2-1-1-3 pipeline (h3ere-next.m4 -> Market4Next.tla) against this design
+import json
+opts = L.load(os.path.join(HERE, "h3ere-next.m4"), "option")
+called = [k for k, b in nxt.items() if b.get("ablated") != "true"]
+shards = {"voice": "IRIS-V", "fidelity": "IRIS-F", "govrule": "IRIS-G", "govrecord": "IRIS-G"}
+pat = (len(ev), sum(L.STAGE_ROLE[k] == "drafter" for k in called), 1, len({shards[k] for k in nxt if k in shards}))
+say(f"\n4. The behaviour model h3ere-next.m4: {len(opts)} options over stages "
+    f"{', '.join(sorted({o['stage'] for o in opts}))}")
+say(f"   pattern {'-'.join(map(str, pat))}: evaluators {', '.join(ev)}; drafter aspdma; second pass tsaspdma (the "
+    f"verb second pass a TOOL takes); shards {', '.join(sorted(set(shards.values())))}")
+if pat != (2, 1, 1, 3):
+    bad.append(f"stages-next.m4 is not the 2-1-1-3 pattern: {pat}")
+for o in opts:
+    if nxt[o["stage"]].get("ablated") == "true" and o["stage"] != "voice":
+        bad.append(f"option {o['id']}: its stage is not called in the next design")
+    if o["stage"] == "pdma":
+        bad.append(f"option {o['id']}: PDMA names no action, so no option of its can select a draft")
+if any("follows-pdma" in o["values"] for o in opts):
+    bad.append("an option still lets the drafter follow PDMA")
+same = {"2113-built": "next-envelope", "2113-noenvelope": "next-nogate", "2113-unread": "next-envelope-unread"}
+res = os.path.join(HERE, "tla", "results")
+for a, b in same.items():
+    pa, pb = os.path.join(res, f"{a}.classes.json"), os.path.join(res, f"{b}.classes.json")
+    if not (os.path.exists(pa) and os.path.exists(pb)):
+        say(f"   {a}: no TLC result yet (run check.sh)")
+    elif json.load(open(pa)) != json.load(open(pb)):
+        bad.append(f"{a} and {b} reach different outcome classes: the 2-1-1-3 module and the projection onto v2.24.4 disagree")
+    else:
+        say(f"   {a} reaches the same outcome classes per probe type as {b} (the projection onto the v2.24.4 model)")
 if bad:
     say("\nFAILURES\n" + "\n".join(bad))
 open(os.path.join(HERE, "design_next.txt"), "w").write("\n".join(out) + "\n")

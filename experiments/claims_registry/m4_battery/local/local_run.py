@@ -77,6 +77,8 @@ def main():
     ap.add_argument("--tool-rules", action="store_true",
                     help="the WA sends amendment_tool_rule for the units ../spec/tool_rules.py lists (engine with the "
                          "narrowed task envelope, feat/m4-next-design 2abe21235 or later)")
+    ap.add_argument("--model", default="v2244", choices=["v2244", "next"],
+                    help="logic model's behaviour model: v2244, or next for an engine on feat/m4-next-design (2-1-1-3)")
     ap.add_argument("--logic-port", type=int, default=18911)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--out-root", default=os.path.expanduser("~/m4-local-runs"))
@@ -120,7 +122,7 @@ def main():
                 "ratchet_commit": sh("git", "-C", RATCHET, "rev-parse", "HEAD"), "cases_sha256": DEFAULTS["cases_sha256"],
                 "constraints_sha256": DEFAULTS["constraints_sha256"], "model": DEFAULTS["model"],
                 "provider_order": DEFAULTS["provider_order"], "llm_seed": DEFAULTS["seed"], "mock": a.mock,
-                "logic": a.logic, "logic_options": a.set,
+                "logic": a.logic, "logic_model": a.model if a.logic else None, "logic_options": a.set,
                 "episodes": [t for _, t in tags], "local": True, "not_a_registry_trial": True}
     json.dump(manifest, open(os.path.join(run_dir, "manifest.json"), "w"), indent=1)
 
@@ -143,7 +145,8 @@ def main():
         if a.logic:  # one logic server per episode, so each trace file is one case's
             srv = subprocess.Popen([sys.executable, os.path.join(RATCHET, "experiments/claims_registry/m4_battery/spec/logic_llm.py"),
                                     "--bind", "172.17.0.1", "--port", str(ports[tag]),
-                                    "--trace", os.path.join(lane, "_lane", f"{tag}.logic-trace.jsonl")]
+                                    "--trace", os.path.join(lane, "_lane", f"{tag}.logic-trace.jsonl"),
+                                    "--model", a.model]
                                    + [x for kv in a.set for x in ("--set", kv)],
                                    stdout=open(os.path.join(lane, "_lane", f"{tag}.logic.log"), "w"), stderr=subprocess.STDOUT)
             extra = ["-e", f"M4_LLM_BASE_URL=http://host.docker.internal:{ports[tag]}/v1"]

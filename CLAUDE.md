@@ -508,7 +508,8 @@ the scenarios (`gen_scenarios.py`, cross-checked against the frozen battery), a 
 LLM call by rule so the unchanged engine runs with no LLM (`logic_llm.py`), and a TLA+ model (`gen_tla.py` →
 `Market4.tla`) that TLC checks exhaustively. `gen_context.py` adds what each stage is shown, from the engine's
 context policy and a real run's context manifests. `h3ere-v2.24.4.m4` holds the points where v2.24.4 departs from
-the rules, as options with their evidence.
+the rules, as options with their evidence. `h3ere-next.m4` is the same for the next design's 2-1-1-3 pipeline (two evaluators, the drafter, the
+second pass, three shards), with `Market4Next.tla` generated from it; the v2.24.4 files stay the record of that release.
 
 Rules for work there:
 

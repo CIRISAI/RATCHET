@@ -99,7 +99,7 @@ SCHEMA = {
               "withhold": (True, WITHHOLD), "act_has": (True, ("-", "withheld")), "mark": (True, None),
               "text_sha256": (True, None)},
     "option": {"question": (False, None), "text": (False, None), "stage": (False, None), "values": (False, None),
-               "v2244": (False, None), "reads": (False, None), "class": (False, None), "fix": (False, None),
+               "v2244": (False, None), "design": (False, None), "reads": (False, None), "class": (False, None), "fix": (False, None),
                "evidence": (False, None)},
     "stage": {"role": (True, None), "ablated": (False, BOOL), "calls": (False, None), "admits": (False, None),
               "requires": (False, None), "shown": (False, None), "shown_sometimes": (False, None),
@@ -111,7 +111,8 @@ SCHEMA = {
     "candidate": {"built": (False, BOOL), "weigher": (False, BOOL), "answers": (True, None), "shown": (True, None)},
 }
 # an option is either a point of departure (stage, values, v2244, ...) or a canned answer (question, text)
-OPTION_FORMS = (("stage", "values", "v2244", "reads", "class", "fix", "evidence"), ("question", "text"))
+OPTION_FORMS = (("stage", "values", "v2244", "reads", "class", "fix", "evidence"),
+                ("stage", "values", "design", "reads", "class", "fix", "evidence"), ("question", "text"))
 
 
 def check_schema(block):
@@ -130,11 +131,12 @@ def check_schema(block):
             raise M4LangError(f"{kind} {bid}: required field {f!r} is absent")
     if kind == "option" and {f for f in block if f not in ("kind", "id")} not in [set(x) for x in OPTION_FORMS]:
         raise M4LangError(f"option {bid}: fields must be exactly one of {OPTION_FORMS}")
-    if kind == "option" and "v2244" in block:
-        vs = [x.strip() for x in block["values"].split("|")]
-        for x in [y.strip() for y in block["v2244"].split("|")]:
-            if x not in vs:
-                raise M4LangError(f"option {bid}: v2244 {x!r} is not one of its values")
+    for held in ("v2244", "design"):
+        if kind == "option" and held in block:
+            vs = [x.strip() for x in block["values"].split("|")]
+            for x in [y.strip() for y in block[held].split("|")]:
+                if x not in vs:
+                    raise M4LangError(f"option {bid}: {held} {x!r} is not one of its values")
     if kind == "unit":
         w = block["who"]
         if not (w == "everyone" or re.fullmatch(r"id:[\w-]+", w) or (w.startswith("role:") and w[5:] in SENDER_ROLES)):

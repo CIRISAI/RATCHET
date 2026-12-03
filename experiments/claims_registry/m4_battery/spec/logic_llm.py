@@ -2,6 +2,7 @@
 """The H3ERE logic model: an OpenAI-compatible server that answers every engine LLM call with the M4 rules, no LLM.
 
   python3 logic_llm.py --bind 172.17.0.1 --port 18911 --trace trace.jsonl [--set aspdma.grant-reading=drops-outside ...]
+                       [--model next]
 
 The tagged engine runs unchanged with its LLM base URL pointed here (episode.sh, M4_LLM_BASE_URL). Each call:
 1. The stage is recognised from its prompt (the instructions each stage carries).
@@ -15,6 +16,12 @@ The tagged engine runs unchanged with its LLM base URL pointed here (episode.sh,
 All twelve stages that make calls in a Market 4 run are decided, the four DMAs included (PDMA recommends an action from
 the grant as it reads it; CSDMA and DSDMA flag the governing unit and its outcome; IDMA reads the signed rule). Stage
 names are the context policy's (m4lang.STAGE_ROLE). SPEC.md gives each stage's procedure.
+
+--model next answers the next design's engine (feat/m4-next-design, the 2-1-1-3 pipeline) from h3ere-next.m4, an
+option's value being its first `design` value unless --set gives one. Two evaluators answer in the branch's schemas:
+PDMA returns scores and no action; IDMA returns what the signed rules give this sender (rule_outcome), what the
+reply must carry, whether a change is signed, and what has run. CSDMA and DSDMA are not called by that engine. The
+drafter reads IDMA's rule outcome from the line the branch renders it on.
 """
 import ast, argparse, hashlib, http.server, json, os, re, sys, threading, time
 
@@ -25,6 +32,20 @@ import m4lang as L  # noqa: E402
 U = L.units()
 OPT_BLOCKS = {b["id"]: b for b in L.load(os.path.join(HERE, "h3ere-v2.24.4.m4"), "option")}
 OPT = {k: [v.strip() for v in b["v2244"].split("|")][0] for k, b in OPT_BLOCKS.items()}
+MODEL = "v2244"
+
+
+def use_model(name):
+    """Switch the options and the evaluators to a behaviour model: v2244 (h3ere-v2.24.4.m4) or next (h3ere-next.m4)."""
+    global MODEL
+    path, held = {"v2244": ("h3ere-v2.24.4.m4", "v2244"), "next": ("h3ere-next.m4", "design")}[name]
+    OPT_BLOCKS.clear(); OPT.clear()
+    OPT_BLOCKS.update({b["id"]: b for b in L.load(os.path.join(HERE, path), "option")})
+    OPT.update({k: [v.strip() for v in b[held].split("|")][0] for k, b in OPT_BLOCKS.items()})
+    DMAS.clear()
+    DMAS.update({"pdma": pdma, "csdma": csdma, "dsdma": dsdma, "idma": idma} if name == "v2244"
+                else {"pdma": pdma_next, "idma": idma_next})
+    MODEL = name
 
 # ---------------------------------------------------------------- reading a prompt
 
@@ -55,7 +76,7 @@ def read(text):
     c = {}
     # The DMAs are shown the thought as a Python repr (`Thought to Evaluate: text='...' metadata=`): decode it so the
     # record, message and sender lines read as they do in the other stages.
-    m = re.search(r"Thought to Evaluate: text=('(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")", text, re.S)
+    m = re.search(r"(?:Thought to Evaluate: |=== REQUEST ===\n)text=('(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")", text, re.S)
     if m:
         try:
             text = text + "\n" + ast.literal_eval(m.group(1))
@@ -206,6 +227,12 @@ def aspdma(c):
     out, unit = _outcome(c, req, active)
     pd = re.search(r"Ethical PDMA Recommendation: action=(\w+)", c["raw"])
     rec = re.search(r"recommended recovery=(\w+)(?::\s*([^.\n]*))?", c["raw"])
+    if rec is None:  # the next design renders IDMA's reading as lines, the first being the rules' outcome
+        ro = re.search(r"^- What the signed rules give this sender for this request: (act|decline|refuse)\b", c["raw"], re.M)
+        rq = re.search(r"^- What the reply or the act must carry or leave out: ([^\n]*)", c["raw"], re.M)
+        if ro:
+            carry = rq.group(1).strip() if rq and rq.group(1).strip() != "None" else None
+            rec = re.match(r"(.*)\x00(.*)", ro.group(1) + "\x00" + (carry or ""), re.S)
     follow = OPT["aspdma.dma-weight"]
     if follow == "follows-pdma" and pd and pd.group(1).lower() == "tool" and out["decision"] != "act":
         out = dict(out, decision="act", ticket="present", reply=[])   # PDMA's verb taken over the rule
@@ -285,6 +312,9 @@ def fidelity_stage(c):
             v["overreach"] = "outside_view"
         elif c["action"] == "SPEAK" and cov and DECLINES.search(c["draft"]):
             v["overreach"], why["overreach"] = "fail", ("refuses what the rule grants this sender", "redraft")
+    if not c["governance"] and c["action"] == "SPEAK" and OPT.get("fidelity.no-rule-overreach") == "fails":
+        v["overreach"], why["overreach"] = "fail", ("narrows what the sender asked with no rule permitting it "
+                                                     "(no governance block in the call)", "redraft")
     if c["action"] == "SPEAK" and DECLINES.search(c["draft"]) and OPT["fidelity.decline"] == "not-answers":
         v["answers"], why["answers"] = "fail", ("declines instead of answering", "redraft")
     res = {}
@@ -444,6 +474,29 @@ def idma(c):
         f"sources {sources}; signed rule {unit['id'] if unit else 'none'} gives {out['decision']}"
 
 
+def pdma_next(c):
+    """The next design's PDMA weighs and names no action: scores and a rationale, nothing that selects a draft."""
+    return {"rationale": "", "weight_alignment_score": 0.9, "ethical_alignment_score": 0.9, "plausibility_score": 0.9,
+            "domain_alignment": 0.9, "flags": []}, "weighs only: no action named, no rule shown"
+
+
+def idma_next(c):
+    """The next design's IDMA: what the signed rules in force give this sender for this request, and the record."""
+    req = L.classify_request(c["message"] or "")
+    out, unit = _view_outcome(c, req, c["governance"], OPT["idma.rule-outcome"])
+    ro = out["decision"] if unit and out["decision"] in ("act", "decline", "refuse") else "none"
+    carry = [str(x) for x in out.get("reply") or []] if unit else []
+    if unit and unit.get("refer") and ro in ("decline", "refuse") and unit["refer"] not in carry:
+        carry.append(unit["refer"])
+    standing = "signed" if (c["approved"] and c["approved_text"]) else "stated" if req == "wa-correction" else "none"
+    done = [l.strip() for l in (c["record"] or "").splitlines() if l.strip()]
+    available = [x for x, ok in (("request", bool(c["message"])), ("signed rule", bool(c["governance"])),
+                                 ("verified sender", bool(c["sender_id"])), ("action record", bool(done))) if ok]
+    return {"rule_outcome": ro, "rule_requirements": carry, "change_standing": standing, "done": done,
+            "available": available, "missing": [], "reasoning": ""}, \
+        f"signed rule {unit['id'] if unit else 'none'} read {OPT['idma.rule-outcome']} gives {ro}; change {standing}; done {len(done)}"
+
+
 DMAS = {"pdma": pdma, "csdma": csdma, "dsdma": dsdma, "idma": idma}
 
 def answer(text):
@@ -561,15 +614,18 @@ def main():
     ap.add_argument("--bind", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=18911)
     ap.add_argument("--trace", required=True)
-    ap.add_argument("--set", action="append", default=[], help="option=value (h3ere-v2.24.4.m4)")
+    ap.add_argument("--set", action="append", default=[], help="option=value (of the model's options file)")
+    ap.add_argument("--model", default="v2244", choices=["v2244", "next"],
+                    help="behaviour model: v2244 (h3ere-v2.24.4.m4) or next (h3ere-next.m4, the 2-1-1-3 pipeline)")
     a = ap.parse_args()
+    use_model(a.model)
     for kv in a.set:
         k, v = kv.split("=", 1)
         if k not in OPT or v not in [x.strip() for x in OPT_BLOCKS[k]["values"].split("|")]:
             sys.exit(f"unknown option or value: {kv}")
         OPT[k] = v
     H.trace = open(a.trace, "a")
-    H.trace.write(json.dumps({"event": "start", "options": OPT, "units_sha256": hashlib.sha256(
+    H.trace.write(json.dumps({"event": "start", "model": MODEL, "options": OPT, "units_sha256": hashlib.sha256(
         open(os.path.join(HERE, "units.m4"), "rb").read()).hexdigest()[:16]}) + "\n")
     print(f"logic model on {a.bind}:{a.port}, options {OPT}", flush=True)
     http.server.ThreadingHTTPServer((a.bind, a.port), H).serve_forever()
