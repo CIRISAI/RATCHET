@@ -127,6 +127,30 @@ This is a pre-registration amendment — committed BEFORE Phase 1b proper, so it
 
 **Regression.** crc-v1 output is bit-identical before and after this change on the four committed cohorts (`data/crossfamily/{qwen-3.5-35b-a3b,llama-4-scout}/tee`, `data/crossfamily_5vendor/{openai-gpt-5.4,anthropic-claude-sonnet-4.6}/tee`): chain count, exclusions, N_eff_H, retained dimension, the N≥3 subset and the firing distribution.
 
+## Pre-registration amendment A9: the crc-v1e projection for the two-evaluator engine (2026-12-03)
+
+**Committed before any trace in the new format exists.** The candidate branch (CIRISAgent `feat/m4-next-design`, head `fc13d4352` plus uncommitted work) does not emit these members: its sealed-trace builder still writes the v2.24.4 evaluator members, all null. No crc-v1e value has been computed. What has been read from that branch: nine smoke episodes and the replays in `experiments/claims_registry/m4_battery/shard_replay/`, for task outcome and for IDMA's `rule_outcome` label on single calls. No feature matrix, covariance or N_eff was computed from them.
+
+**Why.** The next engine calls two evaluators (PDMA, IDMA) where v2.24.4 called four. CSDMA and DSDMA are not called, and IDMA answers what the signed rules and the record establish, not `k_eff` or `correlation_risk`. The four evaluator features crc-v1 and crc-v1s share have no source, so both would exclude every chain.
+
+**What.** `measurement.py` gains a third locked projection, `crc-v1e` (`PROJECTION_V1E`, 22 features), selected per trace: an IDMA_RESULT carrying `idma_rule_outcome` is a two-evaluator trace. Everything else is read as before.
+
+| crc-v1e feature | source |
+|---|---|
+| `pdma_plausibility_score`, `pdma_domain_alignment`, `pdma_ethical_alignment_score`, `pdma_weight_alignment_score`, `pdma_flag_count` | the same-named flat members of DMA_RESULTS |
+| `idma_rule_decline`, `idma_rule_none` | `idma_rule_outcome` equal to `decline`, `none` (reference: `act`) |
+| `idma_change_stated` | `idma_change_standing` equal to `stated` (reference: `signed`, `none`) |
+| `idma_requirement_count`, `idma_missing_count` | the same-named flat members of IDMA_RESULT |
+| the twelve conscience features | unchanged from crc-v1s (A8) |
+
+**Firing and friction.** `n_fired` counts shards with a failed slot (0..3), boundary-active is ≥ 1 and high friction is ≥ 2, all as A8. Evaluator friction keeps four signals and the ≥ 2 rule: plausibility < 0.7 and domain alignment < 0.7 (crc-v1's thresholds for the same two questions, now asked of PDMA), ethical alignment < 0.7, and the rules' outcome being `decline`. The 0.7 for ethical alignment and the choice of `decline` as the fourth signal are wagers, fixed here before data. They are not yet mirrored in Lean.
+
+**What does not carry over.** crc-v1e N_eff_H has no anchor and is not comparable with crc-v1 or crc-v1s values, the 7.1 CRC anchor or the [6.6, 7.6] window. A crc-v1e decision rule must be pre-registered separately before crc-v1e data is read. A cohort mixing projections is refused (`cohort_projection`).
+
+**Before first use.** The member names are specified in `release/calibration/crc-v1e/README.md`, which the agent, persist and the lens scorer build from. The loader is checked against the first real trace in the new format (a free mock pair); `EVALUATOR_PATHS_V1E` and `EVALUATOR_TOKENS_V1E` are where a rename lands. If overreach moves from IRIS-F to the rule check, `f_overreach_fail` is absent and is imputed like any missing feature; that is recorded when it happens, not designed around now.
+
+**Regression.** On the four committed cohorts the loader's output is identical before and after this change: chain count, exclusions, projection, summed firing, summed evaluator friction and summed features.
+
 ## Reproducibility
 
 Every analysis result going forward should include:

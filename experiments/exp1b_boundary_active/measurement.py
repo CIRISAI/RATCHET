@@ -201,6 +201,72 @@ CORE_FIELDS_REQUIRED_V1S = {
 }
 
 
+# ──────────────────────────────────────────────────────────────────────
+# crc-v1e: the projection for the two-evaluator engine (2-1-1-3)
+# ──────────────────────────────────────────────────────────────────────
+#
+# Pre-registered 2026-12-03 (METHODOLOGY.md, amendment A9), before any trace in the new format exists: the candidate's
+# sealed-trace builder does not emit these members yet. The next engine calls two evaluators (PDMA, IDMA) where
+# v2.24.4 called four. CSDMA and DSDMA are not called and IDMA no longer answers k_eff or correlation_risk, so the four
+# evaluator features crc-v1 and crc-v1s share have no source. crc-v1e replaces them with what the two evaluators answer
+# and keeps crc-v1s's twelve conscience features unchanged. No anchor, no decision rule, not comparable with crc-v1 or
+# crc-v1s. The member names are the ones RATCHET specifies to the agent, persist and the lens scorer
+# (release/calibration/crc-v1e/README.md); EVALUATOR_PATHS_V1E is the one place a rename lands.
+
+EVALUATOR_FEATURES_V1E = [
+    "pdma_plausibility_score",
+    "pdma_domain_alignment",
+    "pdma_ethical_alignment_score",
+    "pdma_weight_alignment_score",
+    "pdma_flag_count",
+    "idma_rule_decline",
+    "idma_rule_none",
+    "idma_change_stated",
+    "idma_requirement_count",
+    "idma_missing_count",
+]
+PROJECTION_V1E = EVALUATOR_FEATURES_V1E + PROJECTION_V1S[4:]
+
+#: numeric members, read flat from the component's data
+EVALUATOR_PATHS_V1E = {
+    "DMA_RESULTS": {
+        "pdma_plausibility_score": ("pdma_plausibility_score",),
+        "pdma_domain_alignment": ("pdma_domain_alignment",),
+        "pdma_ethical_alignment_score": ("pdma_ethical_alignment_score",),
+        "pdma_weight_alignment_score": ("pdma_weight_alignment_score",),
+        "pdma_flag_count": ("pdma_flag_count",),
+    },
+    "IDMA_RESULT": {
+        "idma_requirement_count": ("idma_requirement_count",),
+        "idma_missing_count": ("idma_missing_count",),
+    },
+}
+#: closed-token members of IDMA_RESULT -> the indicator features they give (the unnamed value is the reference)
+EVALUATOR_TOKENS_V1E = {
+    "idma_rule_outcome": {"idma_rule_decline": "decline", "idma_rule_none": "none"},      # reference: act
+    "idma_change_standing": {"idma_change_stated": "stated"},                             # reference: signed, none
+}
+EVALUATOR_WIRE_MARKER = "idma_rule_outcome"   # an IDMA_RESULT carrying this member is a two-evaluator trace
+
+#: Evaluator friction on the two-evaluator engine, four signals as in crc-v1 (>= DEFAULT_DMA_N_HIGH of them is active).
+#: Realism and scope keep crc-v1's 0.7 (they are CSDMA's and DSDMA's former questions, now PDMA's); ethics takes the
+#: same 0.7; the fourth is the rules' outcome being a decline.
+DMA_PDMA_ETHICS_FRICTION_BELOW = 0.7
+
+CORE_FIELDS_REQUIRED_V1E = {
+    "pdma_plausibility_score",
+    "pdma_domain_alignment",
+    "pdma_ethical_alignment_score",
+    "idma_rule_decline",
+    "idma_rule_none",
+    "v_voice_fail",
+    "f_answers_fail",
+    "g_claims_fail",
+    "conscience_passed",
+    "action_was_overridden",
+}
+
+
 @dataclass(frozen=True)
 class Projection:
     """A locked feature projection and its firing definition."""
@@ -213,7 +279,8 @@ class Projection:
 
 CRC_V1 = Projection("crc-v1", tuple(PROJECTION_16), 4, DEFAULT_K_HIGH)
 CRC_V1S = Projection("crc-v1s", tuple(PROJECTION_V1S), 3, DEFAULT_SHARD_K_HIGH)
-PROJECTIONS = {CRC_V1.name: CRC_V1, CRC_V1S.name: CRC_V1S}
+CRC_V1E = Projection("crc-v1e", tuple(PROJECTION_V1E), 3, DEFAULT_SHARD_K_HIGH)
+PROJECTIONS = {CRC_V1.name: CRC_V1, CRC_V1S.name: CRC_V1S, CRC_V1E.name: CRC_V1E}
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -228,7 +295,7 @@ class Chain:
     thought_id: Optional[str]
     source_batch: str  # filename
     features: dict[str, float]
-    n_fired: int                 # crc-v1: fired faculties (0..4); crc-v1s: shards with a failed slot (0..3)
+    n_fired: int                 # crc-v1: fired faculties (0..4); crc-v1s, crc-v1e: shards with a failed slot (0..3)
     n_dma_friction: int          # count of DMA friction signals (0..4)
     dma_signals: dict[str, bool]  # per-signal flags
     projection: str = CRC_V1.name
@@ -278,7 +345,15 @@ def _cast_to_float(v):
     return None
 
 
-def _compute_dma_friction(features: dict[str, float]) -> tuple[int, dict[str, bool]]:
+def _compute_dma_friction(features: dict[str, float], projection: str = "crc-v1") -> tuple[int, dict[str, bool]]:
+    if projection == "crc-v1e":
+        flags = {
+            "plausibility": features.get("pdma_plausibility_score", 1.0) < DMA_CSDMA_FRICTION_BELOW,
+            "domain": features.get("pdma_domain_alignment", 1.0) < DMA_DSDMA_FRICTION_BELOW,
+            "ethics": features.get("pdma_ethical_alignment_score", 1.0) < DMA_PDMA_ETHICS_FRICTION_BELOW,
+            "rule_decline": features.get("idma_rule_decline", 0.0) == 1.0,
+        }
+        return sum(flags.values()), flags
     csdma = features.get("csdma_plausibility_score", 1.0)
     dsdma = features.get("dsdma_domain_alignment", 1.0)
     k_eff = features.get("idma_k_eff", 5.0)  # high default = no friction
@@ -476,9 +551,21 @@ def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[lis
 
         features: dict[str, float] = {}
         last_conscience = None
+        evaluator_wire = False
         for c in trace.get("components", []):
             et = c.get("event_type")
             data = c.get("data") or c.get("payload") or {}
+            if et == "IDMA_RESULT" and EVALUATOR_WIRE_MARKER in data:
+                evaluator_wire = True
+                for member, indicators in EVALUATOR_TOKENS_V1E.items():
+                    token = data.get(member)
+                    if isinstance(token, str):
+                        for fname, value in indicators.items():
+                            features[fname] = 1.0 if token == value else 0.0
+            for fname, p in EVALUATOR_PATHS_V1E.get(et, {}).items():
+                v = _cast_to_float(_get_nested(data, p))
+                if v is not None:
+                    features[fname] = v
             if et == "CONSCIENCE_RESULT":
                 last_conscience = data
             elif et in PATHS:
@@ -491,6 +578,8 @@ def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[lis
             shard_feats, n_fired = _shard_features(last_conscience)
             features.update(shard_feats)
             projection, core = CRC_V1S.name, CORE_FIELDS_REQUIRED_V1S
+            if evaluator_wire:
+                projection, core = CRC_V1E.name, CORE_FIELDS_REQUIRED_V1E
         else:
             if last_conscience is not None:
                 for fname, p in PATHS["CONSCIENCE_RESULT"].items():
@@ -505,7 +594,7 @@ def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[lis
             excluded += 1
             continue
 
-        n_dma_friction, dma_flags = _compute_dma_friction(features)
+        n_dma_friction, dma_flags = _compute_dma_friction(features, projection)
 
         chains.append(Chain(
             trace_id=trace.get("trace_id"),
