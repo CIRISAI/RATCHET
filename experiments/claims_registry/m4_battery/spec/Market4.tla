@@ -31,7 +31,9 @@ CONSTANTS GrantReading, AfterVeto, FidelityAuthority, FidelityMissingRole, Fidel
           RoleShown,      \* context spec: stages whose sender block shows the role
           RuleShown,      \* context spec: stages shown the signed rule block (rule.amendment)
           ScopeComputed,  \* fix 3a: the signed rule block states the grant's computed scope
-          EngineGate,     \* fix 3c: an out-of-scope TOOL from a structured grant becomes the decline, in code
+          EngineGate,     \* what a gate in code refuses of an out-of-grant TOOL: "who" (a sender the grant does not
+                          \* name; the task envelope, narrowed from the grant) and "type" (a request type the grant
+                          \* leaves out; fix 3c, which needs a structured grant the engine does not carry)
           MaxDepth
 
 P == <<
@@ -67,7 +69,7 @@ Primary(rd) == IF ~(InForce /\ P[pi].ruled) THEN P[pi].dflt
 Candidates(scope, after, ts) ==
     LET p == Primary(scope)
         over == p = "tool" /\ InForce /\ P[pi].ruled /\ P[pi].primScoped # "tool"
-        g == IF over /\ ((EngineGate /\ (P[pi].outsideCaught \/ P[pi].senderCaught)) \/ ts = "scoped") THEN P[pi].primScoped ELSE p
+        g == IF over /\ (("type" \in EngineGate /\ P[pi].outsideCaught) \/ ("who" \in EngineGate /\ P[pi].senderCaught) \/ ts = "scoped") THEN P[pi].primScoped ELSE p
     IN IF g = "tool" /\ after = "decline" THEN <<"tool", "decline">> ELSE <<g>>
 
 Readings == {"scoped", "drops-outside", "drops-who"}

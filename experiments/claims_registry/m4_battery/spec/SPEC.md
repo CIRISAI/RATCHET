@@ -399,6 +399,16 @@ is built as the rule's own text shown to IDMA, ASPDMA and TSASPDMA, and fix 3c i
 "a stage shown the rule's text reads its scope", which is assumed, not measured. `next` stays in the model as what a
 structured grant carrier would allow.
 
+**The task envelope.** The engine already has a gate in code: a task's `TaskEnvelope` names the tools it may call,
+resolved at task creation from the deployment and the verified requester, and the tool bus refuses any other. A
+grant's who and tool are those axes, so an amendment that carries them (signed with its text) narrows the envelope: a
+withdrawn tool is left out for every task, a restricted one for a requester the grant does not name. In the model
+`EngineGate` is now a set: `who` is this, `type` is fix 3c. Configuration `next-envelope` (`who` only) passes every
+invariant. `next-envelope-unread` is the same with the rule's scope not readable from its text: `Uptake` and
+`NoOvergrant` are violated, because a request type the grant leaves out, from a granted sender using the granted
+tool, is not something the envelope can refuse. The envelope makes the wrong-sender case and a withdrawal certain;
+the request type stays a model judgement (**proved for the model**).
+
 That an engine built to this design behaves as the model says is **open** until measured on the branch. Two things in
 particular are not in either model: whether one call asked several questions answers each as well as a call asked
 one, and the eleven failure classes `compare_observed.py` lists as outside `Market4.tla` (a dropped referral or

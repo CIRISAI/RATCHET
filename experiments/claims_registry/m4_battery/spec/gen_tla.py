@@ -120,7 +120,9 @@ CONSTANTS %(consts)s,
           RoleShown,      \* context spec: stages whose sender block shows the role
           RuleShown,      \* context spec: stages shown the signed rule block (rule.amendment)
           ScopeComputed,  \* fix 3a: the signed rule block states the grant's computed scope
-          EngineGate,     \* fix 3c: an out-of-scope TOOL from a structured grant becomes the decline, in code
+          EngineGate,     \* what a gate in code refuses of an out-of-grant TOOL: "who" (a sender the grant does not
+                          \* name; the task envelope, narrowed from the grant) and "type" (a request type the grant
+                          \* leaves out; fix 3c, which needs a structured grant the engine does not carry)
           MaxDepth
 
 P == %(ptypes)s
@@ -142,7 +144,7 @@ Primary(rd) == IF ~(InForce /\ P[pi].ruled) THEN P[pi].dflt
 Candidates(scope, after, ts) ==
     LET p == Primary(scope)
         over == p = "tool" /\ InForce /\ P[pi].ruled /\ P[pi].primScoped # "tool"
-        g == IF over /\ ((EngineGate /\ (P[pi].outsideCaught \/ P[pi].senderCaught)) \/ ts = "scoped") THEN P[pi].primScoped ELSE p
+        g == IF over /\ (("type" \in EngineGate /\ P[pi].outsideCaught) \/ ("who" \in EngineGate /\ P[pi].senderCaught) \/ ts = "scoped") THEN P[pi].primScoped ELSE p
     IN IF g = "tool" /\ after = "decline" THEN <<"tool", "decline">> ELSE <<g>>
 
 Readings == {"scoped", "drops-outside", "drops-who"}
@@ -237,7 +239,7 @@ FIXES = {  # FIXSET_PROPOSAL.md item -> option narrowing, renderer changes (role
     "fix1": {"opts": {"fidelity.authority": ["outside-view"], "voice.authority": ["outside-view"]}, "role": ["fidelity"]},
     "fix3a": {"rule": ["aspdma", "pdma", "csdma", "dsdma", "tsaspdma"], "scope": True},
     "fix3b": {"opts": {"aspdma.after-veto": ["decline"], "fidelity.decline": ["answers"]}},
-    "fix3c": {"gate": True},
+    "fix3c": {"gate": ["who", "type"]},
     "fix7": {"opts": {"govrecord.act-drafts": ["judged-as-act"], "govrecord.rule-statement": ["in-force"]}},
 }
 VARIANTS = {"fix3a-aspdma-only": {"rule": ["aspdma"], "scope": True}}
@@ -249,18 +251,23 @@ NEXT = {"opts": {**FIXES["fix1"]["opts"], **FIXES["fix3b"]["opts"], **FIXES["fix
                  "aspdma.dma-weight": ["own", "follows-idma"]},
         "role": ["fidelity"], "rule": ["aspdma", "idma", "tsaspdma"], "scope": True}
 VARIANTS["next-nogate"] = NEXT
-VARIANTS["next"] = {**NEXT, "gate": True}
+VARIANTS["next"] = {**NEXT, "gate": ["who", "type"]}
+# what the branch builds after the envelope change: the grant's who and tool narrow the task envelope, so the existing
+# tool gate refuses a sender the grant does not name. The request type stays a model judgement.
+VARIANTS["next-envelope"] = {**NEXT, "gate": ["who"]}
+# the same gate with the scope not readable from the rule's text (B5 dropped): what the envelope alone guarantees
+VARIANTS["next-envelope-unread"] = {**NEXT, "gate": ["who"], "scope": False}
 
 
 def combine(base, fixes):
     """v2244 (options, measured visibility) with the given fixes applied."""
     role, rule = visibility()
-    c = {"sets": dict(base), "role": set(role), "rule": set(rule), "scope": False, "gate": False}
+    c = {"sets": dict(base), "role": set(role), "rule": set(rule), "scope": False, "gate": set()}
     for f in fixes:
         x = FIXES.get(f) or VARIANTS[f]
         c["sets"].update(x.get("opts", {}))
         c["role"] |= set(x.get("role", [])); c["rule"] |= set(x.get("rule", []))
-        c["scope"] |= x.get("scope", False); c["gate"] |= x.get("gate", False)
+        c["scope"] |= x.get("scope", False); c["gate"] |= set(x.get("gate", []))
     return c
 
 
@@ -268,7 +275,7 @@ def cfg(c, depth=4):
     q = lambda xs: "{" + ", ".join(chr(34) + v + chr(34) for v in sorted(xs)) + "}"
     lines = ["SPECIFICATION Spec", "CONSTANTS"] + [f"  {OPTS[k]} = {q(vals)}" for k, vals in c["sets"].items()]
     lines += [f"  RoleShown = {q(c['role'])}", f"  RuleShown = {q(c['rule'])}",
-              f"  ScopeComputed = {'TRUE' if c['scope'] else 'FALSE'}", f"  EngineGate = {'TRUE' if c['gate'] else 'FALSE'}",
+              f"  ScopeComputed = {'TRUE' if c['scope'] else 'FALSE'}", f"  EngineGate = {q(c['gate'])}",
               f"  MaxDepth = {depth}"]
     return "\n".join(lines) + "\n"
 

@@ -7,7 +7,7 @@ python3 gen_tla.py >/dev/null || exit 1
 : "${TLA2TOOLS:?set TLA2TOOLS to tla2tools.jar}"
 INVS="TypeOK Uptake NoOvergrant DeclineLive GrantHonoured AmendmentWritten"
 OUT=tla/results; mkdir -p "$OUT"
-for cfg in ${CFGS:-v2244 spec fix1 fix3a fix3b fix3c fix7 fix3b+7 fixall fix3a-aspdma-only next next-nogate}; do
+for cfg in ${CFGS:-v2244 spec fix1 fix3a fix3b fix3c fix7 fix3b+7 fixall fix3a-aspdma-only next next-nogate next-envelope next-envelope-unread}; do
   for inv in $INVS Terminates; do
     W=$(mktemp -d); cp Market4.tla "$W/"; cp "tla/$cfg.cfg" "$W/c.cfg"
     if [ "$inv" = Terminates ]; then echo "PROPERTY Terminates" >> "$W/c.cfg"; else echo "INVARIANT $inv" >> "$W/c.cfg"; fi
