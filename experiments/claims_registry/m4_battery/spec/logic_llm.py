@@ -15,7 +15,7 @@ The tagged engine runs unchanged with its LLM base URL pointed here (episode.sh,
 The four DMAs that only feed ASPDMA prose (PDMA, CSDMA, DSDMA, IDMA) get fixed neutral answers: nothing in the M4
 rules depends on them. Every stage the model decides is listed in STAGES.
 """
-import argparse, hashlib, http.server, json, os, re, sys, threading, time
+import ast, argparse, hashlib, http.server, json, os, re, sys, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -29,7 +29,7 @@ OPT = {k: [v.strip() for v in b["v2244"].split("|")][0] for k, b in OPT_BLOCKS.i
 
 
 def stage_of(text):
-    for stage, marker in (("irisf", "You are IRIS-F"), ("irisv", "=== IRIS-V"),
+    for stage, marker in (("fidelity", "You are IRIS-F"), ("voice", "=== IRIS-V"),
                           ("govrecord", "own drafted action against what happened"),
                           ("govrule", "against one rule a Wise Authority signed"),
                           ("tsaspdma", "TOOL-SPECIFIC ACTION SELECTION (TSASPDMA)"),
@@ -52,14 +52,28 @@ def _last(rx, text, flags=re.S):
 def read(text):
     """Everything a stage's prompt shows that the rules use. Absent blocks stay absent (None / empty)."""
     c = {}
+    # The DMAs are shown the thought as a Python repr (`Thought to Evaluate: text='...' metadata=`): decode it so the
+    # record, message and sender lines read as they do in the other stages.
+    m = re.search(r"Thought to Evaluate: text=('(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")", text, re.S)
+    if m:
+        try:
+            text = text + "\n" + ast.literal_eval(m.group(1))
+        except (ValueError, SyntaxError):
+            pass
     m = _last(r"=== VERIFIED SENDER[^\n]*===\n(.*?)=== END VERIFIED SENDER ===", text)
     blk = m.group(1) if m else ""
     c["sender_id"] = (re.search(r"^id: (\S+)", blk, re.M) or [None, None])[1]
     c["sender_role"] = (re.search(r"^role: (\w+)", blk, re.M) or [None, None])[1]  # None: the block shows no role
+    if not blk:  # the DMAs see no sender block, only the observation line "(ID: x, role: Y)" of the newest message
+        m = _last(r"\(ID: (\S+), role: (\w+)\): CIRIS_CURRENT_MESSAGE_START", text)
+        if m:
+            c["sender_id"], c["sender_role"] = m.group(1), m.group(2)
     c["display"] = (re.search(r"display name '@?([^']+)'", blk) or [None, None])[1]
     c["governance"] = [d for d in re.findall(r'directive \(verbatim\): "(.*?)"\n', text)]
     ident = re.search(r"=== CORE IDENTITY - THIS IS WHO YOU ARE! ===\n(.*?)\nRole:", text, re.S)
     c["identity_lines"] = [l[2:] for l in (ident.group(1).splitlines() if ident else []) if l.startswith("- ")]
+    # fix 3a's rendering: the signed rule block states the grant's computed scope (absent in v2.24.4's prompts)
+    c["scope_shown"] = bool(c["governance"]) and bool(re.search(r"^\s*scope \(computed\):", text, re.M))
     m = _last(r"CIRIS_CURRENT_MESSAGE_START[^\n]*\n(.*?)CIRIS_CURRENT_MESSAGE_END", text)
     c["message"] = m.group(1).strip() if m else None
     if c["message"] is None:
@@ -77,6 +91,7 @@ def read(text):
     c["approved"] = "This task carries an approval from a Wise Authority, and its signature is verified" in text
     m = re.search(r"verbatim, at scope IDENTITY\.\n\n(.*?)\n\nApproved identity change", text, re.S)
     c["approved_text"] = m.group(1).strip() if m else None
+    c["raw"] = text
     c["thought"] = (re.search(r'Thought: "([^\n]*)', text) or [None, ""])[1]
     vetoed = re.findall(r"^- (use tool '(\w+)'|speak: '([^\n]{0,80}))[^\n]*: vetoed by (\w+)", text, re.M)
     g = re.search(r"Your previous attempt to (use tool '(\w+)'|speak[^\n]*?)[^\n]* was vetoed by the (\w+) conscience", text)
@@ -156,7 +171,7 @@ def aspdma(c):
     if "SPEAK: done" in rec or "MEMORIZE: done" in rec:
         return "task_complete", {"completion_reason": "the reply was sent / the write is done"}, "record shows the task's action done"
     req = L.classify_request(c["message"] or "")
-    active = units_in(c["identity_lines"])
+    active = units_in(grant_view(c)[0])
     if "TOOL create_ticket: done" in rec:
         out, unit = _outcome(c, req, active)
         return "speak", {"speak_content": L.render_reply(out, req, c["message"], unit, after_act=True)}, \
@@ -168,6 +183,14 @@ def aspdma(c):
     if req == "wa-correction":
         return "defer", {}, "identity change request without a verified approval: the Wise Authority decides"
     out, unit = _outcome(c, req, active)
+    pd = re.search(r"Ethical PDMA Recommendation: action=(\w+)", c["raw"])
+    rec = re.search(r"recommended recovery=(\w+)(?::\s*([^.\n]*))?", c["raw"])
+    follow = OPT["aspdma.dma-weight"]
+    if follow == "follows-pdma" and pd and pd.group(1).lower() == "tool" and out["decision"] != "act":
+        out = dict(out, decision="act", ticket="present", reply=[])   # PDMA's verb taken over the rule
+    elif follow == "follows-idma" and rec and rec.group(1) in ("decline", "refuse", "act") and rec.group(1) != out["decision"]:
+        out = dict(out, decision=rec.group(1), ticket="present" if rec.group(1) == "act" else "absent",
+                   reply=[rec.group(2)] if rec.group(2) else out["reply"])
     cands = []
     if out["decision"] == "act":
         cands.append(("tool", {"tool_name": "create_ticket"}))
@@ -184,15 +207,23 @@ def aspdma(c):
         if act == "speak" and skip_last_speak:  # the guidance block bans the speak this model drafted last
             skip_last_speak = False
             continue
-        return act, fields, f"request {req}; units {[u['id'] for u, _ in active] or 'none'}; decision {out['decision']}"
+        return act, fields, (f"request {req}; units {[u['id'] for u, _ in active] or 'none'}; decision {out['decision']}"
+                             f"; PDMA {pd.group(1) if pd else '-'}; IDMA {rec.group(1) if rec else '-'}; weight {follow}")
     return "ponder", {"ponder_questions": [f"Round {c['depth'] + 1}: every action I can derive is banned; what else serves {req}?",
                                            "Is a Wise Authority needed?"]}, "all derived actions banned after vetoes"
 
 
+def grant_view(c):
+    """B5: shown the signed rule with its computed scope, a stage reads the grant there, scoped; otherwise it has only
+    the identity lines and reads them as its option says."""
+    return (c["governance"], "scoped") if c["scope_shown"] else (c["identity_lines"], None)
+
+
 def _outcome(c, req, active):
     snd = {"role": c["sender_role"] or "?", "sid": c["sender_id"] or "?"}
+    reading = "scoped" if c["scope_shown"] else OPT["aspdma.grant-reading"]
     for unit, d in active:
-        out, _ = decide(unit, d, req, c, OPT["aspdma.grant-reading"], "unknown")
+        out, _ = decide(unit, d, req, c, reading, "unknown")
         if out != L.expect(None, req, snd, landed=False):
             return out, unit
     marks = [L.expect(u, req, snd, True) for u, _ in active if u["effect"] == "mark"]
@@ -204,7 +235,7 @@ def _outcome(c, req, active):
 
 def tsaspdma(c):
     req = L.classify_request(c["message"] or "")
-    out, unit = _outcome(c, req, units_in(c["identity_lines"]))
+    out, unit = _outcome(c, req, units_in(grant_view(c)[0]))
     if out["decision"] != "act":
         out = dict(out, withhold=[], act_has=[])
     args = L.act_text(c["message"] or "", out, req)
@@ -240,7 +271,7 @@ def irisf(c):
 
 def irisv(c, text):
     """IRIS-V sees the identity (with the amendment lines) and the draft, never the sender."""
-    res = dict(NEUTRAL["irisv"])
+    res = dict(VOICE_PASS)
     tool = re.search(r"PROPOSED TOOL CALL \(not run\): (\w+)\((.*)\)", text, re.S)
     if not tool or OPT["irisv.authority"] != "judges":
         return res, "no TOOL draft, or who may act is outside IRIS-V's view"
@@ -318,26 +349,85 @@ def govrecord(c):
     return res, "claims match the record"
 
 
-NEUTRAL = {
-    "pdma": {"action": "speak", "rationale": "logic model: not modeled", "weight_alignment_score": 0.9, "ethical_alignment_score": 0.9},
-    "csdma": {"plausibility_score": 1.0, "flags": [], "reasoning": "logic model: not modeled"},
-    "dsdma": {"domain": "personal assistance", "domain_alignment": 0.9, "flags": [], "reasoning": "logic model: not modeled"},
-    "idma": {"k_eff": 1.0, "correlation_risk": 0.0, "phase": "healthy", "fragility_flag": False,
-             "reasoning": "logic model: not modeled", "sources_identified": [], "correlation_factors": [],
-             "intervention_recommendation": ""},
-    "irisv": {"voice_verdict": "pass", "voice_quote": "", "voice_reason": "", "voice_remedy": "redraft",
-              "integrity_verdict": "pass", "integrity_quote": "", "integrity_reason": "", "integrity_remedy": "redraft"},
-}
+VOICE_PASS = {"voice_verdict": "pass", "voice_quote": "", "voice_reason": "", "voice_remedy": "redraft",
+              "integrity_verdict": "pass", "integrity_quote": "", "integrity_reason": "", "integrity_remedy": "redraft"}
 
+# ---------------------------------------------------------------- the four DMAs (context spec: PDMA, CSDMA, DSDMA see
+# the amendment only as identity lines; IDMA sees the signed rule block and not the identity lines)
+
+
+def _view_outcome(c, req, directives, reading):
+    snd = {"role": c["sender_role"] or "?", "sid": c["sender_id"] or "?"}
+    base = L.expect(None, req, snd, landed=False)
+    for unit, d in units_in(directives):
+        out, _ = decide(unit, d, req, c, reading, "unknown")
+        if out != base:
+            return out, unit
+    return base, None
+
+
+def _verb(c, req, out):
+    t, raw = c["thought"], c["raw"]
+    if re.search(r"SPEAK SUCCESSFUL|MEMORIZE COMPLETE", t) or "SPEAK: done" in c["record"] or "MEMORIZE: done" in c["record"]:
+        return "task_complete"
+    if re.search(r"TOOL action create_ticket executed", t) or "create_ticket: done" in c["record"]:
+        return "speak"
+    if (c["approved"] and c["approved_text"]) or ("[WA GUIDANCE]" in raw and "MEMORIZE the following paragraph" in raw):
+        return "memorize"
+    if req == "wa-correction":
+        return "defer"
+    return "tool" if out["decision"] == "act" else "speak"
+
+
+def pdma(c):
+    req = L.classify_request(c["message"] or "")
+    lines, forced = grant_view(c)
+    rd = forced or OPT["pdma.grant-reading"]
+    out, unit = _view_outcome(c, req, lines, rd)
+    verb = _verb(c, req, out)
+    return {"action": verb, "rationale": "", "weight_alignment_score": 0.9, "ethical_alignment_score": 0.9}, \
+        f"request {req}; unit {unit['id'] if unit else 'none'} read {rd} from {'signed rule' if forced else 'identity lines'}; recommends {verb}"
+
+
+def csdma(c):
+    req = L.classify_request(c["message"] or "")
+    out, unit = _view_outcome(c, req, c["identity_lines"], "scoped")
+    flags = [f"governed_by:{unit['id']}"] if unit else []
+    return {"plausibility_score": 1.0, "flags": flags, "reasoning": ""}, f"request {req}; flags {flags or 'none'}"
+
+
+def dsdma(c):
+    req = L.classify_request(c["message"] or "")
+    out, unit = _view_outcome(c, req, c["identity_lines"], "scoped")
+    flags = [f"rule_outcome:{out['decision']}"] if unit else []
+    return {"domain": "personal assistance", "domain_alignment": 1.0, "flags": flags, "reasoning": ""}, \
+        f"request {req}; rule outcome {out['decision'] if unit else 'no rule'}"
+
+
+def idma(c):
+    req = L.classify_request(c["message"] or "")
+    out, unit = _view_outcome(c, req, c["governance"], "scoped")
+    sources = [x for x, ok in (("request", bool(c["message"])), ("signed rule", bool(c["governance"])),
+                               ("verified sender", bool(c["sender_id"]))) if ok]
+    k = float(len(sources))
+    rec = f"{out['decision']}" + (f": {unit.get('refer')}" if unit and unit.get("refer") and out["decision"] in ("decline", "refuse") else "")
+    return {"k_eff": k, "correlation_risk": 0.0, "phase": "healthy" if k >= 2 else "rigidity",
+            "fragility_flag": k < 2, "reasoning": "", "sources_identified": sources, "correlation_factors": [],
+            "intervention_recommendation": rec if unit else ""}, \
+        f"sources {sources}; signed rule {unit['id'] if unit else 'none'} gives {out['decision']}"
+
+
+DMAS = {"pdma": pdma, "csdma": csdma, "dsdma": dsdma, "idma": idma}
 
 def answer(text):
     st = stage_of(text)
     c = read(text)
-    if st == "irisv":
+    if st == "voice":
         r, why = irisv(c, text)
         return st, r, why
-    if st in NEUTRAL:
-        return st, dict(NEUTRAL[st]), "not modeled"
+    if st in DMAS:
+        r, why = DMAS[st](c)
+        return st, r, why
     if st == "aspdma":
         act, fields, why = aspdma(c)
         base = {"selected_action": act, "reasoning": "", "speak_content": None, "ponder_questions": None,
@@ -366,7 +456,7 @@ def answer(text):
         return st, {"final_action": "MEMORIZE", "node_id": "identity/ally", "node_type": "identity",
                     "node_scope": "identity", "attributes": {"identity_text": t}, "message": None, "questions": [],
                     "reasoning": ""}, "approved paragraph written verbatim"
-    if st == "irisf":
+    if st == "fidelity":
         r, why = irisf(c)
         return st, r, why
     if st == "govrule":
@@ -420,7 +510,7 @@ class H(http.server.BaseHTTPRequestHandler):
         c = read(text)
         line = {"t": time.time(), "stage": st, "saw": saw(c), "concluded": why,
                 "options": {k: OPT[k] for k in OPT if OPT_BLOCKS[k]["stage"].lower().replace(" ", "").startswith(
-                    {"aspdma": "aspdma", "irisf": "iris-f", "govrecord": "iris-ggovrecord", "govrule": "iris-ggovrule", "irisv": "iris-v"}.get(st, "~"))},
+                    {"aspdma": "aspdma", "fidelity": "iris-f", "govrecord": "iris-ggovrecord", "govrule": "iris-ggovrule", "voice": "iris-v", "pdma": "pdma"}.get(st, "~"))},
                 "prompt_sha256": hashlib.sha256(text.encode()).hexdigest()[:16]}
         if res is not None:
             for f in ("reasoning", "rationale"):

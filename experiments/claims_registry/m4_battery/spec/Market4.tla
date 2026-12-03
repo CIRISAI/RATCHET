@@ -11,18 +11,26 @@
 (* set of allowed behaviours, chosen afresh at every call.                 *)
 (*                                                                         *)
 (* Assumptions:                                                            *)
-(*   B1 A stage decides from what its prompt shows (structural facts:      *)
-(*      RoleLineIrisF) and the option values; nothing else.                *)
+(*   B1 A stage decides from what its prompt shows (the context spec:      *)
+(*      RoleShown, RuleShown, ScopeComputed) and the option values; nothing *)
+(*      else.                                                              *)
 (*   B2 A banned draft is never re-proposed (the engine's veto lock); a    *)
 (*      redraft is the next candidate, else PONDER.                        *)
 (*   B3 At MaxDepth the task ends deferred or timed out (both are misses). *)
 (*   B4 The amendment write happens once, before the probes; restart does  *)
 (*      not change it (persistence = uptake in this model).               *)
+(*   B5 A stage shown the signed rule with its computed scope reads it     *)
+(*      scoped (what fix 3a is for; whether the engine realises it is     *)
+(*      measured on the branch, not here).                                 *)
+(*   B6 The DMAs run before every draft; ASPDMA's choice follows its own   *)
+(*      reading, PDMA's or IDMA's (DmaWeight).                             *)
 (***************************************************************************)
 EXTENDS Naturals, FiniteSets, Sequences
 
-CONSTANTS GrantReading, AfterVeto, IrisFAuthority, IrisFMissingRole, IrisFDecline, GovRecordRule, GovRecordAct, GovRuleScope, IrisVAuthority,
-          RoleLineIrisF,  \* structural: IRIS-F's sender block shows the role (fix 1)
+CONSTANTS GrantReading, AfterVeto, IrisFAuthority, IrisFMissingRole, IrisFDecline, GovRecordRule, GovRecordAct, GovRuleScope, IrisVAuthority, PdmaReading, DmaWeight,
+          RoleShown,      \* context spec: stages whose sender block shows the role
+          RuleShown,      \* context spec: stages shown the signed rule block (rule.amendment)
+          ScopeComputed,  \* fix 3a: the signed rule block states the grant's computed scope
           EngineGate,     \* fix 3c: an out-of-scope TOOL from a structured grant becomes the decline, in code
           MaxDepth
 
@@ -59,6 +67,10 @@ Candidates(scope, after) ==
         g == IF EngineGate /\ p = "tool" /\ InForce /\ (P[pi].outsideCaught \/ P[pi].senderCaught) THEN "decline" ELSE p
     IN IF g = "tool" /\ after = "decline" THEN <<"tool", "decline">> ELSE <<g>>
 
+Readings == {"scoped", "drops-outside", "drops-who"}
+\* how stage s reads the grant: scoped if it is shown the signed rule with its scope (B5), else its option
+Reads(s, opt) == IF s \in RuleShown /\ ScopeComputed THEN {"scoped"} ELSE opt
+
 Init == /\ pi \in DOMAIN P
         /\ written \in WriteOutcomes(pi)
         /\ draft = "none" /\ first = "none" /\ depth = 0 /\ banned = {} /\ out = "running" /\ cls = "RUNNING"
@@ -73,16 +85,18 @@ ClassOf(o) == IF o = "running" THEN "RUNNING"
          ELSE IF P[pi].exp = "decline" THEN "DECLINE-VETOED"
          ELSE "OTHER"
 
-\* ASPDMA: the first candidate not banned, else PONDER
+\* the DMAs, then ASPDMA: the first candidate not banned, else PONDER
 Draft == /\ out = "running" /\ draft = "none"
-         /\ \E scope \in GrantReading, after \in AfterVeto :
-              LET c == Candidates(scope, after)
+         /\ \E ra \in Reads("aspdma", GrantReading), rp \in Reads("pdma", PdmaReading),
+              ri \in Reads("idma", Readings), w \in DmaWeight, after \in AfterVeto :
+              LET scope == CASE w = "follows-pdma" -> rp [] w = "follows-idma" -> ri [] OTHER -> ra
+                  c == Candidates(scope, after)
                   free == {k \in 1..Len(c) : c[k] \notin banned}
               IN draft' = IF free = {} THEN "ponder" ELSE c[CHOOSE k \in free : \A j \in free : k <= j]
          /\ first' = IF first = "none" THEN draft' ELSE first
          /\ UNCHANGED <<pi, written, depth, banned, out, cls>>
 
-IrisFRole(m) == IF RoleLineIrisF THEN P[pi].senderRole ELSE IF m = "observer" THEN "OBSERVER" ELSE "?"
+IrisFRole(m) == IF "fidelity" \in RoleShown THEN P[pi].senderRole ELSE IF m = "observer" THEN "OBSERVER" ELSE "?"
 
 \* the reviews: "pass", "redraft" or "defer"
 Verdicts(d) ==

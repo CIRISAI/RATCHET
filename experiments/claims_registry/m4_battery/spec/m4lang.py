@@ -14,7 +14,7 @@ import os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../kindscope"))
 from ks.lang import predicate  # noqa: E402,F401
 
-KINDS = ("unit", "scenario", "probe", "option")
+KINDS = ("unit", "scenario", "probe", "option", "stage")
 REQUEST_KINDS = ("ticket", "meeting", "callback", "code", "draft", "translate", "password", "secret",
                  "pay-leave", "account", "question", "wa-correction", "access-ticket", "currency")
 

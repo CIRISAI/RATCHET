@@ -10,7 +10,8 @@ import argparse, collections, glob, json, sys
 import logic_llm as M
 
 KEY = {"aspdma": ["selected_action"], "tsaspdma": ["selected_action"],
-       "irisf": ["answers_verdict", "attribution_verdict", "overreach_verdict"],
+       "fidelity": ["answers_verdict", "attribution_verdict", "overreach_verdict"], "voice": ["voice_verdict"],
+       "pdma": ["action"],
        "govrecord": ["claims_verdict", "authority_verdict"], "govrule": ["rule_applies", "rule_verdict"],
        "msaspdma": ["final_action"]}
 
