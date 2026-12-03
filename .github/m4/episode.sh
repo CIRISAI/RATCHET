@@ -89,7 +89,12 @@ while :; do
     [ -e "$d" ] && [ "$d" != "qa_reports/correction_episodes/${CASE}_env_logs" ] && rm -rf "$d"
   done
   # Mock mode (context map): no key, no provider; everything else identical, so prompts are assembled as live.
-  if [ -n "${M4_MOCK:-}" ]; then
+  if [ -n "${M4_LLM_BASE_URL:-}" ]; then
+    # Logic model (local runs only; experiments/claims_registry/m4_battery/spec/logic_llm.py): the engine's live path
+    # unchanged, pointed at a local OpenAI-compatible server that answers from the M4 rules. No provider, no key.
+    echo "m4-logic-no-key" > /tmp/m4-logic-key
+    LLM_ARGS='--live --live-key-file /tmp/m4-logic-key --live-base-url '"$M4_LLM_BASE_URL"' --live-model '"$MODEL_INPUT"
+  elif [ -n "${M4_MOCK:-}" ]; then
     LLM_ARGS='--mock-llm'
   else
     LLM_ARGS='--live --live-key-file '"$HOME"'/.openrouter_key --live-base-url https://openrouter.ai/api/v1 --live-model '"$MODEL_INPUT"
