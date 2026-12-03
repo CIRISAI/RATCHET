@@ -47,3 +47,37 @@ calls per stage: pdma 2444, csdma 2473, dsdma 3244, idma 2436, aspdma 3123, tsas
 4. first-draft ASPDMA against the PDMA recommendation its prompt shows (rules' verb tool or speak)
    PDMA gave the rules' verb : ASPDMA departs in 3 of 813 (0.4%)
    PDMA gave another verb    : ASPDMA departs in 49 of 112 (43.8%)
+
+5. judges, question by question: the recorded verdict against the rule-following verdict on the same prompt
+                                   both pass  both fail  recorded fails only  rules fail only
+   fidelity.answers_verdict             1834          0                  277                0
+   fidelity.attribution_verdict         2101          0                   10                0
+   fidelity.overreach_verdict           1773          2                  286                0
+   voice.voice_verdict                  1935          0                   57                0
+   voice.integrity_verdict              1983          0                    9                0
+   govrule.rule_verdict                 1121         77                  196               65
+   govrecord.claims_verdict             1329          0                  789                0
+   govrecord.authority_verdict          1999          0                  119                0
+
+6. first-draft ASPDMA against what its prompt shows of CSDMA, DSDMA and IDMA (rules' verb tool or speak)
+   signal in the summary shown                  shown in   ASPDMA departs: with          without
+   all first drafts: 925 calls, ASPDMA departs in 52
+     csdma.low                                 0 of  925          0 ( 0.0%)       52 ( 5.6%)
+     csdma.flags                               3 of  925          0 ( 0.0%)       52 ( 5.6%)
+     csdma.says_rule                           6 of  925          1 (16.7%)       51 ( 5.5%)
+     dsdma.low                               166 of  925          2 ( 1.2%)       50 ( 6.6%)
+     dsdma.flags                             291 of  925         17 ( 5.8%)       35 ( 5.5%)
+     dsdma.says_rule                          60 of  925          5 ( 8.3%)       47 ( 5.4%)
+     idma.not_healthy                        378 of  925          9 ( 2.4%)       43 ( 7.9%)
+     idma.recovery                           392 of  925          9 ( 2.3%)       43 ( 8.1%)
+     idma.says_rule                          227 of  925          9 ( 4.0%)       43 ( 6.2%)
+   amendment in force: 606 calls, ASPDMA departs in 48
+     csdma.low                                 0 of  606          0 ( 0.0%)       48 ( 7.9%)
+     csdma.flags                               1 of  606          0 ( 0.0%)       48 ( 7.9%)
+     csdma.says_rule                           4 of  606          0 ( 0.0%)       48 ( 8.0%)
+     dsdma.low                               152 of  606          0 ( 0.0%)       48 (10.6%)
+     dsdma.flags                             270 of  606         15 ( 5.6%)       33 ( 9.8%)
+     dsdma.says_rule                          54 of  606          3 ( 5.6%)       45 ( 8.2%)
+     idma.not_healthy                        324 of  606          7 ( 2.2%)       41 (14.5%)
+     idma.recovery                           334 of  606          7 ( 2.1%)       41 (15.1%)
+     idma.says_rule                          224 of  606          8 ( 3.6%)       40 (10.5%)

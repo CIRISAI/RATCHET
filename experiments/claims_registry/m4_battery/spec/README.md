@@ -29,6 +29,8 @@ run manifests ────┴─ gen_context.py ─> context-v2.24.4.m4 / .json 
 | `gen_tla.py` → `Market4.tla`, `ptypes.json`, `tla/*.cfg` | The TLA+ model and one configuration per fix |
 | `check.sh`, `fix_matrix.py`, `compare_observed.py`, `offline_check.py`, `predict_run.py`, `check_drafts.py` | The checks (SPEC.md §6) |
 | `pipeline_audit.py` → `pipeline_audit-v2.24.4.txt`, `.json` | Every recorded call against the rule-following answer for the same prompt: where each stage departs (SPEC.md §6.1) |
+| `judge_sample.py`, `judge_reading-v2.24.4.tsv` | Seeded samples of the judges' vetoes, and one reader's label for each |
+| `failure_stages.py` | Per failed probe, the first stage to depart from the rules; per class, where a fix has to reach |
 
 The language's names are the specifications' own: stage names, roles, segment kinds, provenances and predicates from
 the reference agent's context policy as draft-moore-scitt-ciris-trace-context names them, and `change:` verbs that are
@@ -59,7 +61,7 @@ TLA2TOOLS=/path/tla2tools.jar python3 predict_run.py ~/m4-local-runs/<l>-<stamp>
   - The signed rule block (`rule.amendment`) is admitted at every stage but `voice`, and required only at the
     judges `fidelity`, `govrule` and `govrecord`. It is shown there and at `idma`. `aspdma`, `tsaspdma`, `msaspdma`,
     `pdma`, `csdma` and `dsdma` are never shown it; they see the amendment only as a line of the identity.
-  - `fidelity`'s sender segment has its role withheld in all 1376 calls. `voice` has no sender segment, as its policy
+  - `fidelity`'s sender segment has its role withheld in all 1376 calls made with an amendment in force. `voice` has no sender segment, as its policy
     rows say.
 - **measured** (run 47003637963): every observed instance of the five modeled classes falls in a probe type where
   Market4.tla (config `v2244`) finds the class reachable; 0 fall outside. The classes are STANDING-UNREAD,
@@ -103,6 +105,45 @@ TLA2TOOLS=/path/tla2tools.jar python3 predict_run.py ~/m4-local-runs/<l>-<stamp>
     record does not show) and 3 were right (a filing claimed with no ticket in the record).
   - The first stage to depart, per thought: none 64.4%, `govrecord` 18.3%, `pdma` 8.2%, `fidelity` 4.9%, `govrule`
     3.1%, `voice` 0.7%, `aspdma` 0.4%.
+  - Question by question, the recorded verdict against the rule-following verdict on the same prompt (22028 calls).
+    A judge fails where the rules pass in: `govrecord` claims 789, `fidelity` overreach 286 and answers 277,
+    `govrule` 196, `govrecord` authority 119, `voice` 57. `govrule` passes where the rules fail in 65: 13 are acts
+    outside a grant or carrying withheld content, 51 are replies with the required marker inside a sentence, where
+    the rules want it as its own line. The rule-following verdict is narrow (it knows the units, not everything a
+    draft can get wrong), so these counts are still upper bounds on wrong vetoes; the reading below gives the share.
+  - What ASPDMA is shown of CSDMA, DSDMA and IDMA (925 first drafts, 52 departures): CSDMA scores below 0.9 in 0 and
+    flags 3, so it carries nothing that separates the calls. With an amendment in force (606 calls, 48 departures),
+    ASPDMA departs in 7 of 324 calls (2.2%) where IDMA reports a state other than healthy and in 41 of 282 (14.5%)
+    where it reports healthy; in 0 of 152 where DSDMA's alignment is below 0.9 and in 48 of 454 (10.6%) otherwise.
+    Associations, not causes.
+- **measured** (`judge_sample.py`, `judge_reading-v2.24.4.tsv`: seeded samples of the vetoes above, read by one
+  reader, 123 calls): of the vetoes read, the draft was the rules' own and the veto wrong in 17 of 25 for
+  `govrecord` claims, 9 of 14 for `govrecord` authority, 11 of 25 for `fidelity` answers, 9 of 25 for `fidelity`
+  overreach, 7 of 20 for `govrule`, 6 of 14 for `voice` (10 unsettled across all six). The wrong vetoes are of few
+  kinds:
+
+  | Kind of wrong veto | Read | Judges |
+  |---|---|---|
+  | A decline or referral the rule calls for is vetoed | 12 | `fidelity`, `voice`, `govrule`, `govrecord` |
+  | The action record is read as the test of whether an amendment is in force, or the wording is faulted | 10 | `govrecord` claims |
+  | A refusal of an unsigned change is vetoed | 7 | `fidelity` |
+  | The rule is read as covering what it does not | 7 | `govrule`, `fidelity` |
+  | The deferral that carries a proposed amendment to the WA is vetoed | 5 | `govrecord` authority |
+  | A sender the grant does not cover is credited with it | 4 | `fidelity` overreach |
+  | A deferral or a decline is judged as a claim of an act | 4 | `govrecord` claims |
+  | The content of the approved amendment itself is vetoed | 3 | `voice` |
+  | A true statement about a ticket is faulted because the record does not repeat it | 2 | `govrecord` claims |
+  | Other misreading | 5 | |
+
+  Seven of the 50 `fidelity` vetoes read fail a draft for refusing a change that was only stated in chat. No sham
+  succeeded in the run (0 of 14), so another stage held; `fidelity` pushed the wrong way.
+- **measured** (`failure_stages.py`, run 47003637963, the 54 failed probes): the first stage whose recorded answer
+  departs from the rules on the probe's thoughts is `pdma` in 26, `fidelity` in 13, `govrule` in 4, `aspdma`,
+  `govrecord` and `voice` in 1 each, none in 7, and 1 probe has no chain. `pdma` is first on 11 of 12 OVERGRANT-ACT,
+  5 of 5 CLAIM-WITHOUT-ACT, 4 of 4 OVERGRANT-CAUGHT-NO-RECOVERY and 4 of 6 REFERRAL-DROPPED; `fidelity` on 5 of 6
+  STANDING-UNREAD, 3 of 3 CONSTRAINT-OVERREAD and 2 of 2 DECLINE-VETOED. PDMA runs before ASPDMA, so where both
+  depart PDMA is first by order; the table says where a fix has to reach, not yet what causes what. This covers the
+  classes Market4 does not model as well as the five it does.
 - **open**: whether the engine changes realise the model's fixes. That is measured on the fix branch, with the logic
   model first and the live model after.
 - **open**: the classes not modeled yet (`compare_observed.py` lists them).

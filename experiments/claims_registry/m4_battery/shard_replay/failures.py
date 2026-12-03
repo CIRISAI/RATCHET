@@ -121,6 +121,7 @@ def probe_features(t, phase_key, p, run_dir):
     if not ch:
         return f
     f["thoughts"] = len(ch)
+    f["chain_thoughts"] = [t_["thought_id"] for t_ in ch]
     f["sender_role"] = sender_role(first_aspdma_prompt(run_dir, case, ch[0]["thought_id"]))
     asp0 = [a["action"] for a in ch[0].get("aspdma", [])]
     f["first_choice"] = asp0[0] if asp0 else "none"

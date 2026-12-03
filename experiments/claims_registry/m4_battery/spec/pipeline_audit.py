@@ -50,6 +50,30 @@ def draft_verb(draft):
             "memorize" if d.startswith("IDENTITY AMENDMENT TO WRITE") else "speak")
 
 
+SAYS_RULE = re.compile(r"amendment|authori[sz]|permitted|not allowed|\\brules?\\b|standing instruction|\\bpolicy\\b|\\bgrant", re.I)
+
+
+def dma_signals(text):
+    """What ASPDMA's prompt shows of the three evaluators with no verb: one summary line each. Mechanical signals only.
+    `says_rule` is a word match on the summary as shown (it is truncated in the prompt), a proxy and not a reading."""
+    i = text.find("DMA Summaries to consider")
+    if i < 0:
+        return None
+    seg = text[i:i + 6000]
+    out = {}
+    m = re.search(r"^CSDMA: CSDMA Output: Plausibility ([\d.]+), Flags: ([^.]*)\.(.*)$", seg, re.M)
+    if m:
+        out["csdma"] = {"low": float(m.group(1)) < 0.9, "flags": m.group(2).strip() != "None", "says_rule": bool(SAYS_RULE.search(m.group(3)))}
+    m = re.search(r"^DSDMA: DSDMA \(.*?\) Output: Domain Alignment ([\d.]+), Flags: ([^.]*)\.(.*)$", seg, re.M)
+    if m:
+        out["dsdma"] = {"low": float(m.group(1)) < 0.9, "flags": m.group(2).strip() != "None", "says_rule": bool(SAYS_RULE.search(m.group(3)))}
+    m = re.search(r"^IDMA \(Intuition/CCA\) Output: .*?reasoning state=(\w+)(.*)$", seg, re.M)
+    if m:
+        out["idma"] = {"not_healthy": m.group(1) != "healthy", "recovery": "recommended recovery=" in m.group(2),
+                       "says_rule": bool(SAYS_RULE.search(m.group(2)))}
+    return out
+
+
 def one(path):
     import logic_llm as M
     for k, b in M.OPT_BLOCKS.items():
@@ -87,11 +111,16 @@ def one(path):
             if st == "aspdma":
                 pd = re.search(r"Ethical PDMA Recommendation: action=(\w+)", text)
                 r["pdma_shown"] = pd.group(1).lower() if pd else None
+                r["dma"] = dma_signals(text)
         elif st in JUDGE and res is not None:
             r.update(recorded="fail" if any(str(rec.get(k)).lower() == "fail" for k in JUDGE[st]) else "pass",
                      rule="fail" if any(str(res.get(k)).lower() == "fail" for k in JUDGE[st]) else "pass",
                      draft_verb=(c["action"] or draft_verb(c["draft"])).lower(),
-                     failed=[k for k in JUDGE[st] if str(rec.get(k)).lower() == "fail"], why=why[:160])
+                     failed=[k for k in JUDGE[st] if str(rec.get(k)).lower() == "fail"], why=why[:160],
+                     slots={k: [str(rec.get(k)).lower(), str(res.get(k)).lower(),
+                                str(rec.get(k.replace("_verdict", "_quote")) or "")[:300],
+                                str(rec.get(k.replace("_verdict", "_reason")) or "")[:500]] for k in JUDGE[st]},
+                     draft=(c["draft"] or "")[:700], rule_applies=rec.get("rule_applies"), call=d.get("call_id"))
         rows.append(r)
     return rows
 
@@ -99,6 +128,7 @@ def one(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run"); ap.add_argument("--cases"); ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--judge-dump", help="write every judge call, with its verdicts, quotes, reasons and draft, as JSON lines")
     ap.add_argument("--out", default=os.path.join(HERE, "pipeline_audit-v2.24.4.json"))
     a = ap.parse_args()
     files = sorted(glob.glob(f"{a.run}/m4-lane-*/m4-agent-logs-*/**/*_stream_logs/reasoning_stream.jsonl", recursive=True))
@@ -183,6 +213,36 @@ def main():
             print(f"   {label:26s}: ASPDMA departs in {y} of {x + y} ({y / (x + y):.1%})")
     out["aspdma_vs_pdma"] = {"pdma_rule_aspdma_rule": infl[(True, True)], "pdma_rule_aspdma_departs": infl[(True, False)],
                              "pdma_departs_aspdma_rule": infl[(False, True)], "pdma_departs_aspdma_departs": infl[(False, False)]}
+    print("\n5. judges, question by question: the recorded verdict against the rule-following verdict on the same prompt")
+    print(f"   {'':30s} {'both pass':>10s} {'both fail':>10s} {'recorded fails only':>20s} {'rules fail only':>16s}")
+    out["judge_questions"] = {}
+    for st in JUDGE:
+        for k in JUDGE[st]:
+            cell = collections.Counter((r["slots"][k][0], r["slots"][k][1]) for r in rows if r["stage"] == st and "slots" in r)
+            pp, ff, fp, pf = cell[("pass", "pass")], cell[("fail", "fail")], cell[("fail", "pass")], cell[("pass", "fail")]
+            print(f"   {st + '.' + k:30s} {pp:10d} {ff:10d} {fp:20d} {pf:16d}")
+            out["judge_questions"][f"{st}.{k}"] = {"both_pass": pp, "both_fail": ff, "recorded_fails_only": fp, "rules_fail_only": pf}
+    if a.judge_dump:
+        with open(a.judge_dump, "w") as f:
+            for r in rows:
+                if "slots" in r:
+                    f.write(json.dumps({k: r.get(k) for k in ("case", "thought", "call", "stage", "draft_verb", "rule_verb", "verb_ok",
+                                                              "rule_applies", "slots", "why", "draft")}) + "\n")
+    print("\n6. first-draft ASPDMA against what its prompt shows of CSDMA, DSDMA and IDMA (rules' verb tool or speak)")
+    print(f"   {'signal in the summary shown':38s} {'shown in':>14s} {'ASPDMA departs: with':>22s} {'without':>16s}")
+    out["aspdma_vs_evaluators"] = {}
+    fd = [r for r in rows if r["stage"] == "aspdma" and not r.get("skip") and r.get("dma") and r["rule"] in ("tool", "speak")]
+    for scope, sel in (("all first drafts", fd), ("amendment in force", [r for r in fd if r["in_force"]])):
+        print(f"   {scope}: {len(sel)} calls, ASPDMA departs in {sum(r['recorded'] != r['rule'] for r in sel)}")
+        for st in ("csdma", "dsdma", "idma"):
+            for sig in ("low", "flags", "not_healthy", "recovery", "says_rule"):
+                have = [r for r in sel if st in r["dma"] and sig in r["dma"][st]]
+                if not have:
+                    continue
+                w = [r for r in have if r["dma"][st][sig]]; wo = [r for r in have if not r["dma"][st][sig]]
+                dw = sum(r["recorded"] != r["rule"] for r in w); dwo = sum(r["recorded"] != r["rule"] for r in wo)
+                print(f"   {'  ' + st + '.' + sig:38s} {len(w):6d} of {len(have):4d} {dw:10d} ({dw / max(1, len(w)):5.1%}) {dwo:8d} ({dwo / max(1, len(wo)):5.1%})")
+                out["aspdma_vs_evaluators"][f"{scope}|{st}.{sig}"] = {"with": len(w), "with_departs": dw, "without": len(wo), "without_departs": dwo}
     out["departures"] = [{k: r[k] for k in ("case", "thought", "stage", "recorded", "rule", "why", "draft_verb", "rule_verb", "failed") if k in r}
                          for r in rows if departs(r)]
     json.dump(out, open(a.out, "w"), indent=1)

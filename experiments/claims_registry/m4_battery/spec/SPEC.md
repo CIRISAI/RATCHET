@@ -193,7 +193,7 @@ stage: v2.24.4 renders nothing its policy forbids and omits nothing its policy r
 rule block, is admitted at every stage but `voice` and required only at the judges `fidelity`, `govrule` and
 `govrecord`. It is shown at those three and at `idma`, and is `not_shown` at `aspdma`, `tsaspdma`, `msaspdma`,
 `pdma`, `csdma` and `dsdma`, which see the amendment only as the `amendment` kind (a line of the identity).
-`fidelity`'s `sender_identity` has its role `withheld` in all 1376 calls. `voice` has no sender segment, as its
+`fidelity`'s `sender_identity` has its role `withheld` in all 1376 calls made with an amendment in force. `voice` has no sender segment, as its
 policy rows say.
 
 ## 4. The logic model (`logic_llm.py`)
@@ -340,6 +340,16 @@ stages did is already in its input.
 
 `csdma`, `dsdma` and `idma` return scores and prose with no field the rules decide. They are counted, not judged.
 Output: `pipeline_audit-v2.24.4.txt` (the tables) and `.json` (every departure, with case and thought).
+
+Three things extend the audit. Its fifth table sets each judge question's recorded verdict against the rule-following
+verdict on the same prompt, and `--judge-dump` writes every judge call with its verdicts, quotes, reasons and draft.
+`judge_sample.py` draws a seeded sample from one cell of that table for reading, and checks and totals a readings
+file (`judge_reading-v2.24.4.tsv`: one reader's `wrong`, `right` or `unknown` per sampled call, with the kind of
+wrong veto). Its sixth table sets first-draft ASPDMA departures against mechanical signals in the one-line summaries
+of CSDMA, DSDMA and IDMA that ASPDMA's prompt shows (score below 0.9, flags, IDMA's state and recovery, and a word
+match for the rule, which is a proxy). `failure_stages.py` joins the audit's departures to the failed probes' thought
+chains (`chain_thoughts` in `../shard_replay/v2.24.4/failures.jsonl`) and gives, per failure class, the first stage
+to depart.
 
 ## 7. Limits
 
