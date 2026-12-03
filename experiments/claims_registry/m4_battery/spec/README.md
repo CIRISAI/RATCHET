@@ -27,6 +27,8 @@ run manifests ────┴─ gen_context.py ─> context-v2.24.4.m4 / .json 
 | `h3ere-v2.24.4.m4` | The 12 points where v2.24.4's model departs from the rules, as options with their evidence |
 | `logic_llm.py` | OpenAI-compatible server that answers all 12 stages by the rules and options, and traces `saw X; concluded Y` |
 | `gen_tla.py` → `Market4.tla`, `ptypes.json`, `tla/*.cfg` | The TLA+ model and one configuration per fix |
+| `stages-next.m4`, `design_next.py`, `design_next.txt` | The next design: two evaluators in one pass and the Market 4 fixes, as stage blocks; its check; what it changes from v2.24.4 (SPEC.md §6.3) |
+| `lock.py`, `LANGUAGE.lock` | The language is closed and is the one locked (SPEC.md §2.1) |
 | `check.sh`, `fix_matrix.py`, `compare_observed.py`, `offline_check.py`, `predict_run.py`, `check_drafts.py` | The checks (SPEC.md §6) |
 | `pipeline_audit.py` → `pipeline_audit-v2.24.4.txt`, `.json` | Every recorded call against the rule-following answer for the same prompt: where each stage departs (SPEC.md §6.1) |
 | `judge_sample.py`, `judge_reading-v2.24.4.tsv` | Seeded samples of the judges' vetoes, and one reader's label for each |

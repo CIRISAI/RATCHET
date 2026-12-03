@@ -103,7 +103,7 @@ SCHEMA = {
               "not_shown": (False, None), "missing_required": (False, None), "forbidden_shown": (False, None),
               "sender_role": (False, None), "instruction": (False, None), "asks": (False, None),
               "judges": (False, None), "answers": (False, None), "binding": (False, BINDINGS), "feeds": (False, None),
-              "leaves_to": (False, None), "gate": (False, None), "per_rule": (False, BOOL)},
+              "leaves_to": (False, None), "gate": (False, None), "per_rule": (False, BOOL), "settles": (False, None)},
     "need": {"about": (True, None), "asks": (True, None), "inputs": (True, None), "seen_in": (False, None)},
     "candidate": {"built": (False, BOOL), "weigher": (False, BOOL), "answers": (True, None), "shown": (True, None)},
 }

@@ -318,6 +318,7 @@ every option rule-following. One per fix, `fix3b+7`, `fixall`, and `fix3a-aspdma
 | `python3 compare_observed.py` | every class the run showed falls in a probe type where the model can reach it (**measured**: 0 outside) |
 | `python3 offline_check.py <run> <cases>` | the logic model's answer against the recorded model's, on the recorded prompts (**measured** agreement per stage) |
 | `python3 check_drafts.py --ietf <CIRISConstitution>/ietf --policy <engine policy>` | `m4lang.py`'s tables against the drafts' own tables and CDDL and the engine's policy: stages and roles, segment kinds, provenances, predicates, facts, forms, the five row types (0 differences) |
+| `TLA2TOOLS=... python3 design_next.py` | the next design (§6.3): its evaluators cover every need, it agrees with configuration `next`, and its difference from v2.24.4 (**proved** for the model) |
 | `python3 lock.py` | both languages are closed (every wrong block made from a real one is refused) and are the ones in `LANGUAGE.lock` |
 | `python3 ../../composite/check.py` | the composite description: its words are in the texts they are taken from, every reference is a block, every hole names its issue (0 errors) |
 | `python3 pipeline_audit.py <run>` | per stage, where the recorded agent departs from the rules given what the stage was shown (§6.1; **measured**) |
@@ -375,6 +376,27 @@ checks the built candidates' `shown` against the run's manifests, writes `Evalua
 coverage: a need is covered when a candidate in the set is asked it, is shown all its inputs, and is not corrupted.
 The results are **proved for the model**; the needs, the inputs they require and the adversary are its assumptions.
 `dma_audit.py` gives the measured side: each evaluator's recorded output by whether a unit decides the request.
+
+### 6.3 The next design
+
+`stages-next.m4` is the pipeline as it is to be: the fourteen stage blocks with the design's changes, and two fields
+more than the description of v2.24.4 uses, `settles` (the needs of `evaluators.m4` an evaluator is asked) and `shown`
+where the design changes what a stage sees. `design_next.py` checks it and writes `design_next.txt`:
+
+1. the design's evaluators, made into candidates, leave no need of `evaluators.m4` uncovered, with and without the
+   adversary `pweigh`, and none reads another's result (**proved for the model**, TLC with `Evaluators.tla`'s
+   definitions);
+2. the stages it shows the signed rule to are the ones configuration `next` of `gen_tla.py` gives, so `check.sh`'s
+   result for `next` is a result about this file. Under `next` every invariant of `Market4.tla` holds, and under
+   `next-nogate` (the same without the engine gate) as well; without the gate `NoOvergrant` rests on assumption B5
+   alone (**proved for the model**);
+3. every field that differs from `stages-v2.24.4.m4`, which is the change asked of the engine.
+
+That an engine built to this design behaves as the model says is **open** until measured on the branch. Two things in
+particular are not in either model: whether one call asked several questions answers each as well as a call asked
+one, and the eleven failure classes `compare_observed.py` lists as outside `Market4.tla` (a dropped referral or
+marker, a claim without the act). The design gives those to IDMA (`rule-content`, `done`); only a run shows whether
+that is enough.
 
 ## 7. Limits
 

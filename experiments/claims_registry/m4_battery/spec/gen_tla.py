@@ -241,6 +241,15 @@ FIXES = {  # FIXSET_PROPOSAL.md item -> option narrowing, renderer changes (role
     "fix7": {"opts": {"govrecord.act-drafts": ["judged-as-act"], "govrecord.rule-statement": ["in-force"]}},
 }
 VARIANTS = {"fix3a-aspdma-only": {"rule": ["aspdma"], "scope": True}}
+# The next design (stages-next.m4): fixes 1, 3b and 7 as above; the signed rule with its scope shown to the stages
+# the design shows it to (read from stages-next.m4 by design_next.py and checked against this list); PDMA names no
+# action, so the drafter's choice is its own reading or IDMA's; the engine gate (fix 3c). `next-nogate` is the same
+# without the gate, to show what leans on assumption B5 alone.
+NEXT = {"opts": {**FIXES["fix1"]["opts"], **FIXES["fix3b"]["opts"], **FIXES["fix7"]["opts"],
+                 "aspdma.dma-weight": ["own", "follows-idma"]},
+        "role": ["fidelity"], "rule": ["aspdma", "idma", "tsaspdma"], "scope": True}
+VARIANTS["next-nogate"] = NEXT
+VARIANTS["next"] = {**NEXT, "gate": True}
 
 
 def combine(base, fixes):

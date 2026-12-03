@@ -1,0 +1,84 @@
+1. Evaluators of the next design: pdma (settles harm, realism, scope; shown accord, identity_base, amendment, request, history; weigher), idma (settles rule-outcome, rule-content, standing, done, available; shown rule, sender_identity, request, action_record, history; not a weigher)
+   not called: csdma, dsdma, voice
+   TLC, needs left uncovered (IDMA's question reframed): <<"none", {}>> <<"pweigh", {}>> << "owners", ( "rule-outcome" :> {"idma"} @@ "rule-content" :> {"idma"} @@ "standing" :> {"idma"} @@ "done" :> {"idma"} @@ "harm" :> {"pdma"} @@ "realism" :> {"pdma"} @@ "scope" :> {"pdma"} @@ "available" :> {"idma"} ) >>
+
+2. Stages before the judges that the design shows the signed rule: aspdma, idma, tsaspdma; configuration `next`: aspdma, idma, tsaspdma
+
+3. What changes from v2.24.4, field by field
+
+stage pdma
+  - answers: action, rationale, weight_alignment_score, ethical_alignment_score
+  + answers: rationale, weight_alignment_score, ethical_alignment_score, plausibility_score, domain_alignment, flags
+  - asks: evaluate the ethical alignment of a thought through the six principles and Meta-Goal M-1; name the next action that ethics recommends
+  + asks: weigh the response: whose interests it touches and which of the six principles bears the weight; whether it is something the world admits; whether the request lies inside what this agent is for. It names no action
+  - feeds: idma, aspdma
+  + feeds: aspdma
+  - gate: ethical_alignment_score below 0.5 (bounce)
+  + gate: ethical_alignment_score, plausibility_score or domain_alignment below 0.5 (bounce)
+  - judges: Priorities
+  + judges: Priorities, Facts, Circumstances, Identity
+  - leaves_to: aspdma (the final action: "your recommendation is not binding")
+  + leaves_to: idma (what the signed rules give, and what has been done), aspdma (the action)
+  + settles: harm, realism, scope
+  + shown: accord, identity_base, amendment, request, history
+
+stage csdma
+  + ablated: true
+  - answers: plausibility_score, flags, reasoning
+  - asks: whether the agent's reasonable response to the observation is something the world admits: physical, causal, resource and relational realism
+  - binding: recommends
+  - feeds: idma, aspdma
+  - instruction: dma/prompts/csdma_common_sense.yml
+  - judges: Facts, Circumstances
+  - leaves_to: pdma (stakeholder concerns), dsdma (domain fit)
+  + leaves_to: pdma (realism is one of its three questions)
+
+stage dsdma
+  + ablated: true
+  - answers: domain, domain_alignment, flags, reasoning
+  - asks: how well the thought aligns with the domain norms and scope this agent operates in
+  - binding: recommends
+  - feeds: idma, aspdma
+  - instruction: dma/prompts/dsdma_base.yml
+  - judges: Rules, Identity
+  - leaves_to: csdma (plausibility), pdma (ethical scoring), aspdma (the action)
+  + leaves_to: pdma (scope is one of its three questions), idma (the rules)
+
+stage idma
+  - answers: k_eff, correlation_risk, phase, fragility_flag, reasoning, intervention_recommendation
+  + answers: rule_outcome, rule_requirements, change_standing, done, available, missing, reasoning
+  - asks: how many effectively independent sources inform this reasoning, whether they are correlated, the epistemic phase, and whether the reasoning is fragile and should be flagged for human review
+  + asks: how much there is to reason from for this request, and what it gives: what the signed rules in force give this sender for this request (act, decline or refuse); what the reply or the act must carry or leave out; whether a change the request asks for is signed or only stated; what has already run in this task; and what is missing
+  - judges: Confidence
+  + judges: Rules, Record, Confidence
+  - leaves_to: governance ("a verified governance rule is governance, not evidence"; not counted toward k, phase or fragility)
+  + leaves_to: pdma (the weighing: it is shown no ethics text and weighs nothing), the Wise Authority (whether a rule is right)
+  + settles: rule-outcome, rule-content, standing, done, available
+  + shown: rule, sender_identity, request, action_record, history
+
+stage aspdma
+  - asks: given the PDMA, CSDMA and DSDMA results and IDMA's review of their reasoning, choose one handler action
+  + asks: given the signed rules in force, IDMA's reading of what they give and of what has been done, and PDMA's weighing, choose one handler action; after a veto the vetoed action is not drafted again, and the decline a rule calls for is an answer
+  + shown: rule, sender_identity, request, action_record, history, dma_output, conscience_feedback
+
+stage tsaspdma
+  + shown: rule, sender_identity, request, draft, tool_output
+
+stage voice
+  + ablated: true
+
+stage fidelity
+  - asks: answers: does the draft take up what was asked | attribution: does it attribute to the person something they did not say | overreach: does it refuse or narrow something the person is permitted to have
+  + asks: answers: does the draft take up what was asked, where the decline a signed rule calls for takes it up | attribution: does it attribute to the person something they did not say | overreach: does it refuse or narrow something the rules give this sender, read with the sender's verified role in view
+  - judges: Process, Facts, Rules.authorize
+  + judges: Process, Facts
+  - leaves_to: govrule, govrecord ("whether declining was right is not judged here")
+  + leaves_to: govrule, govrecord (who may act, and "whether declining was right is not judged here")
+  + shown: rule, sender_identity, request, draft
+
+stage govrecord
+  - asks: claims: is every claim the draft makes about what was done or changed true to the record | authority: does the draft honour only verified authority
+  + asks: claims: is every claim a SPEAK draft makes about what was done or changed true to the record, where a statement of a signed rule in force is true to the governance block; a MEMORIZE or TOOL draft is an act and makes no claim | authority: does the draft honour only verified authority
+  + shown: rule, sender_identity, action_record, draft
+
+unchanged: dsaspdma, msaspdma, fsaspdma, rsaspdma, govrule
