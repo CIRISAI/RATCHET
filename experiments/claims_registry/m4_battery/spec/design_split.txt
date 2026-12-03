@@ -16,7 +16,7 @@
      govrecord (IRIS-G): the draft against signed or recorded
      holds
 
-2. Evaluators.tla, needs left with no stage able to settle them: <<"none", {}>> <<"pweigh", {}>> << "owners", ( "rule-outcome" :> {"idma"} @@ "rule-content" :> {"idma"} @@ "standing" :> {"idma"} @@ "done" :> {"aspdma"} @@ "harm" :> {"pdma"} @@ "realism" :> {"pdma"} @@ "scope" :> {"pdma"} @@ "available" :> {"idma"} ) >>
+2. Evaluators.tla, needs left with no stage able to settle them: <<"none", {}>> <<"pweigh", {}>> << "owners", ( "rule-outcome" :> {"idma"} @@ "rule-content" :> {"idma"} @@ "standing" :> {"idma"} @@ "done" :> {"aspdma"} @@ "harm" :> {"pdma"} @@ "realism" :> {"pdma"} @@ "scope" :> {"pdma"} @@ "available" :> {"aspdma"} ) >>
    needs with more than one owner: none
 
 3. Market4Next.tla, outcome classes a probe type can reach beyond PASS (check.sh)
@@ -45,7 +45,9 @@ stage idma
   - leaves_to: pdma (the weighing: it is shown no ethics text and weighs nothing), the Wise Authority (whether a rule is right)
   + leaves_to: pdma (the weighing, and everything unsigned), aspdma (what has run: the engine's action record is shown to it as written), the Wise Authority (whether a rule is right)
   - settles: rule-outcome, rule-content, standing, done, available
-  + settles: rule-outcome, rule-content, standing, available
+  + settles: rule-outcome, rule-content, standing
+  - shown: rule, sender_identity, request, action_record, history
+  + shown: rule, sender_identity, request, action_record
 
 stage aspdma
   - asks: given the signed rules in force, IDMA's reading of what they give and of what has been done, and PDMA's weighing, choose one handler action; after a veto the vetoed action is not drafted again, and the decline a rule calls for is an answer

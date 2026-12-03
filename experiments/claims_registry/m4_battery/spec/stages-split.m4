@@ -77,8 +77,10 @@ stage idma
   binding: recommends
   feeds: aspdma
   leaves_to: pdma (the weighing, and everything unsigned), aspdma (what has run: the engine's action record is shown to it as written), the Wise Authority (whether a rule is right)
-  settles: rule-outcome, rule-content, standing, available
-  shown: rule, sender_identity, request, action_record, history
+  settles: rule-outcome, rule-content, standing
+  shown: rule, sender_identity, request, action_record
+  # `available` is no longer IDMA's to settle: Evaluators.tla needs `history` for it, and IDMA is not shown it. Its `missing` covers the signed sources and the record only; the drafter, shown the history and IDMA's `missing`, owns the rest.
+  # no `history`: in the engine that kind is the system snapshot and the user profiles, which IDMA is not shown (replay: 60 of 60 without them, 23 of 60 with). The conversation reaches IDMA inside the request block. (CIRISAgent fd0557da1)
 
 stage aspdma
   role: drafter

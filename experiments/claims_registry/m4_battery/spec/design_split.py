@@ -82,8 +82,9 @@ q = lambda xs: "{" + ", ".join(f'"{x}"' for x in sorted(xs)) + "}"
 rec = lambda k, settles, shown: (f'[name |-> "{k}", q |-> {q(settles)}, shown |-> {q(shown)}, '
                                   f'weigher |-> {"TRUE" if "accord" in shown else "FALSE"}]')
 cands = [rec(k, ls(b.get("settles")), ls(b.get("shown"))) for k, b in ev.items()]
-# `done`: the engine's action record is shown to the drafter as written; the drafter is asked nothing about a rule
-cands.append(rec("aspdma", ["done"], ls(spl["aspdma"]["shown"])))
+# `done`: the engine's action record is shown to the drafter as written; the drafter is asked nothing about a rule.
+# `available`: it needs the history, which only the drafter is shown beside the rules, the sender and the record.
+cands.append(rec("aspdma", ["done", "available"], ls(spl["aspdma"]["shown"])))
 src = open(os.path.join(HERE, "Evaluators.tla")).read()
 defs = src[src.index("Needs =="):src.index("Able(c)")]
 mod = ["---- MODULE EvaluatorsSplit ----", "EXTENDS Naturals, FiniteSets, TLC", defs,
