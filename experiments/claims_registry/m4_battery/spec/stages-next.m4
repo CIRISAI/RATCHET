@@ -16,9 +16,16 @@
 # - The Market 4 fixes: fix 1 (fidelity is shown the sender's role; who may act is not its question, nor voice's),
 #   fix 3a (the signed rule, with its scope, is shown to the stages that choose and complete the action), fix 3b
 #   (after a veto the vetoed action is not redrafted; the decline a rule calls for is an answer), fix 7 (govrecord
-#   judges claims in SPEAK content only, and a rule in force is not an unrecorded claim). Fix 3c is not a stage: the
-#   engine turns an out-of-scope TOOL under a structured grant into the decline, in code. Proved for the model
-#   (Market4.tla, configuration `next`): every invariant holds. Open until measured on the branch.
+#   judges claims in SPEAK content only, and a rule in force is not an unrecorded claim). Proved for the model
+#   (Market4.tla, configuration `next-nogate`): every invariant holds. Open until measured on the branch.
+# - What the branch does not build (the agent session's finding, 2026-12-03): v2.24.4 has no structured grant. A
+#   grant reaches the agent as an approved amendment, a paragraph of text. The engine can compute who and which tool
+#   from it and cannot compute the request type, so it can print no computed scope (the model's ScopeComputed) and a
+#   gate in code (fix 3c, the model's EngineGate) would not catch an out-of-grant request from a granted sender using
+#   the granted tool. So fix 3a here is the rule's own text shown to IDMA, ASPDMA and TSASPDMA, and there is no gate.
+#   Under `next-nogate` the model's result rests on assumption B5 read as: a stage shown the rule's text reads its
+#   scope. A structured grant carrier (who, tool, request types from a closed set) would make both real; it is a new
+#   carrier and not decided.
 # - voice stays as the policy has it at v2.24.4: ablated.
 
 stage pdma

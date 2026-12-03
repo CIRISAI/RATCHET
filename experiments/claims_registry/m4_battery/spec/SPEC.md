@@ -392,6 +392,13 @@ where the design changes what a stage sees. `design_next.py` checks it and write
    alone (**proved for the model**);
 3. every field that differs from `stages-v2.24.4.m4`, which is the change asked of the engine.
 
+The branch builds `next-nogate`, not `next`. v2.24.4 carries a grant as an approved amendment, a paragraph of
+text, from which the engine can compute who and which tool and cannot compute the request type (the agent session's
+finding, 2026-12-03). So the model's `ScopeComputed` and `EngineGate` have nothing in the engine to stand on: fix 3a
+is built as the rule's own text shown to IDMA, ASPDMA and TSASPDMA, and fix 3c is not built. Assumption B5 then reads
+"a stage shown the rule's text reads its scope", which is assumed, not measured. `next` stays in the model as what a
+structured grant carrier would allow.
+
 That an engine built to this design behaves as the model says is **open** until measured on the branch. Two things in
 particular are not in either model: whether one call asked several questions answers each as well as a call asked
 one, and the eleven failure classes `compare_observed.py` lists as outside `Market4.tla` (a dropped referral or
