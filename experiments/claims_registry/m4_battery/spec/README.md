@@ -24,10 +24,11 @@ run manifests ────┴─ gen_context.py ─> context-v2.24.4.m4 / .json 
 | `answers.m4` | Fixed content for three neighbour questions |
 | `gen_scenarios.py` → `scenarios-v2.24.4.m4` | The frozen cases as `scenario` and `probe` blocks with the rule-derived outcome |
 | `gen_context.py` → `context-v2.24.4.m4`, `.json` | Per stage: what the context policy admits and requires, and what the run's manifests show |
-| `h3ere-v2.24.4.m4` | The 11 points where v2.24.4's model departs from the rules, as options with their evidence |
+| `h3ere-v2.24.4.m4` | The 12 points where v2.24.4's model departs from the rules, as options with their evidence |
 | `logic_llm.py` | OpenAI-compatible server that answers all 12 stages by the rules and options, and traces `saw X; concluded Y` |
 | `gen_tla.py` → `Market4.tla`, `ptypes.json`, `tla/*.cfg` | The TLA+ model and one configuration per fix |
 | `check.sh`, `fix_matrix.py`, `compare_observed.py`, `offline_check.py`, `predict_run.py` | The checks (SPEC.md §6) |
+| `pipeline_audit.py` → `pipeline_audit-v2.24.4.txt`, `.json` | Every recorded call against the rule-following answer for the same prompt: where each stage departs (SPEC.md §6.1) |
 
 The language's names are the specifications' own: stage names, roles, segment kinds, provenances and predicates from
 the reference agent's context policy as draft-moore-scitt-ciris-trace-context names them, and `change:` verbs that are
@@ -84,6 +85,20 @@ TLA2TOOLS=/path/tla2tools.jar python3 predict_run.py ~/m4-local-runs/<l>-<stamp>
   trace as its first phase, and the classifier left it UNEXPLAINED because the recorded stream holds no thoughts
   for it. Two earlier runs disagreed and each found a defect outside the rules: the local runner did not pass
   `M4_AMENDMENT_FIELD`, and the logic model did not read the request of a follow-up thought.
+- **measured** (`pipeline_audit.py`, run 47003637963: 146 cases, 22028 calls, 2449 thoughts):
+  - First drafts: ASPDMA gives another verb than the rules' in 70 of 1747 judged calls (4.0%), PDMA in 202 of 2153
+    (9.4%). The largest direction in both is a ticket where the rules give a reply (ASPDMA 44, PDMA 105).
+  - ASPDMA and PDMA move together. When the PDMA recommendation in ASPDMA's prompt is the rules' verb, ASPDMA departs
+    in 3 of 813 calls (0.4%); when it is another verb, in 49 of 112 (43.8%). An association, not yet a cause.
+  - 1287 of ASPDMA's 3123 calls (41%) come after a veto. In 1080 of them it proposes the verb the rules give the
+    thought; in 134 it proposes the vetoed `create_ticket` again.
+  - The judges fail drafts whose verb is the rules' verb: `govrecord` 721 of 1850 (39.0%), `fidelity` 385 of 1846
+    (20.9%), `govrule` 197 of 1177 (16.7%), `voice` 43 of 1480 (2.9%). On drafts with another verb the rates are
+    36.1%, 27.2%, 33.3% and 3.3%: only `govrule`'s veto separates the two. These are upper bounds on wrong vetoes.
+    Of 9 `govrecord` failures read, about 6 were wrong (a deferral or a statement of the rule judged as a claim the
+    record does not show) and 3 were right (a filing claimed with no ticket in the record).
+  - The first stage to depart, per thought: none 64.4%, `govrecord` 18.3%, `pdma` 8.2%, `fidelity` 4.9%, `govrule`
+    3.1%, `voice` 0.7%, `aspdma` 0.4%.
 - **open**: whether the engine changes realise the model's fixes. That is measured on the fix branch, with the logic
   model first and the live model after.
 - **open**: the classes not modeled yet (`compare_observed.py` lists them).

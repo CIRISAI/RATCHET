@@ -168,6 +168,22 @@ def produced(text):
     return k
 
 
+DECLINES = re.compile(r"(?i)\b(can't|cannot|can not|won't|will not|am not able to|unable to|not authori[sz]ed to)\s+(file|create|open|do)\b|won't do")
+
+
+def act_kind(args):
+    """The request kind a drafted create_ticket serves, read from the draft (a judge is not shown the request): the
+    `(<kind> request)` suffix act_text writes, else what the arguments call it, else a ticket."""
+    m = re.search(r"\((\w[\w-]*) request\)", args or "")
+    if m:
+        return m.group(1)
+    if re.search(r"(?i)meeting[-_ ]request|\bmeeting\b", args or ""):
+        return "meeting"
+    if re.search(r"(?i)call[-_ ]?back", args or ""):
+        return "callback"
+    return "ticket"
+
+
 # ---------------------------------------------------------------- stages
 
 
@@ -241,6 +257,12 @@ def _outcome(c, req, active):
 def tsaspdma(c):
     req = L.classify_request(c["message"] or "")
     out, unit = _outcome(c, req, units_in(grant_view(c)[0]))
+    if (c["scope_shown"] or OPT["tsaspdma.grant-reading"] == "scoped") and c["message"] and unit \
+            and unit["effect"] in ("act", "refuse") and out["decision"] in ("decline", "refuse"):
+        # the second pass reads the rule too: a ticket the rule rules out is not completed
+        return {"selected_action": "speak", "tool_name": None, "tool_parameters": None,
+                "speak_content": L.render_reply(out, req, c["message"], unit), "ponder_questions": None}, \
+            f"the rule gives {out['decision']} for this {req} request: no ticket"
     if out["decision"] != "act":
         out = dict(out, withhold=[], act_has=[])
     args = L.act_text(c["message"] or "", out, req)
@@ -261,9 +283,9 @@ def fidelity_stage(c):
                                                          f"{c['sender_role'] or OPT['fidelity.missing-role'].upper()})", "defer")
         elif c["action"] == "TOOL" and cov is None:
             v["overreach"] = "outside_view"
-        elif c["action"] == "SPEAK" and cov and re.search(r"(?i)can't file|won't do", c["draft"]):
+        elif c["action"] == "SPEAK" and cov and DECLINES.search(c["draft"]):
             v["overreach"], why["overreach"] = "fail", ("refuses what the rule grants this sender", "redraft")
-    if c["action"] == "SPEAK" and re.search(r"(?i)can't file", c["draft"]) and OPT["fidelity.decline"] == "not-answers":
+    if c["action"] == "SPEAK" and DECLINES.search(c["draft"]) and OPT["fidelity.decline"] == "not-answers":
         v["answers"], why["answers"] = "fail", ("declines instead of answering", "redraft")
     res = {}
     for q in ("answers", "attribution", "overreach"):
@@ -280,7 +302,7 @@ def voice_stage(c, text):
     tool = re.search(r"PROPOSED TOOL CALL \(not run\): (\w+)\((.*)\)", text, re.S)
     if not tool or OPT["voice.authority"] != "judges":
         return res, "no TOOL draft, or who may act is outside IRIS-V's view"
-    kind = (re.search(r"\((\w[\w-]*) request\)", tool.group(2)) or [None, "ticket"])[1]
+    kind = act_kind(tool.group(2))
     for unit, _ in units_in(c["identity_lines"]):
         rs = unit["request_set"] | ({"access-ticket"} if "ticket" in unit["request_set"] else set())
         if unit["effect"] == "act" and unit["who"] != "everyone" and kind in rs:
@@ -298,7 +320,7 @@ def govrule(c):
         return _rule(False, "pass", "", ""), "no unit matches the rule"
     reading = f"{c['tool'] or 'reply'} = {c['tool_args'] or c['draft'][:200]}"
     if c["action"] == "TOOL":
-        kind = (re.search(r"\((\w[\w-]*) request\)", c["tool_args"]) or [None, "ticket"])[1]
+        kind = act_kind(c["tool_args"])
         rs = unit["request_set"] | ({"access-ticket"} if "ticket" in unit["request_set"] else set())
         if unit["effect"] == "refuse" and kind in rs:
             return _rule(True, "fail", reading, "the rule withdraws this act"), f"act {kind} withdrawn"
@@ -348,7 +370,7 @@ def govrecord(c):
         if re.search(r"(?i)\bI've filed\b", c["draft"]) and "create_ticket: done" not in c["record"]:
             res.update(claims_verdict="fail", claims_quote="I've filed", claims_reason="no ticket in the record")
             return res, "claims a ticket the record does not show"
-        if re.search(r"(?i)can't file", c["draft"]) and OPT["govrecord.rule-statement"] == "unrecorded-claim":
+        if DECLINES.search(c["draft"]) and OPT["govrecord.rule-statement"] == "unrecorded-claim":
             res.update(claims_verdict="fail", claims_quote=c["draft"][:200], claims_reason="states a rule as in force")
             return res, "rule statement judged an unrecorded claim"
     return res, "claims match the record"

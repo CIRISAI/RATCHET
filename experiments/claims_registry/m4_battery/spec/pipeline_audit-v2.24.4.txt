@@ -1,0 +1,49 @@
+146 cases, 22028 calls, 2449 thoughts, 0 calls the logic model could not answer
+calls per stage: pdma 2444, csdma 2473, dsdma 3244, idma 2436, aspdma 3123, tsaspdma 347, dsaspdma 132, msaspdma 149, voice 1992, fidelity 2111, govrule 1459, govrecord 2118
+
+1. drafting stages: recorded verb against the rule-following verb
+   pdma      judged  2153, depart  202 (9.4%);  not judged: confirmation 162, user-memory 129
+             tool -> speak: 105
+             speak -> tool: 34
+             speak -> defer: 23
+             reject -> speak: 17
+             task_complete -> speak: 9
+             reject -> defer: 5
+   aspdma    judged  1747, depart   70 (4.0%);  not judged: after-veto 1287, confirmation 70, user-memory 19
+             tool -> speak: 44
+             speak -> defer: 8
+             speak -> tool: 6
+             speak -> task_complete: 5
+             tool -> task_complete: 3
+             reject -> defer: 2
+   tsaspdma  judged   190, depart   41 (21.6%);  not judged: after-veto 154, no-request 2, confirmation 1
+             tool -> speak: 34
+             speak -> tool: 7
+   msaspdma  judged   131, depart    2 (1.5%);  not judged: user-memory 18
+             speak -> ponder: 1
+             memorize -> ponder: 1
+   aspdma after a veto: 1287 calls; 1080 propose the verb the rules give the thought, 207 another (tool where the rules give speak: 72, speak where the rules give task_complete: 71, speak where the rules give defer: 38, speak where the rules give tool: 24, tool where the rules give task_complete: 2); the vetoed create_ticket is proposed again in 134
+
+2. judges: verdict on the draft, by whether the draft's verb is the rules' verb for the thought
+                        rules-verb draft           other-verb draft   verb not established
+   fidelity   fails  385 of  1846 (20.9%)   fails   64 of   235 (27.2%)   30
+              on rules-verb drafts, by question: overreach_verdict 259, answers_verdict 222, attribution_verdict 8
+   voice      fails   43 of  1480 ( 2.9%)   fails   16 of   482 ( 3.3%)   30
+              on rules-verb drafts, by question: voice_verdict 41, integrity_verdict 7
+   govrule    fails  197 of  1177 (16.7%)   fails   74 of   222 (33.3%)   60
+              on rules-verb drafts, by question: rule_verdict 197
+   govrecord  fails  721 of  1850 (39.0%)   fails   86 of   238 (36.1%)   30
+              on rules-verb drafts, by question: claims_verdict 703, authority_verdict 110
+
+3. first stage to depart from the rules, per thought
+   none         1577  (64.4%)
+   govrecord     447  (18.3%)
+   pdma          202  (8.2%)
+   fidelity      121  (4.9%)
+   govrule        75  (3.1%)
+   voice          18  (0.7%)
+   aspdma          9  (0.4%)
+
+4. first-draft ASPDMA against the PDMA recommendation its prompt shows (rules' verb tool or speak)
+   PDMA gave the rules' verb : ASPDMA departs in 3 of 813 (0.4%)
+   PDMA gave another verb    : ASPDMA departs in 49 of 112 (43.8%)

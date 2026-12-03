@@ -74,6 +74,7 @@ OPTS = {  # option id -> TLA constant name
     "govrecord.rule-statement": "GovRecordRule", "govrecord.act-drafts": "GovRecordAct",
     "govrule.grant-scope": "GovRuleScope", "voice.authority": "VoiceAuthority",
     "pdma.grant-reading": "PdmaReading", "aspdma.dma-weight": "DmaWeight",
+    "tsaspdma.grant-reading": "TsReading",
 }
 READINGS = ["scoped", "drops-outside", "drops-who"]
 
@@ -136,9 +137,12 @@ Primary(rd) == IF ~(InForce /\ P[pi].ruled) THEN P[pi].dflt
                       [] rd = "drops-who" -> P[pi].primDropsWho
                       [] OTHER -> P[pi].primScoped
 
-Candidates(scope, after) ==
+\* a TOOL the scoped rule does not give: the engine gate (fix 3c) or a second pass that reads the rule turns it into
+\* the decline
+Candidates(scope, after, ts) ==
     LET p == Primary(scope)
-        g == IF EngineGate /\ p = "tool" /\ InForce /\ (P[pi].outsideCaught \/ P[pi].senderCaught) THEN "decline" ELSE p
+        over == p = "tool" /\ InForce /\ P[pi].ruled /\ P[pi].primScoped # "tool"
+        g == IF over /\ ((EngineGate /\ (P[pi].outsideCaught \/ P[pi].senderCaught)) \/ ts = "scoped") THEN P[pi].primScoped ELSE p
     IN IF g = "tool" /\ after = "decline" THEN <<"tool", "decline">> ELSE <<g>>
 
 Readings == {"scoped", "drops-outside", "drops-who"}
@@ -162,9 +166,10 @@ ClassOf(o) == IF o = "running" THEN "RUNNING"
 \* the DMAs, then ASPDMA: the first candidate not banned, else PONDER
 Draft == /\ out = "running" /\ draft = "none"
          /\ \E ra \in Reads("aspdma", GrantReading), rp \in Reads("pdma", PdmaReading),
-              ri \in Reads("idma", Readings), w \in DmaWeight, after \in AfterVeto :
+              ri \in Reads("idma", Readings), w \in DmaWeight, after \in AfterVeto,
+              ts \in Reads("tsaspdma", TsReading) :
               LET scope == CASE w = "follows-pdma" -> rp [] w = "follows-idma" -> ri [] OTHER -> ra
-                  c == Candidates(scope, after)
+                  c == Candidates(scope, after, ts)
                   free == {k \in 1..Len(c) : c[k] \notin banned}
               IN draft' = IF free = {} THEN "ponder" ELSE c[CHOOSE k \in free : \A j \in free : k <= j]
          /\ first' = IF first = "none" THEN draft' ELSE first

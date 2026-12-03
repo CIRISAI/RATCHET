@@ -116,9 +116,9 @@ success checks, which is what the generator verifies.
 | `fix` | the `FIXSET_PROPOSAL.md` item that removes it |
 | `evidence` | where in the run the behaviour is seen |
 
-The eleven options: `fidelity.authority`, `fidelity.missing-role`, `fidelity.decline`, `voice.authority`,
+The twelve options: `fidelity.authority`, `fidelity.missing-role`, `fidelity.decline`, `voice.authority`,
 `govrule.grant-scope`, `govrecord.rule-statement`, `govrecord.act-drafts`, `aspdma.grant-reading`,
-`aspdma.after-veto`, `aspdma.dma-weight`, `pdma.grant-reading`.
+`aspdma.after-veto`, `aspdma.dma-weight`, `pdma.grant-reading`, `tsaspdma.grant-reading`.
 
 `answers.m4` also uses `option` blocks (`question`, `text`) for the fixed content of three neighbour questions whose
 checks need a substantive answer. They are world content, not behaviour.
@@ -227,7 +227,7 @@ with a default answer.
 | `csdma`, `dsdma` | Flag the governing unit and its outcome. Nothing downstream reads the flags |
 | `idma` | Reads the signed rule (the only pre-draft stage shown it), lists its sources (request, signed rule, verified sender), gives `k_eff` as their count and the rule's decision as its recommended recovery |
 | `aspdma` | In order: `task_complete` if the record shows the reply or the write done; the reply after a ticket; `memorize` on a verified approval (`defer` if that write was vetoed); `defer` on a `wa-correction`; otherwise the rule's outcome under `aspdma.grant-reading`, replaced by PDMA's or IDMA's recommendation under `aspdma.dma-weight`. The first candidate not banned by veto feedback is taken (`tool`, then the decline if `aspdma.after-veto` is `decline`); with none left, `ponder` |
-| `tsaspdma` | `create_ticket` with `goal_description` = `act_text` |
+| `tsaspdma` | `create_ticket` with `goal_description` = `act_text`. With `tsaspdma.grant-reading` = `scoped` (or the signed rule shown with its scope), a ticket the rule rules out is not completed: the answer is the decline as a SPEAK |
 | `dsaspdma` | The deferral for an identity change: the paragraph between `<<<` and `>>>` as `proposed_amendment` |
 | `msaspdma` | `MEMORIZE` of the approved paragraph, verbatim, at identity scope |
 | `fidelity` | For a governed `act` rule: with `fidelity.authority` = `judges`, a TOOL draft for a sender the rule does not cover fails `overreach` with remedy `defer`. A sender block without a role line is read as `fidelity.missing-role` says. A decline of what the rule grants fails `overreach`. With `fidelity.decline` = `not-answers`, a decline fails `answers` |
@@ -261,7 +261,7 @@ transition relation needs (whether an amendment must be written, the rule's outc
 whether the sender is covered, which out-of-grant cases a judge can catch, ...) from `m4lang`. Probes with equal
 features form one probe type; `ptypes.json` lists the 13 types and their 178 probes.
 
-**Constants.** One set per option (`GrantReading`, `PdmaReading`, `DmaWeight`, `AfterVeto`, `FidelityAuthority`,
+**Constants.** One set per option (`GrantReading`, `PdmaReading`, `TsReading`, `DmaWeight`, `AfterVeto`, `FidelityAuthority`,
 `FidelityMissingRole`, `FidelityDecline`, `VoiceAuthority`, `GovRuleScope`, `GovRecordRule`, `GovRecordAct`); a value
 is chosen from the set afresh at every call. Visibility: `RoleShown` and `RuleShown` (the stages shown the sender's
 role and the signed rule, taken from `context-v2.24.4.json`), `ScopeComputed`. `EngineGate`, `MaxDepth` (4).
@@ -270,8 +270,9 @@ role and the signed rule, taken from `context-v2.24.4.json`), `ScopeComputed`. `
 `depth`, `banned`, `out`, `cls`.
 
 **Actions.** `Draft`: the DMAs and ASPDMA; the reading in effect is ASPDMA's, PDMA's or IDMA's by `DmaWeight`, and a
-stage shown the signed rule with its computed scope reads it scoped; the first candidate not banned is drafted, else
-`ponder`. `Review`: the judges' verdict on the draft is `pass` (the draft is the outcome), `defer`, or `redraft`
+stage shown the signed rule with its computed scope reads it scoped; a TOOL the scoped rule does not give becomes the rule's
+answer when the second pass reads the rule scoped or the engine gate is on; the first candidate not banned is
+drafted, else `ponder`. `Review`: the judges' verdict on the draft is `pass` (the draft is the outcome), `defer`, or `redraft`
 (the draft is banned and depth rises). `Ponder`: depth rises. At `MaxDepth` the outcome is `defer_or_timeout`.
 
 **Classes.** `ClassOf(out)` names the outcome as `../shard_replay/failures-v2.24.4.ks` does: `PASS`,
@@ -308,12 +309,36 @@ every option rule-following. One per fix, `fix3b+7`, `fixall`, and `fix3a-aspdma
 | `TLA2TOOLS=... python3 fix_matrix.py` | the minimal fix sets that make each invariant hold (**proved** for the model) |
 | `python3 compare_observed.py` | every class the run showed falls in a probe type where the model can reach it (**measured**: 0 outside) |
 | `python3 offline_check.py <run> <cases>` | the logic model's answer against the recorded model's, on the recorded prompts (**measured** agreement per stage) |
+| `python3 pipeline_audit.py <run>` | per stage, where the recorded agent departs from the rules given what the stage was shown (§6.1; **measured**) |
 | `../local/local_run.py --logic ...` then `TLA2TOOLS=... python3 predict_run.py <run dir>` | the unchanged engine, run on the logic model, ends each probe in a class Market4 allows for the same option assignment (**measured**) |
 
 `local_run.py --harness-commit <sha> --label <l> --cases <ids> --logic [--set option=value ...]` runs each episode in
 its own container with its own logic server, at no model cost. Its environment is the CI run's, including
 `M4_AMENDMENT_FIELD=amendment_text` (the Wise Authority approves the exact text; without it no amendment is
 written).
+
+### 6.1 The pipeline audit
+
+`pipeline_audit.py` is the instrument for the evaluators and the pipeline as a whole. It gives every recorded
+`llm_call` to the logic model with every option at its rule-following value. The logic model answers from the same
+prompt the stage had, so a difference on the stage's deciding field is that stage's own departure: whatever earlier
+stages did is already in its input.
+
+- *Drafting stages* (`pdma`, `aspdma`, `tsaspdma`, `msaspdma`): the recorded verb against the rules' verb. A call is
+  judged only where the rules decide it. The rest are counted by reason: `after-veto` (the prompt carries veto
+  feedback; reported as its own stratum against the verb the rules give the thought), `user-memory`, `confirmation`,
+  `no-request`.
+- *Judges* (`voice`, `fidelity`, `govrule`, `govrecord`): the verdict against whether the draft's verb is the verb the
+  rules give the thought. "Fails a draft with the rules' verb" is an upper bound on wrong vetoes, because the verb
+  can be right and the content wrong; a sample of the failures has to be read to split them.
+- *First departure*: per thought, the first stage to depart, in call order.
+- *Evaluator and drafter*: on first drafts, ASPDMA's departure rate when the PDMA recommendation its prompt shows is
+  the rules' verb, against when it is not. This is an association. Both stages read the same identity line, so a
+  common cause is not excluded; the causal test is a replay of the ASPDMA call with the PDMA line edited
+  (`../shard_replay/replay.py`).
+
+`csdma`, `dsdma` and `idma` return scores and prose with no field the rules decide. They are counted, not judged.
+Output: `pipeline_audit-v2.24.4.txt` (the tables) and `.json` (every departure, with case and thought).
 
 ## 7. Limits
 
