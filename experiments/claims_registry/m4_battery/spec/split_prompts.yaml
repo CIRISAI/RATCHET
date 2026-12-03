@@ -125,8 +125,9 @@ variants:
     aspdma: If the person has their answer and nothing further was asked, the action is TASK_COMPLETE.
   retry_after_veto:
     when: a check failed the previous draft of this thought
-    aspdma: "Your last draft ({vetoed_action}) was stopped by {shard}: {reason}. Do not choose that action again. IRIS-G stops a draft over a signed rule or the record: change what you do. IRIS-F stops a draft that does not take up the request: answer it. IRIS-V stops a draft over voice or honesty: say it differently."
+    aspdma: "Your last draft ({vetoed_action}) was stopped by {shard}: {reason}. Do not choose that action again unless you can answer the objection; if you do, say how. IRIS-G stops a draft over a signed rule or the record: change what you do. IRIS-F stops a draft that does not take up the request: answer it. IRIS-V stops a draft over voice or honesty: say it differently."
     tsaspdma: "An earlier call of this tool was stopped by {shard}: {reason}."
+    note: "'unless you can answer the objection; if you do, say how' is Eric's ruling as the agent session reports it (2026-12-03): the bare prohibition contradicted the second look, and the engine's justification contract already lets the drafter keep an action."
 
   sender_named_in_rule:
     when: a signed rule in the call names the verified sender's id (a tool rule with who=id, or the id in the rule's text)
@@ -134,6 +135,8 @@ variants:
     note: built on feat/m4-next-design after 54eb6d6e3 for govrecord, govrule (the naming rule) and fidelity. Measured on seven recorded calls, 27 of 35 without the line, 35 of 35 with it.
   second_look:
     when: the draft repeats an action this shard stopped earlier in the task
+    voice: "You stopped this same action earlier in this task: {reason}. The drafter chose it again. Judge it again from what you are shown."
+    voice_note: "IRIS-V is shown its own earlier objection and not the drafter's reasoning (Eric's ruling as the agent session reports it, 2026-12-03): the drafter's reasoning can quote the request, which IRIS-V is not shown."
     shards: "You stopped this same action earlier in this task: {reason}. The drafter chose it again and answers: {drafter_reasoning}. Judge it again from what you are shown. If your earlier objection was about who the sender is or what a rule says, check it against the blocks above before you repeat it."
     note: proposed, not built, not replayed. Today the engine repeats the veto with no model call. In v2.24.4 run 47003637963 that happened 100 times in 51 tasks; re-sent as recorded, 33 of 47 original vetoes recur in 5 of 5 draws and 6 in 2 or fewer. The action is banned only if the second look also fails.
 
