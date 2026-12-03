@@ -350,6 +350,7 @@ experiments/claims_registry/m4_battery/
   spec/                      # Market 4 as a runnable spec (SPEC.md is the reference)
   shard_replay/              # v2.24.4 failures classified; single-call replay harness
   local/                     # run episodes on this machine (live, mock or logic model)
+experiments/claims_registry/composite/  # a whole system as parts, routes, changes, claims; words from CC and the holon draft only; README.md first
 experiments/kindscope/ks/    # the block language the .m4 and .ks files are written in
 ```
 
