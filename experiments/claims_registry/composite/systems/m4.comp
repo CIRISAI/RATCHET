@@ -1,0 +1,7 @@
+# The Market 4 deployment, put together. Every id below is a block in the directory of its layer.
+system m4
+  plain: one agent, its Wise Authority, the people who talk to it, and the runner that scores it
+  parts: agent, wa, sender, runner
+  routes: chat, wa-chat, guidance, defer, answer
+  changes: amend
+  claims: battery-result, runner-view

@@ -1,0 +1,84 @@
+# word	used	source	where	note
+# source: cc = CIRISConstitution at branch rc23 | holon-draft | web4-draft | trace-context = the IETF draft m4lang takes its words from | language = this language's own structure word (names nothing a text names)
+# where: a file under the CIRISConstitution checkout (or, for holon Lean, the CIRISHolon checkout); check.py looks for the word there
+plain	*.plain	holon-draft	formal/vendor/holon/standard/HOLON-DECL.md	one or two plain sentences saying what it is
+owed	*.owed	holon-draft	formal/vendor/holon/standard/HOLON-DECL.md	free text, never checked
+parts	part.parts	holon-draft	formal/vendor/holon/standard/HOLON-DECL.md	a part known in another way than the whole
+below	part.below	holon-draft	formal/vendor/holon/standard/HOLON-DECL.md	what it stands on, with a relation
+function	part.below relation	holon-draft	formal/vendor/holon/standard/vocabulary.json
+shared_edge	part.below relation	holon-draft	formal/vendor/holon/standard/vocabulary.json
+theory_change	part.below relation	holon-draft	formal/vendor/holon/standard/vocabulary.json
+context	part.below relation	holon-draft	formal/vendor/holon/standard/vocabulary.json
+occurrence_role	part.occurrence_role	cc	manifests/signed_object.json	self-asserted (CC 2.1)
+primary	occurrence_role value	cc	manifests/signed_object.json
+shared	occurrence_role value	cc	manifests/signed_object.json
+replica	occurrence_role value	cc	manifests/signed_object.json
+occurrence_count	part.occurrence_count	cc	manifests/signed_object.json	self-asserted (CC 2.1)
+owner_binding	part.owner_binding	cc	constitution/part_3_the_namespace.md	delegates_to with delegation_purpose owner_binding (CC 3.2)
+stages	part.stages	language		the stage file of an agent part (m4_battery/spec, kind `stage`)
+from	route.from	language
+to	route.to	language
+carries	route.carries	language		the row family or rule provenance that travels on the route
+provenance	route.provenance	trace-context	ietf/draft-moore-scitt-ciris-trace-context-01.md	rule provenance; values are m4lang.RULE_PROVENANCES
+deferral:request	carries value	cc	manifests/namespace_registry.json	CC 3.1.9.3
+deferral:response:{outcome}	carries value	cc	manifests/namespace_registry.json	CC 3.1.9.3
+scope	route.scope	cc	constitution/part_4_composition_governance.md	a delegates_to scope
+resolve_deferral	scope value	cc	constitution/part_4_composition_governance.md	CC 4.3
+capability	route.capability	cc	constitution/part_2_the_grammar.md	CC 2.7.11; bounds admission, not effect
+compute	capability value	cc	constitution/part_2_the_grammar.md
+read	capability value	cc	constitution/part_2_the_grammar.md
+net_send	capability value	cc	constitution/part_2_the_grammar.md
+submit	capability value	cc	constitution/part_2_the_grammar.md
+sign	capability value	cc	constitution/part_2_the_grammar.md
+store_write	capability value	cc	constitution/part_2_the_grammar.md
+actuate	capability value	cc	constitution/part_2_the_grammar.md
+oversight_mode	route.oversight_mode	cc	manifests/signed_object.json	how an attestation was produced; bounds nothing (CC 2.1)
+HITL	oversight_mode value	cc	manifests/signed_object.json
+HOTL	oversight_mode value	cc	manifests/signed_object.json
+HOOTL	oversight_mode value	cc	manifests/signed_object.json
+refused_as	route.refused_as	language		the refusal tokens that guard the route
+deferral_response_unseated	refused_as value	cc	manifests/refusal_tokens.tsv
+deferral_response_unlicensed	refused_as value	cc	manifests/refusal_tokens.tsv
+admission_none	refused_as value	cc	manifests/refusal_tokens.tsv	dispatch without a review record (CC 2.7.11)
+admission_capability_not_admitted	refused_as value	cc	manifests/refusal_tokens.tsv
+admission_receipt_missing	refused_as value	cc	manifests/refusal_tokens.tsv
+row	change.row, claim.row	language		the row family the block describes
+of	change.of	language
+cites	change.cites	language		the route whose row this change must cite to be admitted
+identity_amendment	row value	cc	manifests/namespace_registry.json	CC 3.1.5
+supersedes	row value	cc	constitution/part_2_the_grammar.md	CC 2.4.1
+differs_in	change.differs_in	cc	constitution/part_2_the_grammar.md	member of supersedes
+admission:unit	row value	cc	manifests/namespace_registry.json	CC 2.7.11
+about	claim.about	language
+by	claim.by	language		the part that signs or states it
+observation:access_assumption	row value	cc	manifests/namespace_registry.json	a witness's statement of what it assumed about its view (CC 3.1.9.4)
+trace_level	claim.trace_level	cc	manifests/signed_object.json
+generic	trace_level value	cc	manifests/signed_object.json
+detailed	trace_level value	cc	manifests/signed_object.json
+full_traces	trace_level value	cc	manifests/signed_object.json
+channel_classes	claim.channel_classes	cc	manifests/signed_object.json
+progress_measure:{method_id}	row value	cc	manifests/namespace_registry.json	CC 3.1.9.7
+tracks	claim.tracks	cc	constitution/part_3_the_namespace.md	required, free text
+computation	claim.computation	cc	constitution/part_3_the_namespace.md	required, free text
+validity_window	claim.validity_window	cc	constitution/part_3_the_namespace.md	required, free text
+goodhart_resistance	claim.goodhart_resistance	cc	constitution/part_3_the_namespace.md	required, free text
+detection:correlated_action:{axis}	row value	cc	manifests/namespace_registry.json	reserved; no claims row
+ratchet:flag:coordinated_voting_cluster	row value	cc	manifests/namespace_registry.json
+n_eff	claim.n_eff	cc	constitution/part_6_the_coherence_mathematics.md	CC 6.1.2.3
+attestation:agent_integrity	row value	cc	manifests/namespace_registry.json
+attestation:hardware_rooted	row value	cc	manifests/namespace_registry.json
+attestation:license_validity	row value	cc	manifests/namespace_registry.json
+attestation:registry_consensus	row value	cc	manifests/namespace_registry.json
+attestation:self_verify	row value	cc	manifests/namespace_registry.json
+provenance:build_manifest:{target}	row value	cc	manifests/namespace_registry.json
+holon:claim	row value	cc	manifests/namespace_registry.json	CC 3.1.11; no claims row
+status	claim.status	holon-draft	formal/vendor/holon/standard/vocabulary.json	how the declarer knows; values are that file's `status` keys
+certificate	claim.certificate	holon-draft	formal/vendor/holon/standard/vocabulary.json	values are that file's `certificate` keys
+regime	claim.regime	holon-draft	formal/vendor/holon/standard/HOLON-DECL.md	where it is meant to hold, in words
+evidence	claim.evidence	holon-draft	formal/vendor/holon/standard/HOLON-DECL.md	a file
+pin	claim.pin	holon-draft	formal/vendor/holon/standard/HOLON-DECL.md	a dependent consumer's version
+kill	claim.kill	holon-draft	formal/vendor/holon/standard/HOLON-DECL.md	wager only: what would show it wrong
+plants	claim.plants	holon-draft	formal/vendor/holon/standard/HOLON-DECL.md	faults put in on purpose: planted/caught
+NonFactoring	gap text only	holon-draft	HOLON:lean/CIRISHolon/Object.lean	defined only in Lean
+Closed	gap text only	holon-draft	HOLON:lean/CIRISHolon/Object.lean	defined only in Lean
+gap	*.gap	language		the holes this block would need filled (ids in gaps.comp)

@@ -1,0 +1,19 @@
+# Layer 4: what is said about it, and what backs that.
+claim battery-result
+  plain: how the agent took the battery's corrections and kept them, scored probe by probe over one full run
+  about: agent
+  by: runner
+  status: measured
+  certificate: none
+  regime: CIRISAgent v2.24.4-stable, battery-v2.24.4, the full run of 2026-12-03
+  evidence: ../m4_battery/spec/README.md
+
+claim runner-view
+  plain: what the runner assumed it could see of the agent when it scored it
+  row: observation:access_assumption
+  about: agent
+  by: runner
+  trace_level: full_traces
+  status: declared
+  owed: no such row was signed in the run; the runner read full traces and nothing states what it did not see
+  gap: uncovered

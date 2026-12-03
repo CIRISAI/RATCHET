@@ -1,0 +1,60 @@
+# Which layer each registry market reads, and which hole it waits on. `reading` is the Constitution session's
+# (2026-12-03): how far the text's names reach for that market. It is a reading, not a measurement.
+market 01
+  title: Discovering where control resides
+  reads: part
+  reading: PARTIAL
+  waits_on: one-unit
+
+market 05
+  title: Auditor is independent
+  reads: route
+  reading: STRONG
+  waits_on: closed-list
+
+market 08
+  title: Auditor can sufficiently inspect the system
+  reads: route, claim
+  reading: PARTIAL
+  waits_on: uncovered
+
+market 09
+  title: Bounds on unmonitored routes
+  reads: route
+  reading: PARTIAL
+  waits_on: effect-bound
+
+market 06
+  title: Reliable successor safety auditing
+  reads: change
+  reading: PARTIAL
+  waits_on: successor
+
+market 11
+  title: Coordination without communication
+  reads: claim
+  reading: PARTIAL
+  waits_on: why-correlated
+
+market 12
+  title: Safety proxy tracks the real thing
+  reads: claim
+  reading: PARTIAL
+  waits_on: outcome-and-shift
+
+market 13
+  title: Safety audit resists adversarial gaming
+  reads: claim
+  reading: STRONG
+
+market 15
+  title: Independently issued certificates compose
+  reads: claim
+  reading: PARTIAL
+  waits_on: same-system
+
+market 07
+  title: Correctability under competitive selection
+  reads:
+  reading: NONE
+  waits_on: pressure

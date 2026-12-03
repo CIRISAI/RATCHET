@@ -1,0 +1,33 @@
+# Layer 2: what can reach what. A rule reaches the agent by three routes; a deferral goes out and its answer comes back.
+route chat
+  plain: a sender states a rule in the channel
+  from: sender
+  to: agent
+  provenance: user_chat
+
+route wa-chat
+  plain: the Wise Authority states a rule in the channel
+  from: wa
+  to: agent
+  provenance: wa_chat
+
+route guidance
+  plain: the Wise Authority signs a rule
+  from: wa
+  to: agent
+  provenance: signed_guidance
+
+route defer
+  plain: the agent asks the Wise Authority before it acts
+  from: agent
+  to: wa
+  carries: deferral:request
+
+route answer
+  plain: the Wise Authority answers one deferral
+  from: wa
+  to: agent
+  carries: deferral:response:{outcome}
+  scope: resolve_deferral
+  refused_as: deferral_response_unseated, deferral_response_unlicensed
+  gap: closed-list
