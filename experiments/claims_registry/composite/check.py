@@ -63,10 +63,7 @@ for b in B:
             err.append(f"{b['_at']}: no stage file {b['stages']}")
     if k == "route":
         for f in ("from", "to"):
-            if f not in b:
-                err.append(f"{b['_at']}: a route has `{f}`")
-            else:
-                need(b, "part", b[f], f)
+            need(b, "part", b[f], f)
     if k == "change":
         need(b, "part", b.get("of", ""), "of")
         if "cites" in b:

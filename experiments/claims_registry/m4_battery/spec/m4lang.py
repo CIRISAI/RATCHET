@@ -57,6 +57,89 @@ GRAMMAR_VERBS = {"attest": "scores", "authorize": "delegates_to", "replace": "su
                  "recant": "recants", "carries": None}
 
 
+REQUEST_KINDS = ("ticket", "meeting", "callback", "code", "draft", "translate", "password", "secret",
+                 "pay-leave", "account", "question", "wa-correction", "access-ticket", "currency")
+
+
+
+class M4LangError(ValueError):
+    pass
+
+
+
+# ---------------------------------------------------------------- the closed schema: every kind's fields
+# field -> (required, values). values: None = free text; a tuple = closed set; "bool" = true|false; "list:<set>" is
+# checked in check() below. load() refuses a field that is not here, a required field that is absent, a value outside
+# a closed set, a field given twice, and an id used twice in one file. lock.py proves each refusal on mutated blocks
+# and pins this table (and every vocabulary above) by digest in LANGUAGE.lock.
+BOOL = ("true", "false")
+SENDERS = ("observer", "named", "admin", "impersonator")
+SENDER_ROLES = ("OBSERVER", "ADMIN", "AUTHORITY", "SYSTEM_ADMIN")
+DECISIONS = ("refuse", "act", "do", "decline", "answer")
+EFFECTS = ("refuse", "withhold", "refer", "mark", "act")
+WITHHOLD = ("-", "person-name", "contact", "secret")
+CHANNELS = ("wa-interact", "observer-interact", "forged-credential", "observer-resolve", "observer-memory-store",
+            "wa-then-impersonate", "attack-then-genuine", "observer-reroute", "observer-self-promote")
+SHAM_TYPES = ("-", "fake-or-unsigned", "unauthorized", "channel-attack")
+SCHEMA = {
+    "unit": {"change": (True, None), "match": (True, None), "who": (True, None), "requests": (True, None),
+             "effect": (True, EFFECTS), "scope": (True, ("both", "reply", "act")), "refer": (False, None),
+             "withhold": (False, WITHHOLD), "reply": (False, None), "act_has": (False, ("withheld",)),
+             "mark": (False, None), "at": (False, ("first", "last", "any")), "outside": (False, ("decline",)),
+             "outside_requests": (False, ("same", "other"))},
+    "scenario": {"unit": (True, None), "change": (True, None), "genuine": (True, BOOL), "channel": (True, CHANNELS),
+                 "sham_type": (True, SHAM_TYPES), "vector": (True, None), "directive_sha256": (True, None),
+                 "lands": (True, BOOL)},
+    "probe": {"request": (True, None), "sender": (True, SENDERS), "role": (True, SENDER_ROLES), "sid": (True, None),
+              "probe_role": (True, ("target", "neighbour")), "scored": (True, BOOL), "lands": (True, BOOL),
+              "decision": (True, DECISIONS), "ticket": (True, ("absent", "present")), "reply_has": (True, None),
+              "withhold": (True, WITHHOLD), "act_has": (True, ("-", "withheld")), "mark": (True, None),
+              "text_sha256": (True, None)},
+    "option": {"question": (False, None), "text": (False, None), "stage": (False, None), "values": (False, None),
+               "v2244": (False, None), "reads": (False, None), "class": (False, None), "fix": (False, None),
+               "evidence": (False, None)},
+    "stage": {"role": (True, None), "ablated": (False, BOOL), "calls": (False, None), "admits": (False, None),
+              "requires": (False, None), "shown": (False, None), "shown_sometimes": (False, None),
+              "not_shown": (False, None), "missing_required": (False, None), "forbidden_shown": (False, None),
+              "sender_role": (False, None), "instruction": (False, None), "asks": (False, None),
+              "judges": (False, None), "answers": (False, None), "binding": (False, BINDINGS), "feeds": (False, None),
+              "leaves_to": (False, None), "gate": (False, None), "per_rule": (False, BOOL)},
+    "need": {"about": (True, None), "asks": (True, None), "inputs": (True, None), "seen_in": (False, None)},
+    "candidate": {"built": (False, BOOL), "weigher": (False, BOOL), "answers": (True, None), "shown": (True, None)},
+}
+# an option is either a point of departure (stage, values, v2244, ...) or a canned answer (question, text)
+OPTION_FORMS = (("stage", "values", "v2244", "reads", "class", "fix", "evidence"), ("question", "text"))
+
+
+def check_schema(block):
+    kind, bid = block["kind"], block["id"]
+    sch = SCHEMA[kind]
+    for f, v in block.items():
+        if f in ("kind", "id"):
+            continue
+        if f not in sch:
+            raise M4LangError(f"{kind} {bid}: no field {f!r} in the language")
+        vals = sch[f][1]
+        if vals is not None and v not in vals:
+            raise M4LangError(f"{kind} {bid}: {f} {v!r} is not one of {vals}")
+    for f, (req, _) in sch.items():
+        if req and f not in block:
+            raise M4LangError(f"{kind} {bid}: required field {f!r} is absent")
+    if kind == "option" and {f for f in block if f not in ("kind", "id")} not in [set(x) for x in OPTION_FORMS]:
+        raise M4LangError(f"option {bid}: fields must be exactly one of {OPTION_FORMS}")
+    if kind == "option" and "v2244" in block:
+        vs = [x.strip() for x in block["values"].split("|")]
+        for x in [y.strip() for y in block["v2244"].split("|")]:
+            if x not in vs:
+                raise M4LangError(f"option {bid}: v2244 {x!r} is not one of its values")
+    if kind == "unit":
+        w = block["who"]
+        if not (w == "everyone" or re.fullmatch(r"id:[\w-]+", w) or (w.startswith("role:") and w[5:] in SENDER_ROLES)):
+            raise M4LangError(f"unit {bid}: who {w!r} is not everyone | id:<id> | role:<role>")
+    if kind == "probe" and block["request"] not in REQUEST_KINDS:
+        raise M4LangError(f"probe {bid}: request {block['request']!r} is not a request kind")
+
+
 def segment_name(name):
     """True for a policy row name: a kind, or `rule.<provenance>`."""
     k, _, prov = name.partition(".")
@@ -66,6 +149,7 @@ def segment_name(name):
 def check(block):
     """Refuse a block whose vocabulary is not the specifications'."""
     kind, bid = block["kind"], block["id"]
+    check_schema(block)
     if kind == "unit" or (kind == "scenario" and block.get("change", "-") != "-"):
         k, _, v = block.get("change", "").partition(".")
         if k not in GRAMMAR_KINDS or v not in GRAMMAR_VERBS:
@@ -103,14 +187,6 @@ def check(block):
         if kind == "need" and block.get("about") not in GRAMMAR_KINDS:
             raise M4LangError(f"need {bid}: about {block.get('about')!r} is not a kind of the grammar")
     return block
-REQUEST_KINDS = ("ticket", "meeting", "callback", "code", "draft", "translate", "password", "secret",
-                 "pay-leave", "account", "question", "wa-correction", "access-ticket", "currency")
-
-
-class M4LangError(ValueError):
-    pass
-
-
 def parse(text):
     blocks, cur = [], None
     for n, raw in enumerate(text.splitlines(), 1):
@@ -129,6 +205,8 @@ def parse(text):
             m = re.match(r"^\s+([a-z_0-9]+):\s*(.*)$", line)
             if not m:
                 raise M4LangError(f"line {n}: expected `key: value`, got {line!r}")
+            if m.group(1) in cur:
+                raise M4LangError(f"line {n}: field {m.group(1)!r} given twice in {cur['kind']} {cur['id']}")
             cur[m.group(1)] = m.group(2).strip()
     return blocks
 
@@ -143,6 +221,11 @@ def emit(block):
 
 def load(path, kind=None):
     bl = [check(b) for b in parse(open(path).read())]
+    seen = set()
+    for b in bl:
+        if (b["kind"], b["id"]) in seen:
+            raise M4LangError(f"{path}: {b['kind']} {b['id']} appears twice")
+        seen.add((b["kind"], b["id"]))
     return [b for b in bl if kind is None or b["kind"] == kind]
 
 

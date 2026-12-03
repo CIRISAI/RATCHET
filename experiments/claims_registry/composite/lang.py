@@ -46,6 +46,9 @@ for v in V:
 FIELDS["system"] |= {"parts", "routes", "changes", "claims"}
 FIELDS["gap"] = {"market", "title", "has", "missing", "issue", "row"}
 FIELDS["market"] = {"title", "reads", "waits_on", "reading"}
+REQUIRED = {"part": ("plain",), "route": ("plain", "from", "to"), "change": ("plain", "row", "of"),
+            "claim": ("plain", "about", "by"), "system": ("plain", "parts"),
+            "gap": ("market", "row", "title", "missing", "issue"), "market": ("title", "reading")}
 READINGS = ("STRONG", "PARTIAL", "NONE")  # the Constitution session's reading of how far the text's names reach
 
 
@@ -82,6 +85,9 @@ def parse(text, path="?"):
 
 def check(b, cc=None):
     k = b["kind"]
+    for f in REQUIRED[k]:
+        if f not in b:
+            raise CompError(f"{b['_at']}: a {k} has `{f}`")
     for f, val in b.items():
         if f in ("kind", "id", "_at"):
             continue

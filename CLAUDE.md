@@ -522,7 +522,7 @@ Rules for work there:
   is not a violation; `missing_required` is. Do not write "the contract grants X and the engine drops it" without
   saying which of the two it is.
 - **After any change run all the checks** (SPEC.md §6): `gen_scenarios.py` (0 disagreements, byte-identical output),
-  `check.sh`, `fix_matrix.py`, `compare_observed.py` (0 falsifying observations), `offline_check.py`, `check_drafts.py` (0 differences from the drafts). TLC needs
+  `check.sh`, `fix_matrix.py`, `compare_observed.py` (0 falsifying observations), `offline_check.py`, `check_drafts.py` (0 differences from the drafts), `lock.py` (the language is closed and is the one locked; a meant change needs `lock.py --update`), `../../composite/check.py` (0 errors). TLC needs
   `TLA2TOOLS=<tla2tools.jar>` and Java.
 - **An engine run on the logic model is free** (`local/local_run.py --logic`), goes through `grace-sched`, and is
   compared with the TLA+ prediction by `spec/predict_run.py`. A disagreement is a finding about one of the three

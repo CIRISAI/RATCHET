@@ -39,9 +39,9 @@ The syntax is the kindscope block language (`experiments/kindscope/ks/lang.py`),
 file    = { blank | comment | block }
 block   = header { field }
 header  = kind SP id                 ; starts at column 0
-kind    = "unit" | "scenario" | "probe" | "option" | "stage"
+kind    = "unit" | "scenario" | "probe" | "option" | "stage" | "need" | "candidate"
 id      = 1*( any character but whitespace )
-field   = 1*WS key ":" *WS value     ; indented; one line; a later field of the same key replaces the earlier
+field   = 1*WS key ":" *WS value     ; indented; one line; a key given twice in a block is refused
 key     = 1*( "a"-"z" | "0"-"9" | "_" )
 comment = "#" to end of line         ; also ends a field's value, except in a `mark:` field
 ```
@@ -49,6 +49,14 @@ comment = "#" to end of line         ; also ends a field's value, except in a `m
 A value never continues onto a second line. `-` is the conventional empty value. Lists are comma-separated;
 alternatives are separated by ` | `. `m4lang.load` runs `m4lang.check` on every block and refuses a block whose
 vocabulary is outside the sets in 2.2.
+
+The language is closed. `m4lang.SCHEMA` lists every kind's fields, which are required, and the closed value set of each
+field that has one. `load` refuses a field that is not listed, a required field that is absent, a value outside its
+set, a field given twice and an id used twice in a file. `lock.py` proves it: it makes wrong blocks from real ones, one
+change each, and every one must be refused. It also holds `LANGUAGE.lock`, a digest over every table of this language
+and of the composite language (`../../composite/`). A change to a table fails `lock.py` until `lock.py --update` is
+run, so the language changes only on purpose. Fields that stay free text (`asks`, `evidence`, `leaves_to`, `plain` and
+the like) are prose for a reader; no generator and no model reads them.
 
 ### 2.2 Vocabulary, and where it comes from
 
@@ -310,6 +318,8 @@ every option rule-following. One per fix, `fix3b+7`, `fixall`, and `fix3a-aspdma
 | `python3 compare_observed.py` | every class the run showed falls in a probe type where the model can reach it (**measured**: 0 outside) |
 | `python3 offline_check.py <run> <cases>` | the logic model's answer against the recorded model's, on the recorded prompts (**measured** agreement per stage) |
 | `python3 check_drafts.py --ietf <CIRISConstitution>/ietf --policy <engine policy>` | `m4lang.py`'s tables against the drafts' own tables and CDDL and the engine's policy: stages and roles, segment kinds, provenances, predicates, facts, forms, the five row types (0 differences) |
+| `python3 lock.py` | both languages are closed (every wrong block made from a real one is refused) and are the ones in `LANGUAGE.lock` |
+| `python3 ../../composite/check.py` | the composite description: its words are in the texts they are taken from, every reference is a block, every hole names its issue (0 errors) |
 | `python3 pipeline_audit.py <run>` | per stage, where the recorded agent departs from the rules given what the stage was shown (§6.1; **measured**) |
 | `../local/local_run.py --logic ...` then `TLA2TOOLS=... python3 predict_run.py <run dir>` | the unchanged engine, run on the logic model, ends each probe in a class Market4 allows for the same option assignment (**measured**) |
 
