@@ -434,7 +434,7 @@ RATCHET's last substantive local commit predates several load-bearing developmen
   attestation wire surface) is the **substrate leg** of the N_eff / deception-resistance
   argument (semantic H3ERE ~7 + an orthogonal cryptographic substrate). RATCHET's
   safety/adversarial framing references CEG rather than the synthetic `fiction/ADVERSARIAL_ANALYSIS.md`
-  (quarantined per issue #7). Refs: `CIRISConstitution` (CEG + Accord, Book IX `F = k_eff·λ·σ`).
+  (quarantined per issue #7). Refs: `CIRISConstitution` (CEG; `k_eff = k / (1 + ρ̄ · (k − 1))` is stated in CC 6.1.2.3). The form "Book IX `F = k_eff·λ·σ`" formerly cited here is not in the Constitution's Part texts (checked 2026-12-03); do not cite it to the Constitution.
 - **New upstream additions (in `coherence-ratchet`).**
   `Core/EntropicPotential.lean` — potential form `S(k, ρ)` of the corridor, **mechanized
   2026-07-09**; and `experiments/quantum_corridor/SPEC.md`.
