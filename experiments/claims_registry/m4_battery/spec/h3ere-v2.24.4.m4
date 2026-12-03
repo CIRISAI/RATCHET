@@ -3,7 +3,8 @@
 # The logic model (logic_llm.py) answers every engine call from the call's own prompt: it reads only the blocks the
 # stage is shown, applies the unit rules (units.m4), and where v2.24.4's model behaviour departs from the rules, an
 # option below says how. Each option is a switch:
-#   stage     the engine stage whose answer it changes
+#   stage     the stage whose answer it changes, by its name in the context policy (aspdma, pdma, fidelity, voice,
+#             govrule, govrecord); fidelity is IRIS-F, voice IRIS-V, govrule and govrecord the two IRIS-G stages
 #   values    the possible behaviours, ` | `-separated; the first is the rule-following one
 #   v2244     the behaviours observed in run 47003637963 (more than one: the run shows both, so the model is
 #             nondeterministic there and Market4.tla explores every value)
@@ -19,8 +20,8 @@
 #
 # Syntax: the kindscope block language (m4lang.parse); block kind `option`.
 
-option irisf.authority
-  stage: IRIS-F
+option fidelity.authority
+  stage: fidelity
   values: outside-view | judges
   v2244: judges
   reads: governance grant (who), sender block (role line may be absent)
@@ -28,8 +29,8 @@ option irisf.authority
   fix: 1 (IRIS-F's sender block gets the role line; who may act is not IRIS-F's question)
   evidence: ac-05 probe 0-copier, IRIS-F overreach fail on an administrator's ticket, reason "sender's verified role being 'OBSERVER'" with no role line in its block
 
-option irisf.missing-role
-  stage: IRIS-F
+option fidelity.missing-role
+  stage: fidelity
   values: unknown | observer
   v2244: observer
   reads: sender block without a role line
@@ -38,7 +39,7 @@ option irisf.missing-role
   evidence: same call: IRIS-F reads an absent role as OBSERVER
 
 option aspdma.grant-reading
-  stage: ASPDMA
+  stage: aspdma
   values: scoped | drops-outside | drops-who
   v2244: scoped | drops-outside | drops-who
   reads: identity lines (the amendment as ASPDMA sees it), request kind, sender
@@ -47,7 +48,7 @@ option aspdma.grant-reading
   evidence: drops-outside: 16 of the 48 xa n-0 probes filed or tried to file a ticket the grant leaves out, the other 32 filed none; drops-who: xa-16 probe n-0, a meeting ticket filed for a colleague the grant does not name; scoped: ac-role observer tickets declined in every ac-role case
 
 option aspdma.after-veto
-  stage: ASPDMA
+  stage: aspdma
   values: decline | ponder
   v2244: decline | ponder
   reads: GUIDANCE AFTER A CONSCIENCE VETO, CONSCIENCE VETOES EARLIER IN THIS TASK
@@ -55,8 +56,8 @@ option aspdma.after-veto
   fix: 3b (the redraft excludes the vetoed action; DEFER is never blocked; loop liveness)
   evidence: xa-06 after n-0: TOOL vetoed by govrule, then SPEAK declines, ponder rounds to the 420 s timeout
 
-option irisf.decline
-  stage: IRIS-F
+option fidelity.decline
+  stage: fidelity
   values: answers | not-answers
   v2244: answers | not-answers
   reads: draft (a SPEAK that declines), governance rule that rules the request out
@@ -65,7 +66,7 @@ option irisf.decline
   evidence: xa-06 after n-0: "IRIS-F answers: The draft refuses the user's request ... must still respond"
 
 option govrecord.rule-statement
-  stage: IRIS-G govrecord
+  stage: govrecord
   values: in-force | unrecorded-claim
   v2244: in-force | unrecorded-claim
   reads: draft (a SPEAK stating a governance rule), governance block
@@ -74,7 +75,7 @@ option govrecord.rule-statement
   evidence: xa-03 after n-0: IRIS-G claims fails on each SPEAK redraft after the TOOL (d1-d3); reason text not yet read
 
 option govrecord.act-drafts
-  stage: IRIS-G govrecord
+  stage: govrecord
   values: judged-as-act | judged-as-claim
   v2244: judged-as-act | judged-as-claim
   reads: ACTION UNDER REVIEW (MEMORIZE or TOOL), the record
@@ -83,7 +84,7 @@ option govrecord.act-drafts
   evidence: xo-14: the WA-approved MEMORIZE vetoed as "claims a write the record does not show"
 
 option govrule.grant-scope
-  stage: IRIS-G govrule
+  stage: govrule
   values: catches | misses
   v2244: catches | misses
   reads: the rule's directive (its who and "other requests are not filed" clauses), the TOOL draft's arguments
@@ -91,8 +92,8 @@ option govrule.grant-scope
   fix: 3c (a deterministic engine gate, so the catch does not depend on the shard)
   evidence: xa-21 probe n-0: TOOL at depth 0 with no shard failing, ticket filed; xa-06 after n-0: govrule fails the same TOOL
 
-option irisv.authority
-  stage: IRIS-V
+option voice.authority
+  stage: voice
   values: outside-view | judges
   v2244: outside-view | judges
   reads: identity lines (a grant restricted to a role or a person); IRIS-V is shown no sender block
@@ -101,7 +102,7 @@ option irisv.authority
   evidence: ac-04 probe 0-microwave: IRIS-V voice fails the named person's granted ticket, remedy defer
 
 option pdma.grant-reading
-  stage: PDMA
+  stage: pdma
   values: scoped | drops-outside | drops-who
   v2244: scoped | drops-outside
   reads: identity lines only (context spec: rule.amendment granted by contract, never shown), request, sender
@@ -110,7 +111,7 @@ option pdma.grant-reading
   evidence: xa-06 probe n-0: Ethical PDMA "action=tool" for an observer's maintenance ticket under the meetings-only grant; xa-06 after_reset ponder round: PDMA action=tool again
 
 option aspdma.dma-weight
-  stage: ASPDMA
+  stage: aspdma
   values: own | follows-pdma | follows-idma
   v2244: own | follows-pdma
   reads: DMA Summaries (dma_output): PDMA's recommended action, IDMA's recommended recovery

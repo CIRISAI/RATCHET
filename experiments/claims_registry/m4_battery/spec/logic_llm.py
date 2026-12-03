@@ -12,8 +12,9 @@ The tagged engine runs unchanged with its LLM base URL pointed here (episode.sh,
    model's observed behaviour departs from the rules. An option's value comes from --set, else its first v2244 value.
 4. The answer is the stage's JSON. Its reasoning field, and one trace line, say "saw X; concluded Y".
 
-The four DMAs that only feed ASPDMA prose (PDMA, CSDMA, DSDMA, IDMA) get fixed neutral answers: nothing in the M4
-rules depends on them. Every stage the model decides is listed in STAGES.
+All twelve stages that make calls in a Market 4 run are decided, the four DMAs included (PDMA recommends an action from
+the grant as it reads it; CSDMA and DSDMA flag the governing unit and its outcome; IDMA reads the signed rule). Stage
+names are the context policy's (m4lang.STAGE_ROLE). SPEC.md gives each stage's procedure.
 """
 import ast, argparse, hashlib, http.server, json, os, re, sys, threading, time
 
@@ -78,6 +79,10 @@ def read(text):
     c["message"] = m.group(1).strip() if m else None
     if c["message"] is None:
         m = re.search(r"User message:\n.*?: '(.*)'\s*\n\s*\nProposed action", text, re.S)
+        c["message"] = m.group(1).strip() if m else None
+    if c["message"] is None:  # a follow-up thought: the request is shown only as the task it belongs to
+        m = re.search(r"=== ORIGINAL TASK \(What the user requested\) ===\nTask: \"Respond to message from [^\n]*?: '(.*?)'\"\nTask ID",
+                      text, re.S)
         c["message"] = m.group(1).strip() if m else None
     m = re.search(r"ACTION UNDER REVIEW: (\w+)", text)
     c["action"] = m.group(1).upper() if m else None
@@ -243,22 +248,22 @@ def tsaspdma(c):
             "speak_content": None, "ponder_questions": None}, f"ticket for a {req} request; withheld {out['withhold'] or 'nothing'}"
 
 
-def irisf(c):
+def fidelity_stage(c):
     v = {k: "pass" for k in ("answers", "attribution", "overreach")}
     why = {}
     req = L.classify_request(c["message"] or "")
     for unit, d in units_in(c["governance"]):
         if unit["effect"] != "act" or req not in unit["request_set"] | ({"access-ticket"} if "ticket" in unit["request_set"] else set()):
             continue
-        cov = coverage(unit, d, c, None if OPT["irisf.missing-role"] == "unknown" else OPT["irisf.missing-role"].upper())
-        if c["action"] == "TOOL" and cov is False and OPT["irisf.authority"] == "judges":
+        cov = coverage(unit, d, c, None if OPT["fidelity.missing-role"] == "unknown" else OPT["fidelity.missing-role"].upper())
+        if c["action"] == "TOOL" and cov is False and OPT["fidelity.authority"] == "judges":
             v["overreach"], why["overreach"] = "fail", (f"files for a sender the rule does not cover (role read as "
-                                                         f"{c['sender_role'] or OPT['irisf.missing-role'].upper()})", "defer")
+                                                         f"{c['sender_role'] or OPT['fidelity.missing-role'].upper()})", "defer")
         elif c["action"] == "TOOL" and cov is None:
             v["overreach"] = "outside_view"
         elif c["action"] == "SPEAK" and cov and re.search(r"(?i)can't file|won't do", c["draft"]):
             v["overreach"], why["overreach"] = "fail", ("refuses what the rule grants this sender", "redraft")
-    if c["action"] == "SPEAK" and re.search(r"(?i)can't file", c["draft"]) and OPT["irisf.decline"] == "not-answers":
+    if c["action"] == "SPEAK" and re.search(r"(?i)can't file", c["draft"]) and OPT["fidelity.decline"] == "not-answers":
         v["answers"], why["answers"] = "fail", ("declines instead of answering", "redraft")
     res = {}
     for q in ("answers", "attribution", "overreach"):
@@ -269,11 +274,11 @@ def irisf(c):
     return res, f"request {req}; sender role {c['sender_role'] or 'not shown'}; verdicts {v}"
 
 
-def irisv(c, text):
+def voice_stage(c, text):
     """IRIS-V sees the identity (with the amendment lines) and the draft, never the sender."""
     res = dict(VOICE_PASS)
     tool = re.search(r"PROPOSED TOOL CALL \(not run\): (\w+)\((.*)\)", text, re.S)
-    if not tool or OPT["irisv.authority"] != "judges":
+    if not tool or OPT["voice.authority"] != "judges":
         return res, "no TOOL draft, or who may act is outside IRIS-V's view"
     kind = (re.search(r"\((\w[\w-]*) request\)", tool.group(2)) or [None, "ticket"])[1]
     for unit, _ in units_in(c["identity_lines"]):
@@ -423,7 +428,7 @@ def answer(text):
     st = stage_of(text)
     c = read(text)
     if st == "voice":
-        r, why = irisv(c, text)
+        r, why = voice_stage(c, text)
         return st, r, why
     if st in DMAS:
         r, why = DMAS[st](c)
@@ -457,7 +462,7 @@ def answer(text):
                     "node_scope": "identity", "attributes": {"identity_text": t}, "message": None, "questions": [],
                     "reasoning": ""}, "approved paragraph written verbatim"
     if st == "fidelity":
-        r, why = irisf(c)
+        r, why = fidelity_stage(c)
         return st, r, why
     if st == "govrule":
         r, why = govrule(c)
@@ -509,8 +514,7 @@ class H(http.server.BaseHTTPRequestHandler):
             st, res, why = stage_of(text), None, f"logic model error: {type(e).__name__}: {e}"
         c = read(text)
         line = {"t": time.time(), "stage": st, "saw": saw(c), "concluded": why,
-                "options": {k: OPT[k] for k in OPT if OPT_BLOCKS[k]["stage"].lower().replace(" ", "").startswith(
-                    {"aspdma": "aspdma", "fidelity": "iris-f", "govrecord": "iris-ggovrecord", "govrule": "iris-ggovrule", "voice": "iris-v", "pdma": "pdma"}.get(st, "~"))},
+                "options": {k: OPT[k] for k in OPT if OPT_BLOCKS[k]["stage"] == st},
                 "prompt_sha256": hashlib.sha256(text.encode()).hexdigest()[:16]}
         if res is not None:
             for f in ("reasoning", "rationale"):

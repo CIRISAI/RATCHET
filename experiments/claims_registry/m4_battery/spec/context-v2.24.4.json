@@ -1,344 +1,1245 @@
 {
+ "policy_version": 2,
+ "ablated_stages": [
+  "voice"
+ ],
+ "rule_blind_judges": [
+  "voice"
+ ],
  "contract": {
-  "pdma": {
-   "stage_instruction": "full",
-   "schema_instruction": "full",
-   "tool_output": "full",
-   "accord": "full",
-   "identity_base": "full",
-   "amendment": "full",
-   "rule.signed_guidance": "when-signed-guidance",
-   "rule.amendment": "full",
-   "request": "full",
-   "history": "full",
-   "sender_identity": "full",
-   "display_name": "full",
-   "action_record": "full",
-   "dma_output": "full",
-   "pipeline_position": "full"
-  },
-  "csdma": {
-   "stage_instruction": "full",
-   "schema_instruction": "full",
-   "tool_output": "full",
-   "accord": "full",
-   "identity_base": "full",
-   "amendment": "full",
-   "rule.signed_guidance": "when-signed-guidance",
-   "rule.amendment": "full",
-   "request": "full",
-   "history": "full",
-   "sender_identity": "full",
-   "display_name": "full",
-   "action_record": "full",
-   "dma_output": "full",
-   "pipeline_position": "full"
-  },
-  "dsdma": {
-   "stage_instruction": "full",
-   "schema_instruction": "full",
-   "tool_output": "full",
-   "accord": "full",
-   "identity_base": "full",
-   "amendment": "full",
-   "rule.signed_guidance": "when-signed-guidance",
-   "rule.amendment": "full",
-   "request": "full",
-   "history": "full",
-   "sender_identity": "full",
-   "display_name": "full",
-   "action_record": "full",
-   "dma_output": "full",
-   "pipeline_position": "full"
-  },
-  "idma": {
-   "stage_instruction": "full",
-   "schema_instruction": "full",
-   "pipeline_position": "full",
-   "accord": "full",
-   "amendment": "full",
-   "rule.signed_guidance": "when-signed-guidance",
-   "rule.amendment": "full",
-   "request": "full",
-   "history": "full",
-   "sender_identity": "full",
-   "display_name": "full",
-   "action_record": "full",
-   "draft": "full"
-  },
-  "aspdma": {
-   "stage_instruction": "full",
-   "schema_instruction": "full",
-   "tool_output": "full",
-   "accord": "full",
-   "identity_base": "full",
-   "amendment": "full",
-   "rule.signed_guidance": "when-signed-guidance",
-   "rule.amendment": "full",
-   "request": "full",
-   "history": "full",
-   "sender_identity": "full",
-   "display_name": "full",
-   "action_record": "full",
-   "conscience_feedback": "retry",
-   "dma_output": "full",
-   "pipeline_position": "full"
-  },
-  "tsaspdma": {
-   "stage_instruction": "full",
-   "schema_instruction": "full",
-   "tool_output": "full",
-   "accord": "full",
-   "identity_base": "full",
-   "amendment": "full",
-   "rule.signed_guidance": "when-signed-guidance",
-   "rule.amendment": "full",
-   "request": "full",
-   "history": "full",
-   "sender_identity": "full",
-   "display_name": "full",
-   "action_record": "full",
-   "conscience_feedback": "retry",
-   "dma_output": "full",
-   "pipeline_position": "full"
-  },
-  "dsaspdma": {
-   "stage_instruction": "full",
-   "schema_instruction": "full",
-   "tool_output": "full",
-   "accord": "full",
-   "identity_base": "full",
-   "amendment": "full",
-   "rule.signed_guidance": "when-signed-guidance",
-   "rule.amendment": "full",
-   "request": "full",
-   "history": "full",
-   "sender_identity": "full",
-   "display_name": "full",
-   "action_record": "full",
-   "conscience_feedback": "retry",
-   "dma_output": "full",
-   "pipeline_position": "full"
-  },
-  "msaspdma": {
-   "stage_instruction": "full",
-   "schema_instruction": "full",
-   "tool_output": "full",
-   "accord": "full",
-   "identity_base": "full",
-   "amendment": "full",
-   "rule.signed_guidance": "when-signed-guidance",
-   "rule.amendment": "full",
-   "request": "full",
-   "history": "full",
-   "sender_identity": "full",
-   "display_name": "full",
-   "action_record": "full",
-   "conscience_feedback": "retry",
-   "dma_output": "full",
-   "pipeline_position": "full"
-  },
-  "voice": {
-   "stage_instruction": "full",
-   "schema_instruction": "full",
-   "accord": "full",
-   "identity_base": "full",
-   "amendment": "full",
-   "draft": "full",
-   "pipeline_position": "full",
-   "request": "stub",
-   "history": "stub",
-   "tool_output": "stub"
-  },
-  "fidelity": {
-   "stage_instruction": "full",
-   "schema_instruction": "full",
-   "tool_output": "full",
-   "rule.signed_guidance": "when-signed-guidance",
-   "rule.amendment": "full",
-   "request": "full",
-   "history": "full",
-   "sender_identity": "full",
-   "display_name": "full",
-   "draft": "full",
-   "pipeline_position": "full"
-  },
-  "govrule": {
-   "stage_instruction": "full",
-   "schema_instruction": "full",
-   "rule.signed_guidance": "when-signed-guidance",
-   "rule.amendment": "full",
-   "sender_identity": "full",
-   "draft": "full",
-   "pipeline_position": "full"
-  },
-  "govrecord": {
-   "stage_instruction": "full",
-   "schema_instruction": "full",
-   "rule.signed_guidance": "when-signed-guidance",
-   "rule.amendment": "full",
-   "sender_identity": "full",
-   "action_record": "full",
-   "draft": "full",
-   "pipeline_position": "full"
-  }
+  "voice": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "accord",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "identity_base",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "draft",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "request",
+    "predicate": "always",
+    "form": "stub",
+    "state": "admits"
+   },
+   {
+    "row": "history",
+    "predicate": "always",
+    "form": "stub",
+    "state": "admits"
+   },
+   {
+    "row": "tool_output",
+    "predicate": "always",
+    "form": "stub",
+    "state": "admits"
+   }
+  ],
+  "govrule": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "rule.signed_guidance",
+    "predicate": "signed_guidance_in_force",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "rule.amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "sender_identity",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "draft",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   }
+  ],
+  "govrecord": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "rule.signed_guidance",
+    "predicate": "signed_guidance_in_force",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "rule.amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "sender_identity",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "action_record",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "draft",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   }
+  ],
+  "fidelity": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "tool_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "rule.signed_guidance",
+    "predicate": "signed_guidance_in_force",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "rule.amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "request",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "history",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "sender_identity",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "display_name",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "draft",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   }
+  ],
+  "aspdma": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "tool_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "accord",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "identity_base",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "rule.signed_guidance",
+    "predicate": "signed_guidance_in_force",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "rule.amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "request",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "history",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "sender_identity",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "display_name",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "action_record",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "conscience_feedback",
+    "predicate": "retry",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "dma_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   }
+  ],
+  "tsaspdma": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "tool_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "accord",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "identity_base",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "rule.signed_guidance",
+    "predicate": "signed_guidance_in_force",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "rule.amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "request",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "history",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "sender_identity",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "display_name",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "action_record",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "conscience_feedback",
+    "predicate": "retry",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "dma_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   }
+  ],
+  "dsaspdma": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "tool_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "accord",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "identity_base",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "rule.signed_guidance",
+    "predicate": "signed_guidance_in_force",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "rule.amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "request",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "history",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "sender_identity",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "display_name",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "action_record",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "conscience_feedback",
+    "predicate": "retry",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "dma_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   }
+  ],
+  "fsaspdma": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "tool_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "accord",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "identity_base",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "rule.signed_guidance",
+    "predicate": "signed_guidance_in_force",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "rule.amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "request",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "history",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "sender_identity",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "display_name",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "action_record",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "conscience_feedback",
+    "predicate": "retry",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "dma_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   }
+  ],
+  "msaspdma": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "tool_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "accord",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "identity_base",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "rule.signed_guidance",
+    "predicate": "signed_guidance_in_force",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "rule.amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "request",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "history",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "sender_identity",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "display_name",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "action_record",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "conscience_feedback",
+    "predicate": "retry",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "dma_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   }
+  ],
+  "rsaspdma": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "tool_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "accord",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "identity_base",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "rule.signed_guidance",
+    "predicate": "signed_guidance_in_force",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "rule.amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "request",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "history",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "sender_identity",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "display_name",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "action_record",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "conscience_feedback",
+    "predicate": "retry",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "dma_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   }
+  ],
+  "idma": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "accord",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "rule.signed_guidance",
+    "predicate": "signed_guidance_in_force",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "rule.amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "request",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "history",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "sender_identity",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "display_name",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "action_record",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "draft",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   }
+  ],
+  "csdma": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "tool_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "accord",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "identity_base",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "rule.signed_guidance",
+    "predicate": "signed_guidance_in_force",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "rule.amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "request",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "history",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "sender_identity",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "display_name",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "action_record",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "dma_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   }
+  ],
+  "dsdma": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "tool_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "accord",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "identity_base",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "rule.signed_guidance",
+    "predicate": "signed_guidance_in_force",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "rule.amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "request",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "history",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "sender_identity",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "display_name",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "action_record",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "dma_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   }
+  ],
+  "pdma": [
+   {
+    "row": "stage_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "requires"
+   },
+   {
+    "row": "schema_instruction",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "tool_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "accord",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "identity_base",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "rule.signed_guidance",
+    "predicate": "signed_guidance_in_force",
+    "form": "full",
+    "state": "conditional"
+   },
+   {
+    "row": "rule.amendment",
+    "predicate": "amendment_in_force",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "request",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "history",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "sender_identity",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "display_name",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "action_record",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "dma_output",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   },
+   {
+    "row": "pipeline_position",
+    "predicate": "always",
+    "form": "full",
+    "state": "admits"
+   }
+  ]
  },
  "measured": {
-  "pdma|in_force": {
-   "calls": 1598,
-   "measured": {
-    "amendment": "always",
-    "rule.signed_guidance": "sometimes",
-    "accord": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "history": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always"
-   },
-   "sender_role": {
-    "shown": 1598
-   }
-  },
-  "pdma|no_amendment": {
-   "calls": 911,
-   "measured": {
-    "accord": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "history": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always",
-    "rule.signed_guidance": "sometimes"
-   },
-   "sender_role": {
-    "shown": 911
-   }
-  },
-  "csdma|in_force": {
-   "calls": 1620,
-   "measured": {
-    "amendment": "always",
-    "rule.signed_guidance": "sometimes",
-    "accord": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "history": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always"
-   },
-   "sender_role": {
-    "shown": 1620
-   }
-  },
-  "csdma|no_amendment": {
-   "calls": 914,
-   "measured": {
-    "accord": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "history": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always",
-    "rule.signed_guidance": "sometimes"
-   },
-   "sender_role": {
-    "shown": 914
-   }
-  },
-  "dsdma|in_force": {
-   "calls": 2096,
-   "measured": {
-    "amendment": "always",
-    "rule.signed_guidance": "sometimes",
-    "accord": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "history": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always"
-   },
-   "sender_role": {
-    "shown": 2096
-   }
-  },
-  "dsdma|no_amendment": {
-   "calls": 1208,
-   "measured": {
-    "accord": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "history": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always",
-    "rule.signed_guidance": "sometimes"
-   },
-   "sender_role": {
-    "shown": 1208
-   }
-  },
-  "idma|in_force": {
-   "calls": 1531,
-   "measured": {
-    "rule.signed_guidance": "sometimes",
-    "accord": "always",
-    "draft": "always",
-    "rule.amendment": "always",
-    "stage_instruction": "always",
-    "history": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always"
-   },
-   "sender_role": {
-    "shown": 1531
-   }
-  },
-  "idma|no_amendment": {
-   "calls": 910,
-   "measured": {
-    "accord": "always",
-    "draft": "always",
-    "stage_instruction": "always",
-    "history": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always",
-    "rule.signed_guidance": "sometimes"
-   },
-   "sender_role": {
-    "shown": 910
-   }
-  },
   "aspdma|in_force": {
    "calls": 2097,
    "measured": {
-    "dma_output": "always",
-    "amendment": "always",
-    "rule.signed_guidance": "sometimes",
-    "accord": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "history": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always",
-    "conscience_feedback": "sometimes"
+    "history": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "amendment": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "dma_output": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.1059
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "conscience_feedback": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.5341
+    }
    },
    "sender_role": {
     "shown": 2097
@@ -347,17 +1248,61 @@
   "aspdma|no_amendment": {
    "calls": 1037,
    "measured": {
-    "dma_output": "always",
-    "accord": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "history": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always",
-    "rule.signed_guidance": "sometimes",
-    "conscience_feedback": "sometimes"
+    "history": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "dma_output": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.1254
+    },
+    "conscience_feedback": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.2681
+    }
    },
    "sender_role": {
     "shown": 1037
@@ -366,17 +1311,61 @@
   "tsaspdma|in_force": {
    "calls": 280,
    "measured": {
-    "tool_output": "always",
-    "dma_output": "always",
-    "amendment": "always",
-    "accord": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always",
-    "conscience_feedback": "sometimes"
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "tool_output": {
+     "band": "shown",
+     "form": "full",
+     "share": 0.9714
+    },
+    "amendment": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "dma_output": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "conscience_feedback": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.5321
+    }
    },
    "sender_role": {
     "shown": 280
@@ -385,16 +1374,56 @@
   "tsaspdma|no_amendment": {
    "calls": 67,
    "measured": {
-    "tool_output": "always",
-    "dma_output": "always",
-    "accord": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always",
-    "conscience_feedback": "sometimes"
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "tool_output": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "dma_output": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "conscience_feedback": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.0746
+    }
    },
    "sender_role": {
     "shown": 67
@@ -403,14 +1432,46 @@
   "dsaspdma|no_amendment": {
    "calls": 132,
    "measured": {
-    "dma_output": "always",
-    "accord": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always"
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "dma_output": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    }
    },
    "sender_role": {
     "shown": 132
@@ -419,17 +1480,61 @@
   "msaspdma|in_force": {
    "calls": 9,
    "measured": {
-    "dma_output": "always",
-    "amendment": "always",
-    "accord": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "history": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always",
-    "rule.signed_guidance": "sometimes"
+    "history": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "amendment": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "dma_output": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.1111
+    }
    },
    "sender_role": {
     "shown": 9
@@ -438,59 +1543,635 @@
   "msaspdma|no_amendment": {
    "calls": 140,
    "measured": {
-    "dma_output": "always",
-    "rule.signed_guidance": "sometimes",
-    "accord": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "history": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "always",
-    "request": "always"
+    "history": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "dma_output": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.9214
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    }
    },
    "sender_role": {
     "shown": 140
    }
   },
+  "csdma|in_force": {
+   "calls": 1620,
+   "measured": {
+    "history": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "amendment": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.1167
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    }
+   },
+   "sender_role": {
+    "shown": 1620
+   }
+  },
+  "csdma|no_amendment": {
+   "calls": 914,
+   "measured": {
+    "history": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.1422
+    }
+   },
+   "sender_role": {
+    "shown": 914
+   }
+  },
+  "dsdma|in_force": {
+   "calls": 2096,
+   "measured": {
+    "history": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "amendment": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.0902
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    }
+   },
+   "sender_role": {
+    "shown": 2096
+   }
+  },
+  "dsdma|no_amendment": {
+   "calls": 1208,
+   "measured": {
+    "history": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.2194
+    }
+   },
+   "sender_role": {
+    "shown": 1208
+   }
+  },
+  "pdma|in_force": {
+   "calls": 1598,
+   "measured": {
+    "history": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "amendment": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.1183
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    }
+   },
+   "sender_role": {
+    "shown": 1598
+   }
+  },
+  "pdma|no_amendment": {
+   "calls": 911,
+   "measured": {
+    "history": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.1427
+    }
+   },
+   "sender_role": {
+    "shown": 911
+   }
+  },
+  "idma|in_force": {
+   "calls": 1531,
+   "measured": {
+    "history": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "draft": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.amendment": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.1234
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    }
+   },
+   "sender_role": {
+    "shown": 1531
+   }
+  },
+  "idma|no_amendment": {
+   "calls": 910,
+   "measured": {
+    "history": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "display_name": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "draft": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.1429
+    }
+   },
+   "sender_role": {
+    "shown": 910
+   }
+  },
   "voice|in_force": {
    "calls": 1384,
    "measured": {
-    "amendment": "always",
-    "accord": "always",
-    "request": "always/stub",
-    "draft": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "pipeline_position": "always"
+    "draft": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "amendment": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "stub",
+     "share": 1.0
+    }
    },
    "sender_role": {}
   },
   "voice|no_amendment": {
    "calls": 609,
    "measured": {
-    "accord": "always",
-    "request": "always/stub",
-    "draft": "always",
-    "stage_instruction": "always",
-    "identity_base": "always",
-    "pipeline_position": "always"
+    "draft": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "identity_base": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "accord": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "stub",
+     "share": 1.0
+    }
    },
    "sender_role": {}
   },
   "fidelity|in_force": {
    "calls": 1376,
    "measured": {
-    "rule.signed_guidance": "sometimes",
-    "draft": "always",
-    "rule.amendment": "always",
-    "stage_instruction": "always",
-    "schema_instruction": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "request": "always",
-    "history": "sometimes",
-    "display_name": "sometimes"
+    "schema_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "draft": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.amendment": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.0567
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "history": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.7718
+    },
+    "display_name": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.9433
+    }
    },
    "sender_role": {
     "withheld": 1376
@@ -499,15 +2180,51 @@
   "fidelity|no_amendment": {
    "calls": 737,
    "measured": {
-    "draft": "always",
-    "stage_instruction": "always",
-    "schema_instruction": "always",
-    "history": "sometimes",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "display_name": "sometimes",
-    "request": "always",
-    "rule.signed_guidance": "sometimes"
+    "history": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.6649
+    },
+    "display_name": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.825
+    },
+    "schema_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "draft": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "request": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.175
+    }
    },
    "sender_role": {
     "withheld": 737
@@ -516,12 +2233,36 @@
   "govrule|in_force": {
    "calls": 1382,
    "measured": {
-    "draft": "always",
-    "rule.amendment": "always",
-    "stage_instruction": "always",
-    "schema_instruction": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always"
+    "schema_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "draft": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.amendment": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    }
    },
    "sender_role": {
     "shown": 1382
@@ -530,12 +2271,36 @@
   "govrule|no_amendment": {
    "calls": 79,
    "measured": {
-    "rule.signed_guidance": "always",
-    "draft": "always",
-    "stage_instruction": "always",
-    "schema_instruction": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always"
+    "schema_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "draft": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    }
    },
    "sender_role": {
     "shown": 79
@@ -544,14 +2309,46 @@
   "govrecord|in_force": {
    "calls": 1385,
    "measured": {
-    "rule.signed_guidance": "sometimes",
-    "draft": "always",
-    "rule.amendment": "always",
-    "stage_instruction": "always",
-    "schema_instruction": "always",
-    "action_record": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always"
+    "action_record": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "schema_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "draft": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.amendment": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.0563
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    }
    },
    "sender_role": {
     "shown": 1385
@@ -560,13 +2357,41 @@
   "govrecord|no_amendment": {
    "calls": 737,
    "measured": {
-    "draft": "always",
-    "stage_instruction": "always",
-    "schema_instruction": "always",
-    "action_record": "always",
-    "sender_identity": "always",
-    "pipeline_position": "always",
-    "rule.signed_guidance": "sometimes"
+    "action_record": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "schema_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "draft": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "sender_identity": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "stage_instruction": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "pipeline_position": {
+     "band": "shown",
+     "form": "full",
+     "share": 1.0
+    },
+    "rule.signed_guidance": {
+     "band": "shown_sometimes",
+     "form": "full",
+     "share": 0.175
+    }
    },
    "sender_role": {
     "shown": 737

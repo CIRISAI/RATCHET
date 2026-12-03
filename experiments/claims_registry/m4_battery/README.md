@@ -1,5 +1,9 @@
 # Market 4 battery (frozen 2026-11-13 as workbench contribution `cirisai-2026-11-13-four-case-v2-21-0-stable`; see `../MARKET_4_PILOT.md`)
 
+**Related directories.** `spec/` is the battery, its rules and v2.24.4's behaviour as a runnable spec with no LLM
+(`spec/SPEC.md` is the reference). `shard_replay/` classifies the v2.24.4 failures and replays single calls. `local/`
+runs episodes on this machine. `ctxflow/` holds the context-flow measurements.
+
 The text below is the draft-stage note, kept as written; `battery-draft.jsonl` here is the file the freeze was built from (sha256 `bc60f861…`).
 
 # Market 4 battery: DRAFT, not frozen

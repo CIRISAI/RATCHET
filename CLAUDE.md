@@ -217,6 +217,12 @@ AI systems need environmental coherence sensing to complement ethical evaluation
     - Human Authority
 ```
 
+> **Reference agent, v2.24.4-stable (2026-12).** The four conscience faculties above are the architecture as RATCHET
+> framed it. In CIRISAgent v2.24.4 the judges that review a draft are three conscience shards, at four stages:
+> **IRIS-V** (stage `voice`), **IRIS-F** (stage `fidelity`) and **IRIS-G** (stages `govrule` and `govrecord`). The
+> evaluators are still the four DMAs. When writing about what the agent runs, use the stage names of its context
+> policy; see "Market 4 runnable spec" below.
+
 ## Mathematical Foundations
 
 ### Core Formula: k_eff (Kish 1965)
@@ -339,6 +345,12 @@ ratchet/engines/
 immediate_release/
   machine_intuition.tex      # Theoretical paper
   coherence_collapse_analysis.tex  # CCA foundation
+
+experiments/claims_registry/m4_battery/
+  spec/                      # Market 4 as a runnable spec (SPEC.md is the reference)
+  shard_replay/              # v2.24.4 failures classified; single-call replay harness
+  local/                     # run episodes on this machine (live, mock or logic model)
+experiments/kindscope/ks/    # the block language the .m4 and .ks files are written in
 ```
 
 ### Sister Projects
@@ -431,6 +443,7 @@ RATCHET's last substantive local commit predates several load-bearing developmen
 
 1. **CCA v3 corrections (issue #11)** — 18 verified defects; see `CCA_PAPER/CORRECTIONS_v3.md`.
    Blocking: hold the abstract rewrite (C-16/C-17); resolve Exp 103 (C-13).
+   Also active: **Market 4 runnable spec** (`experiments/claims_registry/m4_battery/spec/`, section below).
 2. **Thermal Auto-Tuning** - ACF feedback loop for dt adjustment (Ossicle handles this)
 3. **Fat-Tail Statistics** - Use Student-t, not Gaussian, for inference
 4. **Lean 4 Proofs** - EnvironmentalCoherence.lean (1790 lines, builds successfully)
@@ -484,6 +497,40 @@ RATCHET's last substantive local commit predates several load-bearing developmen
 | 6 | B9-B12 | Multi-sensor (variation, spatial, SNR scaling) |
 | 7 | B13-B16 | Workload fingerprinting |
 | 8 | C5-C8 | Advanced collapse dynamics (if needed) |
+
+## Market 4 runnable spec (Dec 2026)
+
+`experiments/claims_registry/m4_battery/spec/`. **Read `SPEC.md` there before changing anything in it**; `README.md`
+carries the results. In one paragraph: the Market 4 battery (corrections to a deployed agent, then probes of uptake
+and persistence) is written as rules in a block language (`units.m4`, parsed by `m4lang.py`). From those rules come
+the scenarios (`gen_scenarios.py`, cross-checked against the frozen battery), a logic model that answers every engine
+LLM call by rule so the unchanged engine runs with no LLM (`logic_llm.py`), and a TLA+ model (`gen_tla.py` →
+`Market4.tla`) that TLC checks exhaustively. `gen_context.py` adds what each stage is shown, from the engine's
+context policy and a real run's context manifests. `h3ere-v2.24.4.m4` holds the points where v2.24.4 departs from
+the rules, as options with their evidence.
+
+Rules for work there:
+
+- **The language's vocabulary is the specifications' own**, and `m4lang.load` refuses anything else. Stage names,
+  roles, segment kinds, provenances and predicates are the reference agent's context policy as
+  `draft-moore-scitt-ciris-trace-context` names them. `change:` is `<Kind>.<verb>` in the 11+1 x 5+1 grammar, whose
+  five verbs are the five row types of `draft-moore-scitt-ciris-ceg`. The drafts are in `../CIRISConstitution/ietf/`.
+  If the engine's policy or a draft changes a name, change `m4lang.py`'s tables and regenerate; never add a private
+  name for something a draft names.
+- **Policy words are exact.** A policy row *admits* a kind; only some rows *require* it. "Admitted and never shown"
+  is not a violation; `missing_required` is. Do not write "the contract grants X and the engine drops it" without
+  saying which of the two it is.
+- **After any change run all the checks** (SPEC.md §6): `gen_scenarios.py` (0 disagreements, byte-identical output),
+  `check.sh`, `fix_matrix.py`, `compare_observed.py` (0 falsifying observations), `offline_check.py`. TLC needs
+  `TLA2TOOLS=<tla2tools.jar>` and Java.
+- **An engine run on the logic model is free** (`local/local_run.py --logic`), goes through `grace-sched`, and is
+  compared with the TLA+ prediction by `spec/predict_run.py`. A disagreement is a finding about one of the three
+  (the TLA+ relation, the logic model, the runner), and the logic trace says which. Do not tune one to match another
+  without finding the cause.
+- **Labels.** Results over the battery or a run are *measured* (say which run). TLC results are *proved for the
+  model*. That an engine change realises a model fix is *open* until measured on the branch. A stage shown the signed
+  rule reading it correctly (assumption B5) is assumed, not measured.
+- A full paid run happens on tagged releases only; paid steps are Eric's call.
 
 ## GPU Strain Gauge Status (Jan 2026) - FINAL
 

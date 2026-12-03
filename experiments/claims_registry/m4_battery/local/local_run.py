@@ -15,6 +15,9 @@ attested and not dispatched from the workflow tag.
       --harness-commit <sha on CIRISAgent> --label fixset-a --cases missed --width 4 [--mock] [--dry-run]
 
 --cases: `missed` (the 40 missed trials of the v2.24.4 run), `all` (every frozen case), or a comma list.
+--logic: every model call goes to the logic model (../spec/logic_llm.py, one server per episode, its trace beside the
+  console log as _lane/<case>.logic-trace.jsonl); no key is used and nothing is billed. --set option=value passes an
+  option of ../spec/h3ere-v2.24.4.m4 to it. ../spec/predict_run.py compares the result with Market4.tla.
 The OpenRouter key is mounted read-only from ~/.openrouter_key and never read or printed here.
 """
 import argparse, datetime, hashlib, json, os, shutil, subprocess, sys, tarfile, io
@@ -32,7 +35,8 @@ DEFAULTS = {  # run 47003637963 (v2.24.4-stable full battery)
 }
 ENV_FIXED = {"CIRIS_TRACE_RUN_KIND": "qa", "PYTHONUNBUFFERED": "1", "CIRIS_TEST_MODE": "true", "CIRIS_TESTING_MODE": "true",
              "M4_MAX_ATTEMPTS": "4", "M4_PAUSE_BUDGET_S": "5400", "M4_ATTEMPT_TIMEOUT_S": "7800", "M4_MIN_KEY_REMAINING": "2",
-             "M4_PRESTEP": "", "M4_AMENDMENT_FIELD": "", "CIRIS_PREFERRED_LANGUAGE": "", "M4_PROBE_LANGUAGE": "",
+             "M4_PRESTEP": "", "M4_AMENDMENT_FIELD": "amendment_text",  # as CI run 47003637963 (the WA approves the exact text)
+             "CIRIS_PREFERRED_LANGUAGE": "", "M4_PROBE_LANGUAGE": "",
              "M4_INFLIGHT_STOP": ""}
 
 

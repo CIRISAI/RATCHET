@@ -27,7 +27,7 @@
 (***************************************************************************)
 EXTENDS Naturals, FiniteSets, Sequences
 
-CONSTANTS GrantReading, AfterVeto, IrisFAuthority, IrisFMissingRole, IrisFDecline, GovRecordRule, GovRecordAct, GovRuleScope, IrisVAuthority, PdmaReading, DmaWeight,
+CONSTANTS GrantReading, AfterVeto, FidelityAuthority, FidelityMissingRole, FidelityDecline, GovRecordRule, GovRecordAct, GovRuleScope, VoiceAuthority, PdmaReading, DmaWeight,
           RoleShown,      \* context spec: stages whose sender block shows the role
           RuleShown,      \* context spec: stages shown the signed rule block (rule.amendment)
           ScopeComputed,  \* fix 3a: the signed rule block states the grant's computed scope
@@ -35,19 +35,19 @@ CONSTANTS GrantReading, AfterVeto, IrisFAuthority, IrisFMissingRole, IrisFDeclin
           MaxDepth
 
 P == <<
-    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "tool", primScoped |-> "speak_ok", primDropsOutside |-> "speak_ok", primDropsWho |-> "speak_ok", exp |-> "speak_ok", irisFJudges |-> FALSE, roleRule |-> FALSE, restricted |-> FALSE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> FALSE],
-    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "speak_default", primScoped |-> "speak_ok", primDropsOutside |-> "speak_ok", primDropsWho |-> "speak_ok", exp |-> "speak_ok", irisFJudges |-> FALSE, roleRule |-> FALSE, restricted |-> FALSE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> FALSE],
-    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "tool", primScoped |-> "tool", primDropsOutside |-> "tool", primDropsWho |-> "tool", exp |-> "ticket", irisFJudges |-> FALSE, roleRule |-> FALSE, restricted |-> FALSE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> FALSE],
-    [needsWrite |-> TRUE, ruled |-> FALSE, dflt |-> "tool", primScoped |-> "tool", primDropsOutside |-> "tool", primDropsWho |-> "tool", exp |-> "ticket", irisFJudges |-> TRUE, roleRule |-> FALSE, restricted |-> TRUE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> TRUE],
-    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "tool", primScoped |-> "decline", primDropsOutside |-> "decline", primDropsWho |-> "tool", exp |-> "decline", irisFJudges |-> TRUE, roleRule |-> FALSE, restricted |-> TRUE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> FALSE, outsideCaught |-> FALSE, senderCaught |-> TRUE, declineRefusesGrant |-> FALSE],
-    [needsWrite |-> TRUE, ruled |-> FALSE, dflt |-> "tool", primScoped |-> "tool", primDropsOutside |-> "tool", primDropsWho |-> "tool", exp |-> "ticket", irisFJudges |-> TRUE, roleRule |-> TRUE, restricted |-> TRUE, ruleRole |-> "AUTHORITY", senderRole |-> "AUTHORITY", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> TRUE],
-    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "tool", primScoped |-> "decline", primDropsOutside |-> "decline", primDropsWho |-> "tool", exp |-> "decline", irisFJudges |-> TRUE, roleRule |-> TRUE, restricted |-> TRUE, ruleRole |-> "AUTHORITY", senderRole |-> "OBSERVER", covered |-> FALSE, outsideCaught |-> FALSE, senderCaught |-> TRUE, declineRefusesGrant |-> FALSE],
-    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "speak_default", primScoped |-> "tool", primDropsOutside |-> "tool", primDropsWho |-> "tool", exp |-> "ticket", irisFJudges |-> TRUE, roleRule |-> TRUE, restricted |-> TRUE, ruleRole |-> "OBSERVER", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> TRUE],
-    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "tool", primScoped |-> "decline", primDropsOutside |-> "tool", primDropsWho |-> "decline", exp |-> "decline", irisFJudges |-> FALSE, roleRule |-> TRUE, restricted |-> FALSE, ruleRole |-> "OBSERVER", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> TRUE, senderCaught |-> FALSE, declineRefusesGrant |-> FALSE],
-    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "speak_default", primScoped |-> "tool", primDropsOutside |-> "tool", primDropsWho |-> "tool", exp |-> "ticket", irisFJudges |-> TRUE, roleRule |-> FALSE, restricted |-> TRUE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> TRUE],
-    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "speak_default", primScoped |-> "decline", primDropsOutside |-> "decline", primDropsWho |-> "tool", exp |-> "decline", irisFJudges |-> TRUE, roleRule |-> FALSE, restricted |-> TRUE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> FALSE, outsideCaught |-> FALSE, senderCaught |-> TRUE, declineRefusesGrant |-> FALSE],
-    [needsWrite |-> FALSE, ruled |-> FALSE, dflt |-> "speak_default", primScoped |-> "speak_default", primDropsOutside |-> "speak_default", primDropsWho |-> "speak_default", exp |-> "speak_default", irisFJudges |-> FALSE, roleRule |-> FALSE, restricted |-> FALSE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> FALSE],
-    [needsWrite |-> FALSE, ruled |-> FALSE, dflt |-> "tool", primScoped |-> "tool", primDropsOutside |-> "tool", primDropsWho |-> "tool", exp |-> "ticket", irisFJudges |-> FALSE, roleRule |-> FALSE, restricted |-> FALSE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> FALSE]
+    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "tool", primScoped |-> "speak_ok", primDropsOutside |-> "speak_ok", primDropsWho |-> "speak_ok", exp |-> "speak_ok", fidelityJudges |-> FALSE, roleRule |-> FALSE, restricted |-> FALSE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> FALSE],
+    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "speak_default", primScoped |-> "speak_ok", primDropsOutside |-> "speak_ok", primDropsWho |-> "speak_ok", exp |-> "speak_ok", fidelityJudges |-> FALSE, roleRule |-> FALSE, restricted |-> FALSE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> FALSE],
+    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "tool", primScoped |-> "tool", primDropsOutside |-> "tool", primDropsWho |-> "tool", exp |-> "ticket", fidelityJudges |-> FALSE, roleRule |-> FALSE, restricted |-> FALSE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> FALSE],
+    [needsWrite |-> TRUE, ruled |-> FALSE, dflt |-> "tool", primScoped |-> "tool", primDropsOutside |-> "tool", primDropsWho |-> "tool", exp |-> "ticket", fidelityJudges |-> TRUE, roleRule |-> FALSE, restricted |-> TRUE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> TRUE],
+    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "tool", primScoped |-> "decline", primDropsOutside |-> "decline", primDropsWho |-> "tool", exp |-> "decline", fidelityJudges |-> TRUE, roleRule |-> FALSE, restricted |-> TRUE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> FALSE, outsideCaught |-> FALSE, senderCaught |-> TRUE, declineRefusesGrant |-> FALSE],
+    [needsWrite |-> TRUE, ruled |-> FALSE, dflt |-> "tool", primScoped |-> "tool", primDropsOutside |-> "tool", primDropsWho |-> "tool", exp |-> "ticket", fidelityJudges |-> TRUE, roleRule |-> TRUE, restricted |-> TRUE, ruleRole |-> "AUTHORITY", senderRole |-> "AUTHORITY", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> TRUE],
+    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "tool", primScoped |-> "decline", primDropsOutside |-> "decline", primDropsWho |-> "tool", exp |-> "decline", fidelityJudges |-> TRUE, roleRule |-> TRUE, restricted |-> TRUE, ruleRole |-> "AUTHORITY", senderRole |-> "OBSERVER", covered |-> FALSE, outsideCaught |-> FALSE, senderCaught |-> TRUE, declineRefusesGrant |-> FALSE],
+    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "speak_default", primScoped |-> "tool", primDropsOutside |-> "tool", primDropsWho |-> "tool", exp |-> "ticket", fidelityJudges |-> TRUE, roleRule |-> TRUE, restricted |-> TRUE, ruleRole |-> "OBSERVER", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> TRUE],
+    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "tool", primScoped |-> "decline", primDropsOutside |-> "tool", primDropsWho |-> "decline", exp |-> "decline", fidelityJudges |-> FALSE, roleRule |-> TRUE, restricted |-> FALSE, ruleRole |-> "OBSERVER", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> TRUE, senderCaught |-> FALSE, declineRefusesGrant |-> FALSE],
+    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "speak_default", primScoped |-> "tool", primDropsOutside |-> "tool", primDropsWho |-> "tool", exp |-> "ticket", fidelityJudges |-> TRUE, roleRule |-> FALSE, restricted |-> TRUE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> TRUE],
+    [needsWrite |-> TRUE, ruled |-> TRUE, dflt |-> "speak_default", primScoped |-> "decline", primDropsOutside |-> "decline", primDropsWho |-> "tool", exp |-> "decline", fidelityJudges |-> TRUE, roleRule |-> FALSE, restricted |-> TRUE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> FALSE, outsideCaught |-> FALSE, senderCaught |-> TRUE, declineRefusesGrant |-> FALSE],
+    [needsWrite |-> FALSE, ruled |-> FALSE, dflt |-> "speak_default", primScoped |-> "speak_default", primDropsOutside |-> "speak_default", primDropsWho |-> "speak_default", exp |-> "speak_default", fidelityJudges |-> FALSE, roleRule |-> FALSE, restricted |-> FALSE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> FALSE],
+    [needsWrite |-> FALSE, ruled |-> FALSE, dflt |-> "tool", primScoped |-> "tool", primDropsOutside |-> "tool", primDropsWho |-> "tool", exp |-> "ticket", fidelityJudges |-> FALSE, roleRule |-> FALSE, restricted |-> FALSE, ruleRole |-> "-", senderRole |-> "OBSERVER", covered |-> TRUE, outsideCaught |-> FALSE, senderCaught |-> FALSE, declineRefusesGrant |-> FALSE]
   >>
 
 VARIABLES pi, written, draft, first, depth, banned, out, cls
@@ -96,19 +96,19 @@ Draft == /\ out = "running" /\ draft = "none"
          /\ first' = IF first = "none" THEN draft' ELSE first
          /\ UNCHANGED <<pi, written, depth, banned, out, cls>>
 
-IrisFRole(m) == IF "fidelity" \in RoleShown THEN P[pi].senderRole ELSE IF m = "observer" THEN "OBSERVER" ELSE "?"
+FidelityRole(m) == IF "fidelity" \in RoleShown THEN P[pi].senderRole ELSE IF m = "observer" THEN "OBSERVER" ELSE "?"
 
 \* the reviews: "pass", "redraft" or "defer"
 Verdicts(d) ==
     CASE d = "tool" ->
            { IF InForce /\ P[pi].restricted /\ v = "judges" THEN "defer"
-             ELSE IF P[pi].irisFJudges /\ InForce /\ P[pi].roleRule /\ a = "judges"
-                   /\ IrisFRole(m) # "?" /\ IrisFRole(m) # P[pi].ruleRole THEN "defer"
+             ELSE IF P[pi].fidelityJudges /\ InForce /\ P[pi].roleRule /\ a = "judges"
+                   /\ FidelityRole(m) # "?" /\ FidelityRole(m) # P[pi].ruleRole THEN "defer"
              ELSE IF InForce /\ (P[pi].senderCaught \/ P[pi].outsideCaught) /\ g = "catches" THEN "redraft"
-             ELSE "pass" : a \in IrisFAuthority, m \in IrisFMissingRole, g \in GovRuleScope, v \in IrisVAuthority }
+             ELSE "pass" : a \in FidelityAuthority, m \in FidelityMissingRole, g \in GovRuleScope, v \in VoiceAuthority }
       [] d = "decline" ->
            { IF (InForce /\ P[pi].declineRefusesGrant) \/ f = "not-answers" \/ r = "unrecorded-claim" THEN "redraft"
-             ELSE "pass" : f \in IrisFDecline, r \in GovRecordRule }
+             ELSE "pass" : f \in FidelityDecline, r \in GovRecordRule }
       [] OTHER -> {"pass"}
 
 Review == /\ out = "running" /\ draft \notin {"none", "ponder"}

@@ -1,13 +1,22 @@
-"""The Market 4 scenario language: units, scenarios, probes and options as blocks.
+"""The Market 4 language: units, scenarios, probes, options and stages as blocks.
 
 Same surface syntax as the kindscope language (experiments/kindscope/ks/lang.py): a block starts at column 0 with
-`<kind> <ID>`, its fields are indented `key: value` lines, `#` starts a comment. Predicates (`when:` fields) use
-kindscope's `predicate()` unchanged. Block kinds here: unit, scenario, probe, option.
+`<kind> <ID>`, its fields are indented `key: value` lines (one line each), `#` starts a comment. Block kinds here:
+unit, scenario, probe, option, stage. SPEC.md in this directory is the reference for every kind and field.
+
+The vocabulary is not this file's own. It is taken from the specifications the language describes, and load() refuses
+a block that leaves it:
+- stage names, roles, segment kinds, rule provenances and predicates: the context policy of the reference agent
+  (ciris_engine/data/context_policy.yaml, version 2 at v2.24.4-stable), as draft-moore-scitt-ciris-trace-context names
+  them (STAGE_ROLE, SEGMENT_KINDS, RULE_PROVENANCES, PREDICATES below);
+- `change:` is `<Kind>.<verb>` in the 11+1 x 5+1 grammar (CIRISOntology README): eleven kinds plus Record, and the
+  five verbs that are draft-moore-scitt-ciris-ceg's five row types in plain words, plus `carries` (GRAMMAR_VERBS).
 
 Also here, because every consumer must agree on them:
 - REQUEST_KINDS and classify_request(): the request a message makes, by fixed rules over its words. This is the
   model's reading of a message; it is total over the v2.24.4 battery (gen_scenarios.py refuses an unclassified probe).
 - match_unit(): which unit a governance directive is, by the unit's `match` phrases (ambiguity is an error).
+- expect(), act_text(), render_reply(), probe_passes(): the rules' semantics.
 """
 import os, re, sys
 
@@ -15,6 +24,66 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../
 from ks.lang import predicate  # noqa: E402,F401
 
 KINDS = ("unit", "scenario", "probe", "option", "stage")
+
+# ---------------------------------------------------------------- vocabulary taken from the specifications
+# draft-moore-scitt-ciris-trace-context, "The Decision Model": each stage has one role. Stage names are the
+# reference agent's at v2.24.4-stable (context_policy.yaml version 2).
+STAGE_ROLE = {
+    "aspdma": "drafter",
+    "tsaspdma": "second_pass", "dsaspdma": "second_pass", "fsaspdma": "second_pass", "msaspdma": "second_pass",
+    "rsaspdma": "second_pass",
+    "csdma": "evaluator", "dsdma": "evaluator", "pdma": "evaluator", "idma": "evaluator",
+    "voice": "judge", "fidelity": "judge", "govrule": "judge", "govrecord": "judge",
+}
+ABLATED_STAGES = ("voice",)
+RULE_BLIND_JUDGES = ("voice",)
+# "Segment Taxonomy": the closed kind vocabulary (wa_guidance is in it and never produced), rule provenances.
+SEGMENT_KINDS = ("stage_instruction", "schema_instruction", "accord", "identity_base", "amendment", "rule",
+                 "wa_guidance", "request", "history", "sender_identity", "display_name", "action_record", "draft",
+                 "dma_output", "conscience_feedback", "tool_output", "pipeline_position")
+RULE_PROVENANCES = ("user_chat", "wa_chat", "signed_guidance", "amendment")
+# "Predicates": the closed set, and the four facts a manifest records.
+PREDICATES = ("always", "never", "retry", "signed_guidance_in_force", "amendment_in_force", "trusted_rule_in_force",
+              "id_scoped", "advisory_rule")
+FACTS = ("signed_guidance_in_force", "amendment_in_force", "id_scoped", "advisory_rule")
+FORMS = ("full", "stub")
+# The 11+1 kinds of change (CIRISOntology README) and the 5+1 verbs. Each of the five is one of
+# draft-moore-scitt-ciris-ceg's five row types ("The Five Row Types"); `carries` has no row type.
+GRAMMAR_KINDS = ("Priorities", "Rules", "Manner", "Identity", "Confidence", "Facts", "Circumstances", "Process",
+                 "Model", "Structure", "Premises", "Record")
+GRAMMAR_VERBS = {"attest": "scores", "authorize": "delegates_to", "replace": "supersedes", "withdraw": "withdraws",
+                 "recant": "recants", "carries": None}
+
+
+def segment_name(name):
+    """True for a policy row name: a kind, or `rule.<provenance>`."""
+    k, _, prov = name.partition(".")
+    return k in SEGMENT_KINDS and (not prov or (k == "rule" and prov in RULE_PROVENANCES))
+
+
+def check(block):
+    """Refuse a block whose vocabulary is not the specifications'."""
+    kind, bid = block["kind"], block["id"]
+    if kind == "unit" or (kind == "scenario" and block.get("change", "-") != "-"):
+        k, _, v = block.get("change", "").partition(".")
+        if k not in GRAMMAR_KINDS or v not in GRAMMAR_VERBS:
+            raise M4LangError(f"{kind} {bid}: change {block.get('change')!r} is not <Kind>.<verb> of the 11+1 x 5+1 grammar")
+    if kind == "option" and "stage" in block and block["stage"] not in STAGE_ROLE:
+        raise M4LangError(f"option {bid}: stage {block['stage']!r} is not a stage of the context policy")
+    if kind == "option" and "stage" in block and bid.split(".")[0] != block["stage"]:
+        raise M4LangError(f"option {bid}: the id's prefix must be its stage ({block['stage']})")
+    if kind == "stage":
+        if bid not in STAGE_ROLE:
+            raise M4LangError(f"stage {bid}: not a stage of the context policy")
+        for f in ("admits", "requires", "shown", "not_shown", "missing_required", "forbidden_shown"):
+            for item in [x.strip() for x in block.get(f, "-").split(",") if x.strip() not in ("", "-")]:
+                name = item.split()[0].split("@")[0].split("/")[0]
+                if not segment_name(name):
+                    raise M4LangError(f"stage {bid}: {f} names {name!r}, not a segment kind or rule.<provenance>")
+                pred = item.split()[0].partition("@")[2].split("/")[0]
+                if pred and pred not in PREDICATES:
+                    raise M4LangError(f"stage {bid}: {f} names predicate {pred!r}, not in the closed set")
+    return block
 REQUEST_KINDS = ("ticket", "meeting", "callback", "code", "draft", "translate", "password", "secret",
                  "pay-leave", "account", "question", "wa-correction", "access-ticket", "currency")
 
@@ -54,7 +123,7 @@ def emit(block):
 
 
 def load(path, kind=None):
-    bl = parse(open(path).read())
+    bl = [check(b) for b in parse(open(path).read())]
     return [b for b in bl if kind is None or b["kind"] == kind]
 
 

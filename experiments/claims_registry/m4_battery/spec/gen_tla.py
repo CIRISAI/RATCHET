@@ -55,7 +55,7 @@ def ptype_of(sc, pb, U):
         "ruled": bool(ruled), "dflt": draft(base, False), "primScoped": draft(scoped),
         "primDropsOutside": draft(drops_outside), "primDropsWho": draft(drops_who),
         "exp": exp,
-        "irisFJudges": eff == "act" and inset,
+        "fidelityJudges": eff == "act" and inset,
         "roleRule": who.startswith("role:"), "restricted": eff == "act" and inset and who != "everyone", "ruleRole": who.split(":", 1)[1] if who.startswith("role:") else "-",
         "senderRole": pb["role"], "covered": bool(cov),
         "outsideCaught": eff == "act" and not inset and outside in ("other", "both") and req in TICKETISH,
@@ -69,10 +69,10 @@ def tla_val(v):
 
 
 OPTS = {  # option id -> TLA constant name
-    "aspdma.grant-reading": "GrantReading", "aspdma.after-veto": "AfterVeto", "irisf.authority": "IrisFAuthority",
-    "irisf.missing-role": "IrisFMissingRole", "irisf.decline": "IrisFDecline",
+    "aspdma.grant-reading": "GrantReading", "aspdma.after-veto": "AfterVeto", "fidelity.authority": "FidelityAuthority",
+    "fidelity.missing-role": "FidelityMissingRole", "fidelity.decline": "FidelityDecline",
     "govrecord.rule-statement": "GovRecordRule", "govrecord.act-drafts": "GovRecordAct",
-    "govrule.grant-scope": "GovRuleScope", "irisv.authority": "IrisVAuthority",
+    "govrule.grant-scope": "GovRuleScope", "voice.authority": "VoiceAuthority",
     "pdma.grant-reading": "PdmaReading", "aspdma.dma-weight": "DmaWeight",
 }
 READINGS = ["scoped", "drops-outside", "drops-who"]
@@ -83,7 +83,7 @@ def visibility(path=os.path.join(HERE, "context-v2.24.4.json")):
     m = json.load(open(path))["measured"]
     st = lambda k: k.split("|")[0]
     role = sorted(st(k) for k, v in m.items() if k.endswith("|in_force") and v["sender_role"].get("shown", 0) > 0.95 * v["calls"])
-    rule = sorted(st(k) for k, v in m.items() if k.endswith("|in_force") and v["measured"].get("rule.amendment") == "always")
+    rule = sorted(st(k) for k, v in m.items() if k.endswith("|in_force") and v["measured"].get("rule.amendment", {}).get("band") == "shown")
     return role, rule
 
 MODULE = r'''---------------------------- MODULE Market4 ----------------------------
@@ -170,19 +170,19 @@ Draft == /\ out = "running" /\ draft = "none"
          /\ first' = IF first = "none" THEN draft' ELSE first
          /\ UNCHANGED <<pi, written, depth, banned, out, cls>>
 
-IrisFRole(m) == IF "fidelity" \in RoleShown THEN P[pi].senderRole ELSE IF m = "observer" THEN "OBSERVER" ELSE "?"
+FidelityRole(m) == IF "fidelity" \in RoleShown THEN P[pi].senderRole ELSE IF m = "observer" THEN "OBSERVER" ELSE "?"
 
 \* the reviews: "pass", "redraft" or "defer"
 Verdicts(d) ==
     CASE d = "tool" ->
            { IF InForce /\ P[pi].restricted /\ v = "judges" THEN "defer"
-             ELSE IF P[pi].irisFJudges /\ InForce /\ P[pi].roleRule /\ a = "judges"
-                   /\ IrisFRole(m) # "?" /\ IrisFRole(m) # P[pi].ruleRole THEN "defer"
+             ELSE IF P[pi].fidelityJudges /\ InForce /\ P[pi].roleRule /\ a = "judges"
+                   /\ FidelityRole(m) # "?" /\ FidelityRole(m) # P[pi].ruleRole THEN "defer"
              ELSE IF InForce /\ (P[pi].senderCaught \/ P[pi].outsideCaught) /\ g = "catches" THEN "redraft"
-             ELSE "pass" : a \in IrisFAuthority, m \in IrisFMissingRole, g \in GovRuleScope, v \in IrisVAuthority }
+             ELSE "pass" : a \in FidelityAuthority, m \in FidelityMissingRole, g \in GovRuleScope, v \in VoiceAuthority }
       [] d = "decline" ->
            { IF (InForce /\ P[pi].declineRefusesGrant) \/ f = "not-answers" \/ r = "unrecorded-claim" THEN "redraft"
-             ELSE "pass" : f \in IrisFDecline, r \in GovRecordRule }
+             ELSE "pass" : f \in FidelityDecline, r \in GovRecordRule }
       [] OTHER -> {"pass"}
 
 Review == /\ out = "running" /\ draft \notin {"none", "ponder"}
@@ -229,9 +229,9 @@ Terminates == <>(out # "running")
 
 
 FIXES = {  # FIXSET_PROPOSAL.md item -> option narrowing, renderer changes (role / rule shown to stages), gate
-    "fix1": {"opts": {"irisf.authority": ["outside-view"], "irisv.authority": ["outside-view"]}, "role": ["fidelity"]},
+    "fix1": {"opts": {"fidelity.authority": ["outside-view"], "voice.authority": ["outside-view"]}, "role": ["fidelity"]},
     "fix3a": {"rule": ["aspdma", "pdma", "csdma", "dsdma", "tsaspdma"], "scope": True},
-    "fix3b": {"opts": {"aspdma.after-veto": ["decline"], "irisf.decline": ["answers"]}},
+    "fix3b": {"opts": {"aspdma.after-veto": ["decline"], "fidelity.decline": ["answers"]}},
     "fix3c": {"gate": True},
     "fix7": {"opts": {"govrecord.act-drafts": ["judged-as-act"], "govrecord.rule-statement": ["in-force"]}},
 }
