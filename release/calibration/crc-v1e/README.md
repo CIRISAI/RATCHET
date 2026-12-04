@@ -151,6 +151,15 @@ The twelve columns do not change and hold no identity member; `requester_id` is 
 - Whether the secret that blinds `requester_id` rotates. Whose it is, is settled in the text: "keyed by a secret the agent holds and discloses to no one", so one person has one reference under one agent and unrelated references under two (CC 3.1.5). Rotation is not stated. If it rotates, the people count is taken inside one rotation period.
 - Whether a passing conscience is the whole of "justified by M-1". The predicate above is the one that can be sealed with no new model answer.
 
+## 5a. crc-v1 and older traces (CC ruling S5, 2026-12-04, via the Constitution session)
+
+crc-v1 states no score and emits evidence rows only. No confidence is defined for crc-v1 (CC 2.1: `score` and `confidence` both, save on an indeterminate result), and the floors and band are set from evidence rows before any score under a projection (CC 3.1.8.1 "The floors", "The evidence row"). So the crc-v1 `capacity:*` row is always an evidence row, and the confidence question in the earlier draft applies to crc-v1e only, if at all.
+
+Consequences for older traces, which carry no `requester_kind` and no `refs.head` owner-binding:
+- A trace of a format without `requester_kind` is not a scoring row under either projection. It counts in `rows_excluded`.
+- A trace whose sealed statement names no owner-binding counts for no one (section 5, credit rule).
+- So crc-v1 over older traces emits nothing, or a thin evidence row. There is no backfill: an older trace is not re-sealed to fit the schema.
+
 ## 6. The evidence read (agreed by the server and client sessions; not built)
 
 Agreed 2026-12-04 for a trust view of this data. Nothing is built: the server's 0.6 line removed the capacity read with the scorer.
