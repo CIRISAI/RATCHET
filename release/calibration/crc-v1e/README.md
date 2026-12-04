@@ -248,7 +248,7 @@ Eric, 2026-12-04, typed to RATCHET after `spec/joint_reads.py` (section 6 of the
 
 **8.2 Manifest digests, in ACTION_RESULT at every level.**
 
-The digest of one call's manifest: the `manifest_digest_alg` digest (SHA-256 today) of the RFC 8785 canonical bytes of the `context_manifest` object with every `authn.subject_id` and `authn.subject_id_form` removed. Those two members differ between `detailed` and `full_traces`; with them removed the digest is the same at every level and a holder of either level can recompute it.
+The digest of one call's manifest: the `manifest_digest_alg` digest (SHA-256 today) of the RFC 8785 canonical bytes of the `context_manifest` object with its top-level `subject_id_form` and every segment's `authn.subject_id` removed. Those are the only members that differ between `detailed` and `full_traces` (measured: the 105 calls of case ac-01 in mock run nc04-mock2 on `103ee842c`, each compared across the two levels); with them removed the digest is the same at every level and a holder of either level can recompute it. `spec/check_section8.py` in the Market 4 battery recomputes every value of this section from a run's sealed traces.
 
 In every trace:
 
