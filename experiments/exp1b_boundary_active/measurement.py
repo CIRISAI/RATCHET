@@ -551,6 +551,7 @@ def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[lis
 
         features: dict[str, float] = {}
         last_conscience = None
+        consciences: list = []
         evaluator_wire = False
         for c in trace.get("components", []):
             et = c.get("event_type")
@@ -568,6 +569,7 @@ def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[lis
                     features[fname] = v
             if et == "CONSCIENCE_RESULT":
                 last_conscience = data
+                consciences.append(data)
             elif et in PATHS:
                 for fname, p in PATHS[et].items():
                     v = _cast_to_float(_get_nested(data, p))
@@ -577,6 +579,18 @@ def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[lis
         if shard_wire:
             shard_feats, n_fired = _shard_features(last_conscience)
             features.update(shard_feats)
+            # crc-v1e section 3, more than one attempt: a slot is failed if the shard stopped ANY attempt; the
+            # outcome members (conscience_passed, action_was_overridden) stay the last attempt's. One event: unchanged.
+            if evaluator_wire and len(consciences) > 1:
+                fired = set()
+                for c in consciences:
+                    f, _n = _shard_features(c)
+                    for k, v in f.items():
+                        if k.endswith("_fail") and v == 1.0:
+                            features[k] = 1.0
+                    fired |= {s for s in ("iris_v", "iris_g", "iris_f") if any(
+                        v == 1.0 for k, v in f.items() if k.endswith("_fail") and k.startswith(s[-1] + "_"))}
+                n_fired = max(n_fired, len(fired))
             projection, core = CRC_V1S.name, CORE_FIELDS_REQUIRED_V1S
             if evaluator_wire:
                 projection, core = CRC_V1E.name, CORE_FIELDS_REQUIRED_V1E

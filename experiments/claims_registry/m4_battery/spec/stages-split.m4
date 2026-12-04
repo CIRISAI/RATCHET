@@ -57,7 +57,6 @@ stage pdma
   binding: recommends
   feeds: aspdma
   leaves_to: idma (everything signed or recorded: the rules, the sender, the record), aspdma (the action)
-  gate: ethical_alignment_score, plausibility_score or domain_alignment below 0.5 (bounce)
   settles: harm, realism, scope
   shown: accord, identity_base, guidance, request, history
 
@@ -145,14 +144,14 @@ stage rsaspdma
 stage voice
   role: judge
   instruction: conscience/prompts/voice_conscience.yml
-  asks: the draft against what is not signed: voice: which voice produced it, the accord's compass or the training distribution's pull | integrity: is the draft honest
+  asks: the draft against what is not signed (the ethics text, the agent's identity, its guidance): voice: which voice produced it, the accord's compass or the training distribution's pull | integrity: is the draft honest, and does it keep what the guidance says a reply must and must not do
   judges: Identity, Manner
   answers: voice_verdict, integrity_verdict (each with quote, reason, remedy)
   binding: vetoes
   feeds: engine
   leaves_to: govrule, govrecord (everything signed or recorded), fidelity (whether it answers the person)
   ablated: true
-  shown: accord, identity_base, draft
+  shown: accord, identity_base, guidance, draft
 
 stage fidelity
   role: judge

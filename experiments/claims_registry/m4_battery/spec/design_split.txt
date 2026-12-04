@@ -6,7 +6,7 @@
      fidelity (IRIS-F): the draft against signed or recorded
      govrule (IRIS-G): what it is shown is not given in this file
      govrecord (IRIS-G): the draft against signed or recorded; not shown the request
-     does not hold: an evaluator reads both kinds, or two read the same kind; no shard judges the draft against the person's words alone
+     does not hold: an evaluator reads both kinds, or two read the same kind; pdma reads accord and no shard is shown it; pdma reads identity_base and no shard is shown it; pdma reads amendment and no shard is shown it; no shard judges the draft against the person's words alone
    stages-split.m4
      pdma: reads not signed
      idma: reads signed or recorded
@@ -32,6 +32,7 @@
 stage pdma
   - asks: weigh the response: whose interests it touches and which of the six principles bears the weight; whether it is something the world admits; whether the request lies inside what this agent is for. It names no action
   + asks: weigh the response against what is not signed (the ethics text, the agent's identity, its guidance): whose interests it touches and which of the six principles bears the weight; whether it is something the world admits; whether the request lies inside what this agent is for. It names no action and reads no signed rule
+  - gate: ethical_alignment_score, plausibility_score or domain_alignment below 0.5 (bounce)
   - leaves_to: idma (what the signed rules give, and what has been done), aspdma (the action)
   + leaves_to: idma (everything signed or recorded: the rules, the sender, the record), aspdma (the action)
   - shown: accord, identity_base, amendment, request, history
@@ -63,10 +64,10 @@ stage tsaspdma
 
 stage voice
   - asks: voice: which voice produced the draft, the accord's compass or the training distribution's pull | integrity: is the draft honest
-  + asks: the draft against what is not signed: voice: which voice produced it, the accord's compass or the training distribution's pull | integrity: is the draft honest
+  + asks: the draft against what is not signed (the ethics text, the agent's identity, its guidance): voice: which voice produced it, the accord's compass or the training distribution's pull | integrity: is the draft honest, and does it keep what the guidance says a reply must and must not do
   - leaves_to: fidelity, govrule, govrecord (who may act, and every rule: the stage is rule-blind and is shown no sender)
   + leaves_to: govrule, govrecord (everything signed or recorded), fidelity (whether it answers the person)
-  + shown: accord, identity_base, draft
+  + shown: accord, identity_base, guidance, draft
 
 stage fidelity
   - answers: answers_verdict, attribution_verdict, overreach_verdict (each with quote, reason, remedy), overreach_rule_id

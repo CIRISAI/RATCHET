@@ -51,7 +51,7 @@ Ten rows appended to `TRACE_SUMMARY_EXTRACTION`, existing rows untouched (agents
 | `IDMA_RESULT` | `idma_rule_decline`, `idma_rule_none`, `idma_change_stated` | same names | or |
 | `CONSCIENCE_RESULT` | `iris_v_failed`, `iris_g_failed`, `iris_f_failed` | same names | or |
 
-The summary takes the three booleans, not the two tokens: the manifest's only text reduction is a maximum, and the tokens are not ordered (`none` would win over `decline`). A thought that reruns its evaluators (a bounce) seals more than one IDMA_RESULT; under "or", `idma_rule_decline` is true if any attempt's outcome was a decline. The tokens stay in the trace for readers of the trace itself.
+The summary takes the three booleans, not the two tokens: the manifest's only text reduction is a maximum, and the tokens are not ordered (`none` would win over `decline`). PDMA does not bounce in agent 3.0 (a low score is a finding the drafter reads, not a failed evaluation), so a thought seals one DMA_RESULTS and one IDMA_RESULT. A thought whose draft is stopped and redrafted seals **one CONSCIENCE_RESULT per attempt**, in attempt order, each with its own `attempt_index` and only its own attempt's verdicts (`is_recursive` true on every one after the first). Under "or", `iris_<v|g|f>_failed` is true if the shard stopped any attempt. The tokens stay in the trace for readers of the trace itself.
 
 ## 3. What the scorer reads (lens, in the server)
 
@@ -79,6 +79,8 @@ Rules:
 3. **No mixed matrix.** One N_eff is computed over rows of one kind. A window holding both kinds (an agent upgraded inside it) is scored over the two-evaluator rows only, and the number of rows left out is carried in the attestation.
 4. **The attestation names the projection** (`crc-v1e` for this row, `crc-v1` for today's), so a consumer never compares a value across the two.
 5. Imputation, the zero-variance drop, standardization, the participation ratio and the entropy perplexity are unchanged.
+
+**More than one attempt.** When a trace carries more than one CONSCIENCE_RESULT, columns 9 to 11 (`iris_v_failed`, `iris_g_failed`, `iris_f_failed`) are true if the shard stopped any attempt; columns 7 and 8 (`conscience_passed`, `action_was_overridden`) are read from the last attempt, which is the one whose action ran. A veto that a redraft answered therefore counts. Traces sealed before the agent emitted one event per attempt (head `cea818faf` and earlier) carry one event that mixes attempts and under-count stopped attempts; they are not pooled with later ones.
 
 ## 4. RATCHET's own reading
 

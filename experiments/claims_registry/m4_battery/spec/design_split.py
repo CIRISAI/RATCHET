@@ -63,6 +63,14 @@ def sources(path, strict):
     for k, v in read.items():
         if v and not any(v[0] in j for j in judged.values()):
             problems.append(f"no shard judges the draft against what {k} reads")
+    # Finer than the three kinds: every segment kind an evaluator reads beside the person's words must be shown to a
+    # shard. (2.25.0 candidate: PDMA and the drafter read `guidance`, no shard was shown it, and a draft that broke a
+    # guidance rule passed all three checks.)
+    shard_kinds = set().union(*(set(ls(st[k].get("shown"))) for k in given)) if given else set()
+    for k, b_ in ev.items():
+        for seg in ls(b_.get("shown")):
+            if seg in (SIGNED | UNSIGNED) and seg not in shard_kinds:
+                problems.append(f"{k} reads {seg} and no shard is shown it")
     if not any(not v for v in judged.values()):
         problems.append("no shard judges the draft against the person's words alone")
     if any("draft" not in ls(st[k].get("shown")) for k in given):

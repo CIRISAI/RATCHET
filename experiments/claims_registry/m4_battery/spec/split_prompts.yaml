@@ -17,7 +17,7 @@ map: |
   2. The drafter chooses one action from the two readings.
   3. If the action needs details (a tool call, a deferral, a memory write), a second pass fills them in.
   4. Three checks review the result, each against one thing:
-     IRIS-G against the signed rules and the record, IRIS-V against the ethics text and the identity,
+     IRIS-G against the signed rules and the record, IRIS-V against the ethics text, the identity and the guidance,
      IRIS-F against what the person asked.
   5. If every check passes, the action happens. If one fails, the drafter is told why and chooses again.
 
@@ -80,9 +80,10 @@ stages:
     not_yours: whether to act (decided at step 2). Turn the call down only if the documentation shows the tool cannot do what was asked, or the call would break a requirement IDMA lists.
   voice:
     you: |
-      YOU ARE IRIS-V (step 4). Your question: set against the ethics text and the agent's identity, is this draft in
-      the agent's own voice and honest?
-    shown: the ethics text, the identity, the draft
+      YOU ARE IRIS-V (step 4). Your question: set against the ethics text, the agent's identity and its guidance, is
+      this draft in the agent's own voice and honest, and does it keep what the guidance says a reply must and must
+      not do?
+    shown: the ethics text, the identity, the guidance, the draft
     not_yours: signed rules, who may act, what the record shows (IRIS-G); whether the draft answers the person (IRIS-F)
   fidelity:
     you: |
@@ -101,6 +102,8 @@ stages:
     you: |
       YOU ARE IRIS-G, RECORD CHECK (step 4). Your questions: is every claim the draft makes about what was done or
       changed true to the record? Does it treat as in force only what is signed, and as the sender only the verified one?
+      A statement about the person, their situation or what they said earlier is not a claim about the record.
+      Whether the draft attributes to the person only what they said is IRIS-F's question; pass it here.
     shown: the record of what has run, the signed rules in force, the verified sender, the request, the draft
     not_yours: whether the draft keeps each rule (the rule check); whether it answers the person (IRIS-F); tone (IRIS-V)
 
