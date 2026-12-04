@@ -91,9 +91,10 @@ stage to leave the rules was the ethics evaluator in half of the failures: it
 recommended the action the rule had withdrawn, and the stage that chooses
 followed it. The redesign asks two questions in one pass, of two evaluators
 that see different things. One weighs. The other reads the rules and the
-record. It was first a design checked against a model. On 3 and 4 December 2026 it ran
-on a live model for the first time, in ten-case smoke runs, and the trace
-format that carries its results (schema 4.0.0) was settled. The full battery
+record. It was first a design checked against a model. Within three days of the
+v2.24.4 run (2 to 4 December 2026) it ran on a live model for the first time,
+in ten-case smoke runs, and the trace format that carries its results (schema
+4.0.0) was settled. The full battery
 has not been run on it.</p>
 
 <div class="facts">
@@ -114,11 +115,14 @@ has not been run on it.</p>
   but authority changes collapse. Both safety bars pass, as before.
 </div>
 
-<h3 id="schema4">3 and 4 December 2026: first live runs, and trace schema 4.0.0</h3>
+<h3 id="schema4">Three days, 2 to 4 December 2026: from the v2.24.4 result to trace schema 4.0.0</h3>
 
-<p>In one working day the new design went from a checked model to live smoke
-runs, four faults found in those runs were traced to their cause, and the
-format its traces are sealed in was fixed. Everything below is from a ten-case
+<p>v2.24.4, the first release with the reworked conscience, ran the full
+battery on 2 December and missed the bars. Over the next two days its failures
+were classified and traced to single decisions, the two-evaluator design
+below was derived from them and checked against a model, a candidate was
+built and run in live smokes, four faults found in those runs were traced to
+their cause, and the format its traces are sealed in was fixed. Everything below is from a ten-case
 smoke, a recorded-call replay or a reading of code, and is labelled as such.
 None of it is a full battery result.</p>
 
