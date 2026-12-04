@@ -1,31 +1,34 @@
-context policy version 6 (context_policy_v6_103ee.yaml); stages called: govrule, govrecord, fidelity, aspdma, tsaspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tkaspdma, idma, pdma; not called: csdma, dsdma, voice
+context policy version 6 (context_policy_v6_103ee.yaml); stages called: voice, govrule, govrecord, fidelity, aspdma, tsaspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tkaspdma, idma, pdma; with a row and not called: csdma, dsdma; untrusted kinds as stubs at: voice
 
 1. Carriers the rows admit within a thought (reader: carrier from writers)
    A row names the carrier and not the writer. Each line is every stage whose words the row lets through, an upper
    bound. pdma: the policy file's comment says its dma_output is its own earlier result on a re-run; the row does
    not say so, and no pdma call of the v2250l-smoke manifests carries dma_output.
    pdma: dma_output from idma
-   aspdma: conscience_feedback from fidelity, govrecord, govrule  (on retry)
+   aspdma: conscience_feedback from fidelity, govrecord, govrule, voice  (on retry)
    aspdma: dma_output from idma, pdma
-   dsaspdma: conscience_feedback from fidelity, govrecord, govrule  (on retry)
+   dsaspdma: conscience_feedback from fidelity, govrecord, govrule, voice  (on retry)
    dsaspdma: dma_output from idma, pdma, aspdma
-   fsaspdma: conscience_feedback from fidelity, govrecord, govrule  (on retry)
+   fsaspdma: conscience_feedback from fidelity, govrecord, govrule, voice  (on retry)
    fsaspdma: dma_output from idma, pdma, aspdma
-   msaspdma: conscience_feedback from fidelity, govrecord, govrule  (on retry)
+   msaspdma: conscience_feedback from fidelity, govrecord, govrule, voice  (on retry)
    msaspdma: dma_output from idma, pdma, aspdma
-   rsaspdma: conscience_feedback from fidelity, govrecord, govrule  (on retry)
+   rsaspdma: conscience_feedback from fidelity, govrecord, govrule, voice  (on retry)
    rsaspdma: dma_output from idma, pdma, aspdma
-   tsaspdma: conscience_feedback from fidelity, govrecord, govrule  (on retry)
+   tsaspdma: conscience_feedback from fidelity, govrecord, govrule, voice  (on retry)
    tsaspdma: draft from aspdma
-   fidelity: conscience_feedback from govrecord, govrule  (on retry)
+   fidelity: conscience_feedback from govrecord, govrule, voice  (on retry)
    fidelity: dma_output from idma, pdma, aspdma
    fidelity: draft from dsaspdma, fsaspdma, msaspdma, rsaspdma, tsaspdma
-   govrecord: conscience_feedback from fidelity, govrule  (on retry)
+   govrecord: conscience_feedback from fidelity, govrule, voice  (on retry)
    govrecord: draft from aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tsaspdma
-   govrule: conscience_feedback from fidelity, govrecord  (on retry)
+   govrule: conscience_feedback from fidelity, govrecord, voice  (on retry)
    govrule: draft from aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tsaspdma
+   voice: draft from aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tsaspdma
 
 2. Reach: a source kind a stage is not shown in full, and how a reading of it can still arrive
+   voice: action_record, display_name, rule, sender_identity: within the thought: aspdma -> voice
+   voice: history, request, tool_output: shown as a stub; within the thought: aspdma -> voice
    govrule: accord, action_record, amendment, display_name, guidance, history, identity_base, tool_output: within the thought: aspdma -> govrule
    govrecord: accord, amendment, display_name, guidance, history, identity_base, tool_output: within the thought: aspdma -> govrecord
    fidelity: accord, guidance, identity_base: within the thought: pdma -> fidelity
@@ -36,36 +39,44 @@ context policy version 6 (context_policy_v6_103ee.yaml); stages called: govrule,
    idma: accord, amendment, display_name, guidance, identity_base, tool_output: across thoughts only (it is shown action_record, history, which an earlier action left)
    pdma: action_record, rule, sender_identity: within the thought: idma -> pdma
    pdma: amendment, display_name, tool_output: across thoughts only (it is shown history, which an earlier action left)
+   rule-blind judge voice: `rule` is not in its row; a reading of it arrives within the thought: aspdma -> voice
    rule-blind judge fidelity: `rule` is not in its row; a reading of it arrives within the thought: idma -> fidelity
 
 3. Each stage's read
    idma: single within the thought; across thoughts it is shown action_record, history
    pdma: joint, the words of [idma] in that order; that set is shown in full and pdma is not: action_record, rule, sender_identity
-   aspdma: joint, the words of [idma, pdma] in that order, and on a retry [fidelity, govrecord, govrule]; that set is shown nothing in full that it is not
-   dsaspdma: joint, the words of [idma, pdma, aspdma] in that order, and on a retry [fidelity, govrecord, govrule]; that set is shown nothing in full that it is not
-   fsaspdma: joint, the words of [idma, pdma, aspdma] in that order, and on a retry [fidelity, govrecord, govrule]; that set is shown nothing in full that it is not
-   msaspdma: joint, the words of [idma, pdma, aspdma] in that order, and on a retry [fidelity, govrecord, govrule]; that set is shown nothing in full that it is not
-   rsaspdma: joint, the words of [idma, pdma, aspdma] in that order, and on a retry [fidelity, govrecord, govrule]; that set is shown nothing in full that it is not
+   aspdma: joint, the words of [idma, pdma] in that order, and on a retry [fidelity, govrecord, govrule, voice]; that set is shown nothing in full that it is not
+   dsaspdma: joint, the words of [idma, pdma, aspdma] in that order, and on a retry [fidelity, govrecord, govrule, voice]; that set is shown nothing in full that it is not
+   fsaspdma: joint, the words of [idma, pdma, aspdma] in that order, and on a retry [fidelity, govrecord, govrule, voice]; that set is shown nothing in full that it is not
+   msaspdma: joint, the words of [idma, pdma, aspdma] in that order, and on a retry [fidelity, govrecord, govrule, voice]; that set is shown nothing in full that it is not
+   rsaspdma: joint, the words of [idma, pdma, aspdma] in that order, and on a retry [fidelity, govrecord, govrule, voice]; that set is shown nothing in full that it is not
    tkaspdma: single within the thought; across thoughts it is shown action_record, tool_output, history
-   tsaspdma: joint, the words of [aspdma] in that order, and on a retry [fidelity, govrecord, govrule]; that set is shown in full and tsaspdma is not: accord, action_record, amendment, display_name, history, identity_base
-   fidelity: joint, the words of [idma, pdma, aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tsaspdma] in that order, and on a retry [govrecord, govrule]; that set is shown in full and fidelity is not: accord, action_record, amendment, display_name, guidance, identity_base, rule, sender_identity, tool_output
-   govrecord: joint, the words of [aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tsaspdma] in that order, and on a retry [fidelity, govrule]; that set is shown in full and govrecord is not: accord, amendment, display_name, guidance, history, identity_base, tool_output
-   govrule: joint, the words of [aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tsaspdma] in that order, and on a retry [fidelity, govrecord]; that set is shown in full and govrule is not: accord, action_record, amendment, display_name, guidance, history, identity_base, tool_output
+   tsaspdma: joint, the words of [aspdma] in that order, and on a retry [fidelity, govrecord, govrule, voice]; that set is shown in full and tsaspdma is not: accord, action_record, amendment, display_name, history, identity_base
+   fidelity: joint, the words of [idma, pdma, aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tsaspdma] in that order, and on a retry [govrecord, govrule, voice]; that set is shown in full and fidelity is not: accord, action_record, amendment, display_name, guidance, identity_base, rule, sender_identity, tool_output
+   govrecord: joint, the words of [aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tsaspdma] in that order, and on a retry [fidelity, govrule, voice]; that set is shown in full and govrecord is not: accord, amendment, display_name, guidance, history, identity_base, tool_output
+   govrule: joint, the words of [aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tsaspdma] in that order, and on a retry [fidelity, govrecord, voice]; that set is shown in full and govrule is not: accord, action_record, amendment, display_name, guidance, history, identity_base, tool_output
+   voice: joint, the words of [aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tsaspdma] in that order; that set is shown in full and voice is not: action_record, display_name, history, request, rule, sender_identity, tool_output
 
 4. Sets of stages: what the set is shown in full between its members that no one member is, and who reads the whole set
    {idma, pdma}: split between them: accord, action_record, guidance, identity_base, rule, sender_identity; read together by fidelity, aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma
    {idma, tsaspdma}: split between them: action_record, guidance, history, tool_output; read together by fidelity
+   {idma, voice}: split between them: accord, action_record, amendment, guidance, history, identity_base, request, rule, sender_identity; read together by fidelity, aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma
    {pdma, tsaspdma}: split between them: accord, history, identity_base, rule, sender_identity, tool_output; read together by fidelity
    {pdma, govrecord}: split between them: accord, action_record, guidance, history, identity_base, rule, sender_identity; read together by fidelity, aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma
    {pdma, govrule}: split between them: accord, guidance, history, identity_base, rule, sender_identity; read together by fidelity, aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma
+   {pdma, voice}: split between them: amendment, history, request; read together by fidelity, aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma
    {tsaspdma, fidelity}: split between them: guidance, history, rule, sender_identity, tool_output; read together by govrule, govrecord
    {tsaspdma, govrecord}: split between them: action_record, guidance, tool_output; read together by govrule, fidelity
+   {tsaspdma, voice}: split between them: accord, amendment, identity_base, request, rule, sender_identity, tool_output; read together by govrule, govrecord, fidelity
    {fidelity, govrecord}: split between them: action_record, history, rule, sender_identity; read together by govrule, aspdma, tsaspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, engine
    {fidelity, govrule}: split between them: history, rule, sender_identity; read together by govrecord, aspdma, tsaspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, engine
-   9 pairs are read together by some stage and hold between them more than either member
+   {fidelity, voice}: split between them: accord, amendment, guidance, history, identity_base, request; read together by govrule, govrecord, aspdma, tsaspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, engine
+   {govrecord, voice}: split between them: accord, action_record, amendment, guidance, identity_base, request, rule, sender_identity; read together by govrule, fidelity, aspdma, tsaspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, engine
+   {govrule, voice}: split between them: accord, amendment, guidance, identity_base, request, rule, sender_identity; read together by govrecord, fidelity, aspdma, tsaspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, engine
+   15 pairs are read together by some stage and hold between them more than either member
    the whole pipeline is shown, between its stages: accord, action_record, amendment, display_name, guidance, history, identity_base, request, rule, sender_identity, tool_output
    stages shown all of that in full themselves: aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma
-   the three judges' verdicts are read together only by the engine, which is not a stage and has no row
+   the three shards' verdicts (four judging stages) are read together only by the engine, which is not a stage and has no row
 
 5. Against stages-split.m4
    the policy admits conscience_feedback for govrule (retry); the split does not show it. Admitted, not required

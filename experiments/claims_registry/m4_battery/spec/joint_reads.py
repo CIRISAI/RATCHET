@@ -45,8 +45,13 @@ def main():
     ver = pol.get("version")
     out, bad = [], []
     say = out.append
+    # `ablated_stages` says a stage's untrusted kinds reach it as stubs, not that it is not called: the voice stage is
+    # ablated and runs (16 voice calls in the mock pair nc04-mock2 on 103ee842c). Which stages the pipeline calls is
+    # stages-split.m4's to say; a policy row with no block there (csdma, dsdma before version 7) is not called.
+    spl = {b["id"]: b for b in L.load(os.path.join(HERE, "stages-split.m4"), "stage")}
     ablated = set(pol.get("ablated_stages") or [])
-    stages = [s for s in pol["stages"] if s not in ablated]
+    uncalled = [s for s in pol["stages"] if s not in spl]
+    stages = [s for s in pol["stages"] if s in spl]
     role = {s: L.STAGE_ROLE[s] for s in pol["stages"]}
     # what each stage is shown, by kind: (form, predicate). rule.signed_guidance and rule.amendment are both `rule`.
     shown = {}
@@ -63,10 +68,10 @@ def main():
     full = {s: {k for k, (f, w) in r.items() if f == "full"} for s, r in shown.items()}
     sources = sorted(set().union(*full.values()) - set(WITHIN))
     say(f"context policy version {ver} ({os.path.basename(a.policy)}); stages called: {', '.join(stages)}"
-        + (f"; not called: {', '.join(sorted(ablated))}" if ablated else ""))
+        + (f"; with a row and not called: {', '.join(uncalled)}" if uncalled else "")
+        + (f"; untrusted kinds as stubs at: {', '.join(sorted(ablated & set(stages)))}" if ablated & set(stages) else ""))
 
     # 1. carrier edges within a thought: writer -> reader, labelled (carrier, predicate)
-    spl = {b["id"]: b for b in L.load(os.path.join(HERE, "stages-split.m4"), "stage")}
     # A stage whose answer goes only to the engine (the task-complete review) writes nothing another stage reads.
     silent = {w for w in stages if w in spl and ls(spl[w].get("feeds")) == ["engine"] and role[w] != "judge"}
 
@@ -176,7 +181,7 @@ def main():
     whole = [t for t in stages if full[t] & set(sources) == allu]
     say(f"   the whole pipeline is shown, between its stages: {', '.join(sorted(allu))}")
     say("   stages shown all of that in full themselves: " + (", ".join(whole) or "none"))
-    say("   the three judges' verdicts are read together only by the engine, which is not a stage and has no row")
+    say("   the three shards' verdicts (four judging stages) are read together only by the engine, which is not a stage and has no row")
 
     # 5. against the split
     say("\n5. Against stages-split.m4")
