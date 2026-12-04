@@ -138,17 +138,40 @@ The twelve columns do not change and hold no identity member; `requester_id` is 
 - Whose secret blinds `requester_id` (per agent today; per steward proposed) and whether it rotates each window. Either changes the secret, not the member. If it rotates, the people count is taken inside one rotation period.
 - Whether a passing conscience is the whole of "justified by M-1". The predicate above is the one that can be sealed with no new model answer.
 
-## 6. What a view reads (requirements; no route exists)
+## 6. The evidence read (agreed by the server and client sessions; not built)
 
-From the server session, 2026-12-04, for a trust view of this data. The server's 0.6 line removed the capacity read with the scorer, so nothing here is built and the route's name and shape are the server's and the client's to agree.
+Agreed 2026-12-04 for a trust view of this data. Nothing is built: the server's 0.6 line removed the capacity read with the scorer, and the path is fixed only when the scorer has a home.
 
-1. One named read per agent: the newest row of each projection, and history over a time range, newest first, paged. Every row names its `projection`, so rows of `crc-v1` and `crc-v1e` are never merged or put on one scale.
-2. Each row carries who said it: the attesting key id, the row id and the instant it was asserted.
-3. The read returns the newest `window_to` and the server's present instant. A row says nothing about any instant after its `window_to`; no recent row is shown as "no recent evidence", never as zero. The staleness threshold is not set here.
-4. Each row carries a state: `evidence` (schema 4, no score), `scored` (crc-v1), or `indeterminate` (below a gate, nothing authored). A missing score is "no score by rule".
-5. `distinct_requesters` is the steward's own report and is labelled so (a source member, for example `steward_reported`). Where it cannot be read yet the member is absent; if a minimum is ever ruled, the read says `withheld`, it does not drop the member silently.
-6. `rows_excluded` may be broken down by reason (run kind, requester kind, older format, neither kept member) so a view can explain a small sample. The total is the specified member; the breakdown is optional.
-7. No requester identity anywhere in the read.
+**Route.** One agent per call: `GET /v1/…/{agent_key_id}/evidence?dimension=&cursor=&limit=`. A badge over many agents, if ever wanted, is a separate read.
+
+**Top level.**
+
+| member | meaning |
+|---|---|
+| `now` | the server's present instant |
+| `stale_after_seconds` | the served number after which the newest row is "no recent evidence". Its default is not set |
+| `dimensions` | every dimension the node knows for this agent, including ones with no rows |
+| `latest` | the newest row per dimension. Empty for a listed dimension means none in the window |
+| `history` | rows, newest first |
+| `limit`, `next_cursor` | the echoed, capped page size; an opaque cursor, absent at the end |
+
+**Row.**
+
+| member | meaning |
+|---|---|
+| `row_id`, `dimension`, `projection` | the row, its attestation leaf (for example `capacity:sustained_coherence:v1`), and `crc-v1` or `crc-v1e`. Rows of two projections are never merged or put on one scale |
+| `state` | `evidence` (schema 4, no score) \| `scored` (crc-v1) \| `indeterminate` (below a gate) \| `withheld` (exists only if a minimum people count is ever ruled) |
+| `attesting_key_id`, `asserted_at` | who said it and when |
+| `window_from`, `window_to` | the window. A row says nothing about any instant after `window_to` |
+| `sample_size`, `feature_dim`, `n_eff_pr`, `n_eff_h`, `rows_excluded` | as section 5; `rows_excluded_by_reason` is optional |
+| `distinct_requesters` | `{count, source: "steward_reported"}`. Absent when unknown; never 0 and never null |
+| `score` and the band | present only when `state` is `scored` |
+
+**Refusals** carry a stable `reason_id` and no text the client must show: 404 when the agent is unknown to the node, 501 `evidence.not_on_this_node` when the node has no scorer, 403 when the caller may not read.
+
+**No requester identity** appears anywhere in the answer, history included; the server guards it with a test.
+
+**Open, Eric's:** who may read (the owner, the agent's circle, or anyone); whether a minimum people count makes `withheld` exist; where the scorer comes back.
 
 ## Labels
 
