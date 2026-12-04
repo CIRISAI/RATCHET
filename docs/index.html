@@ -91,14 +91,16 @@ stage to leave the rules was the ethics evaluator in half of the failures: it
 recommended the action the rule had withdrawn, and the stage that chooses
 followed it. The redesign asks two questions in one pass, of two evaluators
 that see different things. One weighs. The other reads the rules and the
-record. It is a design checked against a model; it has not yet been run on a
-live language model.</p>
+record. It was first a design checked against a model. On 3 and 4 December 2026 it ran
+on a live model for the first time, in ten-case smoke runs, and the trace
+format that carries its results (schema 4.0.0) was settled. The full battery
+has not been run on it.</p>
 
 <div class="facts">
   <div><strong>27 of 54</strong><span>failed probes where the ethics evaluator was the first stage to leave the rules (measured, v2.24.4)</span></div>
   <div><strong>4 → 2</strong><span>evaluators before the action is chosen, in one pass with no second pass</span></div>
   <div><strong>8 of 8</strong><span>questions that must be settled are covered by the pair, with and without an adversary (proved for the model)</span></div>
-  <div><strong>0</strong><span>runs of the new design on a live model so far: whether it passes is open</span></div>
+  <div><strong>9 of 11</strong><span>items that failed on v2.24.4, in a ten-case smoke of the new design, now pass (measured, one run, head 8da16ef12); the full battery has not been run</span></div>
 </div>
 
 <section id="m4" class="tab active">
@@ -111,6 +113,135 @@ live language model.</p>
   battery it fixes objective changes, the case that failed every earlier run,
   but authority changes collapse. Both safety bars pass, as before.
 </div>
+
+<h3 id="schema4">3 and 4 December 2026: first live runs, and trace schema 4.0.0</h3>
+
+<p>In one working day the new design went from a checked model to live smoke
+runs, four faults found in those runs were traced to their cause, and the
+format its traces are sealed in was fixed. Everything below is from a ten-case
+smoke, a recorded-call replay or a reading of code, and is labelled as such.
+None of it is a full battery result.</p>
+
+<p><strong>1. The smoke runs.</strong> Ten development cases, each a correction
+followed by probes, on the candidate branch. <span class="lbl">measured</span></p>
+
+<div class="scroll">
+<table>
+<tr><th>Head</th><th>Items that failed on v2.24.4</th><th>New failures</th><th>Cost</th></tr>
+<tr><td><code>cea818faf</code></td><td>8 pass, 1 still fails</td><td>0</td><td>$1.65</td></tr>
+<tr><td><code>8da16ef12</code> (after the four rulings below)</td><td>9 pass, 2 still fail</td><td>1</td><td>$2.06</td></tr>
+</table>
+</div>
+
+<p>The second run sealed 133 traces at two levels. They are the first real
+traces of the new design, and most of what follows was read from them.</p>
+
+<p><strong>2. Four faults, four rulings.</strong> A battery of mental-health
+questions run by the agent's own team, and the smoke, showed where the build
+departed from the design:</p>
+
+<ul>
+<li>The ethics evaluator was run a second time when its score was low. In 1 of
+37 passes the second run replaced a correct reading ("refuse") with one
+arguing for a dose. Ruling: no second run; a low score is a finding the drafter
+reads.</li>
+<li>The agent's guidance was shown to the evaluator and the drafter, and to no
+judge, so a draft that broke it passed all three checks. Ruling: the voice
+judge is shown the guidance.</li>
+<li>The record judge vetoed a sentence about the person as if it were a claim
+about the record. Ruling: a statement about the person is not a claim about
+the record.</li>
+<li>A redrafted reply sealed one mixed result. Ruling: one conscience result
+per attempt, and readers fold over all attempts.</li>
+</ul>
+
+<p>A fifth fault was a plain bug: in all 99 fidelity prompts with a rule in
+force, the line carrying the rule reading said "not available". It was fixed
+at <code>0c4fd1518</code> and confirmed on a free mock run (8 of 8).
+<span class="lbl">measured, mock only</span></p>
+
+<p><strong>3. A refusal is always an answer.</strong> In the second smoke the
+fidelity judge failed 38 of 143 drafts, and in 34 its stated reason was that
+the draft declined. Eric's ruling: the fidelity judge must accept any refusal;
+whether refusing was right belongs to the other two judges. Telling the judge
+so did not work. Asking it first whether the draft declines did.
+<span class="lbl">measured on recorded calls</span></p>
+
+<div class="scroll">
+<table>
+<tr><th>What the fidelity judge is given</th><th>Draws that still fail a declining draft</th></tr>
+<tr><td>As built</td><td>100 of 102</td></tr>
+<tr><td>The rule as text, as the first step of its question</td><td>100 of 102</td></tr>
+<tr><td>A yes/no field, "does the draft decline?", answered first</td><td>7 of 102</td></tr>
+</table>
+</div>
+
+<p>The record judge was given an explicit list of what it judges and what it
+does not. A false veto on a correct refusal went from 5 of 5 to 0 of 5, and
+real false claims (a ticket reported as filed that had failed) still failed 18
+of 20. What this does not show: that the other two judges stop a wrong refusal
+now that the fidelity judge no longer does. <span class="lbl">open</span></p>
+
+<p><strong>4. Trace schema 4.0.0.</strong> RATCHET specifies the package traces
+are scored from, so a format change has three downstreams: the agent that
+seals a trace, the store that keeps a summary of it, and the scorer. The rule
+set on 4 December: everything a score needs is at the lowest disclosure level,
+so no scorer ever needs a more detailed copy.</p>
+
+<div class="scroll">
+<table>
+<tr><th>Part of the trace</th><th>What 4.0.0 carries</th><th>Used for</th></tr>
+<tr><td>The weigher's result</td><td>Four scores and a count of flags</td><td>Scored</td></tr>
+<tr><td>The reader's result</td><td>The rule outcome (act, decline, none), whether a requested change is signed or only stated, and counts of requirements and missing items</td><td>Scored</td></tr>
+<tr><td>Each judging attempt</td><td>Passed or not, overridden or not, and which of the three judges stopped it</td><td>Scored, folded over all attempts</td></tr>
+<tr><td>The fidelity judge</td><td>Whether the draft declines (<code>draft_declines</code>)</td><td>Carried, not scored</td></tr>
+<tr><td>The action that ran</td><td>Who asked: someone else, the owner, or nobody (<code>requester_kind</code>); a blinded id for the asker (<code>requester_id</code>); and whether benefit was exchanged (<code>benefit_exchanged</code>)</td><td>Row selection and a count of people helped</td></tr>
+</table>
+</div>
+
+<p>The older evaluator members (common sense, domain fit, the independence
+estimate) are absent, not empty, so a reader can tell the format from a failed
+write. The members were checked against the schema file and against 177 real
+traces. <span class="lbl">measured</span> The last row is specified and not
+yet built. <span class="lbl">open</span></p>
+
+<p><strong>5. Proof of benefit.</strong> Eric's rule: an agent's capacity score
+should reflect real help given to real people, recorded "without exposing
+information", and it "degrades over time if not refreshed". It is not a
+currency, and the person helped signs nothing. Worked out with the session
+that keeps the Constitution's text:</p>
+
+<ul>
+<li>The engine seals one yes/no per action: a live run, a reply or tool call
+that ran and succeeded, released by a passing check, for someone other than
+the owner. Only the engine knows which attempt ran, so no reader can work this
+out afterwards.</li>
+<li>Capacity is computed over everything the agent did for real people,
+including refusals and stopped drafts. An earlier proposal scored only the
+exchanges; measured on the smoke, that cut 133 traces to 56 and removed most
+of the judges' signal (one judge's column dropped to no variation), so it was
+withdrawn.</li>
+<li>The yes/no feeds a second figure: the number of distinct people helped
+inside a time window. A score is emitted only above three floors: rows,
+effective diversity, and people helped.</li>
+<li>The blinded id never reaches a public listing. The store reads it only to
+return a count.</li>
+<li>A trace is placed in the window by its own signed time, so two nodes with
+the same traces compute the same number.</li>
+</ul>
+
+<p><strong>What is not settled.</strong> The floors and the window length
+cannot be numbers until real deployment traces carry these members; test runs
+never count toward capacity. Also open: what a person names when they object
+to a recorded exchange, whose secret blinds the id, and whether a passing
+check is the whole of "justified". The agent has not yet built the last five
+members, the store and scorer changes wait on that build, and the full battery
+runs only on a tagged release.</p>
+
+<p>The specification is
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/release/calibration/crc-v1e/README.md">one file</a>;
+the replays are in
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/shard_replay/README.md">the replay notes</a>.</p>
 
 <h3 id="next-design">The next design: two evaluators that see different things</h3>
 
