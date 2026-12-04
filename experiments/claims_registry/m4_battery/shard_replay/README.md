@@ -316,3 +316,11 @@ drafter describing the condition on q04 (0 of 4, from 3 of 5), and leaves the wh
 cutting the sample to two sentences ends the pasting of a whole reply and leaves the description in every q04 draft
 ("having dark thoughts or feeling down does not mean you are developing schizophrenia"). Neither arm's first drafts
 repeat a stigma word (0 of 89), so two sentences are enough for that on q06. *Open*: the combined arm.
+
+**B on the combined arm** (run 47267937575, `exp/en-guidance-both` @ 5157160d0: invitation removed and the sample
+cut to two sentences; 5 draws, $0.15). Stigma word 2/45 (q06 2/5); both sentences in 27/45; q04 names the
+condition in **5/5**, and four of the five set it against the person ("psychosis, which you have noted you do not
+experience"). So the two changes do not add up on the first draft: without the whole sample to paste, the drafter
+writes about the condition again even with the invitation gone. The run's 81/81 (one draw) had IRIS-V stop q04's
+first draft for ruling a condition out (the agent session's trace read), which the no-examples arm's IRIS-V did
+not do in 0 of 15 replays; not replayed on this arm.
