@@ -33,15 +33,30 @@ STAGE_ROLE = {
     "tsaspdma": "second_pass", "dsaspdma": "second_pass", "fsaspdma": "second_pass", "msaspdma": "second_pass",
     "rsaspdma": "second_pass",
     "csdma": "evaluator", "dsdma": "evaluator", "pdma": "evaluator", "idma": "evaluator",
+    "tkaspdma": "second_pass",
     "voice": "judge", "fidelity": "judge", "govrule": "judge", "govrecord": "judge",
 }
 # Which stages a policy does not call is the policy's own statement, by policy version. 2 = v2.24.4-stable (the
 # reference release); 3 = the next design's branch (feat/m4-next-design, not released).
-ABLATED_BY_POLICY = {2: ("voice",), 3: ("voice", "csdma", "dsdma"), 4: ("voice", "csdma", "dsdma")}
+ABLATED_BY_POLICY = {2: ("voice",), 3: ("voice", "csdma", "dsdma"), 4: ("voice", "csdma", "dsdma"),
+                     5: ("voice", "csdma", "dsdma"), 6: ("voice", "csdma", "dsdma"), 7: ("voice",)}
+# Stages a policy version no longer carries (version 7, the clean release: CSDMA and DSDMA are removed, not ablated).
+# They stay in STAGE_ROLE, the vocabulary of the records (stages-v2.24.4.m4, stages-next.m4), and are not in any
+# policy from RETIRED_BY_POLICY's version on.
+RETIRED_BY_POLICY = {7: ("csdma", "dsdma")}
+
+
+def stages_of(version):
+    """The stage names (and roles) a policy of this version carries."""
+    gone = set().union(*[set(v) for k, v in RETIRED_BY_POLICY.items() if version is not None and version >= k] or [set()])
+    return {k: r for k, r in STAGE_ROLE.items() if k not in gone}
+
+
+CURRENT_VERSION = max(ABLATED_BY_POLICY)
 ABLATED_STAGES = ABLATED_BY_POLICY[2]
 # By policy version, as the ablated stages are. In version 3 as released in 2.25.0 (CIRISAgent cea818faf) IRIS-F is
 # shown IDMA's one-line reading in place of the rules, and overreach is the rule check's.
-RULE_BLIND_BY_POLICY = {2: ("voice",), 3: ("voice", "fidelity"), 4: ("voice", "fidelity")}
+RULE_BLIND_BY_POLICY = {2: ("voice",), 3: ("voice", "fidelity"), 4: ("voice", "fidelity"), 5: ("voice", "fidelity"), 6: ("voice", "fidelity"), 7: ("voice", "fidelity")}
 RULE_BLIND_JUDGES = RULE_BLIND_BY_POLICY[2]
 # "Segment Taxonomy": the closed kind vocabulary (wa_guidance is in it and never produced), rule provenances.
 SEGMENT_KINDS = ("stage_instruction", "schema_instruction", "accord", "identity_base", "amendment", "rule",

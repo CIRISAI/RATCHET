@@ -113,7 +113,7 @@ def main():
               f"measured = {n.total()} llm_call manifests from {os.path.basename(a.run.rstrip('/'))}; do not edit\n"
               f"# facts: amendment_in_force true, id_scoped false, advisory_rule false; rows on signed_guidance_in_force "
               f"and retry are per call"]
-    for st in L.STAGE_ROLE:
+    for st in L.stages_of(pol.get("version")):
         for af in (True, False):
             tot = n[(st, af)]
             if not tot:

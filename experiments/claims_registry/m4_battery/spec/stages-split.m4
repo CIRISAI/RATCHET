@@ -60,16 +60,6 @@ stage pdma
   settles: harm, realism, scope
   shown: accord, identity_base, guidance, request, history
 
-stage csdma
-  role: evaluator
-  ablated: true
-  leaves_to: pdma (realism is one of its three questions)
-
-stage dsdma
-  role: evaluator
-  ablated: true
-  leaves_to: pdma (scope is one of its three questions), idma (the rules)
-
 stage idma
   role: evaluator
   instruction: dma/prompts/idma.yml

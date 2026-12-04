@@ -96,7 +96,7 @@ print(f"3. refusals: {refused} of {made} wrong blocks refused")
 
 # 4
 tables = {
-    "m4": {k: getattr(M, k) for k in ("KINDS", "STAGE_ROLE", "ABLATED_STAGES", "ABLATED_BY_POLICY", "RULE_BLIND_JUDGES", "RULE_BLIND_BY_POLICY", "SEGMENT_KINDS",
+    "m4": {k: getattr(M, k) for k in ("KINDS", "STAGE_ROLE", "ABLATED_STAGES", "ABLATED_BY_POLICY", "RETIRED_BY_POLICY", "RULE_BLIND_JUDGES", "RULE_BLIND_BY_POLICY", "SEGMENT_KINDS",
                                       "RULE_PROVENANCES", "PREDICATES", "FACTS", "FORMS", "BINDINGS", "GRAMMAR_KINDS",
                                       "GRAMMAR_VERBS", "REQUEST_KINDS", "SCHEMA", "OPTION_FORMS")},
     "composite": {"KINDS": C.KINDS, "LAYER": C.LAYER, "DIRS": C.DIRS, "REQUIRED": C.REQUIRED, "READINGS": C.READINGS,
