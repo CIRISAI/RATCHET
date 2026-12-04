@@ -590,6 +590,15 @@ that file:
    in `src/scorer/n_eff.rs`, today's eleven for everything else, no matrix mixing the two, the projection named
    in the attestation.
 
+**Added 2026-12-04, after the first lock** (schema blob `3b51b40a` at CIRISAgent `103ee842c`): `m1_confidence` in
+VERB_SECOND_PASS_RESULT, from a review stage `tkaspdma` that runs once per TASK_COMPLETE, is told it reviews another
+agent's record in hindsight, is shown one line of the ethics text (M-1) and never changes the action (crc-v1e
+section 7); and `iris_f.difference_required`, with IRIS-F shown IDMA's `rule_requirements` under an `act` line (the
+nc-04 fix; replays in `shard_replay/README.md`, which also state its cost on recorded passes). **Context policy
+version 7** (Eric: "we need a clean release") removes the `csdma` and `dsdma` rows; `m4lang.stages_of(version)` gives
+a version's stages. `m1_confidence` is the agent's own report on its own task: a *wager* until checked against
+something outside the agent. Neither addition has been through a paid smoke.
+
 Rules for work here:
 
 - **The members are locked (Eric, 2026-12-04)** and every member a score needs is at the `generic` level. A capacity
