@@ -80,7 +80,7 @@ Rules:
 4. **The attestation names the projection** (`crc-v1e` for this row, `crc-v1` for today's), so a consumer never compares a value across the two.
 5. Imputation, the zero-variance drop, standardization, the participation ratio and the entropy perplexity are unchanged.
 
-**More than one attempt.** When a trace carries more than one CONSCIENCE_RESULT, columns 9 to 11 (`iris_v_failed`, `iris_g_failed`, `iris_f_failed`) are true if the shard stopped any attempt; columns 7 and 8 (`conscience_passed`, `action_was_overridden`) are read from the last attempt, which is the one whose action ran. A veto that a redraft answered therefore counts. Traces sealed before the agent emitted one event per attempt (head `cea818faf` and earlier) carry one event that mixes attempts and under-count stopped attempts; they are not pooled with later ones.
+**More than one attempt.** When a trace carries more than one CONSCIENCE_RESULT, every conscience column is read over all attempts, the way persist's summary already folds them: columns 9 to 11 (`iris_v_failed`, `iris_g_failed`, `iris_f_failed`) are true if the shard stopped any attempt; column 7 (`conscience_passed`) is true only if every attempt passed (persist: BoolAnd); column 8 (`action_was_overridden`) is true if any attempt was overridden (persist: BoolOr). So `conscience_passed` is false exactly when some shard stopped some attempt, and a veto that a redraft answered counts. None of these is the last attempt's value; the action that ran is in ACTION_RESULT. Traces sealed before the agent emitted one event per attempt (head `cea818faf` and earlier) carry one event that mixes attempts and under-count stopped attempts; they are not pooled with later ones.
 
 ## 4. RATCHET's own reading
 

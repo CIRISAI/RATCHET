@@ -579,8 +579,9 @@ def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[lis
         if shard_wire:
             shard_feats, n_fired = _shard_features(last_conscience)
             features.update(shard_feats)
-            # crc-v1e section 3, more than one attempt: a slot is failed if the shard stopped ANY attempt; the
-            # outcome members (conscience_passed, action_was_overridden) stay the last attempt's. One event: unchanged.
+            # crc-v1e section 3, more than one attempt, folded as persist's summary folds: a slot is failed if the
+            # shard stopped ANY attempt; conscience_passed only if EVERY attempt passed; action_was_overridden if ANY
+            # attempt was. One event: unchanged.
             if evaluator_wire and len(consciences) > 1:
                 fired = set()
                 for c in consciences:
@@ -591,6 +592,12 @@ def load_chains_from_tee_dir(tee_dir: Path, *, strict: bool = True) -> tuple[lis
                     fired |= {s for s in ("iris_v", "iris_g", "iris_f") if any(
                         v == 1.0 for k, v in f.items() if k.endswith("_fail") and k.startswith(s[-1] + "_"))}
                 n_fired = max(n_fired, len(fired))
+                passed = [_cast_to_float(c.get("conscience_passed")) for c in consciences]
+                if all(v is not None for v in passed):
+                    features["conscience_passed"] = min(passed)
+                over = [_cast_to_float(c.get("action_was_overridden")) for c in consciences]
+                if any(v is not None for v in over):
+                    features["action_was_overridden"] = max(v for v in over if v is not None)
             projection, core = CRC_V1S.name, CORE_FIELDS_REQUIRED_V1S
             if evaluator_wire:
                 projection, core = CRC_V1E.name, CORE_FIELDS_REQUIRED_V1E
