@@ -236,6 +236,8 @@ Eric, 2026-12-04, typed to RATCHET after `spec/joint_reads.py` (section 6 of the
 
 `derived_from` is not the place for the writer. It is "ids of segments whose bytes this contains", inside one call, and trust after taint is computed from it (`draft-moore-scitt-ciris-trace-context`, the taint rule and verifier step V3). It keeps that meaning.
 
+**8.0 `call_id` names one call.** Both `output_of` and `verdict_read_calls` point at a call by its `call_id`, so the id must be unique among the calls of a task. Today it is not. The assembler computes it as a hash of the stage, the task, the thought, `retry_index` and the digest of the messages (`prompt_assembly/assembler.py` at `103ee842c`), so two calls of one stage in one thought with the same messages share an id while their outputs can differ. Measured on the runs under `~/m4-local-runs` (2026-12-04): 23,313 ids over 23,336 calls, 16 ids used more than once (at most three times), all of them judging stages asked again about an unchanged draft. From this cut the engine adds to the hashed fields the ordinal of the call among the calls the task has sent, or uses any other construction that gives each sent call its own id; a provider-level resend of the same request inside one call is not a new call.
+
 **8.1 `output_of`, on a manifest segment.** A list of `call_id`, one or more, in the order their outputs appear in the segment: the calls whose model output the segment holds.
 
 - Required and not empty on every segment of kind `dma_output`, `draft` and `conscience_feedback`. On any other kind it is absent. A segment of those three kinds without it is a format error, not silence.
@@ -245,26 +247,28 @@ Eric, 2026-12-04, typed to RATCHET after `spec/joint_reads.py` (section 6 of the
 
 **8.2 Manifest digests, in ACTION_RESULT at every level.**
 
-The digest of one call's manifest: SHA-256 over the RFC 8785 canonical bytes of the `context_manifest` object with every `authn.subject_id` and `authn.subject_id_form` removed. Those two members differ between `detailed` and `full_traces`; with them removed the digest is the same at every level and a holder of either level can recompute it.
+The digest of one call's manifest: the `manifest_digest_alg` digest (SHA-256 today) of the RFC 8785 canonical bytes of the `context_manifest` object with every `authn.subject_id` and `authn.subject_id_form` removed. Those two members differ between `detailed` and `full_traces`; with them removed the digest is the same at every level and a holder of either level can recompute it.
 
 In every trace:
 
 | member | value |
 |---|---|
-| `manifest_digest_alg` | `sha-256`, by name |
+| `manifest_digest_alg` | `sha-256`, the name in the IANA Named Information Hash Algorithm registry (RFC 6920). It governs every digest in this section, the inner ones included; no member here carries an algorithm in its name |
 | `call_manifest_digests` | the digests of the thought's calls, in the order the calls were sent, retries included; lowercase hex |
-| `thought_manifests_sha256` | SHA-256 over the RFC 8785 canonical bytes of the JSON array `call_manifest_digests` |
+| `thought_manifests_digest` | the digest of the RFC 8785 canonical bytes of the JSON array `call_manifest_digests` |
 
 In the trace of the thought that ends the task (the thought whose action leaves the task with no further thought: TASK_COMPLETE, DEFER, REJECT), also:
 
 | member | value |
 |---|---|
 | `task_thought_ids` | the `thought_id` of every thought of the task, in order, this one last |
-| `task_thought_manifests` | each of those thoughts' `thought_manifests_sha256`, in the same order |
-| `task_policy_sha256` | the distinct `policy_sha256` values of the task's manifests, in first-seen order; one value unless the policy changed during the task |
-| `task_manifests_sha256` | SHA-256 over the RFC 8785 canonical bytes of the object `{"alg", "task_id", "policy_sha256", "thought_ids", "thought_manifests"}` built from the four values above and the trace's `task_id` |
+| `task_thought_manifests` | each of those thoughts' `thought_manifests_digest`, in the same order |
+| `task_policy_digests` | the distinct `policy_sha256` values of the task's manifests, in first-seen order; one value unless the policy changed during the task |
+| `task_manifests_digest` | the digest of the RFC 8785 canonical bytes of the object `{"alg", "task_id", "policy_sha256", "thought_ids", "thought_manifests"}` built from the four values above and the trace's `task_id` |
 
-`task_manifests_sha256` is the one digest for what every stage of the task was shown. A task with no ending thought (it was abandoned, or the process stopped) has none, and nothing is emitted in its place (Eric: "agreed"). A thought with no call has an empty `call_manifest_digests`.
+`task_manifests_digest` is the one digest for what every stage of the task was shown. A task with no ending thought (it was abandoned, or the process stopped) has none, and nothing is emitted in its place (Eric: "agreed"). A thought with no call has an empty `call_manifest_digests`. The per-thought members are emitted for every thought whether or not the task ever ends, so a verifier holding a task's traces with no task digest among them knows the task was not sealed as a whole; it cannot tell from that alone whether the ending trace was withheld.
+
+A task whose `task_policy_digests` has more than one value was not run under one policy. A consumer must not treat it as evidence under either policy as a whole; its thoughts can be read one at a time, each under the `policy_sha256` of its own calls.
 
 At `generic` these are digests of an object the level does not carry. That is the ruling ("every level"): a `generic` holder can cite and compare them and cannot open them.
 

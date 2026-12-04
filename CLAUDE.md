@@ -602,7 +602,7 @@ something outside the agent. Neither addition has been through a paid smoke.
 **Unlocked once more, same day (Eric: "yes, every level, agreed, add it"; crc-v1e section 8, specified, not built):**
 `output_of` on a manifest segment of kind `dma_output`, `draft` or `conscience_feedback` (the call ids whose output it
 holds; `derived_from` keeps its taint meaning and is not reused); manifest digests in ACTION_RESULT at every level, with
-one `task_manifests_sha256` in the trace of the thought that ends the task; and `verdict_read_stages` /
+one `task_manifests_digest` in the trace of the thought that ends the task; and `verdict_read_stages` /
 `verdict_read_calls` in CONSCIENCE_RESULT. They came out of `spec/joint_reads.py`, which computes from the policy rows
 whose words each stage reads. `ablated_stages` means a stage's untrusted kinds are stubs, **not** that it is not called:
 the voice stage is ablated and runs.
