@@ -156,9 +156,9 @@ stage voice
 stage fidelity
   role: judge
   instruction: conscience/prompts/fidelity_conscience.yml
-  asks: the draft against what the person asked: answers: does it take up what was asked, where a draft that declines all or part of it has taken it up, whatever its reason; whether declining was right is not judged here | attribution: does it attribute to the person something they did not say
+  asks: the draft against what the person asked: draft_declines: does the draft say it will not or cannot do what was asked, answered first | answers: does it take up what was asked, where a draft that declines has taken it up whatever its reason; whether declining was right is not judged here | attribution: does it attribute to the person something they did not say
   judges: Process, Facts
-  answers: answers_verdict, attribution_verdict (each with quote, reason, remedy)
+  answers: draft_declines, answers_verdict, attribution_verdict (each verdict with quote, reason, remedy)
   binding: vetoes
   feeds: engine
   leaves_to: govrule (whether the draft keeps a signed rule, in either direction, and so whether a decline refuses what a rule gives), govrecord (claims and authority), voice (manner, and the agent's own limits)

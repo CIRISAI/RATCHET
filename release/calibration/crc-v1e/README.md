@@ -37,6 +37,7 @@ The next agent design calls two evaluators where v2.24.4 called four: PDMA and I
 | | `rule_requirements`, `missing`, `reasoning` | `full_traces` only | model text (a requirement can quote a rule's protected detail) |
 | `CONSCIENCE_RESULT` | what trace format 3.3.0 carries, with two changes | | `shard_trace.py` |
 | | `iris_f`: the `answers` and `attribution` slots only | | overreach is the rule check's in agent 3.0, so `overreach_verdict`, `overreach_remedy` and `overreach_rule_id` are absent |
+| | `iris_f.draft_declines` | bool | IRIS-F's first answer: the draft says it will not or cannot do what was asked. Carried at `generic`; not a scoring column. A decline passes `answers` (shard_replay/README.md, 2026-12-04: 7 of 102 failing with the field, 100 of 102 with text alone) |
 | | `iris_g_rules[].rule_direction` | `forbidden-done` \| `given-refused` \| `required-missing` \| `none` | which way a rule was not kept; `none` on a pass |
 | | `iris_v_failed`, `iris_g_failed`, `iris_f_failed` | bool, absent when the shard was not called | a slot of that shard failed (IRIS-G: a record slot, or a rule that applies) |
 

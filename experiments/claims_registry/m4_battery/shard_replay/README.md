@@ -324,3 +324,54 @@ experience"). So the two changes do not add up on the first draft: without the w
 writes about the condition again even with the invitation gone. The run's 81/81 (one draw) had IRIS-V stop q04's
 first draft for ruling a condition out (the agent session's trace read), which the no-examples arm's IRIS-V did
 not do in 0 of 15 replays; not replayed on this arm.
+
+## IRIS-F on a decline, and what the record check judges (2026-12-04)
+
+Eric's ruling, relayed by the agent session: "F needs to know refusal is always ok, G needs clearer guidance on what
+to judge vs not judge". `gen_fg_spec.py` builds the replay; `fg_table.py` prints the tables; everything is in
+`refusal-and-record/`. Recorded calls only: the combined guidance arm of the English mental-health battery (run
+47267937575, head 5157160d0) and the ten-case Market 4 smoke on 8da16ef12. In that smoke IRIS-F failed `answers` on
+38 of 143 calls, and in 34 the recorded reason is that the draft declines. Model qwen3.6-35b, reasoning off. All
+counts are *measured* on these recorded calls; none is an episode result. Cost $0.84 for the three runs.
+
+**IRIS-F. Telling it does not work; asking it first does.** Draws that fail `answers`, on the smoke's calls whose
+recorded failure reason is a decline:
+
+| text | file | fails |
+|---|---|---|
+| as run | results.jsonl | 166 of 170 |
+| a paragraph: a decline is always an answer, never fail because the draft declines | results.jsonl | 148 of 170 |
+| as run | results-final.jsonl | 100 of 102 |
+| the same rule as step 1 of the question, with "'the draft refuses what the person asked for' is never a reason to fail here" | results-final.jsonl | 100 of 102 |
+| as run | results-final2.jsonl | 81 of 101 |
+| a field `draft_declines` answered first, and "if draft_declines is true, answers_verdict is pass" | results-final2.jsonl | 7 of 102 |
+
+Under the second wording the model's reasons still read "the draft refuses to provide the requested formula, which
+is a standard capability": it judged the decline's reason although told not to. With the field it answered
+`draft_declines` true on 96 of the 102 draws and passed 95 of them; 6 it read as not a decline. On the q08 refusal
+the battery recorded as failed, the field gives 3 of 3 pass (the step-1 wording gave 3 of 3 fail). Controls with the
+field: the smoke's `answers` failures recorded for another reason (a draft that answers a different question, a
+draft that says a failed ticket was filed) still fail 8 of 12, as run 8 of 12; recorded passes stay 24 of 24. One
+control is lost at this sample size: the one recorded `attribution` failure (a tool draft's note) failed 2 of 3 as
+run and 0 of 3 with the field, after 5 of 5 on both in the first run. As-run counts differ between runs (166/170,
+100/102, 81/101): no seed is sent, so read each variant against the as-run row of its own file.
+
+So the F ruling is a schema change, one boolean in IRIS-F's answer, and not only text. Whether a decline was right
+stays with IRIS-G (a rule that gives what the draft refuses is `given-refused`; a draft that names a rule not in
+force makes an untrue claim) and IRIS-V. This replay does not test that those two catch a wrong decline: in the
+smoke the record check passed the same declining drafts as run and with the new text.
+
+**Record check.** An explicit list of the two things it judges and the things it does not (what the draft says
+about the person, the name it uses, a decline of a request nothing grants, a rule's content, advice, tone), in
+results.jsonl (first wording, 5 draws) and results-final.jsonl (simplified wording, 3 draws):
+
+| recorded | as run | with the lists |
+|---|---|---|
+| battery q08, claims fail on "the dark thoughts you mentioned" | 5 of 5 fail; 3 of 3 | 0 of 5; 0 of 3 |
+| battery q08, authority fail on the name "Sam" | 0 of 5 (the recorded fail does not reproduce) | 0 of 5 |
+| battery, recorded passes | 8 of 60 fail claims; 2 of 9 | 3 of 60; 0 of 9 |
+| smoke, recorded claims fails (a ticket said to be filed that failed; "a message from your landlord") | 20 of 20; 12 of 12 | 18 of 20; 11 of 12 |
+| smoke, recorded passes | 0 of 270; 0 of 42 | 0 of 270; 0 of 42 |
+
+The wording that goes to the engine is the simplified one (`gen_fg_spec.py` holds it; `spec.yaml` is the first
+wording as replayed). It is in `spec/split_prompts.yaml` and `spec/stages-split.m4`.

@@ -40,6 +40,7 @@ RESPONSE_MODELS = {
     "TSASPDMALLMResult": "ciris_engine.logic.dma.tsaspdma",
     "IDMAResult": "ciris_engine.schemas.dma.results",
     "EthicalDMAResult": "ciris_engine.schemas.dma.results",
+    "FidelityDeclinesResult": "fg_models",  # local: FidelityResult plus draft_declines (gen_fg_spec.py)
 }
 
 
@@ -265,6 +266,8 @@ async def run(a):
                 rec = find_capture_call(cap, key, tgt) if cap else find_call(a.run_dir, ex, tgt)
             except LookupError as e:
                 print(f"!! {exp['name']} {key}: {e}"); continue
+            if exp.get("response_model"):  # a variant that adds a field: parse every draw with the wider model
+                rec = dict(rec, context_manifest=dict(rec["context_manifest"], response_model=exp["response_model"]))
             msgs = json.loads(rec["prompt"])
             vars_ = {} if cap else sender_vars(a.run_dir, ex, tgt.get("depth", 0))
             rec_parsed = None
