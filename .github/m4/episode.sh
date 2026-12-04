@@ -18,7 +18,8 @@ cd /src
 mkdir -p /out/_lane qa_reports qa_reports/credit_paused "qa_reports/correction_episodes/${CASE}_env_logs"
 SUMMARY="/out/_lane/$TAG.summary.md"; : > "$SUMMARY"
 # M4_TRACES=1 (tools/qa_runner correction_episodes reads it): the episode seals reasoning traces, keeps a local copy
-# here, and ships nothing (the module sets CIRIS_FEDERATION_DELIVERY=false). Unset: no adapter, as before.
+# here. Under a live model the engine also replicates them to the canonical peer (consent set means ship; only the
+# mock model is refused). Unset: no adapter, as before.
 TRACE_DIR=/src/qa_reports/m4_traces
 if [ -n "${M4_TRACES:-}" ]; then mkdir -p "$TRACE_DIR"; export CIRIS_ACCORD_METRICS_LOCAL_COPY_DIR="$TRACE_DIR"; fi
 

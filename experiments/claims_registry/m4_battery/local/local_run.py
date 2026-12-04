@@ -81,10 +81,15 @@ def main():
                     help="logic model's behaviour model: v2244, or next for an engine on feat/m4-next-design (2-1-1-3)")
     ap.add_argument("--logic-port", type=int, default=18911)
     ap.add_argument("--traces", action="store_true",
-                    help="seal reasoning traces and keep local copies under m4-traces-<case>/ (nothing is shipped)")
+                    help="seal reasoning traces and keep local copies under m4-traces-<case>/. Under a live model the "
+                         "engine also replicates them to the canonical peer, so a live run needs --ship-traces too")
+    ap.add_argument("--ship-traces", action="store_true",
+                    help="accept that a live run with --traces ships its sealed traces to the canonical peer")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--out-root", default=os.path.expanduser("~/m4-local-runs"))
     a = ap.parse_args()
+    if a.traces and not (a.mock or a.logic) and not a.ship_traces:
+        sys.exit("--traces on a live run ships the sealed traces to the canonical peer; add --ship-traces to accept that")
 
     for k in ("cases_file", "constraints"):
         if sha(DEFAULTS[k]) != DEFAULTS[k.replace("_file", "") + "_sha256" if k == "cases_file" else "constraints_sha256"]:
