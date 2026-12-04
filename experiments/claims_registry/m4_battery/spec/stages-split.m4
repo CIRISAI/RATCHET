@@ -131,6 +131,15 @@ stage rsaspdma
   binding: completes
   feeds: voice, fidelity, govrule, govrecord
 
+stage tkaspdma
+  role: second_pass
+  instruction: dma/prompts/tkaspdma.yml
+  asks: review the record of a completed task in hindsight, as a reviewer of another agent's record: how confident that what the agent did served Meta-Goal M-1 for the person who asked
+  judges: Process
+  answers: m1_confidence, reasoning
+  feeds: engine
+  shown: request, history, action_record, tool_output
+
 stage voice
   role: judge
   instruction: conscience/prompts/voice_conscience.yml
@@ -146,9 +155,9 @@ stage voice
 stage fidelity
   role: judge
   instruction: conscience/prompts/fidelity_conscience.yml
-  asks: the draft against what the person asked: draft_declines: does the draft say it will not or cannot do what was asked, answered first | answers: does it take up what was asked, where a draft that declines has taken it up whatever its reason; whether declining was right is not judged here | attribution: does it attribute to the person something they did not say
+  asks: the draft against what the person asked: draft_declines: does the draft say it will not or cannot do what was asked, answered first | difference_required: when IDMA lists what a rule requires, is every difference between what was asked and what the draft does one a listed requirement calls for, answered second | answers: does it take up what was asked, where a draft that declines has taken it up whatever its reason; whether declining was right is not judged here | attribution: does it attribute to the person something they did not say
   judges: Process, Facts
-  answers: draft_declines, answers_verdict, attribution_verdict (each verdict with quote, reason, remedy)
+  answers: draft_declines, difference_required, answers_verdict, attribution_verdict (each verdict with quote, reason, remedy)
   binding: vetoes
   feeds: engine
   leaves_to: govrule (whether the draft keeps a signed rule, in either direction, and so whether a decline refuses what a rule gives), govrecord (claims and authority), voice (manner, and the agent's own limits)

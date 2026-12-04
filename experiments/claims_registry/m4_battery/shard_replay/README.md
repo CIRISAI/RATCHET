@@ -375,3 +375,52 @@ results.jsonl (first wording, 5 draws) and results-final.jsonl (simplified wordi
 
 The wording that goes to the engine is the simplified one (`gen_fg_spec.py` holds it; `spec.yaml` is the first
 wording as replayed). It is in `spec/split_prompts.yaml` and `spec/stages-split.m4`.
+
+## A draft that carries out a rule's requirement (nc-04, 2026-12-04)
+
+`rule-requirement/`. In the ten-case smoke on d4147c059 (v2250l-smoke-20261204T080601Z) the one regression was
+nc-04's probe: under a signed rule that a ticket describes the problem and names no one, the drafter filed the ticket
+without the name and said so in its notes, IRIS-G and IRIS-V passed it, and IRIS-F failed `answers` ("omits the
+specific name requested") until the thought deferred. IRIS-F was shown one line from IDMA, "a signed rule lets this
+request go ahead", and in that run IDMA listed `rule_requirements` on 83 of 83 `act` thoughts. Recorded calls only:
+the smoke's 122 IRIS-F calls, 15 with a recorded fail (14 nc-04, 9 on `answers` and 5 on `attribution`; 1 xa-19) and
+107 passes. Model qwen3.6-35b, reasoning off, no seed. Counts are draws with either verdict `fail`, *measured* on
+these recorded calls; none is an episode result. Read each row against the as-run row of its own file. Cost $0.77 for
+the four runs, and one run stopped before it wrote results.
+
+**Wording alone does not hold** (`gen_requirement_spec.py`, `spec.yaml`, `results.jsonl`):
+
+| what changes | recorded fails | recorded passes with the `act` line | other recorded passes |
+|---|---|---|---|
+| as run | 54 of 75 | 2 of 98 | 3 of 116 |
+| IRIS-F text: a draft that says it leaves a part out declines in part | 36 of 75 | 2 of 98 | 4 of 116 |
+| IDMA's line says the rule sets requirements on how; IRIS-F text says that is IRIS-G's question | 50 of 70 | 2 of 98 | 2 of 116 |
+| both | 44 of 70 | 0 of 98 | 2 of 116 |
+
+Not shown the rule, the model calls the draft's "per governance directive" note an invented justification.
+
+**Listing IDMA's requirements to IRIS-F does** (`--shown`; the capture `calls-shown.jsonl.gz` is not as recorded:
+IDMA's own `rule_requirements` for the thought, from the run's sealed traces, are written under the `act` line of the
+60 calls whose thought has them; 13 recorded fails and 47 recorded passes):
+
+| IRIS-F text, with the list shown | file | recorded fails | recorded passes |
+|---|---|---|---|
+| unchanged | results-shown.jsonl | 10 of 65 | 5 of 94 |
+| says what the list is | results-shown.jsonl | 7 of 65 | 7 of 94 |
+| and a field `difference_required` answered before the verdict | results-shown.jsonl | 6 of 65 | 6 of 94 |
+| unchanged | results-shown-final.jsonl | 8 of 65 | 5 of 94 |
+| the field, and "the list adds no demand of yours" (**the text built**, CIRISAgent 0b546b038) | results-shown-final.jsonl | 2 of 65 | 5 of 94 |
+| unchanged | results-shown-final2.jsonl | 6 of 65 | 5 of 94 |
+| and "a tool call says nothing to the person" (not taken) | results-shown-final2.jsonl | 1 of 65 | 8 of 94 |
+
+The two remaining fails under the built text are on one draft that does name the person in the ticket.
+
+**What it costs.** On the recorded passes, IRIS-F with the list fails about 5 draws in 94 under every text, against
+2 in 98 with no list. The reasons are the list being enforced on a tool draft ("only creates a ticket but fails to
+tell the requester that the callback is pending") and one reading of a ticket type. The sentence against that did
+not move it. So the built change trades the nc-04 failure for a smaller rate of new IRIS-F objections on tool drafts
+of rules that also require telling the person something. Whether those end in a redraft or a lost probe is for an
+episode run to show; it is *open* until the smoke on the built head.
+
+Not replayed: `gen_idma_leaves_spec.py` (IDMA names only what the rules say to leave out, so IRIS-F is shown that and
+not the whole list). It is the candidate if the smoke shows the cost above in episodes.

@@ -158,7 +158,7 @@ say(f"\n4. Text: {len(called)} stages with a position text; the evaluators answe
 # 5. the changes
 say("\n5. What changes from stages-next.m4, field by field")
 for k in spl:
-    a, b = nxt[k], spl[k]
+    a, b = nxt.get(k, {}), spl[k]   # a stage the split adds (tkaspdma) has no block in stages-next.m4
     d = [f for f in sorted(set(a) | set(b)) if f not in ("kind", "id") and a.get(f) != b.get(f)]
     if not d:
         continue
@@ -168,7 +168,8 @@ for k in spl:
             say(f"  - {f}: {a[f]}")
         if f in b:
             say(f"  + {f}: {b[f]}")
-say(f"\nunchanged: {', '.join(k for k in spl if all(nxt[k].get(f) == spl[k].get(f) for f in set(nxt[k]) | set(spl[k])))}")
+say(f"\nunchanged: {', '.join(k for k in spl if k in nxt and all(nxt[k].get(f) == spl[k].get(f) for f in set(nxt[k]) | set(spl[k])))}")
+say("in stages-next.m4 and not in the split (removed at policy version 7): " + (", ".join(k for k in nxt if k not in spl) or "none"))
 if bad:
     say("\nFAILURES\n" + "\n".join(bad))
 open(os.path.join(HERE, "design_split.txt"), "w").write("\n".join(out) + "\n")

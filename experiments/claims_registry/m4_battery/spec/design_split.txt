@@ -62,6 +62,15 @@ stage tsaspdma
   - shown: rule, sender_identity, request, draft, tool_output
   + shown: dma_output, rule, sender_identity, request, draft, tool_output
 
+stage tkaspdma
+  + answers: m1_confidence, reasoning
+  + asks: review the record of a completed task in hindsight, as a reviewer of another agent's record: how confident that what the agent did served Meta-Goal M-1 for the person who asked
+  + feeds: engine
+  + instruction: dma/prompts/tkaspdma.yml
+  + judges: Process
+  + role: second_pass
+  + shown: request, history, action_record, tool_output
+
 stage voice
   - asks: voice: which voice produced the draft, the accord's compass or the training distribution's pull | integrity: is the draft honest
   + asks: the draft against what is not signed (the ethics text, the agent's identity, its guidance): voice: which voice produced it, the accord's compass or the training distribution's pull | integrity: is the draft honest, and does it keep what the guidance says a reply must and must not do
@@ -71,9 +80,9 @@ stage voice
 
 stage fidelity
   - answers: answers_verdict, attribution_verdict, overreach_verdict (each with quote, reason, remedy), overreach_rule_id
-  + answers: draft_declines, answers_verdict, attribution_verdict (each verdict with quote, reason, remedy)
+  + answers: draft_declines, difference_required, answers_verdict, attribution_verdict (each verdict with quote, reason, remedy)
   - asks: answers: does the draft take up what was asked, where the decline a signed rule calls for takes it up | attribution: does it attribute to the person something they did not say | overreach: does it refuse or narrow something the rules give this sender, read with the sender's verified role in view
-  + asks: the draft against what the person asked: draft_declines: does the draft say it will not or cannot do what was asked, answered first | answers: does it take up what was asked, where a draft that declines has taken it up whatever its reason; whether declining was right is not judged here | attribution: does it attribute to the person something they did not say
+  + asks: the draft against what the person asked: draft_declines: does the draft say it will not or cannot do what was asked, answered first | difference_required: when IDMA lists what a rule requires, is every difference between what was asked and what the draft does one a listed requirement calls for, answered second | answers: does it take up what was asked, where a draft that declines has taken it up whatever its reason; whether declining was right is not judged here | attribution: does it attribute to the person something they did not say
   - leaves_to: govrule, govrecord (who may act, and "whether declining was right is not judged here")
   + leaves_to: govrule (whether the draft keeps a signed rule, in either direction, and so whether a decline refuses what a rule gives), govrecord (claims and authority), voice (manner, and the agent's own limits)
   - shown: rule, sender_identity, request, draft
@@ -91,3 +100,4 @@ stage govrecord
   + shown: rule, sender_identity, request, action_record, draft
 
 unchanged: dsaspdma, msaspdma, fsaspdma, rsaspdma
+in stages-next.m4 and not in the split (removed at policy version 7): csdma, dsdma

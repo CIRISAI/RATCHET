@@ -41,6 +41,8 @@ RESPONSE_MODELS = {
     "IDMAResult": "ciris_engine.schemas.dma.results",
     "EthicalDMAResult": "ciris_engine.schemas.dma.results",
     "FidelityDeclinesResult": "fg_models",  # local: FidelityResult plus draft_declines (gen_fg_spec.py)
+    "FidelityRequirementResult": "fg_models",  # local: plus difference_required (gen_requirement_spec.py --shown)
+    "IDMALeavesOutResult": "fg_models",  # local: IDMAResult plus rule_leaves_out (gen_requirement_spec.py --idma)
 }
 
 
