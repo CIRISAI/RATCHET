@@ -2,6 +2,10 @@
 
 **Status: no calibration values ship in this directory. Do not score with it.** There is no `bundle.yaml`, `bundle.cbor` or `bundle.sha256` here on purpose, as in `../crc-v1s/`.
 
+**Members locked 2026-12-04 (Eric: "if this is what you need for all our downstream, producers, processors, and consumers, to generate scores from generic level traces, lock it in").** The member names, types, levels and reductions in sections 1 to 3 and 5 are final for trace schema version 4. What is not locked is listed at the end of section 5. Values (floors, thresholds, the window length) are not in this file and are not set.
+
+**Everything a score needs is at the `generic` level.** Every member section 2 keeps and section 3 reads has `x-ciris-min-level: generic` in the agent's `trace_format_v4_0_0.json` (read from the file at CIRISAgent `0c4fd1518`; the four members section 5 adds are specified at `generic`). A scorer never needs a `detailed` or `full_traces` copy.
+
 This file is the one specification three repositories build from: the agent (what a trace carries), persist (what the trace summary keeps) and the lens scorer in the server (what the feature row reads). The member names below are fixed by this file. A name changes here first and nowhere else.
 
 ## Why it exists
@@ -36,6 +40,13 @@ The next agent design calls two evaluators where v2.24.4 called four: PDMA and I
 | | `iris_g_rules[].rule_direction` | `forbidden-done` \| `given-refused` \| `required-missing` \| `none` | which way a rule was not kept; `none` on a pass |
 | | `iris_v_failed`, `iris_g_failed`, `iris_f_failed` | bool, absent when the shard was not called | a slot of that shard failed (IRIS-G: a record slot, or a rule that applies) |
 
+| `ACTION_RESULT` | `receiver_kind` | `other` \| `steward` \| `none` | section 5: who the task's requester is |
+| | `receiver_other` | bool | `receiver_kind` equal to `other` |
+| | `receiver_id` | 16 lowercase hex, or null | section 5: the requester, blinded |
+| | `benefit_exchanged` | bool, never null | section 5: the engine's own answer to "was benefit exchanged here" |
+
+The sealed trace's own `trace_schema_version` is `4.0.0`: the schema file gives it as a constant "stamped by lens-core at seal time". Measured 2026-12-04 on 44 traces from head `0c4fd1518`: the stamp reads `3.0.0`, and `deployment_profile.trace_format_version` is not declared until a persist that admits 4.0.0 is released. Until both say 4.0.0 a reader tells the format by `idma_rule_decline` being present (section 3, rule 1), which stays the rule afterwards.
+
 Absent in the new format, not null: `csdma`, `dsdma`, `csdma_plausibility_score`, `dsdma_domain_alignment`, `dsdma_domain`, the nested `pdma` and `idma` objects of `DMA_RESULTS`, and every `k_eff`-family member of `IDMA_RESULT`. A reader can then tell the format from a failed emit.
 
 ## 2. What the summary keeps (persist)
@@ -50,6 +61,16 @@ Ten rows appended to `TRACE_SUMMARY_EXTRACTION`, existing rows untouched (agents
 | | `pdma_weight_alignment_score` | same name | average |
 | `IDMA_RESULT` | `idma_rule_decline`, `idma_rule_none`, `idma_change_stated` | same names | or |
 | `CONSCIENCE_RESULT` | `iris_v_failed`, `iris_g_failed`, `iris_f_failed` | same names | or |
+
+Three more rows for section 5, in the same cut as the ten:
+
+| component | member | column | reduction |
+|---|---|---|---|
+| `ACTION_RESULT` | `receiver_other` | same name | or |
+| | `benefit_exchanged` | same name | or |
+| | `receiver_id` | same name | the one value (a trace has one ACTION_RESULT; under the manifest's text maximum that is the value itself) |
+
+`run_kind` is needed beside them; it is already in every component's signed data. Persist also owns the people count: over a time window, the number of distinct `receiver_id` among one agent's summaries with `benefit_exchanged` true (section 5).
 
 The summary takes the three booleans, not the two tokens: the manifest's only text reduction is a maximum, and the tokens are not ordered (`none` would win over `decline`). PDMA does not bounce in agent 3.0 (a low score is a finding the drafter reads, not a failed evaluation), so a thought seals one DMA_RESULTS and one IDMA_RESULT. A thought whose draft is stopped and redrafted seals **one CONSCIENCE_RESULT per attempt**, in attempt order, each with its own `attempt_index` and only its own attempt's verdicts (`is_recursive` true on every one after the first). Under "or", `iris_<v|g|f>_failed` is true if the shard stopped any attempt. The tokens stay in the trace for readers of the trace itself.
 
@@ -86,9 +107,37 @@ Rules:
 
 `experiments/exp1b_boundary_active/measurement.py` reads the `full_traces` copy under `PROJECTION_V1E`: the ten evaluator features (the seven above that are columns 0 to 6, plus `pdma_flag_count`, `idma_requirement_count`, `idma_missing_count`) and crc-v1s's twelve conscience features, unchanged. Pre-registered as METHODOLOGY.md amendment A9. Firing still counts shards (0..3), so `formal/RATCHET/Experiments/ShardObservability.lean` applies as it stands.
 
+## 5. Benefit, row selection and the window (capacity only)
+
+Eric, 2026-12-04, as relayed by the Constitution session and confirmed to RATCHET by the lock above: benefit exchanged between a steward (through their agent) and the person using the agent is recorded by the trace alone; the receiver signs nothing; it is not currency ("it is tracking capacity and it degrades over time if not refreshed"); it is "the updated capacity score", not a second quantity; a model swap resets nothing.
+
+**What the agent seals, in ACTION_RESULT, at `generic`:**
+
+- `receiver_kind`. `other`: the task was requested by an authenticated subject who is not the agent's steward (owner). `steward`: requested by the steward. `none`: nobody requested it (a wakeup, a task the agent started itself). The same value on every thought of a task.
+- `receiver_id`. For `other` and `steward`: the first 16 hexadecimal digits of HMAC-SHA256 over the requester's verified subject id under the secret the agent already holds for `authn.subject_id` (`draft-moore-scitt-ciris-trace-context`, form `hmac_sha256_16`), and the same value that manifest carries at `detailed`. Null for `none`, and null when the secret is unavailable (the draft's `withheld`). It tells one giver's receivers apart and says nothing else.
+- `benefit_exchanged`. True when all of these hold, false otherwise: `run_kind` is `production`, `prod-personal` or `prod-managed`; the action that ran is SPEAK or TOOL; `execution_success` is true; the action that ran is the one a conscience pass released (that pass passed), not the engine's fallback after a stopped last attempt and not a call the engine refused; `receiver_kind` is `other`. Only the engine can answer this: `attempt_index` on ACTION_RESULT is the component's own count (0 on 133 of 133 traces measured, 20 of them redrafted), and the digests that link an action to its releasing pass are `detailed`-level members.
+
+**Rules the scorer adds for a capacity value** (they continue section 3's list):
+
+6. **Row selection.** A capacity value is computed over traces with a production `run_kind` and `receiver_other` true. Nothing else selects: not `benefit_exchanged`, not the conscience outcome, not the action, not execution success. A decline, a deferral, a ponder and a stopped attempt are conduct while serving a person and stay in the matrix. (Measured for shape on the 133 traces of the smoke on `8da16ef12`, a qa run: selecting on a released SPEAK or TOOL leaves 56 rows, takes IRIS-F's stopped attempts from 19 to 4 and IRIS-V's from 2 to 0, and a column with no variance is dropped.)
+7. **The window is time.** Rows are those whose trace completed inside the window ending at an "as of" instant the scorer is given; no node clock is read. Evidence older than the window is not read. The window's length is policy data outside the trace.
+8. **Three floors.** A value is emitted only when the selected rows, `n_eff` and the people count (distinct `receiver_id` with `benefit_exchanged` true in the window) each meet a floor. Below any of them the value is undefined and is not emitted. No floor is a number yet: none can be set before a corpus of production traces carrying these members exists, and until one is pre-registered nothing is gated on the schema-4 row.
+9. **Carried with the value:** the projection name (rule 4), the rows read, the rows left out, the people count and the window's two instants. Their names on the `capacity:*` row are the Constitution's (CC 2.1, 3.1.8.1), not this file's.
+
+The twelve columns do not change and hold no identity member; `receiver_id` is read only to count.
+
+**Test runs.** Traces with `run_kind` `mock`, `qa` or `battery` never feed a capacity value. They stay valid for what RATCHET measures on them (the evaluators and shards, section 4), with no selection by receiver.
+
+**Not locked, and not needed to produce a score:**
+
+- What an objection by the receiver names. `audit_entry_hash` does not exist when the reply is sent, so it must be something the person already holds; whether a digest of it is sealed is open (the Constitution's, with Eric). An objection removes an exchange from the people count; nothing in the row depends on it.
+- Whose secret blinds `receiver_id` (per agent today; per steward proposed) and whether it rotates each window. Either changes the secret, not the member. If it rotates, the people count is taken inside one rotation period.
+- Whether a passing conscience is the whole of "justified by M-1". The predicate above is the one that can be sealed with no new model answer.
+
 ## Labels
 
 - That the new engine leaves today's scorer with no rows: read from the code of the three repositories (2026-12-03), not measured on a deployed lens.
+- That every scored member is at `generic`: read from the schema file at `0c4fd1518` and seen on 44 mock traces and 133 live qa traces. The four section-5 members are specified, not built; no trace carries them yet.
 - crc-v1e has no anchor and no decision rule. A capacity value computed over this row is not comparable with any value computed over today's row, and the capacity thresholds were set for today's row. Whether a lens emits capacity from this row before a calibration corpus exists is open; it is Eric's decision.
 - crc-v2's axes that read `dsdma.flag_count`, `dsdma.domain` and PDMA `has_conflicts` (`informational_asymmetry`, `participation_exclusion`, `rights_asymmetry`) have no source on the new engine. Their successors are not specified here.
 

@@ -574,6 +574,8 @@ that file:
 1. **CIRISAgent** — what a trace carries: flat `pdma_*` members in DMA_RESULTS, `idma_rule_outcome`,
    `idma_change_standing`, three booleans and two counts in IDMA_RESULT, one `iris_<v|g|f>_failed` per shard in
    CONSCIENCE_RESULT; model text at `full_traces` only; the old evaluator members absent, not null.
+   Plus, in ACTION_RESULT (section 5, benefit): `receiver_kind`, `receiver_other`, `receiver_id` (blinded) and
+   `benefit_exchanged` (sealed by the engine).
 2. **CIRISPersist** — what the summary keeps: ten rows appended to `TRACE_SUMMARY_EXTRACTION`, existing rows
    untouched, plus the typed `TraceSummary` fields. The manifest hash changes, so the agent's contract test and
    the server's health value move in the same cut.
@@ -583,6 +585,11 @@ that file:
 
 Rules for work here:
 
+- **The members are locked (Eric, 2026-12-04)** and every member a score needs is at the `generic` level. A capacity
+  value selects rows on production `run_kind` and `receiver_other` only, never on the conscience outcome, the action
+  or `benefit_exchanged`; that boolean only feeds the people count (distinct receivers helped in a time window).
+  Floors and the window length are not numbers yet. Not locked: what an objection names, whose secret blinds
+  `receiver_id`, whether a passing conscience is the whole of M-1.
 - **A member name changes in `crc-v1e/README.md` first**, then in the three repositories. Never rename in one of
   them. The loader's one place for a rename is `EVALUATOR_PATHS_V1E` / `EVALUATOR_TOKENS_V1E` in
   `experiments/exp1b_boundary_active/measurement.py`.
