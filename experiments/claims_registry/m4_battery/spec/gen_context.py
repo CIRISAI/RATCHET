@@ -104,7 +104,7 @@ def main():
     ablated = L.ABLATED_BY_POLICY.get(pol.get("version"))
     if ablated is None:
         raise SystemExit(f"policy version {pol.get('version')!r} is not in m4lang.ABLATED_BY_POLICY")
-    if list(pol.get("ablated_stages") or []) != list(ablated) or list(pol.get("rule_blind_judges") or []) != list(L.RULE_BLIND_JUDGES):
+    if list(pol.get("ablated_stages") or []) != list(ablated) or list(pol.get("rule_blind_judges") or []) != list(L.RULE_BLIND_BY_POLICY.get(pol.get("version"), ())):
         raise SystemExit("policy's ablated_stages / rule_blind_judges differ from m4lang's")
     con = contract(pol)
     n, seen, role = measure(a.run)

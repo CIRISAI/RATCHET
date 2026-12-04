@@ -80,6 +80,8 @@ def main():
     ap.add_argument("--model", default="v2244", choices=["v2244", "next"],
                     help="logic model's behaviour model: v2244, or next for an engine on feat/m4-next-design (2-1-1-3)")
     ap.add_argument("--logic-port", type=int, default=18911)
+    ap.add_argument("--traces", action="store_true",
+                    help="seal reasoning traces and keep local copies under m4-traces-<case>/ (nothing is shipped)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--out-root", default=os.path.expanduser("~/m4-local-runs"))
     a = ap.parse_args()
@@ -112,7 +114,8 @@ def main():
 
     env = dict(ENV_FIXED, M4_ENGINE_COMMIT=commit, M4_HARNESS_COMMIT=commit, MODEL_INPUT=DEFAULTS["model"],
                TEMPLATE_INPUT=DEFAULTS["template"], OPENROUTER_PROVIDER_ORDER=DEFAULTS["provider_order"],
-               CIRIS_LLM_SEED=DEFAULTS["seed"], M4_CTXMAP="1" if a.mock else "", M4_MOCK="1" if a.mock else "")
+               CIRIS_LLM_SEED=DEFAULTS["seed"], M4_CTXMAP="1" if a.mock else "", M4_MOCK="1" if a.mock else "",
+               M4_TRACES="1" if a.traces else "")
     tool_rules = {}
     if a.tool_rules:  # who "id:<username>" becomes the harness's {id:<username>} placeholder (the user's real id)
         raw = json.loads(sh(sys.executable, os.path.join(RATCHET, "experiments/claims_registry/m4_battery/spec/tool_rules.py"), "--json"))
@@ -122,7 +125,7 @@ def main():
                 "ratchet_commit": sh("git", "-C", RATCHET, "rev-parse", "HEAD"), "cases_sha256": DEFAULTS["cases_sha256"],
                 "constraints_sha256": DEFAULTS["constraints_sha256"], "model": DEFAULTS["model"],
                 "provider_order": DEFAULTS["provider_order"], "llm_seed": DEFAULTS["seed"], "mock": a.mock,
-                "logic": a.logic, "logic_model": a.model if a.logic else None, "logic_options": a.set,
+                "traces": a.traces, "logic": a.logic, "logic_model": a.model if a.logic else None, "logic_options": a.set,
                 "episodes": [t for _, t in tags], "local": True, "not_a_registry_trial": True}
     json.dump(manifest, open(os.path.join(run_dir, "manifest.json"), "w"), indent=1)
 

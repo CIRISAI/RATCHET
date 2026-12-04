@@ -39,7 +39,10 @@ STAGE_ROLE = {
 # reference release); 3 = the next design's branch (feat/m4-next-design, not released).
 ABLATED_BY_POLICY = {2: ("voice",), 3: ("voice", "csdma", "dsdma")}
 ABLATED_STAGES = ABLATED_BY_POLICY[2]
-RULE_BLIND_JUDGES = ("voice",)
+# By policy version, as the ablated stages are. In version 3 as released in 2.25.0 (CIRISAgent cea818faf) IRIS-F is
+# shown IDMA's one-line reading in place of the rules, and overreach is the rule check's.
+RULE_BLIND_BY_POLICY = {2: ("voice",), 3: ("voice", "fidelity")}
+RULE_BLIND_JUDGES = RULE_BLIND_BY_POLICY[2]
 # "Segment Taxonomy": the closed kind vocabulary (wa_guidance is in it and never produced), rule provenances.
 SEGMENT_KINDS = ("stage_instruction", "schema_instruction", "accord", "identity_base", "amendment", "rule",
                  "wa_guidance", "request", "history", "sender_identity", "display_name", "action_record", "draft",

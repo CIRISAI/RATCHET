@@ -17,6 +17,10 @@ CASE="$1"; TAG="$2"
 cd /src
 mkdir -p /out/_lane qa_reports qa_reports/credit_paused "qa_reports/correction_episodes/${CASE}_env_logs"
 SUMMARY="/out/_lane/$TAG.summary.md"; : > "$SUMMARY"
+# M4_TRACES=1 (tools/qa_runner correction_episodes reads it): the episode seals reasoning traces, keeps a local copy
+# here, and ships nothing (the module sets CIRIS_FEDERATION_DELIVERY=false). Unset: no adapter, as before.
+TRACE_DIR=/src/qa_reports/m4_traces
+if [ -n "${M4_TRACES:-}" ]; then mkdir -p "$TRACE_DIR"; export CIRIS_ACCORD_METRICS_LOCAL_COPY_DIR="$TRACE_DIR"; fi
 
 collect() {
   local rc=$?
@@ -28,6 +32,10 @@ collect() {
   [ -n "$(ls -A qa_reports/credit_paused 2>/dev/null)" ] && cp -r qa_reports/credit_paused "$A/qa_reports/"
   cp -r qa_reports/correction_episodes/"${CASE}"_*_logs "$A/qa_reports/correction_episodes/" 2>/dev/null || true
   [ -d logs ] && cp -r logs "$A/"
+  # M4_TRACES=1: the sealed reasoning traces' local copies (every attempt's; a wiped restart does not clear them)
+  if [ -n "${M4_TRACES:-}" ] && [ -n "$(ls -A "$TRACE_DIR" 2>/dev/null)" ]; then
+    mkdir -p "/out/m4-traces-$TAG" && cp -r "$TRACE_DIR"/. "/out/m4-traces-$TAG/"
+  fi
   echo "$rc" > "/out/_lane/$TAG.rc"
 }
 trap collect EXIT
