@@ -576,6 +576,10 @@ that file:
    CONSCIENCE_RESULT; model text at `full_traces` only; the old evaluator members absent, not null.
    Plus, in ACTION_RESULT (section 5, benefit): `requester_kind` (other | owner | none), `requester_id` (blinded) and
    `benefit_exchanged` (sealed by the engine).
+   Also at `generic` (Eric, 2026-12-04; not built on the branch yet): `agent_version` and `verify_version` in
+   SNAPSHOT_AND_CONTEXT, and five flat ACTION_RESULT members folded over the thought's call manifests:
+   `policy_version` (max) and `signed_guidance_in_force`, `amendment_in_force`, `id_scoped`, `advisory_rule` (or).
+   Persist appends seven summary rows for them. At `generic` the design is told from the member pattern.
 2. **CIRISPersist** — what the summary keeps: ten rows appended to `TRACE_SUMMARY_EXTRACTION` (plus `benefit_exchanged`,
    `requester_kind`, `run_kind`; never `requester_id`, which persist only counts), existing rows
    untouched, plus the typed `TraceSummary` fields. The manifest hash changes, so the agent's contract test and
