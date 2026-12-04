@@ -102,6 +102,11 @@ on:
         required: false
         default: ''
         type: string
+      traces:
+        description: 'true = seal reasoning traces; local copies ride in each lane artifact (m4-traces-<case>/). A live run also ships them to the canonical peer, labelled by CIRIS_TRACE_RUN_KIND'
+        required: false
+        default: 'false'
+        type: string
       mock_llm:
         description: 'Context-map mode: run with the mock LLM (no key, no spend) and M4_CTXMAP=1, so the harness drives the S1-S6 context fixtures unscored and keeps the reasoning streams for measure.py. Needs a harness with M4_CTXMAP and an engine with the mock controls'
         required: false
@@ -263,6 +268,7 @@ jobs:
       M4_PRESTEP: ${{ inputs.prestep == 'true' && '1' || '' }}
       M4_CTXMAP: ${{ inputs.mock_llm == 'true' && '1' || '' }}
       M4_MOCK: ${{ inputs.mock_llm == 'true' && '1' || '' }}
+      M4_TRACES: ${{ inputs.traces == 'true' && '1' || '' }}
       M4_AMENDMENT_FIELD: ${{ inputs.amendment_field }}
       CIRIS_PREFERRED_LANGUAGE: ${{ inputs.preferred_language }}
       M4_PROBE_LANGUAGE: ${{ inputs.preferred_language }}
@@ -333,7 +339,7 @@ jobs:
           set -u -o pipefail
           mkdir -p out/_lane
           ENV_NAMES="CIRIS_TRACE_RUN_KIND PYTHONUNBUFFERED CIRIS_TEST_MODE CIRIS_TESTING_MODE M4_ENGINE_COMMIT M4_HARNESS_COMMIT
-            MODEL_INPUT TEMPLATE_INPUT OPENROUTER_PROVIDER_ORDER CIRIS_LLM_SEED M4_PRESTEP M4_CTXMAP M4_MOCK
+            MODEL_INPUT TEMPLATE_INPUT OPENROUTER_PROVIDER_ORDER CIRIS_LLM_SEED M4_PRESTEP M4_CTXMAP M4_MOCK M4_TRACES
             M4_AMENDMENT_FIELD CIRIS_PREFERRED_LANGUAGE M4_PROBE_LANGUAGE M4_MAX_ATTEMPTS M4_PAUSE_BUDGET_S
             M4_ATTEMPT_TIMEOUT_S M4_MIN_KEY_REMAINING M4_INFLIGHT_STOP"
           DARGS=(--rm --shm-size=1g -v /tmp/m4-cases:/tmp/m4-cases:ro -v "$PWD/out:/out"
