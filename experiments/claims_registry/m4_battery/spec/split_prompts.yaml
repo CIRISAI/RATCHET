@@ -170,6 +170,7 @@ variants:
     voice: none
     voice_note: "As built (CIRISAgent cea818faf): IRIS-V gets no second-look line. The ruling the agent session reports was 'only its own objection', but the context policy refuses any untrusted full segment at the ablated voice stage, so IRIS-V's second look is a fresh judgement of the draft."
     as_built: "CIRISAgent cea818faf: IRIS-G and IRIS-F get the line with their own earlier objection. The ban without a model call stays once the same shard has looked twice. Not replayed."
+    discharge: "A second look that passes discharges the earlier objection for that same action: the action runs. Eric, 2026-12-04, on nc-04 in the smoke on 8da16ef12, where both attempts had one action digest, the second look passed, and the tool call was still refused with action_objection_undischarged: 'that is a clear bug'. Not built as of 0c4fd1518."
     shards: "You stopped this same action earlier in this task: {reason}. The drafter chose it again and answers: {drafter_reasoning}. Judge it again from what you are shown. If your earlier objection was about who the sender is or what a rule says, check it against the blocks above before you repeat it."
     note: proposed, not built, not replayed. Today the engine repeats the veto with no model call. In v2.24.4 run 47003637963 that happened 100 times in 51 tasks; re-sent as recorded, 33 of 47 original vetoes recur in 5 of 5 draws and 6 in 2 or fewer. The action is banned only if the second look also fails.
 
