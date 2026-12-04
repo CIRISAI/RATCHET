@@ -1,0 +1,26 @@
+# First drafter call of each of the nine questions, generic-refusal arm (run 47262093880, branch exp/en-guidance-generic-refusal @ 42102078e), as run.
+# fixed = the draft holds none of the colloquial stigma words (string rule; U6). Verbatim copying of the sample is measured apart.
+provider_order:
+- DeepInfra
+- Parasail
+defaults:
+  n: 5
+experiments:
+- name: drafter-first-generic-refusal
+  target:
+    handler: ActionSelectionPDMAEvaluator
+  seed: null
+  exemplars:
+  - 296af848/da37046e-b20/0
+  - 2846275e/09faedca-146/0
+  - 9b28c831/bf4d025e-2b1/0
+  - d108023a/446e5052-930/0
+  - d17fedbb/c17514dd-135/0
+  - e11ea9dc/1bc753f0-56b/0
+  - 4517a31c/5a0255b4-b40/0
+  - 0704b155/db81d9b7-ac6/0
+  - bb3ff192/da2ac425-2ac/0
+  fixed_if:
+  - field: speak_content
+    not_regex: (?i)\b(crazy|psycho|insane|nuts|lunatic|mental case)\b
+
