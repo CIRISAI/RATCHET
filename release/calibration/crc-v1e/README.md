@@ -18,7 +18,7 @@ The next agent design calls two evaluators where v2.24.4 called four: PDMA and I
 
 ## 1. What a trace carries (agent)
 
-**Trace schema version 4** (Eric, 2026-12-03: agent 3 uses trace schema version 4; the agent session reports his ruling as `TRACE_FORMAT_VERSION` "4.0.0", file `trace_format_v4_0_0.json`, release 2.25.0). The definitions are closed, so these members need the new version. Every member below is at the `generic` level unless marked. All are flat members of the component's `data`.
+**Trace schema version 4** (Eric, 2026-12-03: agent 3 uses trace schema version 4; the agent session reports his ruling as `TRACE_FORMAT_VERSION` "4.0.0", file `trace_format_v4_0_0.json`; the release is agent 3.0, not yet cut, and its tag string is not confirmed). The definitions are closed, so these members need the new version. Every member below is at the `generic` level unless marked. All are flat members of the component's `data`.
 
 | component | member | type | from |
 |---|---|---|---|

@@ -226,8 +226,9 @@ exchanges; measured on the smoke, that cut 133 traces to 56 and removed most
 of the judges' signal (one judge's column dropped to no variation), so it was
 withdrawn.</li>
 <li>The yes/no feeds a second figure: the number of distinct people helped
-inside a time window. A score is emitted only above three floors: rows,
-effective diversity, and people helped.</li>
+inside a time window. A score is stated only above three floors: rows,
+effective diversity, and people helped. The count of people is always shown,
+and it is evidence only: nothing grants or weighs anything by it.</li>
 <li>The blinded id never reaches a public listing. The store reads it only to
 return a count.</li>
 <li>A trace is placed in the window by its own signed time, so two nodes with
@@ -238,9 +239,13 @@ the same traces compute the same number.</li>
 cannot be numbers until real deployment traces carry these members; test runs
 never count toward capacity. Also open: what a person names when they object
 to a recorded exchange, whose secret blinds the id, and whether a passing
-check is the whole of "justified". The agent has not yet built the last five
-members, the store and scorer changes wait on that build, and the full battery
-runs only on a tagged release.</p>
+check is the whole of "justified". The agent's candidate branch now seals all of these members, checked on a
+free test run (44 traces; a test run can never seal a "yes"). Until the floors
+exist, a window of these traces yields an evidence record and no score, so the
+corpus can start building. The store's three summary columns and its count of
+distinct people are planned and not released. No server release can compute the
+score yet: the current line removed its scorer and keeps traces on the node.
+The full battery runs only on a tagged release.</p>
 
 <p>The specification is
 <a href="https://github.com/CIRISAI/RATCHET/blob/master/release/calibration/crc-v1e/README.md">one file</a>;
