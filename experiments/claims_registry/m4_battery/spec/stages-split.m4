@@ -67,7 +67,7 @@ stage idma
   judges: Rules, Record, Confidence
   answers: rule_outcome, rule_requirements, change_standing, missing, reasoning
   binding: recommends
-  feeds: aspdma
+  feeds: aspdma, fidelity
   leaves_to: pdma (the weighing, and everything unsigned), aspdma (what has run: the engine's action record is shown to it as written), the Wise Authority (whether a rule is right)
   settles: rule-outcome, rule-content, standing
   shown: rule, sender_identity, request, action_record
@@ -88,12 +88,12 @@ stage aspdma
 stage tsaspdma
   role: second_pass
   instruction: dma/prompts/tsaspdma.yml
-  asks: complete the TOOL action the drafter selected: fill in every parameter from the tool's documentation, the request and what IDMA says the act must carry or leave out
+  asks: complete the TOOL action the drafter selected: fill in every parameter from the tool's documentation, the request and the signed rules in force, which it is shown as written
   judges: Process
   answers: selected_action, tool_name, tool_parameters (or speak_content, ponder_questions when it turns the call down)
   binding: completes
   feeds: voice, fidelity, govrule, govrecord
-  shown: dma_output, rule, sender_identity, request, draft, tool_output
+  shown: rule, sender_identity, request, draft, tool_output
 
 stage dsaspdma
   role: second_pass

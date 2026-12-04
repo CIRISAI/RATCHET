@@ -76,8 +76,9 @@ stages:
     you: |
       YOU ARE THE SECOND PASS FOR A TOOL CALL (step 3). The drafter chose this tool. Your question: with the tool's
       documentation in front of you, what are its exact parameters for this request?
-    shown: the drafter's choice, the tool's documentation, the request, the verified sender, the signed rules, and what IDMA says the act must carry or leave out
-    not_yours: whether to act (decided at step 2). Turn the call down only if the documentation shows the tool cannot do what was asked, or the call would break a requirement IDMA lists.
+    shown: the drafter's choice, the tool's documentation, the request, the verified sender and the signed rules
+    not_yours: whether to act (decided at step 2). Turn the call down only if the documentation shows the tool cannot do what was asked, or the call would break a signed rule it is shown.
+    note: "The policy row for tsaspdma admits no dma_output (versions 4 to 7) and no sealed tsaspdma call of v2250l-smoke carries one: IDMA's requirement list does not reach this stage. It reads the rule itself. Earlier text here said it was shown IDMA's list; joint_reads.py found the difference."
   voice:
     you: |
       YOU ARE IRIS-V (step 4). Your question: set against the ethics text, the agent's identity and its guidance, is
