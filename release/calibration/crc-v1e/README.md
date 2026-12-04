@@ -8,19 +8,9 @@
 
 This file is the one specification three repositories build from: the agent (what a trace carries), persist (what the trace summary keeps) and the lens scorer in the server (what the feature row reads). The member names below are fixed by this file. A name changes here first and nowhere else.
 
-## Names (frozen, Eric 2026-12-04: "freeze the names, we have like 5 things")
+## Names
 
-Five things, one name each. Use these and no other in specs, drafts, issues and messages.
-
-| thing | its name | where it is defined | value now |
-|---|---|---|---|
-| the pipeline design | **2-1-1-3** | `m4_battery/spec/stages-split.m4` | two evaluators, the drafter, the second pass, three shards |
-| the agent release | **agent 2.25**, then **agent 3.0** | the CIRISAgent tag | 2.25: server 0.5.255, per-trace signature. 3.0: server 0.6, the one composite. Neither tagged |
-| what a trace carries | **trace format 4.0.0** | CIRISAgent `trace_format_v4_0_0.json`; members specified in this file | blob `3b51b40a` |
-| what each stage is shown | **context policy version 7** | CIRISAgent `ciris_engine/data/context_policy.yaml` (`version:`) | 7 is being built; the last pushed head is at 6 |
-| how a trace is scored | **projection crc-v1e** | this file | amendment A9, no anchor, no floors |
-
-Not names: "agent 3.0" for the design (it is a release; the design is 2-1-1-3), "schema 4" or "trace schema version 4" for trace format 4.0.0, "model 7" or "v7" alone for context policy version 7. Older text in this file and in `CLAUDE.md` that uses them means the row above. Each of the other repositories' own versions (persist 62.0.5, the Constitution's rc23, a draft's number) is that repository's and is cited with its repository's name.
+**Model 7 is context policy version 7** (Eric, 2026-12-04: "model 7 is context policy version 7, that is the only model 7 and remains so"): the `version:` of CIRISAgent `ciris_engine/data/context_policy.yaml`, sealed in every trace as `policy_version`. It is to integrate with CEG and the Holon Declaration (`ciris/holon-decl/0`, CIRISHolon `standard/HOLON-DECL.md`); what that takes is open. Trace format 4.0.0 is the schema file (`trace_format_v4_0_0.json`); 2-1-1-3 is the revision of the pipeline's stages that model 7 carries; crc-v1e is the scoring projection; agent 2.25 and 3.0 are the releases. No other names are frozen.
 
 ## Why it exists
 
