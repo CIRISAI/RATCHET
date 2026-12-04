@@ -18,7 +18,7 @@ The next agent design calls two evaluators where v2.24.4 called four: PDMA and I
 
 ## 1. What a trace carries (agent)
 
-**Trace schema version 4** (Eric, 2026-12-03: agent 3 uses trace schema version 4; the agent session reports his ruling as `TRACE_FORMAT_VERSION` "4.0.0", file `trace_format_v4_0_0.json`; the release is agent 3.0, not yet cut, and its tag string is not confirmed). The definitions are closed, so these members need the new version. Every member below is at the `generic` level unless marked. All are flat members of the component's `data`.
+**Trace schema version 4** (Eric, 2026-12-03: agent 3 uses trace schema version 4; the agent session reports his ruling as `TRACE_FORMAT_VERSION` "4.0.0", file `trace_format_v4_0_0.json`; two releases carry it, Eric 2026-12-04: "2.25 has the old sig with server .255, 3.0 has server 0.6". So the branch `feat/m4-next-design`, which numbers itself 2.25.0 and pins ciris-server 0.5.255, is release 2.25: trace schema 4.0.0 sealed with the per-trace form, a 64-byte Ed25519 signature and a separate ML-DSA-65 signature, measured on 88 of 88 traces of two mock runs. Agent 3.0 is the same trace schema on server 0.6, sealed by the one composite. Neither is tagged). The definitions are closed, so these members need the new version. Every member below is at the `generic` level unless marked. All are flat members of the component's `data`.
 
 | component | member | type | from |
 |---|---|---|---|

@@ -228,7 +228,9 @@ AI systems need environmental coherence sensing to complement ethical evaluation
 > pass (**PDMA** reads what is not signed, **IDMA** reads what is signed or recorded), the drafter (ASPDMA), the
 > second pass, three shards. CSDMA and DSDMA are not called. **IDMA no longer answers k_eff, correlation_risk,
 > phase or fragility_flag**: the "IDMA ← RATCHET provides" line above is the architecture as framed, not what
-> agent 3.0 runs. Agent 3.0 seals **trace schema version 4**. See "Agent 3.0: pipeline, trace schema 4, scoring".
+> agent 3.0 runs. Agent 3.0 seals **trace schema version 4**. **Two releases carry this design (Eric, 2026-12-04):** 2.25 is
+> the branch as it stands on ciris-server 0.5.255, sealing traces with the old per-trace signature; 3.0 is the same on
+> server 0.6, sealed by the one composite. "Agent 3.0" below names the design; the first tag to run against is 2.25. See "Agent 3.0: pipeline, trace schema 4, scoring".
 
 ## Mathematical Foundations
 
