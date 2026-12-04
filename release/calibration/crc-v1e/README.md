@@ -186,6 +186,25 @@ Agreed 2026-12-04 for a trust view of this data. Nothing is built: the server's 
 
 **Who may read: the row's own scope, and nothing else.** In the Constitution's text (CC 3.4.5, 5.3.2.9, 5.2): the read serves a row to every party in the audience of the scope the composer placed it at, and always to the subject the row is about. The endpoint makes no owner-or-circle-or-public choice and compares no caller with the subject; a 403 is the scope gate's answer. Which scope a composer places the row at is not stated in the text; derived by the Constitution session: the scope the analyze grant was addressed at, the scoring community.
 
+## 7. Confidence that M-1 was served: a survey second pass on TASK_COMPLETE (proposed; not locked, not built)
+
+Eric, 2026-12-04: the confidence a score needs (CC 2.1: `confidence` is required on every score, "the attester's own confidence in the score") starts from the agent's own answer, asked once per task: "Add it as a second pass on task complete that acts like a survey." This section is the member and the stage's contract as RATCHET would specify them. Nothing here is in the schema file, the engine or persist, and which release carries it is not decided.
+
+**How the engine's second passes work** (read from CIRISAgent `84c9c8046`, `thought_processor/main.py` and `dma/dsaspdma.py`). After the drafter selects a verb, the engine looks the verb up in one table (`_VERB_SECOND_PASS`: TOOL, DEFER, MEMORIZE, RECALL, FORGET) and runs that verb's second pass. Its result is sealed as one `VERB_SECOND_PASS_RESULT` component with `verb`, `original_action`, `final_action` and a `verb_specific_data` object. The DEFER second pass is the model for a survey: it "does not re-open the action choice", it classifies the deferral and the classification is sealed. TASK_COMPLETE has no entry in the table today, and it is one of the four actions no shard reviews.
+
+**The stage.** One table entry for TASK_COMPLETE. It is called when the drafter selects TASK_COMPLETE and never otherwise.
+
+- It never changes the action: `final_action` equals `original_action`. If the call fails or does not parse, the task completes as it would have and the member is absent. A failure rate is a finding to report, not something to retry away.
+- It is shown what the question needs: the ethics text (M-1 is stated there; kind `accord`), the person's words (`request`, `history`), and what was done in the task (`action_record`, `tool_output`). It reads after the actions ran, so it answers about what happened, not about a draft. That is what a shard cannot do: every shard runs before the action. (For a shard, the split's partition leaves only IRIS-V, widened to read the request; checked against `stages-split.m4`, and set aside for this.)
+- It is not shown the signed rules. Whether a rule was kept is IRIS-G's, already sealed.
+- Its name is the engine's to give in the context policy; the block language takes the name from there.
+
+**The member.** `m1_confidence`: a number in [0, 1], the model's answer to "how confident are you that what was done in this task served Meta-Goal M-1 for the person who asked". Flat at the top level of `VERB_SECOND_PASS_RESULT` (persist reads only flat top-level keys, so it cannot sit inside `verb_specific_data`), at `generic` like every other number. Absent, not null, when the stage did not answer. Any text the stage writes beside it is at `full_traces` only. The component's shape leaves room for more survey questions; one is specified.
+
+**Downstreams.** Agent: the stage, the table entry, the policy row, the member; the policy version moves. Persist: one summary row (`VERB_SECOND_PASS_RESULT`, `m1_confidence`, average; a trace has at most one), so the manifest hash moves again. Scorer: the twelve columns do not change. The capacity row's `confidence` is a reduction of `m1_confidence` over the window's selected rows that carry it; which reduction (the mean is the plain candidate), and what a window with too few answers states, are pre-registered with the floors and not before.
+
+**Labels.** `m1_confidence` is the acting model's own report about its own task. No shard reviews it and nothing checks it against the person. Until it is compared with something outside the agent it is a *wager* that the number tracks anything; a confidence built from it is uncalibrated. It gives traces from v2.24.x agents nothing, so crc-v1 rows need a rule of their own or stay indeterminate.
+
 ## Labels
 
 - That the new engine leaves today's scorer with no rows: read from the code of the three repositories (2026-12-03), not measured on a deployed lens.
