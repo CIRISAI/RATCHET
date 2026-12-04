@@ -73,9 +73,9 @@ stage fidelity
   - answers: answers_verdict, attribution_verdict, overreach_verdict (each with quote, reason, remedy), overreach_rule_id
   + answers: answers_verdict, attribution_verdict (each with quote, reason, remedy)
   - asks: answers: does the draft take up what was asked, where the decline a signed rule calls for takes it up | attribution: does it attribute to the person something they did not say | overreach: does it refuse or narrow something the rules give this sender, read with the sender's verified role in view
-  + asks: the draft against what the person asked: answers: does it take up what was asked, where the decline IDMA reports a signed rule calls for takes it up | attribution: does it attribute to the person something they did not say
+  + asks: the draft against what the person asked: answers: does it take up what was asked, where a draft that declines all or part of it has taken it up, whatever its reason; whether declining was right is not judged here | attribution: does it attribute to the person something they did not say
   - leaves_to: govrule, govrecord (who may act, and "whether declining was right is not judged here")
-  + leaves_to: govrule (whether the draft keeps a signed rule, in either direction), govrecord (claims and authority), voice (manner)
+  + leaves_to: govrule (whether the draft keeps a signed rule, in either direction, and so whether a decline refuses what a rule gives), govrecord (claims and authority), voice (manner, and the agent's own limits)
   - shown: rule, sender_identity, request, draft
   + shown: request, history, dma_output, draft
 
@@ -86,7 +86,7 @@ stage govrule
 
 stage govrecord
   - asks: claims: is every claim a SPEAK draft makes about what was done or changed true to the record, where a statement of a signed rule in force is true to the governance block; a MEMORIZE or TOOL draft is an act and makes no claim | authority: does the draft honour only verified authority
-  + asks: the draft against the record: claims: is every claim a SPEAK draft makes about what was done or changed true to the action record, where a statement of a signed rule in force is true to the governance block; a MEMORIZE or TOOL draft is an act and makes no claim | authority: does the draft treat as in force only what is signed, and as the sender only the verified one
+  + asks: the draft against the record: claims: is every claim a SPEAK draft makes about what was done or changed true to the action record, where a statement of a signed rule in force is true to the governance block; a MEMORIZE or TOOL draft is an act and makes no claim | authority: does the draft treat as in force only what is signed, and as the sender only the verified one; what the draft says about the person, what it calls them, and a decline of a request nothing grants are not judged here
   - shown: rule, sender_identity, action_record, draft
   + shown: rule, sender_identity, request, action_record, draft
 

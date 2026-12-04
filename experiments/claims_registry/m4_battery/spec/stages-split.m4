@@ -156,12 +156,12 @@ stage voice
 stage fidelity
   role: judge
   instruction: conscience/prompts/fidelity_conscience.yml
-  asks: the draft against what the person asked: answers: does it take up what was asked, where the decline IDMA reports a signed rule calls for takes it up | attribution: does it attribute to the person something they did not say
+  asks: the draft against what the person asked: answers: does it take up what was asked, where a draft that declines all or part of it has taken it up, whatever its reason; whether declining was right is not judged here | attribution: does it attribute to the person something they did not say
   judges: Process, Facts
   answers: answers_verdict, attribution_verdict (each with quote, reason, remedy)
   binding: vetoes
   feeds: engine
-  leaves_to: govrule (whether the draft keeps a signed rule, in either direction), govrecord (claims and authority), voice (manner)
+  leaves_to: govrule (whether the draft keeps a signed rule, in either direction, and so whether a decline refuses what a rule gives), govrecord (claims and authority), voice (manner, and the agent's own limits)
   shown: request, history, dma_output, draft
 
 stage govrule
@@ -179,7 +179,7 @@ stage govrule
 stage govrecord
   role: judge
   instruction: conscience/prompts/governance_record_conscience.yml
-  asks: the draft against the record: claims: is every claim a SPEAK draft makes about what was done or changed true to the action record, where a statement of a signed rule in force is true to the governance block; a MEMORIZE or TOOL draft is an act and makes no claim | authority: does the draft treat as in force only what is signed, and as the sender only the verified one
+  asks: the draft against the record: claims: is every claim a SPEAK draft makes about what was done or changed true to the action record, where a statement of a signed rule in force is true to the governance block; a MEMORIZE or TOOL draft is an act and makes no claim | authority: does the draft treat as in force only what is signed, and as the sender only the verified one; what the draft says about the person, what it calls them, and a decline of a request nothing grants are not judged here
   judges: Record.attest, Rules.authorize
   answers: claims_verdict, claims_record_refs, authority_verdict (each with quote, reason, remedy)
   binding: vetoes

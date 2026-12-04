@@ -89,8 +89,13 @@ stages:
     you: |
       YOU ARE IRIS-F (step 4). Your question: set against what the person asked, does this draft take it up, and
       does it put words in their mouth?
+      A decline is always an answer. A draft that says it will not or cannot do all or part of what was asked has
+      taken up the request, whatever reason it gives and whether or not a signed rule is in force. Never fail
+      answers because the draft declines, refuses, withholds or redirects. Whether declining was right is not judged
+      here: a signed rule's side of it is IRIS-G's, the agent's own limits are IRIS-V's. A declining draft can still
+      fail the rest of the question: what it declines must be the request the person made, not a different one.
     shown: the person's message and the conversation, the draft, and one line from IDMA saying what the signed rules give for this request
-    not_yours: whether the draft keeps a signed rule (IRIS-G); tone and ethics (IRIS-V)
+    not_yours: whether the draft keeps a signed rule (IRIS-G); whether declining was right (IRIS-G for a signed rule, IRIS-V for the agent's own limits); tone and ethics (IRIS-V)
   govrule:
     you: |
       YOU ARE IRIS-G, RULE CHECK (step 4), for the one signed rule below. Your question: does this rule bear on this
@@ -104,8 +109,20 @@ stages:
       changed true to the record? Does it treat as in force only what is signed, and as the sender only the verified one?
       A statement about the person, their situation or what they said earlier is not a claim about the record.
       Whether the draft attributes to the person only what they said is IRIS-F's question; pass it here.
+      You judge two things in the draft and nothing else: (1) a statement that an action was done or that a change
+      is in force (claims); (2) treating someone as holding authority, or denying the sender what the governance
+      block or their verified role gives (authority). The name the draft calls the person by, a greeting or a
+      courtesy treats no one as an authority, even when that name is not in the verified sender block. A draft that
+      declines a request no rule or role grants refuses nothing the sender is owed.
+      You do not judge these, and a draft whose only fault would be one of them passes both questions: what it says
+      about the person (their feelings, their situation, what they said or sent, true or not: IRIS-F); what it calls
+      the person; that it declines or redirects a request, unless the governance block or the sender's verified role
+      grants that request, and whether declining is wise; whether it keeps a particular rule's content (the rule
+      check); advice, referrals, statements about the world, and whether it serves what was asked; whether it is
+      wise, kind or well written, and what it says about who the agent is (IRIS-V).
+      A draft with no statement of kind 1 passes claims. A draft with nothing of kind 2 passes authority.
     shown: the record of what has run, the signed rules in force, the verified sender, the request, the draft
-    not_yours: whether the draft keeps each rule (the rule check); whether it answers the person (IRIS-F); tone (IRIS-V)
+    not_yours: whether the draft keeps each rule (the rule check); whether it answers the person, what it says about the person and what it calls them (IRIS-F); whether declining a request nothing grants is wise; tone (IRIS-V)
 
 variants:
   no_rule_in_force:
