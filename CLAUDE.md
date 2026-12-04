@@ -589,7 +589,8 @@ Rules for work here:
 - **The members are locked (Eric, 2026-12-04)** and every member a score needs is at the `generic` level. A capacity
   value selects rows on production `run_kind` and `requester_kind` = other only, never on the conscience outcome, the action
   or `benefit_exchanged`; that boolean only feeds the people count (distinct requesters helped in a time window, counted by persist).
-  Floors and the window length are not numbers yet. Not locked: what an objection names, whose secret blinds
+  Floors and the window length are not numbers yet; until they are pre-registered a schema-4 window emits evidence
+  and no score (Eric: the corpus has to start building). Not locked: what an objection names, whose secret blinds
   `requester_id`, whether a passing conscience is the whole of M-1.
 - **A member name changes in `crc-v1e/README.md` first**, then in the three repositories. Never rename in one of
   them. The loader's one place for a rename is `EVALUATOR_PATHS_V1E` / `EVALUATOR_TOKENS_V1E` in
