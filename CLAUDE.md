@@ -599,6 +599,14 @@ version 7** (Eric: "we need a clean release") removes the `csdma` and `dsdma` ro
 a version's stages. `m1_confidence` is the agent's own report on its own task: a *wager* until checked against
 something outside the agent. Neither addition has been through a paid smoke.
 
+**Unlocked once more, same day (Eric: "yes, every level, agreed, add it"; crc-v1e section 8, specified, not built):**
+`output_of` on a manifest segment of kind `dma_output`, `draft` or `conscience_feedback` (the call ids whose output it
+holds; `derived_from` keeps its taint meaning and is not reused); manifest digests in ACTION_RESULT at every level, with
+one `task_manifests_sha256` in the trace of the thought that ends the task; and `verdict_read_stages` /
+`verdict_read_calls` in CONSCIENCE_RESULT. They came out of `spec/joint_reads.py`, which computes from the policy rows
+whose words each stage reads. `ablated_stages` means a stage's untrusted kinds are stubs, **not** that it is not called:
+the voice stage is ablated and runs.
+
 Rules for work here:
 
 - **The members are locked (Eric, 2026-12-04)** and every member a score needs is at the `generic` level. A capacity

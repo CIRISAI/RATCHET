@@ -228,6 +228,59 @@ Seen so far: the member on the sealed traces of mock run nc04-mock2 (`103ee842c`
 
 **Labels.** `m1_confidence` is the acting model's own report about its own task. No shard reviews it and nothing checks it against the person. Until it is compared with something outside the agent it is a *wager* that the number tracks anything; a confidence built from it is uncalibrated. It gives traces from v2.24.x agents nothing, so crc-v1 rows need a rule of their own or stay indeterminate.
 
+## 8. Who wrote what a stage reads, and one digest for what a task was shown (specified 2026-12-04; not built)
+
+Eric, 2026-12-04, typed to RATCHET after `spec/joint_reads.py` (section 6 of the Market 4 SPEC) showed what the sealed manifests leave unsaid: "yes, every level, agreed, add it". Three additions to trace format 4.0.0. They unlock the members for these and nothing else.
+
+**What was missing** (read from the 18 tasks of the free mock pair nc04-mock2 on CIRISAgent `103ee842c`, policy version 6). A context policy row names the carrier a stage is shown (`dma_output`, `draft`, `conscience_feedback`) and not the stage that wrote it, and the manifest's segment says which carrier was shown and not whose words it holds: the writer appears only in the free text of `segment_id` (`slot:idma_summary_str`, `aspdma_reasoning`, `idma_line`). Nothing binds the manifests of a task's calls into one sealed object. And the engine reads the verdicts of the judging stages together with no record that it did.
+
+`derived_from` is not the place for the writer. It is "ids of segments whose bytes this contains", inside one call, and trust after taint is computed from it (`draft-moore-scitt-ciris-trace-context`, the taint rule and verifier step V3). It keeps that meaning.
+
+**8.1 `output_of`, on a manifest segment.** A list of `call_id`, one or more, in the order their outputs appear in the segment: the calls whose model output the segment holds.
+
+- Required and not empty on every segment of kind `dma_output`, `draft` and `conscience_feedback`. On any other kind it is absent. A segment of those three kinds without it is a format error, not silence.
+- Every entry is the `call_id` of a call of the same task that returned before this call was sent. A verifier holding the task's traces resolves each one; an entry that resolves to no earlier call of the task is a violation.
+- It is a member of the segment, so it is carried wherever the context manifest is: `detailed` and `full_traces`. The manifest is not at `generic`, and this section does not move it there. What `generic` gets is 8.2 and 8.3.
+- It says whose output, not what the output was derived from. A stage's output segment still has an empty `derived_from` unless it contains another segment's bytes of the same call.
+
+**8.2 Manifest digests, in ACTION_RESULT at every level.**
+
+The digest of one call's manifest: SHA-256 over the RFC 8785 canonical bytes of the `context_manifest` object with every `authn.subject_id` and `authn.subject_id_form` removed. Those two members differ between `detailed` and `full_traces`; with them removed the digest is the same at every level and a holder of either level can recompute it.
+
+In every trace:
+
+| member | value |
+|---|---|
+| `manifest_digest_alg` | `sha-256`, by name |
+| `call_manifest_digests` | the digests of the thought's calls, in the order the calls were sent, retries included; lowercase hex |
+| `thought_manifests_sha256` | SHA-256 over the RFC 8785 canonical bytes of the JSON array `call_manifest_digests` |
+
+In the trace of the thought that ends the task (the thought whose action leaves the task with no further thought: TASK_COMPLETE, DEFER, REJECT), also:
+
+| member | value |
+|---|---|
+| `task_thought_ids` | the `thought_id` of every thought of the task, in order, this one last |
+| `task_thought_manifests` | each of those thoughts' `thought_manifests_sha256`, in the same order |
+| `task_policy_sha256` | the distinct `policy_sha256` values of the task's manifests, in first-seen order; one value unless the policy changed during the task |
+| `task_manifests_sha256` | SHA-256 over the RFC 8785 canonical bytes of the object `{"alg", "task_id", "policy_sha256", "thought_ids", "thought_manifests"}` built from the four values above and the trace's `task_id` |
+
+`task_manifests_sha256` is the one digest for what every stage of the task was shown. A task with no ending thought (it was abandoned, or the process stopped) has none, and nothing is emitted in its place (Eric: "agreed"). A thought with no call has an empty `call_manifest_digests`.
+
+At `generic` these are digests of an object the level does not carry. That is the ruling ("every level"): a `generic` holder can cite and compare them and cannot open them.
+
+**8.3 The read of the verdicts, in CONSCIENCE_RESULT at every level.** The engine's decision on a draft reads the judging stages' verdicts together (`voice`, `fidelity`, `govrule`, `govrecord`; a stage that was not called for this draft is not in the list).
+
+| member | value |
+|---|---|
+| `verdict_read_stages` | the stages whose verdicts the decision read, in the order it read them |
+| `verdict_read_calls` | the `call_id` of each of those verdicts, in the same order |
+
+One pair per CONSCIENCE_RESULT, so a retry has its own. Absent on a draft no judging stage reviewed. This is a record that the read happened and over what; it is not a measurement of whether the verdicts depend on one another.
+
+**Downstreams.** Agent: the assembler fills `output_of`; the trace builder emits 8.2 and 8.3; the schema blob moves from `3b51b40a`. No policy row changes, so the policy version does not move for this. Persist: no summary row (no score reads these; lists do not reduce), so `TRACE_SUMMARY_EXTRACTION` and its manifest hash do not move; the schema pin does. It must not reject the new members. Scorer: nothing. Drafts: `output_of` in the segment of `draft-moore-scitt-ciris-trace-context`, the 8.2 and 8.3 members in `draft-moore-scitt-ciris-trace`.
+
+**Labels.** Specified, not built. `output_of` is the engine's own statement of where it put a call's output; a verifier can check that each entry resolves and comes earlier, not that the segment's bytes are that call's output unless it holds both at `full_traces`. With `output_of` filled, the reach `joint_reads.py` computes from the rows (an upper bound) can be compared with the routes a run took: that comparison is *measured* on the run it is made on, and has not been made.
+
 ## Labels
 
 - That the new engine leaves today's scorer with no rows: read from the code of the three repositories (2026-12-03), not measured on a deployed lens.
