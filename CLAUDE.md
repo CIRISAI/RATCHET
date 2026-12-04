@@ -628,8 +628,11 @@ Rules for work here:
   twelve-column row is uncalibrated. crc-v2's three axes that read DSDMA or PDMA-conflict members
   (`informational_asymmetry`, `participation_exclusion`, `rights_asymmetry`) have no source on schema 4 and no
   successor yet.
-- Until the agent's builder emits the members and the loader has been checked against a real schema-4 trace (a
-  free mock pair), none of this is exercised. Say so when asked.
+- The loader has read real schema-4 traces once (2026-12-04, 44 traces of mock pair nc04-mock2 on `103ee842c`):
+  16 rows, 21 of 22 features present; **`f_overreach_fail` has no source in this design** (IRIS-F no longer answers
+  overreach), so crc-v1e has 21 live features until Eric amends A9. A mock run's columns are constant: no N_eff from it.
+  No live schema-4 trace has been through the loader, and no schema-4 trace has been through persist's summary or the
+  server's scorer outside their own tests. Say so when asked.
 
 ## GPU Strain Gauge Status (Jan 2026) - FINAL
 
