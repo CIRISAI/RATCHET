@@ -138,6 +138,18 @@ The twelve columns do not change and hold no identity member; `requester_id` is 
 - Whose secret blinds `requester_id` (per agent today; per steward proposed) and whether it rotates each window. Either changes the secret, not the member. If it rotates, the people count is taken inside one rotation period.
 - Whether a passing conscience is the whole of "justified by M-1". The predicate above is the one that can be sealed with no new model answer.
 
+## 6. What a view reads (requirements; no route exists)
+
+From the server session, 2026-12-04, for a trust view of this data. The server's 0.6 line removed the capacity read with the scorer, so nothing here is built and the route's name and shape are the server's and the client's to agree.
+
+1. One named read per agent: the newest row of each projection, and history over a time range, newest first, paged. Every row names its `projection`, so rows of `crc-v1` and `crc-v1e` are never merged or put on one scale.
+2. Each row carries who said it: the attesting key id, the row id and the instant it was asserted.
+3. The read returns the newest `window_to` and the server's present instant. A row says nothing about any instant after its `window_to`; no recent row is shown as "no recent evidence", never as zero. The staleness threshold is not set here.
+4. Each row carries a state: `evidence` (schema 4, no score), `scored` (crc-v1), or `indeterminate` (below a gate, nothing authored). A missing score is "no score by rule".
+5. `distinct_requesters` is the steward's own report and is labelled so (a source member, for example `steward_reported`). Where it cannot be read yet the member is absent; if a minimum is ever ruled, the read says `withheld`, it does not drop the member silently.
+6. `rows_excluded` may be broken down by reason (run kind, requester kind, older format, neither kept member) so a view can explain a small sample. The total is the specified member; the breakdown is optional.
+7. No requester identity anywhere in the read.
+
 ## Labels
 
 - That the new engine leaves today's scorer with no rows: read from the code of the three repositories (2026-12-03), not measured on a deployed lens.
