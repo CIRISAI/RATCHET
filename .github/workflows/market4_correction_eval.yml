@@ -108,7 +108,7 @@ on:
         default: ''
         type: string
       traces:
-        description: 'true = seal reasoning traces; local copies ride in each lane artifact (m4-traces-<case>/). A live run also ships them to the canonical peer, labelled by CIRIS_TRACE_RUN_KIND'
+        description: 'true = seal reasoning traces; local copies ride in each lane artifact (m4-traces-<case>/). On an engine pinned to server 0.5 a live run also ships them to the canonical peer, labelled by CIRIS_TRACE_RUN_KIND; on server 0.6 nothing ships (sharing needs the owner grant on the node, which the harness does not author), so the local copy is the only one'
         required: false
         default: 'false'
         type: string
