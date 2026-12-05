@@ -421,9 +421,10 @@ def _iter_traces(tee_dir: Path):
             if ev.get("event_type") == "complete_trace":
                 yield p, ev.get("trace") or {}
 
-    # C. `trace-*.json` — server 0.6's local-copy tee (CIRIS_ACCORD_METRICS_LOCAL_COPY_DIR). Under Eric's scrub ruling a
-    #    local trace is kept unsealed and unscrubbed, written exactly as the agent emitted it: the trace object itself,
-    #    one per file. There is no seal, so attestation_provenance() has nothing to report for these. If a thought is
+    # C. `trace-*.json` — server 0.6's local-copy tee (CIRIS_ACCORD_METRICS_LOCAL_COPY_DIR): the trace object itself,
+    #    one per file, not sealed. Written here first as "unsealed and unscrubbed"; on the first run read on a 0.6
+    #    wheel (agent session, 25e82372, 2026-12-05) the copy had been through the agent's egress filter (it carries
+    #    egress_alterations) and held no null or empty member. So its values are the filtered ones. There is no seal, so attestation_provenance() has nothing to report for these. If a thought is
     #    present at more than one trace level, the richest is read, once.
     rank = {"generic": 0, "detailed": 1, "full_traces": 2}
     best: dict = {}

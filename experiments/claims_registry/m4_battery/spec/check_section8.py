@@ -50,8 +50,10 @@ def digest(o):
 
 def strip_empty(o):
     """What the seal removes: object members that are null, "", [] or {}, at every depth, and null array elements.
-    An "" or {} element of an array stays. A sealed trace is unchanged by it; server 0.6's local copy is written
-    before the seal, so the checker applies it before it hashes (section 8.2: the manifest as sealed)."""
+    An "" or {} element of an array stays. A sealed trace is unchanged by it. Server 0.6's local copy is not sealed;
+    on the one run read (agent session, wheel 25e82372, 6 files) it was already filtered at egress and held no null
+    or empty member, so this is a no-op there too. It is applied anyway: section 8.2 hashes the manifest as sealed,
+    and the checker should not depend on which step wrote the copy."""
     if isinstance(o, dict):
         out = {}
         for k, v in o.items():
@@ -87,7 +89,7 @@ def main():
         for e in json.load(open(f))["events"]:
             t = e["trace"]
             traces[t["thought_id"]][t["trace_level"]] = t
-    # Server 0.6's local copy: one trace object per file, written before the seal.
+    # Server 0.6's local copy: one trace object per file, filtered at egress, not sealed.
     for f in sorted(glob.glob(os.path.join(run, "m4-lane-*", "m4-traces-*", "**", "trace-*.json"), recursive=True)):
         t = json.load(open(f))
         if isinstance(t, dict) and "components" in t:
