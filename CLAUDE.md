@@ -600,7 +600,7 @@ version 7** (Eric: "we need a clean release") removes the `csdma` and `dsdma` ro
 a version's stages. `m1_confidence` is the agent's own report on its own task: a *wager* until checked against
 something outside the agent. Neither addition has been through a paid smoke.
 
-**Unlocked once more, same day (Eric: "yes, every level, agreed, add it"; crc-v1e section 8, specified, not built):**
+**Unlocked once more, same day (Eric: "yes, every level, agreed, add it"; crc-v1e section 8; built at CIRISAgent `f20bbe087`, pre-composite, schema blob `a678e501`; `spec/check_section8.py` passes on two mock pairs at `detailed` and `full_traces`, no veto, retry or `generic` trace in them, no live run):**
 `output_of` on a manifest segment of kind `dma_output`, `draft` or `conscience_feedback` (the call ids whose output it
 holds; `derived_from` keeps its taint meaning and is not reused); manifest digests in ACTION_RESULT at every level, with
 one `task_manifests_digest` in the trace of the thought that ends the task; and `verdict_read_stages` /
