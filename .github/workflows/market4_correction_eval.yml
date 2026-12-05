@@ -195,6 +195,10 @@ jobs:
           flt = set(order)
           reps = max(1, int(sys.argv[2] or "1"))
           ids = [json.loads(l)["case_id"] for l in open("/tmp/m4-cases/freeze-cases.jsonl", encoding="utf-8") if l.strip()]
+          # An id the battery does not hold stops the run (run 47555131980 asked for ac-20 and silently ran rv-01 alone).
+          unknown = [i for i in order if i not in ids]
+          if unknown:
+              sys.exit("case_filter names ids the frozen battery does not hold: " + " ".join(unknown))
           ids = [i for i in ids if not flt or i in flt]
           # The case_filter order is the deal order (longest first packs the lanes); without a filter, freeze order.
           if flt:
