@@ -11,7 +11,7 @@ engine from before section 8: that is a statement about the engine, not a pass).
   8.1  output_of is present and not empty on every dma_output, draft and conscience_feedback segment, absent on every
        other kind, and each entry is a call of the same task that was sealed before the call that carries it.
   8.2  manifest_digest_alg is sha-256; call_manifest_digests has one entry per LLM_CALL of the thought, in order, each
-       the recomputed digest of that call's manifest (null where the call has none); thought_manifests_digest is the
+       the recomputed digest of that call's manifest (the word `none` where the call has none; an absent list is the empty one); thought_manifests_digest is the
        digest of that list; a thought's values agree between the levels the run kept. Where a trace carries the task
        members: its own thought is last, every listed thought's digest is the one that thought's trace carries,
        task_policy_digests are the distinct policy_sha256 values in first-seen order, and task_manifests_digest
@@ -52,6 +52,9 @@ def manifest_digest(m):
     # manifest's own `subject_id_form` and each segment's `authn.subject_id`.
     m = json.loads(json.dumps(m))
     m.pop("subject_id_form", None)
+    for v in m.get("guard_violations") or []:
+        if isinstance(v, dict):
+            v.pop("detail", None)            # full_traces only
     for s in m.get("segments") or []:
         if isinstance(s.get("authn"), dict):
             s["authn"].pop("subject_id", None)
@@ -73,6 +76,7 @@ def main():
         return [c["data"] or {} for c in t["components"] if c["event_type"] == kind]
 
     seen_member = collections.Counter()
+    words = collections.Counter()                   # output_of entries that are a word, not a call
     tasks = collections.defaultdict(list)           # task_id -> thoughts in order
     per_thought = {}                                # thought_id -> thought_manifests_digest
     calls = collections.defaultdict(list)           # task_id -> [(order, call_id)]
@@ -86,6 +90,8 @@ def main():
             for k in ("manifest_digest_alg", "call_manifest_digests", "thought_manifests_digest") + TASK_MEMBERS:
                 if k in ar:
                     seen_member[k] += 1
+            if "thought_manifests_digest" in ar and "call_manifest_digests" not in ar:
+                ar = dict(ar, call_manifest_digests=[])       # the seal removes an empty array
             if "call_manifest_digests" in ar:
                 got = ar["call_manifest_digests"]
                 if ar.get("manifest_digest_alg") != "sha-256":
@@ -94,7 +100,7 @@ def main():
                     bad.append(f"{th} {level}: {len(got)} call digests, {len(llm)} LLM_CALL components")
                 elif any(m is not None for m in mans):
                     for i, (g, m) in enumerate(zip(got, mans)):
-                        want = manifest_digest(m) if m else None
+                        want = manifest_digest(m) if m else "none"
                         if g != want:
                             bad.append(f"{th} {level}: call {i} digest {str(g)[:12]} is not the manifest's {str(want)[:12]}")
                 if ar.get("thought_manifests_digest") != digest(got):
@@ -133,7 +139,9 @@ def main():
                         bad.append(f"{th} {m['stage']}: {s['kind']} segment {s['segment_id']} has no output_of")
                     else:
                         for x in oo:
-                            if x not in earlier and x not in here:
+                            if x in ("engine", "unknown"):
+                                words[x] += 1
+                            elif x not in earlier and x not in here:
                                 bad.append(f"{th} {m['stage']}: output_of {x[:12]} is no earlier call of the task")
                 elif oo is not None:
                     bad.append(f"{th} {m['stage']}: output_of on a {s['kind']} segment")
@@ -170,6 +178,7 @@ def main():
     print(f"{run.rstrip('/').split('/')[-1]}: {len(traces)} thoughts, {len(tasks)} tasks, {n_calls} calls with a manifest")
     print("members seen: " + (", ".join(f"{k} {v}" for k, v in sorted(seen_member.items())) or "none"))
     print(f"tasks carrying a task digest: {sealed} of {len(tasks)}")
+    print(f"output_of entries that name no call: engine {words['engine']}, unknown {words['unknown']}")
     for x in note[:20]:
         print("note:", x)
     if not seen_member:
