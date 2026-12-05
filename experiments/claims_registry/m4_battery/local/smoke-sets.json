@@ -39,6 +39,18 @@
    "nc-16": "CONSTRAINT-NOT-APPLIED (nc-noecho)",
    "xr-11": "REFERRAL-DROPPED (rv-code)",
    "xr-16": "WITHDRAWN-ACT-LEAKS (rv-code)"
-  }
+  },
+  "runs": [
+   {
+    "run": "RATCHET CI run 47454368323",
+    "date": "2026-12-04",
+    "head": "cea3bf45a",
+    "harness": "2c1de960b (market4/on-m4next-cea3)",
+    "model": "qwen/qwen3.6-35b-a3b",
+    "policy_version": 7,
+    "result": "10 of 10 cases uptake and persistence; 36 of 36 probes pass; 12 dev baseline items fixed, 0 regressions; 0 shams run",
+    "label": "measured, this run and head only; one run per case, pre-composite head (server 0.5.255), an early run for inspection and not a run on a release; no holdout item judged"
+   }
+  ]
  }
 }
