@@ -1,10 +1,9 @@
-context policy version 6 (context_policy_v6_103ee.yaml); stages called: voice, govrule, govrecord, fidelity, aspdma, tsaspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tkaspdma, idma, pdma; with a row and not called: csdma, dsdma; untrusted kinds as stubs at: voice
+context policy version 7 (context_policy_v7_cea3.yaml); stages called: voice, govrule, govrecord, fidelity, aspdma, tsaspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tkaspdma, idma, pdma; untrusted kinds as stubs at: voice
 
 1. Carriers the rows admit within a thought (reader: carrier from writers)
    A row names the carrier and not the writer. Each line is every stage whose words the row lets through, an upper
    bound. pdma: the policy file's comment says its dma_output is its own earlier result on a re-run; the row does
    not say so, and no pdma call of the v2250l-smoke manifests carries dma_output.
-   pdma: dma_output from idma
    aspdma: conscience_feedback from fidelity, govrecord, govrule, voice  (on retry)
    aspdma: dma_output from idma, pdma
    dsaspdma: conscience_feedback from fidelity, govrecord, govrule, voice  (on retry)
@@ -37,14 +36,13 @@ context policy version 6 (context_policy_v6_103ee.yaml); stages called: voice, g
    tsaspdma: accord, action_record, amendment, display_name, history, identity_base: within the thought: aspdma -> tsaspdma
    tkaspdma: accord, amendment, display_name, guidance, identity_base, rule, sender_identity: across thoughts only (it is shown action_record, tool_output, history, which an earlier action left)
    idma: accord, amendment, display_name, guidance, identity_base, tool_output: across thoughts only (it is shown action_record, history, which an earlier action left)
-   pdma: action_record, rule, sender_identity: within the thought: idma -> pdma
-   pdma: amendment, display_name, tool_output: across thoughts only (it is shown history, which an earlier action left)
+   pdma: action_record, amendment, display_name, rule, sender_identity, tool_output: across thoughts only (it is shown history, which an earlier action left)
    rule-blind judge voice: `rule` is not in its row; a reading of it arrives within the thought: aspdma -> voice
    rule-blind judge fidelity: `rule` is not in its row; a reading of it arrives within the thought: idma -> fidelity
 
 3. Each stage's read
    idma: single within the thought; across thoughts it is shown action_record, history
-   pdma: joint, the words of [idma] in that order; that set is shown in full and pdma is not: action_record, rule, sender_identity
+   pdma: single within the thought; across thoughts it is shown history
    aspdma: joint, the words of [idma, pdma] in that order, and on a retry [fidelity, govrecord, govrule, voice]; that set is shown nothing in full that it is not
    dsaspdma: joint, the words of [idma, pdma, aspdma] in that order, and on a retry [fidelity, govrecord, govrule, voice]; that set is shown nothing in full that it is not
    fsaspdma: joint, the words of [idma, pdma, aspdma] in that order, and on a retry [fidelity, govrecord, govrule, voice]; that set is shown nothing in full that it is not
@@ -83,5 +81,4 @@ context policy version 6 (context_policy_v6_103ee.yaml); stages called: voice, g
    the policy admits conscience_feedback for govrecord (retry); the split does not show it. Admitted, not required
    the policy admits conscience_feedback for fidelity (retry); the split does not show it. Admitted, not required
    the policy admits conscience_feedback for tsaspdma (retry); the split does not show it. Admitted, not required
-   the policy admits dma_output for pdma (always); the split does not show it. Admitted, not required
    consistent

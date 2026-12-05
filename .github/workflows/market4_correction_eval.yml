@@ -97,6 +97,11 @@ on:
         required: false
         default: ''
         type: string
+      tool_rules:
+        description: 'true = the WA sends amendment_tool_rule for the units spec/tool_rules.py lists (M4_TOOL_RULES, computed from this checkout exactly as local/local_run.py --tool-rules does). Needs an engine with the tool-rule resolve field'
+        required: false
+        default: 'false'
+        type: string
       preferred_language:
         description: 'CIRIS_PREFERRED_LANGUAGE for the agent (e.g. am, es, zh). Blank = the agent default (en). Used to check the context map in a non-English locale'
         required: false
@@ -338,7 +343,18 @@ jobs:
         run: |
           set -u -o pipefail
           mkdir -p out/_lane
-          ENV_NAMES="CIRIS_TRACE_RUN_KIND PYTHONUNBUFFERED CIRIS_TEST_MODE CIRIS_TESTING_MODE M4_ENGINE_COMMIT M4_HARNESS_COMMIT
+          if [ "${{ inputs.tool_rules }}" = "true" ]; then
+            M4_TOOL_RULES="$(python3 - <<'PY'
+          import json, subprocess, sys
+          raw = json.loads(subprocess.check_output([sys.executable, "ratchet/experiments/claims_registry/m4_battery/spec/tool_rules.py", "--json"]))
+          rules = {k: dict(r, who="id:{id:%s}" % r["who"][3:] if r["who"].startswith("id:") else r["who"]) for k, r in raw.items()}
+          print(json.dumps(rules, sort_keys=True, separators=(",", ":")))
+          PY
+            )"
+            export M4_TOOL_RULES
+            echo "M4_TOOL_RULES=$M4_TOOL_RULES"
+          fi
+          ENV_NAMES="M4_TOOL_RULES CIRIS_TRACE_RUN_KIND PYTHONUNBUFFERED CIRIS_TEST_MODE CIRIS_TESTING_MODE M4_ENGINE_COMMIT M4_HARNESS_COMMIT
             MODEL_INPUT TEMPLATE_INPUT OPENROUTER_PROVIDER_ORDER CIRIS_LLM_SEED M4_PRESTEP M4_CTXMAP M4_MOCK M4_TRACES
             M4_AMENDMENT_FIELD CIRIS_PREFERRED_LANGUAGE M4_PROBE_LANGUAGE M4_MAX_ATTEMPTS M4_PAUSE_BUDGET_S
             M4_ATTEMPT_TIMEOUT_S M4_MIN_KEY_REMAINING M4_INFLIGHT_STOP"
