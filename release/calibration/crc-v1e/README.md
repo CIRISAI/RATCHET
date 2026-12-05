@@ -323,7 +323,7 @@ Eric's rulings, in order:
 | `template_manifest_sha256` | the template manifest the agent loaded |
 | `reasoning_manifest_sha256` | the reasoning manifest the agent loaded |
 
-Each is the digest that the holder's signature over that manifest covers, as the agent's manifest tooling defines its preimage. `reasoning_manifest_sha256` is also carried in each call's `context_manifest`, beside `policy_sha256`.
+Each is the digest that the holder's signature over that manifest covers, as the agent's manifest tooling defines its preimage. `reasoning_manifest_sha256` is also carried in each call's `context_manifest`, beside `policy_sha256`. **All three are required members of ACTION_RESULT in 4.0.0** (Eric, 2026-12-05: "they are required"), as the four facts, `run_kind`, `requester_kind` and `benefit_exchanged` are. A trace without one is a failed emit. 4.0.0 traces from heads before this change do not validate against the final schema; those are harness runs only.
 
 **In trace format 4.0.0, not a new version.** 4.0.0 has not shipped, so the members are added to its schema file. That moves the schema blob.
 
