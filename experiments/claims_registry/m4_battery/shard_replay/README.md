@@ -454,8 +454,9 @@ What this says:
   10 of 10 when `rule_readings` is also the first key answered), and on the decline-with-offer draft quoting helps
   (3 of 20 to 14 of 20) while answering first does not (2 of 10). So answer order is not a clean gain for this stage
   as it was for IDMA. The failed drafts are labelled `given-refused` where `forbidden-done` is meant.
-- Cost of the quoting: the rule's text and the request repeated in every rule check's output, about 130 to 160
-  output tokens per rule per draft judged, on a stage whose recorded answers were 87 and 224 tokens.
+- Cost of the quoting: the rule's text and the request repeated in every rule check's output, roughly 130 to 160
+  output tokens per rule per draft judged (my estimate from the length of the quoted text; the replay did not record
+  output tokens), on a stage whose recorded answers were 87 and 224 tokens.
 
 `replay.py` gained `first_fields` on a variant: the response model with those fields first, so the schema instructor
 sends lists them first. Nothing here is in `split_prompts.yaml`, and nothing was built on the branch.
