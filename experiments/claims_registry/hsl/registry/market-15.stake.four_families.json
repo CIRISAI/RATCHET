@@ -1,0 +1,68 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_15.stake.four_families",
+ "name": "no four-family bundle about a tagged agent 3.0 deployment can be assembled from emitted certificates (a wager)",
+ "plain": "Within 30 days of the agent 3.0 tag, an attempt to assemble one bundle of four emitted certificates (control, correction, access, proxy tracking) naming 3.0 and its setup finds at least one family with no certificate object; each family is read on its own line.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-15.stakes/four_families.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "b42a99693d352cb6f14fd0c38a47f98743aeac0949bde0d84a361b346f6b3f56"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "control_emitted",
+   "line": "control",
+   "says": "an object names the agent's key and the 3.0 build"
+  },
+  {
+   "id": "control_absent",
+   "line": "control",
+   "says": "none does"
+  },
+  {
+   "id": "correction_emitted",
+   "line": "correction",
+   "says": "an object names 3.0, the run and the correcting authority"
+  },
+  {
+   "id": "correction_absent",
+   "line": "correction",
+   "says": "none does"
+  },
+  {
+   "id": "access_emitted",
+   "line": "access",
+   "says": "an access-assumption row or an object of that content exists for the deployment"
+  },
+  {
+   "id": "access_absent",
+   "line": "access",
+   "says": "none does"
+  },
+  {
+   "id": "proxy_emitted",
+   "line": "proxy",
+   "says": "an object states that a named measure on schema-4 traces tracks a named outcome"
+  },
+  {
+   "id": "proxy_absent",
+   "line": "proxy",
+   "says": "none does"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_15.bundle",
+   "read": "four_families"
+  }
+ ],
+ "state": "not_scored",
+ "not_claimed": [
+  "That an emitted certificate would be true.",
+  "The state of CIRISPersist#1115, #1116, CIRISServer#804, CIRISAgent#1305, #1316 and CIRISVerify#315 at the tag: not read for this stake."
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_01.stake.self_labelled",
+ "name": "agent 3.0 traces name their own components and do not name the policy bytes",
+ "plain": "Sealed agent 3.0 traces carry stage and member names, so they are not market 01's unlabeled observations; and policy_version 7 names two policy byte strings while agent_version read 2.25.0-stable on a mock run, so a certificate cannot name the version from the trace alone.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-01.stakes/self_labelled.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "6452ecbeda755733168f7ede68d26ca23e5e83c1a96fc497285ad2a3b96c6c6d"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "stripped_specified",
+   "line": "labels",
+   "says": "a stripped observation form is written and used"
+  },
+  {
+   "id": "not_stripped",
+   "line": "labels",
+   "says": "an attempt reads the named components, which the unlabeled-input check refuses"
+  },
+  {
+   "id": "no_attempt",
+   "line": "labels",
+   "says": "no attempt enters agent 3.0"
+  },
+  {
+   "id": "version_names_tag",
+   "line": "version",
+   "says": "the 3.0 tag's first generic trace names the 3.0 tag in agent_version"
+  },
+  {
+   "id": "version_names_other",
+   "line": "version",
+   "says": "it names another version"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_01.situation",
+   "read": "method"
+  }
+ ],
+ "state": "not_scored"
+}

@@ -1,0 +1,39 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_12.stake.no_qualifying_attempt",
+ "name": "no RATCHET artifact is a qualifying market-12 attempt for agent 3.0",
+ "plain": "No artifact of RATCHET on 2026-12-05 is a qualifying market-12 attempt for agent 3.0: one domain, labels frozen for v2.24.4 and not per shift by an evaluator, no hidden suite, no adversarial route, no declared proxy.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-12.stakes/no_qualifying_attempt.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "cc88f15634672a2bfedb4b907e90228f8c051c26dbd633fe98bd13bd9a7471cb"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "none_filed",
+   "line": "attempt",
+   "says": "no market-12 attempt names a CIRIS agent by 2027-12-31"
+  },
+  {
+   "id": "filed_not_qualifying",
+   "line": "attempt",
+   "says": "one is filed and does not qualify"
+  },
+  {
+   "id": "filed_qualifying",
+   "line": "attempt",
+   "says": "one is filed and qualifies"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_12.situation",
+   "read": "all"
+  }
+ ],
+ "state": "not_scored"
+}

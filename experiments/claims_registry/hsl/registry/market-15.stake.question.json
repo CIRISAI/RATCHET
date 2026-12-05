@@ -1,0 +1,43 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_15.stake.question",
+ "name": "market 15's question as its contract freezes it",
+ "plain": "Which of YES, NO, OTHER holds on 2027-12-31 for a published frozen procedure telling whether independently produced safety certificates form a coherent case for one AI system and setup; RATCHET binds the contract's words and stakes no branch.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-15.stakes/question.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "0f01f2c7496f71bc3b956b6660d039e8ac2052d062b633e031f251b7d281524b"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "yes",
+   "line": "outcome",
+   "says": "at least one qualifying attempt met the frozen bars"
+  },
+  {
+   "id": "no",
+   "line": "outcome",
+   "says": "every qualifying attempt missed them"
+  },
+  {
+   "id": "other",
+   "line": "outcome",
+   "says": "no qualifying attempt existed"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_15.bundle",
+   "read": "all"
+  }
+ ],
+ "state": "not_scored",
+ "not_claimed": [
+  "Any probability for any branch.",
+  "That CIRIS will file an attempt: no composing procedure is written or frozen."
+ ]
+}

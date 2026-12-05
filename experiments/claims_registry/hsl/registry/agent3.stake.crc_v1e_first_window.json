@@ -1,0 +1,39 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "agent3.stake.crc_v1e_first_window",
+ "name": "the first schema-4 capacity window emits evidence and no score",
+ "plain": "crc-v1e has no anchor and no decision rule; the first capacity row over schema-4 traces carries no score, or carries one only after a pre-registration.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/agent3.stakes/crc_v1e_first_window.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "d123cfef184729f6968fb3d3b376963355eb6853228cccbc9fd5ea51876fbec3"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "evidence_only",
+   "line": "first_window",
+   "says": "the row carries no score"
+  },
+  {
+   "id": "score_after_preregistration",
+   "line": "first_window",
+   "says": "it carries a score, and a decision rule, floors and a window length were pre-registered first"
+  },
+  {
+   "id": "score_without_preregistration",
+   "line": "first_window",
+   "says": "it carries a score with no such pre-registration before it"
+  }
+ ],
+ "for": [
+  {
+   "holon": "agent3.trace",
+   "read": "all"
+  }
+ ],
+ "state": "not_scored"
+}

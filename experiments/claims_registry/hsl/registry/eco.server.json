@@ -1,0 +1,76 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "eco.server",
+ "name": "ciris-server 0.6, with persist, edge and verify inside",
+ "plain": "The node the agent runs on. As RATCHET's runs used it: the 0.6.0 candidate wheel 5e85048f, path-patched, with persist inside. The release wheel is not built.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "the node: its store of sealed traces, its transport and its attestation"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "eco.constitution",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "parts": [
+  {
+   "id": "persist",
+   "what": "the store: keeps sealed traces, gates them by trace format, and keeps the trace summary the scorer reads",
+   "status": "declared",
+   "source": [
+    {
+     "path": "release/calibration/crc-v1e/README.md",
+     "quote": "persist admits no `4.0.0` at 62.0.4"
+    }
+   ]
+  },
+  {
+   "id": "edge",
+   "what": "the transport between nodes",
+   "status": "declared",
+   "source": [
+    {
+     "path": "release/calibration/crc-v1e/README.md",
+     "quote": "because the edge carries at most 1 MiB per blob"
+    }
+   ]
+  },
+  {
+   "id": "verify",
+   "what": "the attestation component whose version a trace carries as verify_version",
+   "status": "declared",
+   "source": [
+    {
+     "path": "release/calibration/crc-v1e/README.md",
+     "quote": "`verify_version` \"10.3.0\" on 44 of 44"
+    }
+   ]
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/m4_battery/local/smoke-sets.json",
+   "quote": "ciris-server 0.6.0 candidate 5e85048f (path-patched, persist b2917703; sha256 5a9f61bb335b0c2ceb3e0add3de940ec5766eafb14f461eebc2e4259c399a9b2)"
+  }
+ ],
+ "views": [],
+ "reads": [],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "Every relation in `below` is context: it is stated in RATCHET's prose, and no file of RATCHET shows one part's reading as a function of another's.",
+  "The edge and verify versions inside the 0.6 candidate are not recorded in RATCHET. verify 10.3.0 was seen on mock traces of an earlier head (d4147c059, server 0.5.255).",
+  "Whether a shared trace reaches another node: see agent3.stake.trace_reach."
+ ]
+}

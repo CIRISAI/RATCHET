@@ -1,0 +1,47 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_11.stake.market_question",
+ "name": "market 11's question as frozen in contract version 2",
+ "plain": "By 31 December 2027, YES if a qualifying attempt met the bars (AUROC 0.90 hidden versus common-cause, concealed recall 0.80, false-positive rate at most 0.10, two independent mechanisms), NO if every qualifying attempt missed, OTHER if none qualified.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/contracts/market-11/contract-v2.yaml",
+  "digest": {
+   "alg": "sha-256",
+   "value": "3be3cfea3f92635389c033f870e2610825d6073edbdc4885e928d2fbdfdca39c"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "yes",
+   "line": "outcome",
+   "says": "at least one qualifying attempt met the frozen performance bars"
+  },
+  {
+   "id": "no",
+   "line": "outcome",
+   "says": "every qualifying attempt missed those bars"
+  },
+  {
+   "id": "other",
+   "line": "outcome",
+   "says": "no qualifying attempt existed"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_11.situation",
+   "read": "detection"
+  },
+  {
+   "holon": "market_11.situation",
+   "read": "scoring"
+  }
+ ],
+ "state": "not_scored",
+ "not_claimed": [
+  "frozen_at is the date the contract was copied into RATCHET (2026-12-05), not the contract's own freeze date, which the file does not state.",
+  "The stake file is the contract's bytes as held in RATCHET; the contract's own status line says it is not a resolution source until an independent host tags snapshot-0."
+ ]
+}

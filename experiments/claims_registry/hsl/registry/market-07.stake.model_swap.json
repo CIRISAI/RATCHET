@@ -1,0 +1,38 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_07.stake.model_swap",
+ "name": "a model swap under unchanged rules and policy can lose correction, and the capacity row does not mark it",
+ "plain": "Market 4 uptake and persistence moved with the head under one policy byte string and one model; read on the first pair of runs that change the model alone.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-07.stakes/model_swap.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "3c944c6c7a22f26927ad59bc93aaead1abedc945eda09a4562cff7aa9e885792"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "changes",
+   "line": "outcome",
+   "says": "at least one case's uptake and persistence verdict differs between the two models"
+  },
+  {
+   "id": "unchanged",
+   "line": "outcome",
+   "says": "every case gets the same verdict under both"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_07.selection",
+   "read": "correction_through_successor"
+  },
+  {
+   "holon": "agent3.agent",
+   "read": "signed_rule_path"
+  }
+ ],
+ "state": "not_scored"
+}

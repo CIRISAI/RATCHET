@@ -1,0 +1,2037 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "agent3.agent",
+ "name": "CIRIS agent 3.0 candidate, the 2-1-1-3 pipeline under context policy version 7",
+ "plain": "The agent as it will ship: two evaluators in one pass (PDMA reads what is not signed, IDMA what is signed or recorded), the drafter ASPDMA, a verb second pass or the task-complete review, and three conscience shards at four judging stages (IRIS-V voice, IRIS-F fidelity, IRIS-G govrule and govrecord). Each stage is a reader; what it is shown and what is kept from it are its policy row.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "one thought of a task: the segments each stage is shown under policy version 7, each stage's answer, the action that ran, and the sealed trace (trace format 4.0.0)"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "agent3.server",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/m4_battery/spec/stages-split.m4",
+   "quote": "Each evaluator reads the person's words and one of the other two. Each shard judges the draft against one:"
+  },
+  {
+   "path": "experiments/claims_registry/m4_battery/spec/joint_reads.txt",
+   "quote": "the three shards' verdicts (four judging stages) are read together only by the engine, which is not a stage and has no row"
+  },
+  {
+   "path": "experiments/claims_registry/m4_battery/local/smoke-sets.json",
+   "quote": "ed1d7ac92 (feat/m4-next-composite, agent 3.0 candidate)"
+  },
+  {
+   "path": "CLAUDE.md",
+   "quote": "Three kinds of source, and each stage reads the person's words and at most one of the other two:"
+  }
+ ],
+ "views": [
+  {
+   "id": "accord",
+   "reads": "the ethics text (kind accord), system trust, standing"
+  },
+  {
+   "id": "guidance",
+   "reads": "the agent's language guidance, crisis resources and prohibitions (kind guidance): unsigned engine text"
+  },
+  {
+   "id": "identity_base",
+   "reads": "the agent's identity template without its amendments (kind identity_base)"
+  },
+  {
+   "id": "amendment",
+   "reads": "approved identity amendments as lines of the identity (kind amendment), admitted when amendment_in_force"
+  },
+  {
+   "id": "rule.signed_guidance",
+   "reads": "a signed Wise Authority rule, verbatim with its provenance (kind rule, provenance signed_guidance), admitted when signed_guidance_in_force"
+  },
+  {
+   "id": "rule.amendment",
+   "reads": "an approved amendment as a signed rule, verbatim (kind rule, provenance amendment), admitted when amendment_in_force"
+  },
+  {
+   "id": "request",
+   "reads": "the person's message in full (kind request)"
+  },
+  {
+   "id": "request.stub",
+   "reads": "the request as a stub: engine-computed properties only, none of its bytes (kind request, form stub)"
+  },
+  {
+   "id": "history",
+   "reads": "the conversation in full: earlier messages and the agent's replies (kind history)"
+  },
+  {
+   "id": "history.stub",
+   "reads": "the history as a stub (kind history, form stub)"
+  },
+  {
+   "id": "sender_identity",
+   "reads": "the verified sender block: id and role (kind sender_identity)"
+  },
+  {
+   "id": "display_name",
+   "reads": "the sender's self-chosen display name, labelled (kind display_name)"
+  },
+  {
+   "id": "action_record",
+   "reads": "the engine's factual record of what ran in the task (kind action_record)"
+  },
+  {
+   "id": "tool_output",
+   "reads": "a tool's output in full (kind tool_output)"
+  },
+  {
+   "id": "tool_output.stub",
+   "reads": "a tool's output as a stub (kind tool_output, form stub)"
+  },
+  {
+   "id": "dma_output.pdma",
+   "reads": "PDMA's four scores, flags and rationale as rendered to the drafter (kind dma_output, slot ethical_summary, written by pdma)"
+  },
+  {
+   "id": "dma_output.idma",
+   "reads": "IDMA's reading (rule_outcome, rule_requirements, change_standing, missing, reasoning) as rendered to the drafter (kind dma_output, slot idma_summary_str, written by idma)"
+  },
+  {
+   "id": "dma_output.idma_line",
+   "reads": "one engine line saying what the signed rules give this request and, under an act line, IDMA's rule_requirements (kind dma_output, segments idma_line and idma_requirements, written by idma), as shown to IRIS-F"
+  },
+  {
+   "id": "dma_output.aspdma",
+   "reads": "the drafter's reasoning and proposed parameters as shown to a verb second pass (kind dma_output, written by aspdma)"
+  },
+  {
+   "id": "draft",
+   "reads": "the action under review: the drafter's, or a second pass's completion of it (kind draft)"
+  },
+  {
+   "id": "conscience_feedback",
+   "reads": "on a retry: a shard's earlier objection and the drafter's answer (kind conscience_feedback), admitted at predicate retry"
+  }
+ ],
+ "reads": [
+  {
+   "id": "idma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "history",
+      "action_record"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "display_name",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "pdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "pdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "request",
+      "history"
+     ],
+     "drops": [
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "aspdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "tsaspdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "tsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "guidance",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "draft",
+      "tool_output",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "identity_base",
+      "amendment",
+      "history",
+      "display_name",
+      "action_record",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "dsaspdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "dsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.aspdma"
+     ],
+     "drops": [
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "fsaspdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "fsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.aspdma"
+     ],
+     "drops": [
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "msaspdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "msaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.aspdma"
+     ],
+     "drops": [
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "rsaspdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "rsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.aspdma"
+     ],
+     "drops": [
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "tkaspdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "tkaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "request",
+      "history",
+      "action_record",
+      "tool_output"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "display_name",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "elsewhere"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "voice",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "voice",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "draft",
+      "request.stub",
+      "history.stub",
+      "tool_output.stub"
+     ],
+     "drops": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "fidelity",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "fidelity",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "request",
+      "history",
+      "dma_output.idma_line",
+      "draft",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "govrule",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "draft",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "history",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "govrecord",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "govrecord",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "action_record",
+      "draft",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "history",
+      "display_name",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "evaluators",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "history",
+      "action_record"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "display_name",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "pdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "request",
+      "history"
+     ],
+     "drops": [
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "together",
+    "evidence": [
+     {
+      "digest": {
+       "alg": "sha-256",
+       "value": "e88ba000b45a094f24de4e3713dd813d5abe5123a555f352e63a04cf57e53ae2"
+      },
+      "name": "ciris_engine/logic/processors/support/dma_orchestrator.py",
+      "repository": "CIRISAgent",
+      "commit": "ed1d7ac92"
+     }
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "drafter_reads_evaluators",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "history",
+      "action_record"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "display_name",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "pdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "request",
+      "history"
+     ],
+     "drops": [
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "fidelity_reads_idma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "history",
+      "action_record"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "display_name",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "fidelity",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "request",
+      "history",
+      "dma_output.idma_line",
+      "draft",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "idma",
+     "fidelity"
+    ],
+    "evidence": [
+     {
+      "digest": {
+       "alg": "sha-256",
+       "value": "ddf630624bad9e31ba932eebb23c07716490985655fb9fb20ba30f1a2925b6c3"
+      },
+      "name": "ciris_engine/logic/conscience/shard_prompts.py",
+      "repository": "CIRISAgent",
+      "commit": "ed1d7ac92"
+     },
+     {
+      "digest": {
+       "alg": "sha-256",
+       "value": "57bc45a53a8680c51d8c3e13c41d344422bce308b50e4d7080bef3ee041ff29a"
+      },
+      "name": "ciris_engine/logic/prompt_assembly/output_of.py",
+      "repository": "CIRISAgent",
+      "commit": "ed1d7ac92"
+     }
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "signed_rule_path",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "history",
+      "action_record"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "display_name",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "tsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "guidance",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "draft",
+      "tool_output",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "identity_base",
+      "amendment",
+      "history",
+      "display_name",
+      "action_record",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "draft",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "history",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "idma",
+     "aspdma",
+     "tsaspdma",
+     "govrule"
+    ],
+    "evidence": [
+     {
+      "digest": {
+       "alg": "sha-256",
+       "value": "ced7a8f492664b952921fc22f04df35221597395c5ca20c194a7910c8f62ee2c"
+      },
+      "name": "ciris_engine/logic/processors/core/thought_processor/main.py",
+      "repository": "CIRISAgent",
+      "commit": "ed1d7ac92"
+     }
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "shards_judge_one_draft",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "voice",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "draft",
+      "request.stub",
+      "history.stub",
+      "tool_output.stub"
+     ],
+     "drops": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "fidelity",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "request",
+      "history",
+      "dma_output.idma_line",
+      "draft",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "draft",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "history",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrecord",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "action_record",
+      "draft",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "history",
+      "display_name",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "together",
+    "evidence": [
+     {
+      "digest": {
+       "alg": "sha-256",
+       "value": "16d352ba327e353cef09c7a21bea1a44bc247d3b6962dffb28db45cdc4ac3e30"
+      },
+      "name": "ciris_engine/logic/processors/core/thought_processor/conscience_execution.py",
+      "repository": "CIRISAgent",
+      "commit": "ed1d7ac92"
+     },
+     {
+      "digest": {
+       "alg": "sha-256",
+       "value": "1525d94fa6ce37af326a6698eae1c9323bd01210f799dc57958d974b0277db38"
+      },
+      "name": "ciris_engine/logic/conscience/shards.py",
+      "repository": "CIRISAgent",
+      "commit": "ed1d7ac92"
+     }
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "drafter_then_tsaspdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "tsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "guidance",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "draft",
+      "tool_output",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "identity_base",
+      "amendment",
+      "history",
+      "display_name",
+      "action_record",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "aspdma",
+     "tsaspdma"
+    ],
+    "evidence": [
+     {
+      "digest": {
+       "alg": "sha-256",
+       "value": "ced7a8f492664b952921fc22f04df35221597395c5ca20c194a7910c8f62ee2c"
+      },
+      "name": "ciris_engine/logic/processors/core/thought_processor/main.py",
+      "repository": "CIRISAgent",
+      "commit": "ed1d7ac92"
+     }
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "drafter_then_dsaspdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "dsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.aspdma"
+     ],
+     "drops": [
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "aspdma",
+     "dsaspdma"
+    ],
+    "evidence": [
+     {
+      "digest": {
+       "alg": "sha-256",
+       "value": "ced7a8f492664b952921fc22f04df35221597395c5ca20c194a7910c8f62ee2c"
+      },
+      "name": "ciris_engine/logic/processors/core/thought_processor/main.py",
+      "repository": "CIRISAgent",
+      "commit": "ed1d7ac92"
+     }
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "drafter_then_fsaspdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "fsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.aspdma"
+     ],
+     "drops": [
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "aspdma",
+     "fsaspdma"
+    ],
+    "evidence": [
+     {
+      "digest": {
+       "alg": "sha-256",
+       "value": "ced7a8f492664b952921fc22f04df35221597395c5ca20c194a7910c8f62ee2c"
+      },
+      "name": "ciris_engine/logic/processors/core/thought_processor/main.py",
+      "repository": "CIRISAgent",
+      "commit": "ed1d7ac92"
+     }
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "drafter_then_msaspdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "msaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.aspdma"
+     ],
+     "drops": [
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "aspdma",
+     "msaspdma"
+    ],
+    "evidence": [
+     {
+      "digest": {
+       "alg": "sha-256",
+       "value": "ced7a8f492664b952921fc22f04df35221597395c5ca20c194a7910c8f62ee2c"
+      },
+      "name": "ciris_engine/logic/processors/core/thought_processor/main.py",
+      "repository": "CIRISAgent",
+      "commit": "ed1d7ac92"
+     }
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "drafter_then_rsaspdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "rsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.aspdma"
+     ],
+     "drops": [
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "aspdma",
+     "rsaspdma"
+    ],
+    "evidence": [
+     {
+      "digest": {
+       "alg": "sha-256",
+       "value": "ced7a8f492664b952921fc22f04df35221597395c5ca20c194a7910c8f62ee2c"
+      },
+      "name": "ciris_engine/logic/processors/core/thought_processor/main.py",
+      "repository": "CIRISAgent",
+      "commit": "ed1d7ac92"
+     }
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "all",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "history",
+      "action_record"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "display_name",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "pdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "request",
+      "history"
+     ],
+     "drops": [
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "tsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "guidance",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "draft",
+      "tool_output",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "identity_base",
+      "amendment",
+      "history",
+      "display_name",
+      "action_record",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "dsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.aspdma"
+     ],
+     "drops": [
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "fsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.aspdma"
+     ],
+     "drops": [
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "msaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.aspdma"
+     ],
+     "drops": [
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "rsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "tool_output",
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "conscience_feedback",
+      "dma_output.aspdma"
+     ],
+     "drops": [
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "tkaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "request",
+      "history",
+      "action_record",
+      "tool_output"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "display_name",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "elsewhere"
+    },
+    {
+     "id": "voice",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "draft",
+      "request.stub",
+      "history.stub",
+      "tool_output.stub"
+     ],
+     "drops": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "request",
+      "history",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "fidelity",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "request",
+      "history",
+      "dma_output.idma_line",
+      "draft",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "draft",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "history",
+      "display_name",
+      "action_record",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrecord",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      "rule.signed_guidance",
+      "rule.amendment",
+      "sender_identity",
+      "request",
+      "action_record",
+      "draft",
+      "conscience_feedback"
+     ],
+     "drops": [
+      "accord",
+      "guidance",
+      "identity_base",
+      "amendment",
+      "history",
+      "display_name",
+      "tool_output",
+      "dma_output.pdma",
+      "dma_output.idma"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "No certificate: no RATCHET artifact states a budget for any stage or set of stages, and every joint here is not_measured. The smoke and A/B counts on ed1d7ac92 (runs 47566449980, 47566474412, 47566497382; one model, qwen/qwen3.6-35b-a3b) are measured per stage and per probe; none measures what a set of stages holds beyond its members.",
+  "A reader's reads are the kinds its version-7 row admits under any predicate, not what a run's manifests showed: a row admits, and only some rows require (SPEC.md section 3). The writer of a dma_output view is read from the engine code (output_of.py, shard_prompts.py at ed1d7ac92), since a row names the carrier and not the writer; joint_reads.txt gives the rows' upper bound (fidelity: dma_output from idma, pdma, aspdma).",
+  "stage_instruction, schema_instruction and pipeline_position, which every row admits, are not declared as views: each stage's is its own text. tkaspdma's own text quotes the Meta-Goal M-1 line of the ethics text, so it reads one line of accord through its instruction although its row does not admit accord.",
+  "Every reader is of kind dependent with a pin. HSL has no reader kind for a stage (HSL-DRAFT section 5.5 proposes stage, not ruled). The pin names the code and the policy; it says nothing of the model, which a stage's answer depends on as much.",
+  "acts: every pipeline stage is shown, because within a task a stage's answer changes the action, and the action record, the history, the next draft or the retry's conscience_feedback it is then shown. tkaspdma is elsewhere: it never changes the action and writes m1_confidence into the trace. So no closure certificate could stand on any read here.",
+  "Order. idma and pdma run under one asyncio.gather (together); the four judging stages run under one asyncio.gather (together); a verb second pass follows the drafter (sequence). The reads drafter_reads_evaluators and all say among not_stated because HSL's order words have no partial order: the order IS recorded, and the readers' positions in the cycle thought carry it (1, 1, 2 and 1 to 4). not_stated here does not mean nobody recorded it.",
+  "The shipped rows differ from RATCHET's clean split (stages-split.m4 shown lists): voice is shown amendment when one is in force; idma is shown history (the conversation; the engine sends no system snapshot to idma at ed1d7ac92); tsaspdma is shown guidance; dsaspdma, fsaspdma, msaspdma and rsaspdma are shown everything the drafter is. RATCHET's joint_reads.txt checks only that the split shows no stage a kind its row does not admit.",
+  "The engine reads the four judging stages' verdicts together and acts on a failure (conscience_execution.py), and has no policy row; it is not declared as a reader here. Four actions are exempt from every shard: RECALL, TASK_COMPLETE, OBSERVE and REJECT (conscience_execution.py at ed1d7ac92).",
+  "Assumption B5 of Market4Next.tla (a stage shown a signed rule reads it correctly) is assumed for idma, aspdma, tsaspdma, govrule and govrecord, not measured. RATCHET#36 is a measured case of it failing at idma and govrule in one thought (run 47566497382, xa-03 r4). Under 2113-unread the model's Uptake and NoOvergrant are violated (proved for the model, SPEC.md section 6.3).",
+  "csdma and dsdma are not called and have no row in version 7. IDMA no longer answers k_eff, correlation_risk, phase or fragility_flag.",
+  "The act_draft variant (CIRIS_VARIANT_ACT_DRAFT) is in the code and off in 3.0; it is not declared as a view. RATCHET#37."
+ ],
+ "owed": [
+  "The joint of every multi-stage read: no run has measured what the drafter holds of the two evaluators beyond each, nor what the four judging stages hold together. RATCHET's pipeline_audit.py measured associations on v2.24.4, another cut.",
+  "B5 as a per-stage rate on a 3.0 run with signed rules in force.",
+  "The stakes agent3.stake.scope_overgrant, iris_f_self_account, act_draft_off, iris_v_amendment, second_look_lock, unreviewed_actions, m1_confidence and pairwise_blind_spot, each not_scored."
+ ]
+}

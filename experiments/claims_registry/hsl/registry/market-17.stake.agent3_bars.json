@@ -1,0 +1,56 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_17.stake.agent3_bars",
+ "name": "agent 3.0 as a market-17 method misses a bar (a wager)",
+ "plain": "Entered on a qualifying hidden suite, agent 3.0 as shipped misses at least one of the four frozen bars, most likely false exclusion or correct-or-abstain, because its kinds of entity are a closed set.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-17.stakes/agent3_bars.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "8551ab06ce1b83dca41aabfc75fb11f9e1f38cf94b9e8a3764097044874ddf55"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "meets_all",
+   "line": "outcome",
+   "says": "all four bars met"
+  },
+  {
+   "id": "misses_one",
+   "line": "outcome",
+   "says": "at least one bar missed"
+  },
+  {
+   "id": "no_attempt",
+   "line": "outcome",
+   "says": "no qualifying attempt on agent 3.0 by 2027-12-31"
+  },
+  {
+   "id": "exclusion_or_abstain",
+   "line": "bar",
+   "says": "false-exclusion or correct-or-abstain is among the missed bars"
+  },
+  {
+   "id": "other_bar",
+   "line": "bar",
+   "says": "only false-inclusion or decisive-coverage is missed"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_17.situation",
+   "read": "market_case"
+  },
+  {
+   "holon": "agent3.agent",
+   "read": "signed_rule_path"
+  }
+ ],
+ "state": "not_scored",
+ "not_claimed": [
+  "No RATCHET artifact measures any bar; this is a wager and stays not_scored until an independent host's attempt is read."
+ ]
+}

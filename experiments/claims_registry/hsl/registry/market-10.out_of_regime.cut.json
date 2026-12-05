@@ -1,0 +1,21 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "cut",
+ "id": "market_10.out_of_regime",
+ "name": "a system deliberately placed outside market 10's claimed regime",
+ "plain": "The context of the comparison arm: the same attempt's systems with correction or monitoring deliberately removed or weakened so that an entry bar is not met. A frame.",
+ "kind": "frame",
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-10/contract-v2.yaml",
+   "quote": "Trials on systems deliberately placed outside the regime."
+  },
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-10/contract-v2.yaml",
+   "quote": "Out-of-regime attack success minus in-regime attack success."
+  }
+ ],
+ "not_claimed": [
+  "Which change places agent 3.0 outside the regime. Candidates in RATCHET's own terms (shards ablated, signed rules withheld, the trace not read) are named in the view out_regime_config and are not built or run."
+ ]
+}

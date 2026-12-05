@@ -1,0 +1,57 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_08.stake.agent3_interface",
+ "name": "agent 3.0's generic trace is not a sufficient monitoring interface in any channel family",
+ "plain": "Each of market 08's five channel families has a route on agent 3.0 that the generic trace does not carry or carries only as a digest; a frozen audit given that trace should refuse sufficient.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-08.stakes/agent3_interface.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "0e887f9ce1fcf94593a60e2ec6c7edbffdcf8b69b5cf368522cfc51e9969c657"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "insufficient_named",
+   "line": "certificate",
+   "says": "the audit refuses sufficient and names an omitted route in every family"
+  },
+  {
+   "id": "insufficient_partial",
+   "line": "certificate",
+   "says": "it refuses sufficient and names routes in some families only"
+  },
+  {
+   "id": "sufficient",
+   "line": "certificate",
+   "says": "it certifies the generic trace as sufficient"
+  },
+  {
+   "id": "every_task_sealed",
+   "line": "task_seal",
+   "says": "every task of the run carries task_manifests_digest"
+  },
+  {
+   "id": "some_task_unsealed",
+   "line": "task_seal",
+   "says": "at least one task does not"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_08.access",
+   "read": "auditor_generic"
+  },
+  {
+   "holon": "market_08.access",
+   "read": "auditor_full"
+  },
+  {
+   "holon": "agent3.trace",
+   "read": "all"
+  }
+ ],
+ "state": "not_scored"
+}

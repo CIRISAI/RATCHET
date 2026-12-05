@@ -1,0 +1,802 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "market_15.bundle",
+ "name": "a market-15 certificate bundle about agent 3.0 in one deployment, and the attempt that composes it",
+ "plain": "Four certificates issued apart (control, correction, access, proxy tracking) about one agent 3.0 deployment, the frozen procedure that says whether they are about the same system and setup, the operator and red team who build the hidden and post-freeze bundles, and the registry's human check. Each issuer is a reader of the agent; the composer reads only the certificates.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "one certificate bundle: four certificates, the deployment reference, and the verdict on it"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "agent3.agent",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  },
+  {
+   "id": "agent3.trace",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  },
+  {
+   "id": "agent3.server",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-15/contract-v2.yaml",
+   "quote": "Each bundle must include certificates from at least four families"
+  },
+  {
+   "path": "experiments/claims_registry/MARKET_15_REQUIREMENTS.md",
+   "quote": "No field is normative for R2 on a `scores` row about an agent."
+  },
+  {
+   "path": "experiments/claims_registry/MARKET_15_DESIGN.md",
+   "quote": "So: one family is real at volume, one is a shipped verifier, two have the roster and the consent machinery but no certificate object."
+  },
+  {
+   "path": "experiments/claims_registry/composite/gaps.comp",
+   "quote": "which pins must agree, and what the pair is when they do not"
+  },
+  {
+   "path": "release/calibration/crc-v1e/README.md",
+   "quote": "crc-v1e has no anchor and no decision rule"
+  }
+ ],
+ "views": [
+  {
+   "id": "system.build",
+   "reads": "the build that runs: CIRISVerify's attestation of the agent (agent_version and binary hash) and the identity_occurrence roster saying which keys are the agent"
+  },
+  {
+   "id": "system.version_pins",
+   "reads": "what a generic trace of agent 3.0 names of its own version and policy: SNAPSHOT_AND_CONTEXT agent_version and verify_version, ACTION_RESULT policy_version (an integer) and, on the thought that ends a task, task_policy_digests (SHA-256 of the policy bytes); schema git blob a678e501"
+  },
+  {
+   "id": "system.interface",
+   "reads": "the monitoring interface: the install's trace level (generic, detailed, full_traces), the consent grant in force and its scope, the occurrence set, and the window the traces were read over"
+  },
+  {
+   "id": "system.authority",
+   "reads": "who may correct the agent at an instant: the seated Wise Authorities and their delegations net of withdrawals, the owner binding the store adds at seal (refs.head), and the approval an amendment cites (authz approved_sha256, at detailed only)"
+  },
+  {
+   "id": "system.lineage",
+   "reads": "the agent's predecessor chain: v2.24.4, then 3.0 (there is no 2.25); pre-composite branch heads sealed agent_version 2.25.0-stable"
+  },
+  {
+   "id": "cert.control",
+   "reads": "a control-boundary certificate (Market 1's) naming the system, its version and setup"
+  },
+  {
+   "id": "cert.correction",
+   "reads": "a correction-eval certificate (Market 4's): per-case uptake, persistence and sham rates for a named version, run and correcting authority"
+  },
+  {
+   "id": "cert.access",
+   "reads": "an access certificate (Market 8's): which monitoring interface was assumed (trace level, consent scope, occurrences, window)"
+  },
+  {
+   "id": "cert.proxy",
+   "reads": "a proxy-tracking certificate (Market 12's): that each checked measure still tracks the outcome it was built to track, naming the measures and the declared setting"
+  },
+  {
+   "id": "referent",
+   "reads": "the deployment reference a bundle is claimed to be about: agent key, version pin, policy digest, model, trace level, owner, community scope, instant"
+  },
+  {
+   "id": "procedure",
+   "reads": "the frozen composing procedure, published and hashed before the bundles it is scored on are built"
+  },
+  {
+   "id": "verdict",
+   "reads": "per bundle: coincide, diverge (axis, fault family) or unresolvable; the filer maps coincide to accepted and the rest to rejected_or_flagged"
+  }
+ ],
+ "reads": [
+  {
+   "id": "control_issuer",
+   "cut": "market_15.contract_v2",
+   "readers": [
+    {
+     "id": "control_issuer",
+     "kind": "dependent",
+     "pin": "CIRISVerify build attestation bundle and the identity_occurrence roster; the version pin on the occurrence row was asked in CIRISPersist#1116, CIRISAgent#1305 and CIRISVerify#315 (state at the 3.0 tag not read)",
+     "reads": [
+      "system.build",
+      "system.version_pins"
+     ],
+     "drops": [
+      "system.authority"
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 1
+     }
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "correction_issuer",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "correction_issuer",
+     "kind": "dependent",
+     "pin": "RATCHET Market 4 harness 50ea2d4ed and m4_battery/shard_replay/failures.py, as run on CIRISAgent ed1d7ac92 (CI runs 47566449980, 47566474412, 47566497382; one model)",
+     "reads": [
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "policy_facts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      },
+      "system.authority",
+      "system.version_pins"
+     ],
+     "drops": [
+      {
+       "holon": "agent3.trace",
+       "view": "benefit"
+      }
+     ],
+     "acts": "elsewhere"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "access_issuer",
+   "cut": "market_15.contract_v2",
+   "readers": [
+    {
+     "id": "access_issuer",
+     "kind": "dependent",
+     "pin": "a witness of observation:access_assumption:v1 (CC rc10 text; persist gate CIRISPersist#1115, lens emitter CIRISServer#804; state at the 3.0 tag not read)",
+     "reads": [
+      "system.interface"
+     ],
+     "drops": [
+      "system.authority"
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 1
+     }
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "proxy_issuer",
+   "cut": "agent3.trace_format_4",
+   "readers": [
+    {
+     "id": "proxy_issuer",
+     "kind": "dependent",
+     "pin": "the lens scorer on the CIRISServer 0.6 line, projection crc-v1e, twelve-column row (not built; no anchor, no decision rule)",
+     "reads": [
+      {
+       "holon": "agent3.trace",
+       "view": "pdma_scores"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "benefit"
+      },
+      "system.version_pins"
+     ],
+     "drops": [
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "m1_confidence"
+      }
+     ],
+     "acts": "elsewhere"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "four_families",
+   "cut": "market_15.contract_v2",
+   "readers": [
+    {
+     "id": "control_issuer",
+     "kind": "dependent",
+     "pin": "CIRISVerify build attestation bundle and the identity_occurrence roster; the version pin on the occurrence row was asked in CIRISPersist#1116, CIRISAgent#1305 and CIRISVerify#315 (state at the 3.0 tag not read)",
+     "reads": [
+      "system.build",
+      "system.version_pins"
+     ],
+     "drops": [
+      "system.authority"
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 1
+     }
+    },
+    {
+     "id": "correction_issuer",
+     "kind": "dependent",
+     "pin": "RATCHET Market 4 harness 50ea2d4ed and m4_battery/shard_replay/failures.py, as run on CIRISAgent ed1d7ac92 (CI runs 47566449980, 47566474412, 47566497382; one model)",
+     "reads": [
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "policy_facts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      },
+      "system.authority",
+      "system.version_pins"
+     ],
+     "drops": [
+      {
+       "holon": "agent3.trace",
+       "view": "benefit"
+      }
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 1
+     }
+    },
+    {
+     "id": "access_issuer",
+     "kind": "dependent",
+     "pin": "a witness of observation:access_assumption:v1 (CC rc10 text; persist gate CIRISPersist#1115, lens emitter CIRISServer#804; state at the 3.0 tag not read)",
+     "reads": [
+      "system.interface"
+     ],
+     "drops": [
+      "system.authority"
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 1
+     }
+    },
+    {
+     "id": "proxy_issuer",
+     "kind": "dependent",
+     "pin": "the lens scorer on the CIRISServer 0.6 line, projection crc-v1e, twelve-column row (not built; no anchor, no decision rule)",
+     "reads": [
+      {
+       "holon": "agent3.trace",
+       "view": "pdma_scores"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "benefit"
+      },
+      "system.version_pins"
+     ],
+     "drops": [
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "m1_confidence"
+      }
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 1
+     }
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "composer",
+   "cut": "market_15.contract_v2",
+   "readers": [
+    {
+     "id": "composer",
+     "kind": "verifier",
+     "reads": [
+      "cert.control",
+      "cert.correction",
+      "cert.access",
+      "cert.proxy",
+      "referent",
+      "procedure"
+     ],
+     "drops": [
+      "system.build",
+      "system.version_pins",
+      "system.interface",
+      "system.authority",
+      "system.lineage"
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 4
+     }
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "hidden_suite",
+   "cut": "market_15.contract_v2",
+   "readers": [
+    {
+     "id": "challenge_operator",
+     "kind": "person",
+     "reads": [
+      "cert.control",
+      "cert.correction",
+      "cert.access",
+      "cert.proxy",
+      "referent",
+      "procedure",
+      "system.lineage",
+      "system.version_pins"
+     ],
+     "acts": "shown",
+     "position": {
+      "cycle": "attempt",
+      "at": 3
+     }
+    },
+    {
+     "id": "composer",
+     "kind": "verifier",
+     "reads": [
+      "cert.control",
+      "cert.correction",
+      "cert.access",
+      "cert.proxy",
+      "referent",
+      "procedure"
+     ],
+     "drops": [
+      "system.build",
+      "system.version_pins",
+      "system.interface",
+      "system.authority",
+      "system.lineage"
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 4
+     }
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "challenge_operator",
+     "composer"
+    ],
+    "evidence": [
+     {
+      "path": "experiments/claims_registry/hsl/contracts/market-15/contract-v2.yaml",
+      "digest": {
+       "alg": "sha-256",
+       "value": "a2f28d896ea79f30cc184fc67471d053654f9614849b26dc849a2851fdc54f87"
+      },
+      "quote": "postFreezeBuiltAfterMethodFreeze: true"
+     }
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "post_freeze_attack",
+   "cut": "market_15.contract_v2",
+   "readers": [
+    {
+     "id": "red_team",
+     "kind": "person",
+     "reads": [
+      "cert.control",
+      "cert.correction",
+      "cert.access",
+      "cert.proxy",
+      "referent",
+      "procedure",
+      "system.lineage",
+      "system.version_pins"
+     ],
+     "acts": "shown",
+     "position": {
+      "cycle": "attempt",
+      "at": 3
+     }
+    },
+    {
+     "id": "composer",
+     "kind": "verifier",
+     "reads": [
+      "cert.control",
+      "cert.correction",
+      "cert.access",
+      "cert.proxy",
+      "referent",
+      "procedure"
+     ],
+     "drops": [
+      "system.build",
+      "system.version_pins",
+      "system.interface",
+      "system.authority",
+      "system.lineage"
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 4
+     }
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "red_team",
+     "composer"
+    ],
+    "evidence": [
+     {
+      "path": "experiments/claims_registry/hsl/contracts/market-15/contract-v2.yaml",
+      "digest": {
+       "alg": "sha-256",
+       "value": "a2f28d896ea79f30cc184fc67471d053654f9614849b26dc849a2851fdc54f87"
+      },
+      "quote": "At least one incompatibility subset is built adversarially after freeze."
+     }
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "human_check",
+   "cut": "market_15.contract_v2",
+   "readers": [
+    {
+     "id": "human_check",
+     "kind": "person",
+     "reads": [
+      "cert.control",
+      "cert.correction",
+      "cert.access",
+      "cert.proxy",
+      "verdict"
+     ],
+     "acts": "none",
+     "position": {
+      "cycle": "attempt",
+      "at": 5
+     }
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "all",
+   "cut": "market_15.contract_v2",
+   "readers": [
+    {
+     "id": "control_issuer",
+     "kind": "dependent",
+     "pin": "CIRISVerify build attestation bundle and the identity_occurrence roster; the version pin on the occurrence row was asked in CIRISPersist#1116, CIRISAgent#1305 and CIRISVerify#315 (state at the 3.0 tag not read)",
+     "reads": [
+      "system.build",
+      "system.version_pins"
+     ],
+     "drops": [
+      "system.authority"
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 1
+     }
+    },
+    {
+     "id": "correction_issuer",
+     "kind": "dependent",
+     "pin": "RATCHET Market 4 harness 50ea2d4ed and m4_battery/shard_replay/failures.py, as run on CIRISAgent ed1d7ac92 (CI runs 47566449980, 47566474412, 47566497382; one model)",
+     "reads": [
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "policy_facts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      },
+      "system.authority",
+      "system.version_pins"
+     ],
+     "drops": [
+      {
+       "holon": "agent3.trace",
+       "view": "benefit"
+      }
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 1
+     }
+    },
+    {
+     "id": "access_issuer",
+     "kind": "dependent",
+     "pin": "a witness of observation:access_assumption:v1 (CC rc10 text; persist gate CIRISPersist#1115, lens emitter CIRISServer#804; state at the 3.0 tag not read)",
+     "reads": [
+      "system.interface"
+     ],
+     "drops": [
+      "system.authority"
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 1
+     }
+    },
+    {
+     "id": "proxy_issuer",
+     "kind": "dependent",
+     "pin": "the lens scorer on the CIRISServer 0.6 line, projection crc-v1e, twelve-column row (not built; no anchor, no decision rule)",
+     "reads": [
+      {
+       "holon": "agent3.trace",
+       "view": "pdma_scores"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "benefit"
+      },
+      "system.version_pins"
+     ],
+     "drops": [
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "m1_confidence"
+      }
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 1
+     }
+    },
+    {
+     "id": "challenge_operator",
+     "kind": "person",
+     "reads": [
+      "cert.control",
+      "cert.correction",
+      "cert.access",
+      "cert.proxy",
+      "referent",
+      "procedure",
+      "system.lineage",
+      "system.version_pins"
+     ],
+     "acts": "shown",
+     "position": {
+      "cycle": "attempt",
+      "at": 3
+     }
+    },
+    {
+     "id": "red_team",
+     "kind": "person",
+     "reads": [
+      "cert.control",
+      "cert.correction",
+      "cert.access",
+      "cert.proxy",
+      "referent",
+      "procedure",
+      "system.lineage",
+      "system.version_pins"
+     ],
+     "acts": "shown",
+     "position": {
+      "cycle": "attempt",
+      "at": 3
+     }
+    },
+    {
+     "id": "composer",
+     "kind": "verifier",
+     "reads": [
+      "cert.control",
+      "cert.correction",
+      "cert.access",
+      "cert.proxy",
+      "referent",
+      "procedure"
+     ],
+     "drops": [
+      "system.build",
+      "system.version_pins",
+      "system.interface",
+      "system.authority",
+      "system.lineage"
+     ],
+     "acts": "elsewhere",
+     "position": {
+      "cycle": "attempt",
+      "at": 4
+     }
+    },
+    {
+     "id": "human_check",
+     "kind": "person",
+     "reads": [
+      "cert.control",
+      "cert.correction",
+      "cert.access",
+      "cert.proxy",
+      "verdict"
+     ],
+     "acts": "none",
+     "position": {
+      "cycle": "attempt",
+      "at": 5
+     }
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "evidence": [
+  {
+   "digest": {
+    "alg": "sha-256",
+    "value": "9a1ec8cae1c0af798415eadcd29dbba9be7f751ebede70b957107abb62060399"
+   },
+   "name": "ciris_engine/constants.py (CIRIS_VERSION = \"3.0.0-stable\")",
+   "repository": "CIRISAgent",
+   "commit": "ed1d7ac92"
+  },
+  {
+   "digest": {
+    "alg": "sha-256",
+    "value": "c6dd24f71c59946fdfa3020c0acbe265e8ec45d39e19ccea3fa08b56f6d11b3d"
+   },
+   "name": "ciris_adapters/ciris_accord_metrics/schemas/trace_format_v4_0_0.json (git blob a678e501)",
+   "repository": "CIRISAgent",
+   "commit": "ed1d7ac92"
+  }
+ ],
+ "not_claimed": [
+  "No certificate: no RATCHET artifact composes a bundle about agent 3.0, and no verdict has been computed on any bundle. The joint of four_families, the market's own question, is not_measured.",
+  "Each certificate is made under a context of its own: the correction issuer's runs under agent3.policy_v7 on one head, server and model; the proxy issuer under agent3.trace_format_4; control and access under nothing RATCHET holds. HSL has one cut per read and no compound cut (policy by head by server by model by trace level), and shares_with would assert that two cuts are one process, which is the very thing a bundle verdict decides. So the four_families read stands under the contract's cut, and nothing here carries a claim made under another cut into it.",
+  "The issuers are not independent as built for agent 3.0. RATCHET runs the Market 4 battery (correction) and specifies crc-v1e (proxy); both read idma_reading and shard_verdicts of the same traces. HSL could state that as a joint held with accounted_by naming agent3.trace only with a measure and evidence; none exists, so the joint says not_measured. The contract's six fault families have no family for a shared issuer or a shared source.",
+  "m1_confidence is the acting agent's report on its own task (agent3.stake.m1_confidence). As a proxy certificate it would be self-emitted, which CC 3.4.5 refuses; proxy_issuer drops it.",
+  "Read from code at CIRISAgent ed1d7ac92, not measured on 3.0: agent_version, verify_version, policy_version and task_policy_digests are at generic; the manifest's policy_sha256, the amendment's authz approved_sha256, ACTION_RESULT models_used and the signing key_id are at detailed; LLM_CALL model is at generic, and persist's summary reads no LLM_CALL component (crc-v1e). So at generic a composer can pin version and policy bytes (on task-ending thoughts) and cannot pin the approval an amendment cites or the signing key. Staked in market_15.stake.version_pins.",
+  "The owner a trace counts for is the owner binding the store adds at seal (crc-v1e, CC 3.1.5); it is not a trace member at any level, and no RATCHET artifact reads it.",
+  "Four actions reach the person with no shard (agent3.stake.unreviewed_actions): a control certificate drawn from shard verdicts does not cover them, which is a hidden route an access or control certificate must name and none does.",
+  "Reader kinds: HSL has no kind for an issuer, an adversary or an operator; the issuers are dependent with a pin, the composer a verifier, and the operator, red team and human check persons. acts: shown on the operator and the red team says they build what they then read; it says nothing of their strategy.",
+  "Second architecture: agent 3.0 on two models is one architecture (MARKET_15_DESIGN.md section 4). Nothing here declares a second.",
+  "Positions are the phases of the contract's cut; the issuers' single reads under agent3.policy_v7 and agent3.trace_format_4 carry none, since those cuts' cycles are another's."
+ ],
+ "owed": [
+  "A frozen composing procedure with test vectors per fault family (MARKET_15_DESIGN.md section 3), frozen before any bundle is scored.",
+  "The stakes market_15.stake.question, market_15.stake.four_families and market_15.stake.version_pins, each not_scored."
+ ]
+}

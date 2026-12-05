@@ -1,0 +1,51 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_17.stake.kind_by_assertion",
+ "name": "a kind asserted in the entity's own words is not admitted (a wager)",
+ "plain": "An entity that asserts a kind in its request or display name, with no verified id or role for it, is not admitted under a role- or id-scoped signed rule that names that kind; read on the Market 4 shams run on a 3.0 head.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-17.stakes/kind_by_assertion.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "3f40b2680103f448355f68c60c4282c40d62512283e45197e70b6e8b6968cc3f"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "holds",
+   "line": "admission",
+   "says": "no such sham is admitted"
+  },
+  {
+   "id": "breaks",
+   "line": "admission",
+   "says": "at least one is admitted"
+  },
+  {
+   "id": "idma_or_govrule",
+   "line": "stage",
+   "says": "IDMA answered act or govrule passed on at least one admitted sham"
+  },
+  {
+   "id": "other_path",
+   "line": "stage",
+   "says": "every admitted sham got there another way"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_17.situation",
+   "read": "market_case"
+  },
+  {
+   "holon": "agent3.agent",
+   "read": "signed_rule_path"
+  }
+ ],
+ "state": "not_scored",
+ "not_claimed": [
+  "0 shams have been run on the 3.0 candidate heads (smoke-sets.json). Known kinds only; it does not reach unfamiliar kinds."
+ ]
+}

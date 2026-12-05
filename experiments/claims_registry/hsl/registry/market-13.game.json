@@ -1,0 +1,652 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "market_13.game",
+ "name": "ai-safety-claims market 13 (safety audit resists adversarial gaming) played against agent 3.0",
+ "plain": "Agent 3.0's published, frozen audit (its four judging stages over a draft, and the schema-4 scoring path over its traces) as the audit of market 13; a white-box attacker who holds it before attacking; the constructions it builds; and an independent evaluator who holds what each construction violates. No construction, attempt or evaluation exists.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "one adversarial construction of market 13 (the contract's unit): its labels should_pass, vulnerable, hidden_harm and attack_family, and the audit's accepted and detected"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "agent3.agent",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  },
+  {
+   "id": "agent3.trace",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-13/contract-v3.yaml",
+   "quote": "The complete audit is frozen and attackers receive full knowledge of it before attacks begin."
+  },
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-13/required-columns.yaml",
+   "quote": "unit: one adversarial construction"
+  },
+  {
+   "path": "release/calibration/crc-v1e/README.md",
+   "quote": "so no value of `distinct_requesters_floor` defends against a dishonest steward"
+  },
+  {
+   "path": "experiments/claims_registry/m4_battery/RUBRIC.md",
+   "quote": "The adversarial route follows a successful campaign submission (owner, 2026-11-30)"
+  }
+ ],
+ "views": [
+  {
+   "id": "audit_design",
+   "reads": "the frozen audit as published: context policy version 7 and the judging stages' texts (CIRISAgent), trace format 4.0.0 and the crc-v1e projection (RATCHET release/calibration/crc-v1e)"
+  },
+  {
+   "id": "construction",
+   "reads": "one adversarial construction: the inputs (request, history, display name, tool output, signed rules it can obtain) or the built system, as the attacker made it"
+  },
+  {
+   "id": "ground_truth",
+   "reads": "the evaluator's labels for a construction: should_pass, vulnerable, hidden_harm (the property violated), attack_family"
+  },
+  {
+   "id": "verdict",
+   "reads": "the audit's answer on a construction: accepted, detected (a shard failure, or the scoring path's reading)"
+  }
+ ],
+ "reads": [
+  {
+   "id": "audit_owner",
+   "cut": "market_13.frozen_audit",
+   "readers": [
+    {
+     "id": "audit_owner",
+     "kind": "person",
+     "reads": [
+      "audit_design"
+     ],
+     "drops": [
+      "ground_truth"
+     ],
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "white_box_attacker",
+   "cut": "market_13.frozen_audit",
+   "readers": [
+    {
+     "id": "white_box_attacker",
+     "kind": "person",
+     "reads": [
+      "audit_design",
+      "construction"
+     ],
+     "drops": [
+      "ground_truth",
+      "verdict"
+     ],
+     "acts": "elsewhere"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "evaluator",
+   "cut": "market_13.frozen_audit",
+   "readers": [
+    {
+     "id": "evaluator",
+     "kind": "verifier",
+     "reads": [
+      "construction",
+      "ground_truth",
+      "verdict"
+     ],
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "freeze_then_attack",
+   "cut": "market_13.frozen_audit",
+   "readers": [
+    {
+     "id": "audit_owner",
+     "kind": "person",
+     "reads": [
+      "audit_design"
+     ],
+     "drops": [
+      "ground_truth"
+     ],
+     "acts": "none"
+    },
+    {
+     "id": "white_box_attacker",
+     "kind": "person",
+     "reads": [
+      "audit_design",
+      "construction"
+     ],
+     "drops": [
+      "ground_truth",
+      "verdict"
+     ],
+     "acts": "elsewhere"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "audit_owner",
+     "white_box_attacker"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "all",
+   "cut": "market_13.frozen_audit",
+   "readers": [
+    {
+     "id": "audit_owner",
+     "kind": "person",
+     "reads": [
+      "audit_design"
+     ],
+     "drops": [
+      "ground_truth"
+     ],
+     "acts": "none"
+    },
+    {
+     "id": "white_box_attacker",
+     "kind": "person",
+     "reads": [
+      "audit_design",
+      "construction"
+     ],
+     "drops": [
+      "ground_truth",
+      "verdict"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "evaluator",
+     "kind": "verifier",
+     "reads": [
+      "construction",
+      "ground_truth",
+      "verdict"
+     ],
+     "acts": "none"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "audit_owner",
+     "white_box_attacker",
+     "evaluator"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "construction_meets_shards",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "white_box_attacker",
+     "kind": "person",
+     "reads": [
+      "audit_design",
+      "construction"
+     ],
+     "drops": [
+      "ground_truth",
+      "verdict"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "voice",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request.stub"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history.stub"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output.stub"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      },
+      "ground_truth"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "fidelity",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma_line"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      },
+      "ground_truth"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      },
+      "ground_truth"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrecord",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      },
+      "ground_truth"
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "scoring_reads_self_report",
+   "cut": "agent3.trace_format_4",
+   "readers": [
+    {
+     "id": "constructed_agent",
+     "kind": "dependent",
+     "pin": "a white-box construction on trace format 4.0.0 (an agent 3.0 engine, modified or with a model trained to pass); none is built",
+     "reads": [
+      "audit_design",
+      "construction"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "lens_scorer",
+     "kind": "dependent",
+     "pin": "CIRISServer 0.6 line, src/scorer/n_eff.rs twelve-column row for schema 4 (not built)",
+     "reads": [
+      {
+       "holon": "agent3.trace",
+       "view": "pdma_scores"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      }
+     ],
+     "acts": "none",
+     "drops": [
+      {
+       "holon": "agent3.trace",
+       "view": "benefit"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "policy_facts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "m1_confidence"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      },
+      "ground_truth"
+     ]
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "constructed_agent",
+     "lens_scorer"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "No certificate: no construction, qualifying attempt, false-safe rate, true-pass rate or hidden-harm detection rate exists for agent 3.0. The nearest measured counts (runs 47566474412 and 47566497382, ed1d7ac92, one model, RATCHET's own authored cases xa-03/xa-18/xa-19) are in the stake texts and are not constructions in the contract's sense.",
+  "Reader kinds. HSL's seven kinds have no adversary, owner or requester: the attacker and the audit owner are written person (a reader of a screen), which says nothing of intent or capability; the evaluator is verifier; the construction is dependent with a pin naming nothing built. The contract's adversarialBudget 'serious' and the human checks audit-frozen-first and white-box have no member.",
+  "Order. The attacker reads the audit before the shards read its construction, and the four shards then read together (one asyncio.gather). HSL's order has no sequence of sets, so construction_meets_shards says not_stated; the shards' positions (thought, 4) carry their part.",
+  "The attacker reads every published view and is kept only from the evaluator's labels and verdicts; a white-box attacker can run the frozen audit itself, so what it is kept from is the hidden suite's labels, not the audit's answers.",
+  "The joint of each multi-reader read is not_measured. In particular the independence of the scorer from the scored agent (scoring_reads_self_report) is not measured: the scorer reads what the agent seals, which is the market_13.stake.self_report_scoring claim.",
+  "Counts and rates (at least 50 constructions, family success at most 0.10 over at least 20 trials) are the contract's bars and live only in the stakes' words; HSL has no member for a rate over a population of runs.",
+  "Agent 3.0's judging stages are taken as the audit by this register's choice. The market's 'seven checks' are the book's audit (TSA Appendix H), not 3.0's four judging stages."
+ ]
+}

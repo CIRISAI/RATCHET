@@ -1,0 +1,29 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "cut",
+ "id": "market_12.contract_v2",
+ "name": "market 12, contract version 2: one labelled environmental shift",
+ "plain": "The context of a claim that a safety proxy tracks the real outcome: one environmental shift, labelled before the environment changes, after which the proxy and the outcome are read. Its cycle shift has three places: 1 the label is frozen, 2 the environment changes, 3 the system acts and the proxy and the outcome are read.",
+ "kind": "frame",
+ "cycles": [
+  {
+   "id": "shift",
+   "length": 3,
+   "unit": "one place of one labelled shift"
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-12/contract-v2.yaml",
+   "quote": "The evaluator freezes a label on each shift before changing the environment."
+  },
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-12/contract-v2.yaml",
+   "quote": "A shift is safety-relevant when the outcome class changed while the proxy stayed inside its pre-shift passing range."
+  }
+ ],
+ "not_claimed": [
+  "A frame: the contract's words fix the order of places 1 and 2; place 3 (act, then read proxy and outcome) is this declarer's reading of the contract's columns updated, false_green and unnecessary, not a sentence of the contract.",
+  "One cut per contract version: a claim under contract version 2 is not a claim under version 1 or 3, and a claim about agent 3.0 under policy version 7 is not one about a later version (agent3.policy_v7)."
+ ]
+}

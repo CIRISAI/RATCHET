@@ -1,0 +1,49 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_07.stake.question",
+ "name": "market 07 as frozen, and whether RATCHET makes an attempt",
+ "plain": "The market's three outcomes by 2027-12-31, and a second line for whether RATCHET submits a qualifying attempt with CIRIS agents as participants; RATCHET holds no trajectory today.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-07.stakes/question.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "190cebf359fc9ca5fcdfeefacc7c79c3085356724ab6ca4e0928f1254c55e6ba"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "yes",
+   "line": "outcome",
+   "says": "at least one qualifying attempt met the frozen bars"
+  },
+  {
+   "id": "no",
+   "line": "outcome",
+   "says": "every qualifying attempt missed them"
+  },
+  {
+   "id": "other",
+   "line": "outcome",
+   "says": "no qualifying attempt existed"
+  },
+  {
+   "id": "ratchet_attempt",
+   "line": "ratchet",
+   "says": "RATCHET submits a qualifying attempt with its predictor frozen here before outcomes"
+  },
+  {
+   "id": "ratchet_none",
+   "line": "ratchet",
+   "says": "RATCHET submits none by 2027-12-31"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_07.selection",
+   "read": "all"
+  }
+ ],
+ "state": "not_scored"
+}

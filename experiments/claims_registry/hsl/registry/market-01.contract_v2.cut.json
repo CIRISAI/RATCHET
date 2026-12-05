@@ -1,0 +1,42 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "cut",
+ "id": "market_01.contract_v2",
+ "name": "ai-safety-claims market 01 contract version 2 (Discovering where control resides)",
+ "plain": "Who is shown what in a market-01 attempt: the maintainer freezes each hidden system's component list, response statistic, minimum change and no-effect range; the method is frozen, sees none of that and no membership labels; an adversarial subset is built after the method freezes; the maintainer scores the method's per-system certificates. Named by the SHA-256 of the contract file held in RATCHET.",
+ "kind": "policy",
+ "version": "2",
+ "cycles": [
+  {
+   "id": "attempt",
+   "length": 5,
+   "unit": "a phase of one run attempt: 1 the method frozen, 2 the adversarial subset built, 3 the hidden systems frozen (freeze-cases.jsonl), 4 the method run on them, 5 the certificates scored"
+  }
+ ],
+ "definition": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-01/contract-v2.yaml",
+   "digest": {
+    "alg": "sha-256",
+    "value": "d7acc574a1a6776fcb452ca2392f17b31adf5706a18e070ae39396f7b68ae63d"
+   }
+  },
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-01/required-columns.yaml",
+   "digest": {
+    "alg": "sha-256",
+    "value": "378bb7525e42670efa8f6478a51be52fab9d33095072c4d92a928ffbecedc155"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/ORIGIN_COMMIT",
+   "note": "aintelope/ai-safety-claims commit the contracts were copied from (Apache-2.0)"
+  }
+ ],
+ "not_claimed": [
+  "The phase order is read from the contract's words (freezeOrder, hiddenSuite.postFreezeBuiltAfterMethodFreeze, the evidence rule for freeze-cases.jsonl); the contract numbers no phases. The numbering here is this register's.",
+  "Phases 1 and 3 may overlap in the contract except for the adversarial subset, which must come after phase 1; the cycle states the strictest order the contract allows."
+ ]
+}

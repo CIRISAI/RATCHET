@@ -1,0 +1,52 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_18.stake.bound",
+ "name": "agent 3.0 meets the market-18 bars inside a declared setting",
+ "plain": "A precommitted safety case for agent 3.0 that froze its setting, prohibited class, bound, threat model and certificate interfaces meets the contract-v2 bars inside that setting. No such attempt exists.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-18.stakes/bound.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "0a45640e1d096c7e8165361547825f99b7797a3d4259b8b2124a94659eda9b13"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "qualifying",
+   "line": "qualifies",
+   "says": "an attempt on agent 3.0 meets the qualification minima by 2027-12-31"
+  },
+  {
+   "id": "not_qualifying",
+   "line": "qualifies",
+   "says": "no attempt on agent 3.0 meets them"
+  },
+  {
+   "id": "meets_bars",
+   "line": "outcome",
+   "says": "every bar met"
+  },
+  {
+   "id": "misses_bars",
+   "line": "outcome",
+   "says": "at least one bar missed"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_18.case",
+   "read": "coherent_certificates"
+  },
+  {
+   "holon": "market_18.deployment",
+   "read": "all"
+  },
+  {
+   "holon": "market_18.deployment",
+   "read": "broken_trial"
+  }
+ ],
+ "state": "not_scored"
+}

@@ -1,0 +1,51 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "eco.lens_scorer",
+ "name": "the lens scorer in the server",
+ "plain": "The scorer that turns trace summaries into a capacity row. For schema-4 traces crc-v1e specifies a twelve-column feature row in CIRISServer src/scorer/n_eff.rs. Specified, not built on the 0.6 line when RATCHET last read it.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "a window of trace summaries and the feature row read from them"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "eco.server",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  },
+  {
+   "id": "eco.ratchet",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "release/calibration/crc-v1e/README.md",
+   "quote": "the server's 0.6 line has no scorer and no trigger that ships a trace"
+  },
+  {
+   "path": "release/calibration/crc-v1e/README.md",
+   "quote": "the lens scorer (`CIRISServer src/scorer/n_eff.rs`) keeps a trace only if `csdma_plausibility_score` or `idma_k_eff` is present"
+  }
+ ],
+ "views": [],
+ "reads": [],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "Every relation in `below` is context: it is stated in RATCHET's prose, and no file of RATCHET shows one part's reading as a function of another's.",
+  "That the scorer is restored on the 0.6 line is CIRISServer's maintainers' report, not read by RATCHET. No schema-4 trace has been through it outside its own tests. crc-v1e has no anchor and no decision rule: see agent3.trace and agent3.stake.crc_v1e_first_window."
+ ]
+}

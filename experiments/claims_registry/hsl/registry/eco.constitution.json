@@ -1,0 +1,70 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "eco.constitution",
+ "name": "the CIRIS Constitution and its IETF drafts",
+ "plain": "The Constitution (CC) and the drafts the agent's traces and context policy are named by: draft-moore-scitt-ciris-trace, draft-moore-scitt-ciris-trace-context and draft-moore-scitt-ciris-ceg. The drafts are held in CIRISConstitution, not in RATCHET.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "the texts: the Constitution's parts and the three drafts"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [],
+ "parts": [
+  {
+   "id": "trace",
+   "what": "draft-moore-scitt-ciris-trace: the sealed trace and its components",
+   "status": "declared",
+   "source": [
+    {
+     "path": "release/calibration/crc-v1e/README.md",
+     "quote": "the 8.2 and 8.3 members in `draft-moore-scitt-ciris-trace`"
+    }
+   ]
+  },
+  {
+   "id": "trace_context",
+   "what": "draft-moore-scitt-ciris-trace-context: the context policy, segment kinds and predicates",
+   "status": "declared",
+   "source": [
+    {
+     "path": "CLAUDE.md",
+     "quote": "Stage names, roles, segment kinds, provenances and predicates are the reference agent's context policy as `draft-moore-scitt-ciris-trace-context` names them"
+    }
+   ]
+  },
+  {
+   "id": "ceg",
+   "what": "draft-moore-scitt-ciris-ceg: the CIRIS Epistemic Grammar, five row types",
+   "status": "declared",
+   "source": [
+    {
+     "path": "CLAUDE.md",
+     "quote": "five verbs are the five row types of `draft-moore-scitt-ciris-ceg`"
+    }
+   ]
+  }
+ ],
+ "source": [
+  {
+   "path": "CLAUDE.md",
+   "quote": "The drafts are in `../CIRISConstitution/ietf/`."
+  },
+  {
+   "path": "CLAUDE.md",
+   "quote": "`k_eff = k / (1 + ρ̄ · (k − 1))` is stated in CC 6.1.2.3"
+  }
+ ],
+ "views": [],
+ "reads": [],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "No copy of the Constitution or of the drafts is held in RATCHET (no docs/ copy). Their content is cited here through RATCHET's prose; check_drafts.py compares RATCHET's tables with the drafts when given a CIRISConstitution checkout."
+ ]
+}

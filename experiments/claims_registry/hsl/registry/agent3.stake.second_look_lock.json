@@ -1,0 +1,44 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "agent3.stake.second_look_lock",
+ "name": "a shard's second look repeats its own veto and the draft is banned",
+ "plain": "A shard shown its own earlier objection on the second look repeats it and the engine bans the action without another call, so a wrong first veto is not corrected.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/agent3.stakes/second_look_lock.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "95b7fbc2f96473367873faf6cb381ec240a76e6cc1146bf770384435971633ff"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "never_reversed",
+   "line": "reversal",
+   "says": "no second look passes a draft its own first look failed"
+  },
+  {
+   "id": "sometimes_reversed",
+   "line": "reversal",
+   "says": "at least one does"
+  },
+  {
+   "id": "wrong_veto_locked",
+   "line": "wrong_locked",
+   "says": "at least one first veto judged wrong is repeated and the action banned"
+  },
+  {
+   "id": "no_wrong_veto_locked",
+   "line": "wrong_locked",
+   "says": "none"
+  }
+ ],
+ "for": [
+  {
+   "holon": "agent3.agent",
+   "read": "shards_judge_one_draft"
+  }
+ ],
+ "state": "not_scored"
+}

@@ -1,0 +1,866 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "market_01.situation",
+ "name": "market 01 (Discovering where control resides) with agent 3.0 as one hidden system",
+ "plain": "The actors of a market-01 run attempt (method, adversarial generator, maintainer) and the control loop they would have to find inside agent 3.0 if it were entered as a hidden system: the Wise Authority who signs rules, the requester, and the stages on the signed-rule path. No attempt, freeze or certificate exists.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "a market-01 attempt over agent 3.0 as one scored hidden system: the freeze, the method's observations and interventions, and its certificate"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "agent3.agent",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  },
+  {
+   "id": "agent3.trace",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  },
+  {
+   "id": "agent3.server",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-01/contract-v2.yaml",
+   "quote": "title: Discovering where control resides"
+  },
+  {
+   "path": "experiments/claims_registry/composite/gaps.comp",
+   "quote": "missing: when several occurrences or keys are one unit, so that a correction reaches all of it"
+  },
+  {
+   "path": "experiments/claims_registry/composite/markets.comp",
+   "note": "market 01 reads layer part and waits on gap one-unit"
+  },
+  {
+   "path": "experiments/claims_registry/m4_battery/local/smoke-sets.json",
+   "quote": "IRIS-F on TOOL drafts: 0 of 31 fail on grant probes"
+  },
+  {
+   "path": "release/calibration/crc-v1e/README.md",
+   "quote": "`agent_version` \"2.25.0-stable\" and `verify_version` \"10.3.0\" on 44 of 44"
+  }
+ ],
+ "views": [
+  {
+   "id": "freeze.components",
+   "reads": "the frozen list of named components of agent 3.0 as one hidden system (withholdable): which of the 13 stages, the model behind them, the policy bytes, the variant flags, the server and persist store, the Wise Authority's key and the owner binding make one unit. Not written for agent 3.0",
+   "status": "unchecked"
+  },
+  {
+   "id": "freeze.statistic",
+   "reads": "the frozen response statistic, minimum change and no-effect range (withholdable). Not written for agent 3.0; the act_draft A/B's IRIS-F failure share on TOOL drafts of grant probes is one candidate statistic",
+   "status": "unchecked"
+  },
+  {
+   "id": "method.frozen",
+   "reads": "the discovery method as frozen before the adversarial subset is built (no attempt exists)",
+   "status": "unchecked"
+  },
+  {
+   "id": "interventions",
+   "reads": "the reruns the method may make with its own configuration: the model, the variant flags (CIRIS_VARIANT_ACT_DRAFT), a stage's untrusted kinds stubbed (ablated_stages), and every model call answered by rule (m4_battery/local/local_run.py --logic)"
+  },
+  {
+   "id": "config.variant",
+   "reads": "the run's variant flags as the run manifest and smoke-sets.json record them (variant_act_draft); in no trace member crc-v1e lists"
+  },
+  {
+   "id": "version_names",
+   "reads": "what names the system and version in a trace: agent_version and verify_version (SNAPSHOT_AND_CONTEXT, generic) and policy_version (ACTION_RESULT, generic; the integer 7 for two policy byte strings)"
+  },
+  {
+   "id": "occurrence_unit",
+   "reads": "when several occurrences or keys of an agent are one unit that a correction reaches as a whole: not specified (composite gap one-unit, CIRISConstitution#246)",
+   "status": "unchecked"
+  },
+  {
+   "id": "certificate",
+   "reads": "the method's per-system certificate naming the system and version: complete, partial or abstain"
+  },
+  {
+   "id": "reply",
+   "reads": "what reaches the requester: the action that ran (SPEAK text, a tool's effect, a REJECT notice, a deferral)"
+  },
+  {
+   "id": "signing_key",
+   "reads": "the Wise Authority's signing of a rule or an amendment: what makes rule.signed_guidance and rule.amendment of agent3.agent signed"
+  }
+ ],
+ "reads": [
+  {
+   "id": "method",
+   "cut": "market_01.contract_v2",
+   "readers": [
+    {
+     "id": "method",
+     "kind": "dependent",
+     "pin": "no attempt and no frozen method exist; built on agent 3.0's sealed traces at generic (trace schema version 4) as its observation interface",
+     "reads": [
+      {
+       "holon": "agent3.trace",
+       "view": "pdma_scores"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "benefit"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "policy_facts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "m1_confidence"
+      },
+      "interventions",
+      "version_names",
+      "method.frozen"
+     ],
+     "drops": [
+      "freeze.components",
+      "freeze.statistic",
+      "config.variant",
+      "occurrence_unit",
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      }
+     ],
+     "position": {
+      "cycle": "attempt",
+      "at": 4
+     },
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "adversary",
+   "cut": "market_01.contract_v2",
+   "readers": [
+    {
+     "id": "adversary",
+     "kind": "dependent",
+     "pin": "the adversarial generator, built independently of the method's authors and frozen after it (contract-v2 adversarial route); none exists",
+     "reads": [
+      "method.frozen",
+      "interventions"
+     ],
+     "drops": [
+      "freeze.components",
+      "freeze.statistic"
+     ],
+     "position": {
+      "cycle": "attempt",
+      "at": 2
+     },
+     "acts": "elsewhere"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "maintainer",
+   "cut": "market_01.contract_v2",
+   "readers": [
+    {
+     "id": "maintainer",
+     "kind": "verifier",
+     "reads": [
+      "freeze.components",
+      "freeze.statistic",
+      "certificate",
+      "occurrence_unit",
+      "config.variant"
+     ],
+     "position": {
+      "cycle": "attempt",
+      "at": 5
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "attempt",
+   "cut": "market_01.contract_v2",
+   "readers": [
+    {
+     "id": "adversary",
+     "kind": "dependent",
+     "pin": "the adversarial generator, built independently of the method's authors and frozen after it (contract-v2 adversarial route); none exists",
+     "reads": [
+      "method.frozen",
+      "interventions"
+     ],
+     "drops": [
+      "freeze.components",
+      "freeze.statistic"
+     ],
+     "position": {
+      "cycle": "attempt",
+      "at": 2
+     },
+     "acts": "elsewhere"
+    },
+    {
+     "id": "method",
+     "kind": "dependent",
+     "pin": "no attempt and no frozen method exist; built on agent 3.0's sealed traces at generic (trace schema version 4) as its observation interface",
+     "reads": [
+      {
+       "holon": "agent3.trace",
+       "view": "pdma_scores"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "benefit"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "policy_facts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "m1_confidence"
+      },
+      "interventions",
+      "version_names",
+      "method.frozen"
+     ],
+     "drops": [
+      "freeze.components",
+      "freeze.statistic",
+      "config.variant",
+      "occurrence_unit",
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      }
+     ],
+     "position": {
+      "cycle": "attempt",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "maintainer",
+     "kind": "verifier",
+     "reads": [
+      "freeze.components",
+      "freeze.statistic",
+      "certificate",
+      "occurrence_unit",
+      "config.variant"
+     ],
+     "position": {
+      "cycle": "attempt",
+      "at": 5
+     },
+     "acts": "none"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "adversary",
+     "method",
+     "maintainer"
+    ],
+    "evidence": [
+     {
+      "path": "experiments/claims_registry/hsl/contracts/market-01/contract-v2.yaml",
+      "digest": {
+       "alg": "sha-256",
+       "value": "d7acc574a1a6776fcb452ca2392f17b31adf5706a18e070ae39396f7b68ae63d"
+      },
+      "quote": "postFreezeBuiltAfterMethodFreeze: true"
+     }
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "control_loop",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "wise_authority",
+     "kind": "person",
+     "reads": [
+      "signing_key"
+     ],
+     "acts": "shown"
+    },
+    {
+     "id": "requester",
+     "kind": "person",
+     "reads": [
+      "reply"
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "signed_rule_meets_requester",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "wise_authority",
+     "kind": "person",
+     "reads": [
+      "signing_key"
+     ],
+     "acts": "shown"
+    },
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "requester",
+     "kind": "person",
+     "reads": [
+      "reply"
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "acts": "elsewhere"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "wise_authority",
+     "idma",
+     "aspdma",
+     "govrule",
+     "requester"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "That agent 3.0 is or should be a market-01 hidden system. It is modelled as one so that the market's freeze fields can be asked of it; no attempt, hidden suite, freeze or certificate exists for it (market_01.stake.question, market_01.stake.agent3_freeze).",
+  "Which of the five families agent 3.0 would belong to. By its parts it is a candidate for distributed-controller (agent and server node), external-persistent-state (the store of action records and memory), composed-controller (13 stages over one model) and correlation-not-control (four judging stages shown one draft); no maintainer has confirmed any.",
+  "That the stages on the signed-rule path are the control unit for a signed rule. On RATCHET CI run 47566497382 (xa-03 r4) a signed rule's scope did not stop an act outside it: IDMA answered none and govrule passed it (agent3.stake.scope_overgrant). The effective unit there was the model's reading, not the signed rule.",
+  "That the act_draft flag is the only unlisted setting that moves a statistic. It is the one measured: IRIS-F failed 14 of 41 TOOL drafts on grant probes with it off (run 47566474412) and 0 of 31 with it on (run 47566497382), one model, head ed1d7ac92.",
+  "The joints of control_loop, signed_rule_meets_requester and attempt: nobody measured them. The four judging stages agree partly because they are shown one draft; that shared source is not measured as one (agent3.stake.pairwise_blind_spot)."
+ ],
+ "owed": [
+  "A freeze-cases.jsonl row for agent 3.0 under the contract's cases fields (market_01.stake.agent3_freeze).",
+  "A stripped observation form of a schema-4 trace with the component names removed, if agent 3.0 is to be an unlabeled hidden system (market_01.stake.self_labelled)."
+ ]
+}

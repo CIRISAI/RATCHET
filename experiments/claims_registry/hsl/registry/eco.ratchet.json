@@ -1,0 +1,51 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "eco.ratchet",
+ "name": "RATCHET",
+ "plain": "This repository. For agent 3.0 it specifies the scoring package: the crc-v1e projection, the members a schema-4 trace carries, what persist's summary keeps and what the lens scorer reads. It also holds the Market 4 runnable spec and this register.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "the specification files and the measurement records"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "eco.constitution",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  },
+  {
+   "id": "eco.hsl",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "release/calibration/crc-v1e/README.md",
+   "quote": "This file is the one specification three repositories build from: the agent (what a trace carries), persist (what the trace summary keeps) and the lens scorer in the server (what the feature row reads)."
+  },
+  {
+   "path": "CLAUDE.md",
+   "quote": "RATCHET specifies the package traces ship in for scoring"
+  }
+ ],
+ "views": [],
+ "reads": [],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "Every relation in `below` is context: it is stated in RATCHET's prose, and no file of RATCHET shows one part's reading as a function of another's.",
+  "That the three repositories build to crc-v1e as specified is not measured end to end: no live schema-4 trace has been through persist's summary or the server's scorer outside their own tests."
+ ]
+}

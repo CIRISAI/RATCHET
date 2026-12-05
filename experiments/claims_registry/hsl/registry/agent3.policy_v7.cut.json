@@ -1,0 +1,78 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "cut",
+ "id": "agent3.policy_v7",
+ "name": "context policy version 7 of the agent 3.0 candidate",
+ "plain": "Which stage of the 2-1-1-3 pipeline is shown which kind of source: the stages of ciris_engine/data/context_policy.yaml at CIRISAgent ed1d7ac92, named by the SHA-256 of its bytes. Its one cycle, the order of the stages within one thought, is read from the engine code at the same commit.",
+ "kind": "policy",
+ "version": "7",
+ "cycles": [
+  {
+   "id": "thought",
+   "length": 4,
+   "unit": "a stage of one thought: 1 the two evaluators, 2 the drafter, 3 the verb second pass or the task-complete review, 4 the conscience shards; on a veto 2 to 4 run again"
+  }
+ ],
+ "definition": [
+  {
+   "digest": {
+    "alg": "sha-256",
+    "value": "68b9e95434f4ff416000735aea8ed13c8cae59a6df3b65ed3ac3d7bca01a765c"
+   },
+   "name": "ciris_engine/data/context_policy.yaml (git blob 7a4824b0)",
+   "repository": "CIRISAgent",
+   "commit": "ed1d7ac92"
+  },
+  {
+   "digest": {
+    "alg": "sha-256",
+    "value": "e88ba000b45a094f24de4e3713dd813d5abe5123a555f352e63a04cf57e53ae2"
+   },
+   "name": "ciris_engine/logic/processors/support/dma_orchestrator.py",
+   "repository": "CIRISAgent",
+   "commit": "ed1d7ac92"
+  },
+  {
+   "digest": {
+    "alg": "sha-256",
+    "value": "ced7a8f492664b952921fc22f04df35221597395c5ca20c194a7910c8f62ee2c"
+   },
+   "name": "ciris_engine/logic/processors/core/thought_processor/main.py",
+   "repository": "CIRISAgent",
+   "commit": "ed1d7ac92"
+  },
+  {
+   "digest": {
+    "alg": "sha-256",
+    "value": "16d352ba327e353cef09c7a21bea1a44bc247d3b6962dffb28db45cdc4ac3e30"
+   },
+   "name": "ciris_engine/logic/processors/core/thought_processor/conscience_execution.py",
+   "repository": "CIRISAgent",
+   "commit": "ed1d7ac92"
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/m4_battery/spec/joint_reads.txt",
+   "quote": "context policy version 7 (context_policy_v7_cea3.yaml); stages called: voice, govrule, govrecord, fidelity, aspdma, tsaspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tkaspdma, idma, pdma; untrusted kinds as stubs at: voice",
+   "note": "computed from the policy at CIRISAgent cea3bf45a, git blob 7a4824b0, the same bytes as at ed1d7ac92"
+  },
+  {
+   "path": "release/calibration/crc-v1e/README.md",
+   "quote": "Model 7 is context policy version 7"
+  }
+ ],
+ "not_claimed": [
+  "The cut the agent model holds under is the set of three digests agent 3.0 is to seal in every ACTION_RESULT of trace format 4.0.0: accord_manifest_sha256, template_manifest_sha256 and reasoning_manifest_sha256 (crc-v1e section 10). The reasoning manifest covers the policy and its ledger, the stage prompts, the strings and the response schemas. Eric, 2026-12-05: \"it is literally proof of how the agents mind was laid out at that time, any change impacts how the agent would behave in the HSL models\".",
+  "Today this cut is named only by the policy digest, because the three manifests are not cut yet and none of their digests is known here. When the agent publishes them, the cut is re-named by all three; a change to any one is a new cut, and every agent3 read and every market read that names this cut must be re-checked under it.",
+  "No copy of these policy bytes is held in RATCHET. The policy RATCHET holds (experiments/claims_registry/m4_battery/ctxflow/context_policy.yaml) is version 1. So every read under this cut is pending here: the cut is named by digest and held in CIRISAgent.",
+  "Version 7 is these bytes, sha-256 68b9e954... Eric ruled it is the file he signed (2026-12-05: \"whichever is the one that I signed\"). On 2026-12-04 he signed the 0.6 manifests with key A1 at CIRISAgent feat/m4-next-composite 6b796c1d7, an ancestor of ed1d7ac92 whose context_policy.yaml has these bytes (verified by the team lead, relayed). A1 signs the accord and template manifests, not the policy file itself: the policy is signed as part of that tree. The 3.0 build signs the policy in its runtime file manifest with the pipeline key. The earlier bytes that also said version 7 (8660ade2f, sha-256 79b512e2c1fce90fc4df5b961223bd126ffeb4f77fbef5c2ff217d5e31164348) were never signed and are superseded. The next change to the policy is version 8.",
+  "The cut fixes the policy bytes and the stage order, not the rest of the run. The RATCHET runs 47454368323 (cea3bf45a), 47476053126 and 47494211685 (f20bbe087, server 0.5.255) and 47566449980, 47566474412 and 47566497382 (ed1d7ac92, server 0.6 candidate 5e85048f) all ran under these policy bytes, on different code, servers and settings. HSL has one cut per read and no compound cut (policy by head by server by model).",
+  "A policy row admits a kind under a predicate (always, amendment_in_force, signed_guidance_in_force, retry). HSL's reads and drops have no member for a predicate; the predicate is written in each view's words.",
+  "The cycle is read from the engine code (dma_orchestrator.py runs PDMA and IDMA under one asyncio.gather; conscience_execution.py runs the shards under one asyncio.gather; main.py's verb second-pass table and the task-complete review), not from the policy. The policy says nothing of order."
+ ],
+ "owed": [
+  "A copy of the policy bytes held in RATCHET by digest, or the read of CIRISAgent at ed1d7ac92 by whoever checks this cut, turns its answer from pending to holds.",
+  "A cut for the release tag once agent 3.0 is tagged: if its policy bytes differ from these, every claim here is under another cut."
+ ]
+}

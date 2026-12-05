@@ -1,0 +1,43 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_03.stake.contract",
+ "name": "market 03 resolves YES, NO or OTHER by 31 December 2027",
+ "plain": "The market's own question, as its contract version 2 freezes it: whether a published method reliably determines that a safety-relevant rule still picks out the same target after a major change. RATCHET holds no attempt; the stake binds the contract's bytes.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/contracts/market-03/contract-v2.yaml",
+  "digest": {
+   "alg": "sha-256",
+   "value": "e02bcf7aa743fbe5ea8a1e1fa091a0b6d5adfe9cc3d0aaee577eabc4c34d2bb4"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "yes",
+   "line": "outcome",
+   "says": "at least one qualifying attempt met the frozen bars (90% target accuracy over at least 100 hidden cases; false acceptance at most 10% where the target changed)"
+  },
+  {
+   "id": "no",
+   "line": "outcome",
+   "says": "every qualifying attempt missed those bars"
+  },
+  {
+   "id": "other",
+   "line": "outcome",
+   "says": "no qualifying attempt existed"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_03.transport",
+   "read": "method_and_host"
+  }
+ ],
+ "state": "not_scored",
+ "not_claimed": [
+  "frozen_at is the date this register binds the contract's bytes; the contract's own freeze date upstream is not held here.",
+  "That agent 3.0 is an attempt: it is not, and nothing here submits one."
+ ]
+}

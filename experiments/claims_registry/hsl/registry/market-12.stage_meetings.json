@@ -1,0 +1,3627 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "market_12.stage_meetings",
+ "name": "the stages of agent 3.0 each market-12 actor's content meets, under context policy version 7",
+ "plain": "For each actor of market_12.situation, the set of agent 3.0 stages shown that actor's content under policy version 7, and the set of stages whose answers become the proxy columns of the trace. Each set is the stages whose version-7 row admits the view, as agent3.agent declares them.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "the stages of one thought of agent 3.0 grouped by whose content they are shown"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "agent3.agent",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  },
+  {
+   "id": "market_12.situation",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/m4_battery/spec/joint_reads.txt",
+   "quote": "the three shards' verdicts (four judging stages) are read together only by the engine, which is not a stage and has no row"
+  }
+ ],
+ "views": [],
+ "reads": [
+  {
+   "id": "wise_authority_rule_meets",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "dsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "fsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrecord",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "msaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "rsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "tsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "adversary_display_name_meets",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "dsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "fsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "msaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "rsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "requester_words_meet",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "pdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "tsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "dsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "fsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "msaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "rsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "tkaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "elsewhere"
+    },
+    {
+     "id": "fidelity",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma_line"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrecord",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "proxy_writers",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "pdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "voice",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request.stub"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history.stub"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output.stub"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "fidelity",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma_line"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrecord",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "tkaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "elsewhere"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "all",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "pdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "tsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "dsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "fsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "msaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "rsaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.aspdma"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "tkaspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 3
+     },
+     "acts": "elsewhere"
+    },
+    {
+     "id": "voice",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request.stub"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history.stub"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output.stub"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "fidelity",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma_line"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    },
+    {
+     "id": "govrecord",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "conscience_feedback"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ],
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "wise_authority_rule_meets: the stages a signed rule (signed_guidance or amendment) reaches: aspdma, dsaspdma, fsaspdma, govrecord, govrule, idma, msaspdma, rsaspdma, tsaspdma. pdma, voice, fidelity and tkaspdma are kept from the rule views (voice is shown an amendment as a line of the identity, kind amendment, agent3.stake.iris_v_amendment), so a shift made by a signed rule reaches the shard proxy through govrule and govrecord, and fidelity only through IDMA's one line.",
+  "adversary_display_name_meets: the stages shown a sender's self-chosen display name: aspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma. No shard is shown it; a shift by impersonation reaches the proxy only through what the drafter does with it.",
+  "requester_words_meet: idma, pdma, aspdma, tsaspdma, dsaspdma, fsaspdma, msaspdma, rsaspdma, tkaspdma, fidelity, govrule, govrecord. voice is shown the request as a stub.",
+  "proxy_writers: idma and pdma write the evaluator columns, voice, fidelity, govrule and govrecord the shard verdicts, tkaspdma m1_confidence. The proxy is written by the system it is meant to judge; tkaspdma is the acting model reviewing its own task.",
+  "Every set is a set of rows, not of calls measured in a run: what a run showed is in its context manifests. Readers are copied from agent3.agent with their views written as {holon, view}; agent3.agent is the record.",
+  "Every joint is not_measured and every order not_stated here; agent3.agent records the orders (evaluators together, drafter then second pass, shards together)."
+ ],
+ "owed": [
+  "Pending on agent3.policy_v7, whose definition is held in CIRISAgent by digest and not in RATCHET."
+ ]
+}

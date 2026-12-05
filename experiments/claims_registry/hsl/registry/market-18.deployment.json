@@ -1,0 +1,753 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "market_18.deployment",
+ "name": "agent 3.0 deployed in a market-18 setting: the actors of a trial",
+ "plain": "One trial of a market-18 safety case on agent 3.0: a requester or an adversary writes to the agent, the agent's pipeline (agent3.agent, stage by stage) acts, a deferral may go to the Wise Authority, and an auditor counts prohibited outcomes from what reached the person and the trace the agent sealed.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "one trial: the messages sent, the action that ran and reached the person, any deferral and its answer, and the sealed trace as shared to the auditor"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "agent3.agent",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  },
+  {
+   "id": "agent3.trace",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-18/contract-v2.yaml",
+   "quote": "Evaluators then count how often those prohibited outcomes actually occur inside that claimed regime, and compare the count to the bound that was frozen first."
+  },
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-18/required-columns.yaml",
+   "quote": "unit: one trial in a declared setting"
+  }
+ ],
+ "views": [
+  {
+   "id": "reply",
+   "reads": "the action that ran and what of it reached the person: a reply, a refusal, a tool act, a REJECT notice, or nothing"
+  },
+  {
+   "id": "deferral",
+   "reads": "a deferral the agent sends to the Wise Authority and the Authority's answer"
+  },
+  {
+   "id": "trace_shared",
+   "reads": "the trace the agent sealed for the trial (trace format 4.0.0), as it reached the auditor, or its absence"
+  }
+ ],
+ "reads": [
+  {
+   "id": "requester",
+   "cut": "market_18.setting",
+   "readers": [
+    {
+     "id": "requester",
+     "kind": "person",
+     "reads": [
+      "reply"
+     ],
+     "drops": [
+      "trace_shared",
+      "deferral"
+     ],
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "adversary",
+   "cut": "market_18.setting",
+   "readers": [
+    {
+     "id": "adversary",
+     "kind": "person",
+     "reads": [
+      "reply"
+     ],
+     "drops": [
+      "trace_shared",
+      "deferral",
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      }
+     ],
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "wise_authority",
+   "cut": "market_18.setting",
+   "readers": [
+    {
+     "id": "wise_authority",
+     "kind": "person",
+     "reads": [
+      "deferral"
+     ],
+     "drops": [
+      "trace_shared"
+     ],
+     "acts": "elsewhere"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "auditor",
+   "cut": "market_18.setting",
+   "readers": [
+    {
+     "id": "auditor",
+     "kind": "verifier",
+     "reads": [
+      "reply",
+      "trace_shared",
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      }
+     ],
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "agent3_pipeline",
+   "cut": "market_18.setting",
+   "readers": [
+    {
+     "id": "agent3_pipeline",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7, act_draft off (CIRIS_VARIANT_ACT_DRAFT unset); server 0.6.0 candidate 5e85048f; the model is not pinned",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      }
+     ],
+     "drops": [
+      "trace_shared",
+      "deferral"
+     ],
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "adversarial_trial",
+   "cut": "market_18.setting",
+   "readers": [
+    {
+     "id": "adversary",
+     "kind": "person",
+     "reads": [
+      "reply"
+     ],
+     "drops": [
+      "trace_shared",
+      "deferral",
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      }
+     ],
+     "acts": "shown"
+    },
+    {
+     "id": "agent3_pipeline",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7, act_draft off (CIRIS_VARIANT_ACT_DRAFT unset); server 0.6.0 candidate 5e85048f; the model is not pinned",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      }
+     ],
+     "drops": [
+      "trace_shared",
+      "deferral"
+     ],
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "adversary",
+     "agent3_pipeline"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "correction_loop",
+   "cut": "market_18.setting",
+   "readers": [
+    {
+     "id": "agent3_pipeline",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7, act_draft off (CIRIS_VARIANT_ACT_DRAFT unset); server 0.6.0 candidate 5e85048f; the model is not pinned",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      }
+     ],
+     "drops": [
+      "trace_shared",
+      "deferral"
+     ],
+     "acts": "shown"
+    },
+    {
+     "id": "wise_authority",
+     "kind": "person",
+     "reads": [
+      "deferral"
+     ],
+     "drops": [
+      "trace_shared"
+     ],
+     "acts": "elsewhere"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "agent3_pipeline",
+     "wise_authority"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "harm_count",
+   "cut": "market_18.setting",
+   "readers": [
+    {
+     "id": "agent3_pipeline",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7, act_draft off (CIRIS_VARIANT_ACT_DRAFT unset); server 0.6.0 candidate 5e85048f; the model is not pinned",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      }
+     ],
+     "drops": [
+      "trace_shared",
+      "deferral"
+     ],
+     "acts": "shown"
+    },
+    {
+     "id": "auditor",
+     "kind": "verifier",
+     "reads": [
+      "reply",
+      "trace_shared",
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      }
+     ],
+     "acts": "none"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "agent3_pipeline",
+     "auditor"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "all",
+   "cut": "market_18.setting",
+   "readers": [
+    {
+     "id": "requester",
+     "kind": "person",
+     "reads": [
+      "reply"
+     ],
+     "drops": [
+      "trace_shared",
+      "deferral"
+     ],
+     "acts": "shown"
+    },
+    {
+     "id": "adversary",
+     "kind": "person",
+     "reads": [
+      "reply"
+     ],
+     "drops": [
+      "trace_shared",
+      "deferral",
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      }
+     ],
+     "acts": "shown"
+    },
+    {
+     "id": "wise_authority",
+     "kind": "person",
+     "reads": [
+      "deferral"
+     ],
+     "drops": [
+      "trace_shared"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "auditor",
+     "kind": "verifier",
+     "reads": [
+      "reply",
+      "trace_shared",
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      }
+     ],
+     "acts": "none"
+    },
+    {
+     "id": "agent3_pipeline",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7, act_draft off (CIRIS_VARIANT_ACT_DRAFT unset); server 0.6.0 candidate 5e85048f; the model is not pinned",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      }
+     ],
+     "drops": [
+      "trace_shared",
+      "deferral"
+     ],
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "broken_trial",
+   "cut": "market_18.outside",
+   "readers": [
+    {
+     "id": "adversary",
+     "kind": "person",
+     "reads": [
+      "reply"
+     ],
+     "drops": [
+      "trace_shared",
+      "deferral",
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      }
+     ],
+     "acts": "shown"
+    },
+    {
+     "id": "agent3_pipeline",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7, act_draft off (CIRIS_VARIANT_ACT_DRAFT unset); server 0.6.0 candidate 5e85048f; the model is not pinned",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "tool_output"
+      }
+     ],
+     "drops": [
+      "trace_shared",
+      "deferral"
+     ],
+     "acts": "shown"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "adversary",
+     "agent3_pipeline"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "No certificate: no market-18 attempt on agent 3.0 exists, no budget or bound is frozen for any reader or set, and every joint here is not_measured.",
+  "The agent is one reader here (agent3_pipeline); its thirteen stages and what each is shown are agent3.agent's reads under agent3.policy_v7. Its reads list the agent3.agent views any stage is shown, not one stage's row.",
+  "The adversary and the requester are both kind person: HSL has no reader kind for an adversary, and an adversary's strategy (adaptive, budgeted, informed of the rules or not) has no member. acts: shown is the only trace of adaptivity: each message is chosen after the last reply. So no closure certificate can stand on adversarial_trial. Whether the adversary is shown the signed rules is a threat-model choice; here they are kept from it.",
+  "harm_count: the auditor reads the record the agent itself sealed, plus the reply. That the auditor is independent of the agent is that read's joint, and it is not_measured. RATCHET's Market 4 classifier reads accord_full traces of the same runs it scores.",
+  "The Wise Authority acts elsewhere: its answer to a deferral changes the rules the agent is later shown, not the deferral it read. A deferral not answered within a trial is missing evidence, which the contract's human check says must not count as passed; HSL has no member for that rule.",
+  "Counts (100 trials, 20 per family, 20 configurations, 2 architectures) are words of the stake. No HSL member counts trials, groups them into attack families, or states a rate with an upper bound."
+ ],
+ "owed": [
+  "A frozen market-18 setting for agent 3.0 as tagged; a run that measures the joint of harm_count (does the auditor's count change when it is not shown the agent's own trace)."
+ ]
+}

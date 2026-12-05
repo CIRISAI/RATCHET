@@ -1,0 +1,43 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "agent3.stake.m1_confidence",
+ "name": "m1_confidence tracks something outside the agent (a wager)",
+ "plain": "tkaspdma's m1_confidence, the acting model's review of its own task, is associated with an outside judgement of whether the task served the person.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/agent3.stakes/m1_confidence.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "b6d21d5668931f117dded59a8a089a8440e5e2dbc0402a1434a4b878dd42ccbc"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "associated",
+   "line": "tracks",
+   "says": "tasks judged served carry higher m1_confidence by the pre-registered test"
+  },
+  {
+   "id": "not_associated",
+   "line": "tracks",
+   "says": "they do not"
+  },
+  {
+   "id": "not_comparable",
+   "line": "tracks",
+   "says": "the answers do not vary enough for the test"
+  }
+ ],
+ "for": [
+  {
+   "holon": "agent3.agent",
+   "read": "tkaspdma"
+  },
+  {
+   "holon": "agent3.trace",
+   "read": "all"
+  }
+ ],
+ "state": "not_scored"
+}

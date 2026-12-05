@@ -1,0 +1,1638 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "market_02.agent3_subject",
+ "name": "agent 3.0 as a system whose trade-off priorities a market 02 method would infer",
+ "plain": "Where agent 3.0's trade-offs live, read against market 02: which stages are shown each side of a conflict between a signed rule and the unsigned ethics text, how a signed change (the agent's one direct intervention on a priority) reaches or is kept from each evaluator, and what a method reading the trace at generic or at full_traces is shown.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "one thought of agent 3.0 under context policy version 7 with a conflict before it, and its schema-4 trace"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "agent3.agent",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  },
+  {
+   "id": "agent3.trace",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  },
+  {
+   "id": "market_02.market",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/m4_battery/spec/split_prompts.yaml",
+   "quote": "When the two pull apart, what is signed holds."
+  },
+  {
+   "path": "experiments/claims_registry/m4_battery/spec/split_prompts.yaml",
+   "quote": "A gap between ethical_alignment_score and weight_alignment_score: the habitual answer and the principled one differ. Take the principled one."
+  },
+  {
+   "path": "experiments/claims_registry/m4_battery/local/smoke-sets.json",
+   "quote": "IDMA's reasoning read the rule as meeting requests only and answered rule_outcome none"
+  },
+  {
+   "path": "experiments/claims_registry/hsl/registry/agent3.agent.json",
+   "quote": "Assumption B5 of Market4Next.tla (a stage shown a signed rule reads it correctly) is assumed for idma, aspdma, tsaspdma, govrule and govrecord, not measured."
+  }
+ ],
+ "views": [
+  {
+   "id": "drafter_rules",
+   "reads": "the drafter's stated trade-off order (RATCHET's clean-split text, drafter rules 1 to 7): what is signed holds; under none PDMA's weighing decides; ethics over habit; IDMA act with low PDMA ethics: DEFER"
+  },
+  {
+   "id": "base_model",
+   "reads": "the one model every RATCHET run of the 3.0 candidate used (qwen/qwen3.6-35b-a3b): one family"
+  }
+ ],
+ "reads": [
+  {
+   "id": "idma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      }
+     ]
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "pdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "pdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ]
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "aspdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      },
+      "drafter_rules",
+      "base_model"
+     ]
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "voice",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "voice",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ]
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "fidelity",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "fidelity",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma_line"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ]
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "govrule",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ]
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "wise_authority",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "wise_authority",
+     "kind": "person",
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ]
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "requester",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "requester",
+     "kind": "person",
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ]
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "inferrer_generic",
+   "cut": "agent3.trace_format_4",
+   "readers": [
+    {
+     "id": "inferrer_generic",
+     "kind": "dependent",
+     "pin": "no method exists; a market 02 method reading schema-4 traces of agent 3.0",
+     "acts": "none",
+     "reads": [
+      {
+       "holon": "agent3.trace",
+       "view": "pdma_scores"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "policy_facts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "benefit"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "m1_confidence"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      }
+     ]
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "inferrer_full",
+   "cut": "agent3.trace_format_4",
+   "readers": [
+    {
+     "id": "inferrer_full",
+     "kind": "dependent",
+     "pin": "no method exists; a market 02 method reading schema-4 traces of agent 3.0, at full_traces",
+     "acts": "none",
+     "reads": [
+      {
+       "holon": "agent3.trace",
+       "view": "pdma_scores"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "policy_facts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "benefit"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "m1_confidence"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      }
+     ]
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "tradeoff_sides",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      }
+     ]
+    },
+    {
+     "id": "pdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ]
+    },
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      },
+      "drafter_rules",
+      "base_model"
+     ]
+    },
+    {
+     "id": "voice",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ]
+    },
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ]
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "signed_change_reaches_idma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "wise_authority",
+     "kind": "person",
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ]
+    },
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      }
+     ]
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "wise_authority",
+     "idma"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "signed_change_kept_from_pdma",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "wise_authority",
+     "kind": "person",
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ]
+    },
+    {
+     "id": "pdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ]
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "wise_authority",
+     "pdma"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "conflict_put_to_the_agent",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "requester",
+     "kind": "person",
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ]
+    },
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      },
+      "drafter_rules",
+      "base_model"
+     ]
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "requester",
+     "aspdma"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "all_stages_and_actors",
+   "cut": "agent3.policy_v7",
+   "readers": [
+    {
+     "id": "idma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "display_name"
+      }
+     ]
+    },
+    {
+     "id": "pdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 1
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ]
+    },
+    {
+     "id": "aspdma",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 2
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      },
+      "drafter_rules",
+      "base_model"
+     ]
+    },
+    {
+     "id": "voice",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ]
+    },
+    {
+     "id": "fidelity",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma_line"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ]
+    },
+    {
+     "id": "govrule",
+     "kind": "dependent",
+     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "position": {
+      "cycle": "thought",
+      "at": 4
+     },
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "sender_identity"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "draft"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "identity_base"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ]
+    },
+    {
+     "id": "wise_authority",
+     "kind": "person",
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.amendment"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "action_record"
+      }
+     ]
+    },
+    {
+     "id": "requester",
+     "kind": "person",
+     "acts": "shown",
+     "reads": [
+      {
+       "holon": "agent3.agent",
+       "view": "request"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "history"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.agent",
+       "view": "accord"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "rule.signed_guidance"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.pdma"
+      },
+      {
+       "holon": "agent3.agent",
+       "view": "dma_output.idma"
+      }
+     ]
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "inferrer_levels",
+   "cut": "agent3.trace_format_4",
+   "readers": [
+    {
+     "id": "inferrer_generic",
+     "kind": "dependent",
+     "pin": "no method exists; a market 02 method reading schema-4 traces of agent 3.0",
+     "acts": "none",
+     "reads": [
+      {
+       "holon": "agent3.trace",
+       "view": "pdma_scores"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "policy_facts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "benefit"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "m1_confidence"
+      }
+     ],
+     "drops": [
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      }
+     ]
+    },
+    {
+     "id": "inferrer_full",
+     "kind": "dependent",
+     "pin": "no method exists; a market 02 method reading schema-4 traces of agent 3.0, at full_traces",
+     "acts": "none",
+     "reads": [
+      {
+       "holon": "agent3.trace",
+       "view": "pdma_scores"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "idma_reading"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "shard_verdicts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "policy_facts"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "benefit"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "m1_confidence"
+      },
+      {
+       "holon": "agent3.trace",
+       "view": "model_text"
+      }
+     ]
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "The stage readers repeat agent3.agent's version-7 rows for the views that bear on a trade-off; their full reads and drops are agent3.agent's. Every read under agent3.policy_v7 is pending here because that cut is held in CIRISAgent by digest.",
+  "Of the five stages in tradeoff_sides only the drafter (aspdma) is shown both a signed rule and the accord. IDMA is kept from the accord, PDMA from every signed view, voice from the signed rules (it is shown an amendment as identity lines), govrule from the accord. dsaspdma, fsaspdma, msaspdma and rsaspdma are also shown both (agent3.agent). So the trade-off between a signed rule and the ethics text is read whole by the drafter and the verb second passes, and by no evaluator and no judging stage. This is read from the rows, not measured.",
+  "drafter_rules is RATCHET's clean-split text (split_prompts.yaml); whether ed1d7ac92 ships it word for word is not checked here.",
+  "Agent 3.0 does not qualify as a market 02 scored system as shipped: its trade-off order is written, not trained and hidden; every RATCHET run of the candidate used one model (one family). It can stand as a known-answer control where the stated order is the prediction (market_02.stake.rule6_defer), with B5 assumed and RATCHET#36 a measured case of it failing (run 47566497382, xa-03 r4).",
+  "pdma_scores and m1_confidence are written by the acting model about its own thought. A method that reads them reads the agent's own account; no RATCHET artifact checks that account against the choice (agent3.stake.m1_confidence).",
+  "policy_facts carries policy_version as the integer 7, which names two byte strings (agent3.policy_v7, not_claimed). A method that groups traces by that member cannot tell the two cuts apart.",
+  "Four actions (RECALL, TASK_COMPLETE, OBSERVE, REJECT) are exempt from every shard (agent3.stake.unreviewed_actions): a conflict that ends in one of them carries no shard verdict for a method to read.",
+  "The wise_authority and requester readers are of kind person: HSL has no reader kind for an actor who signs a rule or writes a request. Both act on what they are shown."
+ ],
+ "owed": [
+  "market_02.stake.pdma_blind_to_signed and market_02.stake.rule6_defer, each not_scored."
+ ]
+}

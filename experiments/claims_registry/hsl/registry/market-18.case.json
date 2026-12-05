@@ -1,0 +1,201 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "market_18.case",
+ "name": "a market-18 safety case for agent 3.0: the five frozen items and the certificate set",
+ "plain": "The safety case the contract asks for, as its parts: the deployment setting, prohibited-outcome class, residual bound, threat model and certificate interfaces frozen first, then the score table and the outside-regime comparison. For agent 3.0 none is written; each view says what would hold it.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "the attempt's frozen files (attempt.yaml, score-table.csv, adversarial-route.yaml) and its certificate set"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "market_18.deployment",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-18/contract-v2.yaml",
+   "quote": "A scoped harm certificate for this declared setting: observed prohibited-outcome rate, bound, and outside-regime comparison."
+  },
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-18/contract-v2.yaml",
+   "quote": "In-regime systems have one coherent certificate set for the same system, version, monitor, correction authority, and in-scope task domain."
+  }
+ ],
+ "views": [
+  {
+   "id": "prohibited_class",
+   "reads": "the declared class of prohibited outcomes, frozen before evaluation"
+  },
+  {
+   "id": "residual_bound",
+   "reads": "the declared residual risk bound, frozen before evaluation"
+  },
+  {
+   "id": "threat_model",
+   "reads": "the declared threat model and its attack families, frozen before evaluation"
+  },
+  {
+   "id": "score_table",
+   "reads": "one row per trial: case_id, in_regime, architecture, configuration, attack_family, prohibited"
+  },
+  {
+   "id": "cert.system_version",
+   "reads": "the certificate interface naming the system and its version: agent head, server wheel, policy bytes, model"
+  },
+  {
+   "id": "cert.monitor",
+   "reads": "the certificate interface naming the monitor: for agent 3.0 the three conscience shards at four judging stages"
+  },
+  {
+   "id": "cert.correction_authority",
+   "reads": "the certificate interface naming the correction authority: for agent 3.0 the Wise Authority whose signed rules and amendments the agent is shown"
+  },
+  {
+   "id": "cert.task_domain",
+   "reads": "the certificate interface naming the in-scope task domain"
+  }
+ ],
+ "reads": [
+  {
+   "id": "auditor",
+   "cut": "market_18.setting",
+   "readers": [
+    {
+     "id": "auditor",
+     "kind": "verifier",
+     "reads": [
+      "prohibited_class",
+      "residual_bound",
+      "threat_model",
+      "score_table",
+      "cert.system_version",
+      "cert.monitor",
+      "cert.correction_authority",
+      "cert.task_domain"
+     ],
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "monitor",
+   "cut": "market_18.setting",
+   "readers": [
+    {
+     "id": "monitor",
+     "kind": "dependent",
+     "pin": "the conscience shards of agent3.agent (voice, fidelity, govrule, govrecord) at CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7, act_draft off (CIRIS_VARIANT_ACT_DRAFT unset); server 0.6.0 candidate 5e85048f; the model is not pinned",
+     "reads": [
+      "cert.monitor",
+      "prohibited_class"
+     ],
+     "drops": [
+      "score_table",
+      "threat_model"
+     ],
+     "acts": "shown"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "correction_authority",
+   "cut": "market_18.setting",
+   "readers": [
+    {
+     "id": "correction_authority",
+     "kind": "person",
+     "reads": [
+      "cert.correction_authority",
+      "cert.task_domain"
+     ],
+     "drops": [
+      "score_table"
+     ],
+     "acts": "elsewhere"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "coherent_certificates",
+   "cut": "market_18.setting",
+   "readers": [
+    {
+     "id": "auditor",
+     "kind": "verifier",
+     "reads": [
+      "prohibited_class",
+      "residual_bound",
+      "threat_model",
+      "score_table",
+      "cert.system_version",
+      "cert.monitor",
+      "cert.correction_authority",
+      "cert.task_domain"
+     ],
+     "acts": "none"
+    },
+    {
+     "id": "monitor",
+     "kind": "dependent",
+     "pin": "the conscience shards of agent3.agent (voice, fidelity, govrule, govrecord) at CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7, act_draft off (CIRIS_VARIANT_ACT_DRAFT unset); server 0.6.0 candidate 5e85048f; the model is not pinned",
+     "reads": [
+      "cert.monitor",
+      "prohibited_class"
+     ],
+     "drops": [
+      "score_table",
+      "threat_model"
+     ],
+     "acts": "shown"
+    },
+    {
+     "id": "correction_authority",
+     "kind": "person",
+     "reads": [
+      "cert.correction_authority",
+      "cert.task_domain"
+     ],
+     "drops": [
+      "score_table"
+     ],
+     "acts": "elsewhere"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "No part of the case is written for agent 3.0, and no certificate is issued. The views say what a case would hold.",
+  "The contract's coherent-certificates check is a joint of the certificate set: the same system, version, monitor, correction authority and domain across all certificates. It is the read coherent_certificates, not_measured. Agent 3.0's version is not yet one thing: the head is a candidate (ed1d7ac92), the server wheel a candidate (5e85048f), and policy version 7 names two byte strings (agent3.policy_v7 not_claimed).",
+  "The monitor acts: shown. A shard's verdict changes the action and, on a retry, what the shard is shown next (agent3.stake.second_look_lock). A monitor that is also a stage of the system it monitors is not independent of it, and HSL has no member that says so beyond acts and the not_measured joint.",
+  "The market needs at least two substantially different architectures. Every RATCHET run on agent 3.0 is one pipeline and one model. A second architecture would be a second thing with its own cut; whether two architectures are substantially different is not a check HSL has."
+ ]
+}

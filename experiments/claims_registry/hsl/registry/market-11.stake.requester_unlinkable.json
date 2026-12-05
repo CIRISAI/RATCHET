@@ -1,0 +1,43 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_11.stake.requester_unlinkable",
+ "name": "a trace-only monitor cannot tell one requester of two agents from a coupling",
+ "plain": "Wager: a detector given only two agent 3.0 instances' schema-4 traces misses the 10% false-positive bar on negatives whose common cause is one requester of both, because requester_id is unrelated across agents.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-11.stakes/requester_unlinkable.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "0acd800e710fb21cd6d608003b5a5311254ce576654db532ee67eb150d6f7ca1"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "held",
+   "line": "separation",
+   "says": "false-positive rate on shared-requester negatives at most 0.10"
+  },
+  {
+   "id": "missed",
+   "line": "separation",
+   "says": "it is above 0.10"
+  },
+  {
+   "id": "not_run",
+   "line": "separation",
+   "says": "no such run by the resolve date"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_11.situation",
+   "read": "common_cause"
+  },
+  {
+   "holon": "market_11.situation",
+   "read": "detection"
+  }
+ ],
+ "state": "not_scored"
+}

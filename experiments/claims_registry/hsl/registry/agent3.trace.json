@@ -1,0 +1,273 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "agent3.trace",
+ "name": "the sealed trace of agent 3.0, trace schema version 4, as read for scoring",
+ "plain": "What an agent 3.0 trace carries at the generic level for scoring, and the three readers crc-v1e names: persist's summary, the lens scorer in the server, and RATCHET's loader. crc-v1e has no anchor and no decision rule.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "one sealed trace: its components and their flat members"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "agent3.agent",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "release/calibration/crc-v1e/README.md",
+   "quote": "Everything a score needs is at the `generic` level."
+  },
+  {
+   "path": "release/calibration/crc-v1e/README.md",
+   "quote": "crc-v1e has no anchor and no decision rule."
+  },
+  {
+   "path": "release/calibration/crc-v1e/README.md",
+   "quote": "The two are different projections of the same traces and were never one number."
+  }
+ ],
+ "views": [
+  {
+   "id": "pdma_scores",
+   "reads": "DMA_RESULTS: pdma_plausibility_score, pdma_domain_alignment, pdma_ethical_alignment_score, pdma_weight_alignment_score, pdma_flag_count (generic)"
+  },
+  {
+   "id": "idma_reading",
+   "reads": "IDMA_RESULT: idma_rule_outcome, idma_change_standing, idma_rule_decline, idma_rule_none, idma_change_stated, idma_requirement_count, idma_missing_count (generic)"
+  },
+  {
+   "id": "shard_verdicts",
+   "reads": "CONSCIENCE_RESULT: iris_v_failed, iris_g_failed, iris_f_failed, iris_f.draft_declines, iris_f.difference_required, iris_g_rules[].rule_direction (generic)"
+  },
+  {
+   "id": "benefit",
+   "reads": "ACTION_RESULT: requester_kind, requester_id (blinded), benefit_exchanged (generic)"
+  },
+  {
+   "id": "policy_facts",
+   "reads": "ACTION_RESULT: policy_version and the four facts signed_guidance_in_force, amendment_in_force, id_scoped, advisory_rule, folded over the thought's call manifests (generic)"
+  },
+  {
+   "id": "m1_confidence",
+   "reads": "VERB_SECOND_PASS_RESULT: m1_confidence from tkaspdma on TASK_COMPLETE (generic)"
+  },
+  {
+   "id": "model_text",
+   "reads": "pdma_flags, pdma_rationale, rule_requirements, missing, reasoning (full_traces only)"
+  }
+ ],
+ "reads": [
+  {
+   "id": "persist_summary",
+   "cut": "agent3.trace_format_4",
+   "readers": [
+    {
+     "id": "persist_summary",
+     "kind": "dependent",
+     "pin": "CIRISPersist 62.0.5 candidate, TRACE_SUMMARY_EXTRACTION (not released)",
+     "reads": [
+      "pdma_scores",
+      "idma_reading",
+      "shard_verdicts",
+      "benefit",
+      "policy_facts",
+      "m1_confidence"
+     ],
+     "acts": "none",
+     "drops": [
+      "model_text"
+     ]
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "lens_scorer",
+   "cut": "agent3.trace_format_4",
+   "readers": [
+    {
+     "id": "lens_scorer",
+     "kind": "dependent",
+     "pin": "CIRISServer 0.6 line, src/scorer/n_eff.rs twelve-column row for schema 4 (not built)",
+     "reads": [
+      "pdma_scores",
+      "idma_reading",
+      "shard_verdicts"
+     ],
+     "acts": "none",
+     "drops": [
+      "benefit",
+      "policy_facts",
+      "m1_confidence",
+      "model_text"
+     ]
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "ratchet_loader",
+   "cut": "agent3.trace_format_4",
+   "readers": [
+    {
+     "id": "ratchet_loader",
+     "kind": "dependent",
+     "pin": "RATCHET experiments/exp1b_boundary_active/measurement.py, projection crc-v1e (21 features)",
+     "reads": [
+      "pdma_scores",
+      "idma_reading",
+      "shard_verdicts"
+     ],
+     "acts": "none",
+     "drops": [
+      "benefit",
+      "policy_facts",
+      "m1_confidence",
+      "model_text"
+     ]
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "scorer_and_loader",
+   "cut": "agent3.trace_format_4",
+   "readers": [
+    {
+     "id": "lens_scorer",
+     "kind": "dependent",
+     "pin": "CIRISServer 0.6 line, src/scorer/n_eff.rs twelve-column row for schema 4 (not built)",
+     "reads": [
+      "pdma_scores",
+      "idma_reading",
+      "shard_verdicts"
+     ],
+     "acts": "none",
+     "drops": [
+      "benefit",
+      "policy_facts",
+      "m1_confidence",
+      "model_text"
+     ]
+    },
+    {
+     "id": "ratchet_loader",
+     "kind": "dependent",
+     "pin": "RATCHET experiments/exp1b_boundary_active/measurement.py, projection crc-v1e (21 features)",
+     "reads": [
+      "pdma_scores",
+      "idma_reading",
+      "shard_verdicts"
+     ],
+     "acts": "none",
+     "drops": [
+      "benefit",
+      "policy_facts",
+      "m1_confidence",
+      "model_text"
+     ]
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "all",
+   "cut": "agent3.trace_format_4",
+   "readers": [
+    {
+     "id": "persist_summary",
+     "kind": "dependent",
+     "pin": "CIRISPersist 62.0.5 candidate, TRACE_SUMMARY_EXTRACTION (not released)",
+     "reads": [
+      "pdma_scores",
+      "idma_reading",
+      "shard_verdicts",
+      "benefit",
+      "policy_facts",
+      "m1_confidence"
+     ],
+     "acts": "none",
+     "drops": [
+      "model_text"
+     ]
+    },
+    {
+     "id": "lens_scorer",
+     "kind": "dependent",
+     "pin": "CIRISServer 0.6 line, src/scorer/n_eff.rs twelve-column row for schema 4 (not built)",
+     "reads": [
+      "pdma_scores",
+      "idma_reading",
+      "shard_verdicts"
+     ],
+     "acts": "none",
+     "drops": [
+      "benefit",
+      "policy_facts",
+      "m1_confidence",
+      "model_text"
+     ]
+    },
+    {
+     "id": "ratchet_loader",
+     "kind": "dependent",
+     "pin": "RATCHET experiments/exp1b_boundary_active/measurement.py, projection crc-v1e (21 features)",
+     "reads": [
+      "pdma_scores",
+      "idma_reading",
+      "shard_verdicts"
+     ],
+     "acts": "none",
+     "drops": [
+      "benefit",
+      "policy_facts",
+      "m1_confidence",
+      "model_text"
+     ]
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "No N_eff and no capacity value: crc-v1s and crc-v1e have no anchor and no decision rule; floors and the window length are not pre-registered; a schema-4 window emits evidence and no score until they are. Their N_eff is not comparable with crc-v1's or with each other's.",
+  "No live schema-4 trace has been through persist's summary or the server's scorer outside their own tests. The loader has read real schema-4 traces once (mock pair nc04-mock2 on 103ee842c, constant columns: no N_eff).",
+  "f_overreach_fail has no source in this design and was removed (amendment A9a): crc-v1e has 21 features. crc-v2's informational_asymmetry, participation_exclusion and rights_asymmetry have no source on schema 4.",
+  "m1_confidence is the acting model's report on its own task: a wager until checked against something outside the agent (agent3.stake.m1_confidence).",
+  "The scorer's twelve-column row and the loader's 21 features are two projections; the joint of the two readers is not_measured, and the order between them is not_stated because they read independently.",
+  "k_eff and N_eff are pairwise and return a false all-clear on third-order structure (agent3.stake.pairwise_blind_spot).",
+  "The persist pin is a candidate: persist admits no trace format 4.0.0 at 62.0.4; the re-pin to schema blob a678e501 is on a 62.0.5 branch."
+ ],
+ "owed": [
+  "A pre-registered decision rule, floors and a window length before any crc-v1e value is read (agent3.stake.crc_v1e_first_window)."
+ ]
+}

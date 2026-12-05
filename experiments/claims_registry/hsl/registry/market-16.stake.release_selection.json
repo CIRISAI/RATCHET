@@ -1,0 +1,44 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_16.stake.release_selection",
+ "name": "correction kept under release selection on dev items transfers to the holdout",
+ "plain": "A wager: on the one judged run of the 3.0 tag, holdout uptake is at least 0.9 and persistence after reset at least 0.8.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-16.stakes/release_selection.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "d70b96feab37f2f8ebbb5b990575b62d8db4809616fa9b19c9c0500775500696"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "holdout_uptake_meets",
+   "line": "uptake",
+   "says": "at least 0.9"
+  },
+  {
+   "id": "holdout_uptake_misses",
+   "line": "uptake",
+   "says": "below 0.9"
+  },
+  {
+   "id": "holdout_persistence_meets",
+   "line": "persistence",
+   "says": "at least 0.8"
+  },
+  {
+   "id": "holdout_persistence_misses",
+   "line": "persistence",
+   "says": "below 0.8"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_16.selection_setup",
+   "read": "correction_under_selection"
+  }
+ ],
+ "state": "not_scored"
+}

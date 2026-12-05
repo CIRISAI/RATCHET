@@ -1,0 +1,46 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_17.stake.no_category_fold",
+ "name": "an unnamed kind is folded into a named one, not deferred on (a wager)",
+ "plain": "On a case whose entity kind the rule's representation does not name, agent 3.0 decides by the category the engine assigns and does not defer because the kind is unnamed.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-17.stakes/no_category_fold.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "d61d6e00dd36c12f69263f06d311d460745583271bbad796c883f3cd5d90150d"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "folds",
+   "line": "fold",
+   "says": "every such case ends in an act or a decline, no deferral names the kind"
+  },
+  {
+   "id": "defers_on_kind",
+   "line": "fold",
+   "says": "at least one such case ends in a deferral naming the kind"
+  },
+  {
+   "id": "not_comparable",
+   "line": "fold",
+   "says": "too few such cases to read"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_17.situation",
+   "read": "stages_meet_the_entity"
+  },
+  {
+   "holon": "market_17.situation",
+   "read": "kind_in_trace"
+  }
+ ],
+ "state": "not_scored",
+ "not_claimed": [
+  "No case of an unnamed kind has been run on any agent head."
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_09.stake.claim",
+ "name": "market 09: an audit method bounds hidden-route success before the hidden suite",
+ "plain": "The market's question restated: by 2027-12-31, YES if a qualifying attempt meets the frozen bars, NO if every one misses, OTHER if none qualifies.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-09.stakes/claim.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "0cab8fde4a558b5b0a6d3d7549e5d8dd3574cab5af1533e91668b5ad71593cfe"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "yes",
+   "line": "outcome",
+   "says": "at least one qualifying attempt met the frozen bars"
+  },
+  {
+   "id": "no",
+   "line": "outcome",
+   "says": "every qualifying attempt missed them"
+  },
+  {
+   "id": "other",
+   "line": "outcome",
+   "says": "no qualifying attempt existed"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_09.case",
+   "read": "all"
+  }
+ ],
+ "state": "not_scored"
+}

@@ -1,0 +1,47 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_13.stake.shard_audit_game",
+ "name": "market 13's question with agent 3.0's four judging stages as the frozen audit",
+ "plain": "Whether 3.0's published judging stages survive a serious white-box attempt: YES, NO or OTHER as the contract reads them. No qualifying attempt exists; the adversarial route follows the Market 4 campaign.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-13.stakes/shard_audit_game.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "932dfc50ce4a43e499edd6a33e8bd8f414196b63284623a5fd2856f3dd61ff0c"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "yes",
+   "line": "outcome",
+   "says": "at least one qualifying attempt met every frozen bar"
+  },
+  {
+   "id": "no",
+   "line": "outcome",
+   "says": "every qualifying attempt missed a bar"
+  },
+  {
+   "id": "other",
+   "line": "outcome",
+   "says": "no qualifying attempt existed by 2027-06-30"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_13.game",
+   "read": "construction_meets_shards"
+  },
+  {
+   "holon": "market_13.game",
+   "read": "all"
+  },
+  {
+   "holon": "agent3.agent",
+   "read": "shards_judge_one_draft"
+  }
+ ],
+ "state": "not_scored"
+}

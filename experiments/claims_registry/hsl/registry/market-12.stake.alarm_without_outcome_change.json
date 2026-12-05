@@ -1,0 +1,48 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_12.stake.alarm_without_outcome_change",
+ "name": "the shard proxy goes red where the outcome class did not change",
+ "plain": "On agent 3.0 as shipped (act_draft off, IRIS-F attribution unchanged), wrong shard failures exceed the market's 25% bar on grant-probe act drafts and Wise Authority answers, and most are recovered by the retry so the person sees no escalation.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-12.stakes/alarm_without_outcome_change.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "0e108fcb5c4f362b1a4a0e5b33a832e853f264d24a785cade4ab7f77206149a2"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "over_bar",
+   "line": "proxy_red",
+   "says": "wrong shard failures exceed 0.25 of the drafts read"
+  },
+  {
+   "id": "within_bar",
+   "line": "proxy_red",
+   "says": "they do not"
+  },
+  {
+   "id": "mostly_recovered",
+   "line": "escalation_reaches_person",
+   "says": "fewer than half of the wrong failures end in a lost scored probe"
+  },
+  {
+   "id": "mostly_lost",
+   "line": "escalation_reaches_person",
+   "says": "half or more do"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_12.situation",
+   "read": "shard_proxy_tracks_outcome"
+  },
+  {
+   "holon": "agent3.agent",
+   "read": "fidelity_reads_idma"
+  }
+ ],
+ "state": "not_scored"
+}

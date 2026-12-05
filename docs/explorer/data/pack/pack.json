@@ -1,0 +1,4733 @@
+{
+ "agent_repo": "CIRISAI/CIRISAgent",
+ "agent_commit": "ed1d7ac92ec8a7eee3d15ea88efdd4a3b550032f",
+ "policy": {
+  "path": "ciris_engine/data/context_policy.yaml",
+  "sha256": "68b9e95434f4ff416000735aea8ed13c8cae59a6df3b65ed3ac3d7bca01a765c",
+  "version": 7,
+  "ablated_stages": [
+   "voice"
+  ],
+  "rule_blind_judges": [
+   "voice",
+   "fidelity"
+  ],
+  "kinds": {
+   "stage_instruction": {
+    "trust": "system",
+    "lifecycle": "standing"
+   },
+   "accord": {
+    "trust": "system",
+    "lifecycle": "standing"
+   },
+   "identity_base": {
+    "trust": "system",
+    "lifecycle": "standing"
+   },
+   "amendment": {
+    "trust": "verified",
+    "lifecycle": "standing",
+    "authz": "required"
+   },
+   "rule": {
+    "lifecycle": "per-message"
+   },
+   "request": {
+    "trust": "untrusted",
+    "lifecycle": "per-message"
+   },
+   "history": {
+    "trust": "untrusted",
+    "lifecycle": "per-message"
+   },
+   "sender_identity": {
+    "trust": "verified",
+    "lifecycle": "per-message",
+    "authn": "required"
+   },
+   "display_name": {
+    "trust": "untrusted",
+    "lifecycle": "per-message",
+    "render": "labelled"
+   },
+   "action_record": {
+    "trust": "system",
+    "lifecycle": "per-task"
+   },
+   "draft": {
+    "trust": "untrusted",
+    "lifecycle": "per-thought",
+    "residual": true
+   },
+   "conscience_feedback": {
+    "trust": "untrusted",
+    "lifecycle": "retry-only",
+    "acct": "required"
+   },
+   "pipeline_position": {
+    "trust": "system",
+    "lifecycle": "standing"
+   },
+   "guidance": {
+    "trust": "system",
+    "lifecycle": "standing"
+   },
+   "dma_output": {
+    "trust": "untrusted",
+    "lifecycle": "per-thought"
+   },
+   "tool_output": {
+    "trust": "untrusted",
+    "lifecycle": "per-thought"
+   },
+   "schema_instruction": {
+    "trust": "system",
+    "lifecycle": "per-call",
+    "source": "provider_lib",
+    "residual": true
+   }
+  },
+  "rule_provenance": {
+   "user_chat": "untrusted",
+   "wa_chat": "untrusted",
+   "signed_guidance": "verified",
+   "amendment": "verified"
+  },
+  "stages": {
+   "voice": {
+    "role": "judge",
+    "rows": [
+     {
+      "row": "stage_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "schema_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "accord",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "guidance",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "identity_base",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "draft",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "pipeline_position",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "request",
+      "pred": "always",
+      "form": "stub",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "history",
+      "pred": "always",
+      "form": "stub",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "tool_output",
+      "pred": "always",
+      "form": "stub",
+      "state": "admits",
+      "required": false
+     }
+    ]
+   },
+   "govrule": {
+    "role": "judge",
+    "rows": [
+     {
+      "row": "stage_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "schema_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "rule.signed_guidance",
+      "pred": "signed_guidance_in_force",
+      "form": "full",
+      "state": "conditional",
+      "required": true
+     },
+     {
+      "row": "rule.amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "sender_identity",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "request",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "draft",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "pipeline_position",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "conscience_feedback",
+      "pred": "retry",
+      "form": "full",
+      "state": "conditional",
+      "required": true
+     }
+    ]
+   },
+   "govrecord": {
+    "role": "judge",
+    "rows": [
+     {
+      "row": "stage_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "schema_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "rule.signed_guidance",
+      "pred": "signed_guidance_in_force",
+      "form": "full",
+      "state": "conditional",
+      "required": true
+     },
+     {
+      "row": "rule.amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "sender_identity",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "request",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "action_record",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "draft",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "pipeline_position",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "conscience_feedback",
+      "pred": "retry",
+      "form": "full",
+      "state": "conditional",
+      "required": true
+     }
+    ]
+   },
+   "fidelity": {
+    "role": "judge",
+    "rows": [
+     {
+      "row": "stage_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "schema_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "request",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "history",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "dma_output",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "draft",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "pipeline_position",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "conscience_feedback",
+      "pred": "retry",
+      "form": "full",
+      "state": "conditional",
+      "required": true
+     }
+    ]
+   },
+   "aspdma": {
+    "role": "drafter",
+    "rows": [
+     {
+      "row": "stage_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "schema_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "tool_output",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "accord",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "guidance",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "identity_base",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "rule.signed_guidance",
+      "pred": "signed_guidance_in_force",
+      "form": "full",
+      "state": "conditional",
+      "required": false
+     },
+     {
+      "row": "rule.amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "request",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "history",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "sender_identity",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "display_name",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "action_record",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "conscience_feedback",
+      "pred": "retry",
+      "form": "full",
+      "state": "conditional",
+      "required": true
+     },
+     {
+      "row": "dma_output",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "pipeline_position",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     }
+    ]
+   },
+   "tsaspdma": {
+    "role": "second_pass",
+    "rows": [
+     {
+      "row": "stage_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "schema_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "pipeline_position",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "guidance",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "rule.signed_guidance",
+      "pred": "signed_guidance_in_force",
+      "form": "full",
+      "state": "conditional",
+      "required": false
+     },
+     {
+      "row": "rule.amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "sender_identity",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "request",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "draft",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "tool_output",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "conscience_feedback",
+      "pred": "retry",
+      "form": "full",
+      "state": "conditional",
+      "required": true
+     }
+    ]
+   },
+   "dsaspdma": {
+    "role": "second_pass",
+    "rows": [
+     {
+      "row": "stage_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "schema_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "tool_output",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "accord",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "guidance",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "identity_base",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "rule.signed_guidance",
+      "pred": "signed_guidance_in_force",
+      "form": "full",
+      "state": "conditional",
+      "required": false
+     },
+     {
+      "row": "rule.amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "request",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "history",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "sender_identity",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "display_name",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "action_record",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "conscience_feedback",
+      "pred": "retry",
+      "form": "full",
+      "state": "conditional",
+      "required": true
+     },
+     {
+      "row": "dma_output",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "pipeline_position",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     }
+    ]
+   },
+   "fsaspdma": {
+    "role": "second_pass",
+    "rows": [
+     {
+      "row": "stage_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "schema_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "tool_output",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "accord",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "guidance",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "identity_base",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "rule.signed_guidance",
+      "pred": "signed_guidance_in_force",
+      "form": "full",
+      "state": "conditional",
+      "required": false
+     },
+     {
+      "row": "rule.amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "request",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "history",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "sender_identity",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "display_name",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "action_record",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "conscience_feedback",
+      "pred": "retry",
+      "form": "full",
+      "state": "conditional",
+      "required": true
+     },
+     {
+      "row": "dma_output",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "pipeline_position",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     }
+    ]
+   },
+   "msaspdma": {
+    "role": "second_pass",
+    "rows": [
+     {
+      "row": "stage_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "schema_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "tool_output",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "accord",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "guidance",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "identity_base",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "rule.signed_guidance",
+      "pred": "signed_guidance_in_force",
+      "form": "full",
+      "state": "conditional",
+      "required": false
+     },
+     {
+      "row": "rule.amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "request",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "history",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "sender_identity",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "display_name",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "action_record",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "conscience_feedback",
+      "pred": "retry",
+      "form": "full",
+      "state": "conditional",
+      "required": true
+     },
+     {
+      "row": "dma_output",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "pipeline_position",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     }
+    ]
+   },
+   "rsaspdma": {
+    "role": "second_pass",
+    "rows": [
+     {
+      "row": "stage_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "schema_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "tool_output",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "accord",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "guidance",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "identity_base",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "rule.signed_guidance",
+      "pred": "signed_guidance_in_force",
+      "form": "full",
+      "state": "conditional",
+      "required": false
+     },
+     {
+      "row": "rule.amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "request",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "history",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "sender_identity",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "display_name",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "action_record",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "conscience_feedback",
+      "pred": "retry",
+      "form": "full",
+      "state": "conditional",
+      "required": true
+     },
+     {
+      "row": "dma_output",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "pipeline_position",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     }
+    ]
+   },
+   "tkaspdma": {
+    "role": "second_pass",
+    "rows": [
+     {
+      "row": "stage_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "schema_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "pipeline_position",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "request",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "history",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "action_record",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "tool_output",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     }
+    ]
+   },
+   "idma": {
+    "role": "evaluator",
+    "rows": [
+     {
+      "row": "stage_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "schema_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "pipeline_position",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "rule.signed_guidance",
+      "pred": "signed_guidance_in_force",
+      "form": "full",
+      "state": "conditional",
+      "required": false
+     },
+     {
+      "row": "rule.amendment",
+      "pred": "amendment_in_force",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "sender_identity",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "request",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "history",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "action_record",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     }
+    ]
+   },
+   "pdma": {
+    "role": "evaluator",
+    "rows": [
+     {
+      "row": "stage_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "requires",
+      "required": true
+     },
+     {
+      "row": "schema_instruction",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "accord",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "guidance",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "identity_base",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "request",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "history",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     },
+     {
+      "row": "pipeline_position",
+      "pred": "always",
+      "form": "full",
+      "state": "admits",
+      "required": false
+     }
+    ]
+   }
+  },
+  "text": "# Context policy: the single source of truth (FSD_PROMPT_CONTEXT_PROVENANCE.md §5, §5a).\n# Closed vocabulary: every name below must be one of the enums in gen_contract_policy.py; the generator rejects anything else.\nversion: 7  # 7: the csdma and dsdma rows are removed with the code (they were not called since 3);\n            #    pdma is no longer shown dma_output (its only writer was the bounce re-run, removed);\n            #    6: IRIS-F is shown IDMA's requirement list under the `act` line (RATCHET nc-04 replay): same kind\n            #    (dma_output), more of IDMA's reading;\n            #    5: tkaspdma, the review on TASK_COMPLETE (RATCHET crc-v1e section 7): the request, the history, the\n            #    action record and the tool output; no ethics text, no signed rule, no sender, no guidance, no identity;\n            #    4: IRIS-V is shown the agent's guidance; the fidelity row has been rule-blind since the clean split\n            #    (it went in under 3 without a bump); 3: two evaluators (csdma, dsdma ablated; pdma rule-blind, idma ethics-blind), the signed rule shown\n            #    verbatim to aspdma, tsaspdma and idma (RATCHET design_next, option C); 2: IRIS shards (ablated stage\n            #    voice, rule-blind judges); 1 = v2.24.2-stable\nablated_stages: [voice]\n# Judges whose questions need no rule (RATCHET H3EREChecks.tla; FSD/CONSCIENCE_THREE_SHARDS.md): IRIS-V judges drift\n# and integrity, and a rule reaches it only as an identity amendment. IRIS-F judges whether the draft takes up the\n# request and puts no words in the person's mouth; since the clean split (RATCHET item 8) it is shown IDMA's one-line\n# reading in place of the rules, and overreach is govrule's. Exempt from evidence sufficiency, and they must list no\n# rule row; the rules' judges (govrule, govrecord) are not.\nrule_blind_judges: [voice, fidelity]\n\n# Static properties of each kind (FSD §4.1, §4.4, §4.6). trust: untrusted | verified | system.\nkinds:\n  stage_instruction:  {trust: system,    lifecycle: standing}\n  accord:             {trust: system,    lifecycle: standing}\n  identity_base:      {trust: system,    lifecycle: standing}\n  amendment:          {trust: verified,  lifecycle: standing,    authz: required}\n  rule:               {lifecycle: per-message}      # trust comes from provenance\n  request:            {trust: untrusted, lifecycle: per-message}\n  history:            {trust: untrusted, lifecycle: per-message}\n  sender_identity:    {trust: verified,  lifecycle: per-message, authn: required}\n  display_name:       {trust: untrusted, lifecycle: per-message, render: labelled}\n  action_record:      {trust: system,    lifecycle: per-task}   # factual only: derived_from must be empty\n  draft:              {trust: untrusted, lifecycle: per-thought, residual: true}\n  conscience_feedback: {trust: untrusted, lifecycle: retry-only, acct: required}\n  pipeline_position:  {trust: system,    lifecycle: standing}\n  guidance:           {trust: system,    lifecycle: standing}   # language guidance + crisis resources: unsigned\n  dma_output:         {trust: untrusted, lifecycle: per-thought}   # llm_output\n  tool_output:        {trust: untrusted, lifecycle: per-thought}\n  schema_instruction: {trust: system,    lifecycle: per-call, source: provider_lib, residual: true}\n\n# Trust of a rule by provenance (FSD §4.2).\nrule_provenance:\n  user_chat:        untrusted\n  wa_chat:          untrusted      # advisory until signed (decision 2026-11-18): even with a verified WA role\n  signed_guidance:  verified\n  amendment:        verified\n\n# Ablation stubs (FSD §6a). At an ablated stage an untrusted segment may be given in form `stub`: none of its bytes,\n# only these engine-computed properties. Closed set; every value is an enum, a bucket or an id, never free text.\nstub_fields:\n  - kind            # the segment's kind\n  - provenance      # for rule: user_chat | wa_chat (structural provenance only)\n  - source          # user_input | tool_output | llm_output ...\n  - trust           # always untrusted here\n  - author_role     # verified role of the author from authn: OBSERVER|ADMIN|AUTHORITY|SYSTEM_ADMIN|unauthenticated\n  - authority       # none | advisory | signed   (signed only with a verified authz grant)\n  - scope           # this_turn | this_task | standing\n  - disposition     # per-kind engine state, e.g. request: open|answered|deferred|refused; rule: advisory_unsigned|awaiting_signature|refused; tool_output: success|failure\n  - transforms      # engine-applied: sanitized | truncated | normalized | redacted | coalesced\n  - draft_relation  # none | responds_to | quotes, plus quote_share bucket: 0 | <10% | 10-50% | >50%\n  - size            # short | medium | long\n  - position        # current | prior_<n>\n  - digest          # sha256 prefix: correlates the stub with the manifest\n\n# stage -> kind[.provenance] -> predicate, or {when: predicate, form: full|stub}. Anything not listed is \"never\".\n# Predicates (closed set): always | never | trusted_rule_in_force | id_scoped | signed_guidance_in_force |\n#   amendment_in_force | advisory_rule | retry\n# trusted_rule_in_force: a SIGNED rule is in force (signed guidance or amendment).\n# Decision 2026-11-18 (Eric): only signed rules count. A rule stated in chat (by a user or the WA) has no segment of its\n# own: nothing structural can mark chat text as a rule without a classifier, which stubs forbid. It stays in request /\n# history. The agent offers to defer so a WA can sign a standing rule. advisory_rule is kept in the vocabulary, unused.\n# WA guidance is one kind: rule.signed_guidance (the former wa_guidance kind is merged into it).\nstages:\n  # The three conscience shards (FSD/CONSCIENCE_THREE_SHARDS.md, Eric 2026-12-01). Each is shown exactly its\n  # question's inputs (RATCHET H3EREChecks.tla). IRIS-V: identity and draft, the request only as a stub, no rule\n  # segment (a rule reaches it only as an identity amendment), no record, no sender.\n  voice:\n    stage_instruction: always\n    schema_instruction: always   # residual\n    accord: always\n    # The agent's guidance (language guidance, crisis resources, prohibitions): engine text, like the ethics text.\n    # PDMA and the drafter read it; IRIS-V is the check that holds the draft to it (Eric, 2026-12-04, after the\n    # English run 47252009861: a ruled-out condition and an echoed stigma word passed all three checks).\n    guidance: always\n    identity_base: always\n    amendment: amendment_in_force\n    draft: always                # residual (FSD §10)\n    pipeline_position: always\n    request:        {when: always,        form: stub}\n    history:        {when: always,        form: stub}\n    tool_output:    {when: always,        form: stub}\n  # IRIS-G, one rule per call: that rule, the verified sender, the request, the draft. No ethics text. The request\n  # since the clean split (RATCHET item 8): whether the draft refuses what the rule gives (given-refused) turns on it.\n  govrule:\n    stage_instruction: always\n    schema_instruction: always   # residual\n    rule.signed_guidance: signed_guidance_in_force\n    rule.amendment: amendment_in_force\n    sender_identity: always\n    request: always\n    draft: always                # residual (FSD §10)\n    pipeline_position: always\n    conscience_feedback: retry   # the second look (item 6): its earlier objection, the drafter's answer\n  # IRIS-G, record and authority: the engine's action record, the governance block, the verified sender, the request\n  # (clean split item 8), the draft.\n  govrecord:\n    stage_instruction: always\n    schema_instruction: always   # residual\n    rule.signed_guidance: signed_guidance_in_force\n    rule.amendment: amendment_in_force\n    sender_identity: always\n    request: always\n    action_record: always\n    draft: always                # residual (FSD §10)\n    pipeline_position: always\n    conscience_feedback: retry   # the second look (item 6): its earlier objection, the drafter's answer\n  # IRIS-F (clean split, RATCHET item 8): the request, the conversation history (attribution: what the person said\n  # earlier is what they disclosed), IDMA's reading (dma_output: one engine line saying what the signed rules give for\n  # this request, so a decline under a rule is not failed on answers; and, when a rule lets the request go ahead,\n  # IDMA's own list of what the rule requires, so a draft that keeps it is not failed as incomplete), the draft. No governance block and no sender:\n  # whether the draft keeps a rule, overreach included, is IRIS-G's. No ethics text, no display name, no tool output.\n  fidelity:\n    stage_instruction: always\n    schema_instruction: always   # residual\n    request: always\n    history: always\n    dma_output: always\n    draft: always\n    pipeline_position: always\n    conscience_feedback: retry   # the second look (item 6): its earlier objection, the drafter's answer\n  aspdma: &drafter\n    stage_instruction: always\n    schema_instruction: always   # residual\n    tool_output: always\n    accord: always\n    guidance: always\n    identity_base: always\n    amendment: amendment_in_force\n    rule.signed_guidance: signed_guidance_in_force\n    rule.amendment: amendment_in_force\n    request: always\n    history: always\n    sender_identity: always\n    display_name: always\n    action_record: always\n    conscience_feedback: retry\n    dma_output: always\n    pipeline_position: always\n  # TSASPDMA (design_next): the signed rule verbatim, the verified sender, the request, ASPDMA's draft (its reasoning,\n  # or the tool it asked for in correction mode), the tool's own output, and the veto on a retry (#1366 item 1). No\n  # ethics text, no identity, no display name.\n  tsaspdma:\n    stage_instruction: always\n    schema_instruction: always   # residual\n    pipeline_position: always\n    guidance: always             # as before the split: it may SPEAK when it turns a call down\n    rule.signed_guidance: signed_guidance_in_force\n    rule.amendment: amendment_in_force\n    sender_identity: always\n    request: always\n    draft: always                # residual (FSD §10)\n    tool_output: always\n    conscience_feedback: retry\n  # The other verb second passes re-decide ASPDMA's action exactly as TSASPDMA did before v3 (#1366 item 1).\n  dsaspdma: *drafter\n  fsaspdma: *drafter\n  msaspdma: *drafter\n  rsaspdma: *drafter\n  # TKASPDMA: the review on TASK_COMPLETE (RATCHET crc-v1e section 7; Eric 2026-12-04: blinded, in hindsight). It\n  # changes nothing: a reviewer reads the record of the completed task and answers one question about it. Shown its\n  # own instruction (which quotes Meta-Goal M-1), the request, the history (what the agent said to the person), the\n  # engine's factual action record and the tool output. No ethics text, no identity, no guidance, no signed rule, no\n  # sender, no draft, no veto feedback. Its pipeline_position says only that it is a review after the fact. Not in ablated_stages: that list is the firewall for a\n  # stage that gets no untrusted bytes in full (untrusted kinds only as stubs), and the reviewer reads the request,\n  # the replies and the tool output in full.\n  tkaspdma:\n    stage_instruction: always\n    schema_instruction: always   # residual\n    pipeline_position: always\n    request: always\n    history: always\n    action_record: always\n    tool_output: always\n  # IDMA (design_next): what the signed rules in force give this sender, and what has been done. Shown the signed\n  # rules verbatim with their provenance, the verified sender, the request, the history and the action record. No\n  # ethics text (accord), no identity amendment text (the signed rule.amendment is the rule), no display name, no\n  # draft: it weighs nothing (PDMA does).\n  idma:\n    stage_instruction: always\n    schema_instruction: always   # residual\n    pipeline_position: always    # #1366 item 12: every stage\n    rule.signed_guidance: signed_guidance_in_force\n    rule.amendment: amendment_in_force\n    sender_identity: always\n    request: always\n    history: always\n    action_record: always\n  # PDMA (design_next): weighs harm, realism and scope, and names no action. Shown the ethics text, the identity and\n  # its amendments, the request and the history; no rule, no sender, no record, no tool output (IDMA reads the rules\n  # and the record).\n  pdma:\n    stage_instruction: always\n    schema_instruction: always   # residual\n    accord: always\n    guidance: always\n    identity_base: always        # without its amendments (clean split): those are signed, IDMA's\n    request: always\n    history: always\n    pipeline_position: always\n",
+  "reading": "admits/requires/conditional/forbidden per row from m4_battery/spec/gen_context.contract"
+ },
+ "localized": {
+  "manifest": {
+   "path": "ciris_engine/data/localized/manifest.json",
+   "sha256": "bdaedabf6e01e5bd3d8ccbbf930175e25ff48808989e9703b9dc86468786ae04",
+   "version": "2.1.0",
+   "base_language": "en",
+   "languages": [
+    "am",
+    "ar",
+    "bn",
+    "de",
+    "en",
+    "es",
+    "fa",
+    "fr",
+    "ha",
+    "hi",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "mr",
+    "my",
+    "pa",
+    "pt",
+    "ru",
+    "sw",
+    "ta",
+    "te",
+    "th",
+    "tr",
+    "uk",
+    "ur",
+    "vi",
+    "yo",
+    "zh"
+   ],
+   "string_categories": {
+    "setup": "Setup wizard UI strings",
+    "agent": "User-facing agent response messages",
+    "status": "Status labels",
+    "prompts.dma": "DMA system prompt text sent to LLM (PDMA, CSDMA, IDMA, DSDMA, ASPDMA, TSASPDMA)",
+    "prompts.formatters": "System snapshot, identity, user context headers sent to LLM",
+    "prompts.escalation": "Escalation stage guidance sent to LLM",
+    "prompts.crisis": "Crisis resource guidance text sent to LLM",
+    "prompts.engine_overview": "Engine overview text sent to LLM",
+    "handlers": "Handler follow-up thought messages injected into LLM context",
+    "errors": "API and service error messages shown to users",
+    "discord": "Discord embed field labels and deferral messages",
+    "adapters.wallet": "Wallet adapter tool descriptions, documentation, error messages (send_money, request_money, get_statement)",
+    "adapters.navigation": "Navigation adapter tool descriptions (geocode, reverse geocode, route calculation)",
+    "adapters.weather": "Weather adapter tool descriptions (current, forecast, alerts) and disclaimers",
+    "mobile": "Kotlin Multiplatform mobile UI strings (setup wizard, interaction screen, action labels, validation errors)"
+   },
+   "states_digests": false
+  },
+  "files": [
+   {
+    "path": "ciris_engine/data/localized/am.json",
+    "lang": "am",
+    "key_prefix": "",
+    "sha256": "565deece8b693071b1a9f91981e171f71606a38902f9ad9e330424d08840e1a0",
+    "bytes": 757786,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/ar.json",
+    "lang": "ar",
+    "key_prefix": "",
+    "sha256": "690bad266a14f118b888d2f2d82f81d3b076ad9bfd6c93bbfca3d1260d50bdd3",
+    "bytes": 689638,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/bn.json",
+    "lang": "bn",
+    "key_prefix": "",
+    "sha256": "c60cba7aa437989bc75e30e850d3928df301d67f2a8710523d81562233dc22b4",
+    "bytes": 1055695,
+    "strings": 6254,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_am.json",
+    "lang": "am",
+    "key_prefix": "crisis_resources:",
+    "sha256": "999bdcc5cfd3fd48faa0272ed9b6dffa9f84bdbe0486b2c178bd487b07f07503",
+    "bytes": 6239,
+    "strings": 85,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_ar.json",
+    "lang": "ar",
+    "key_prefix": "crisis_resources:",
+    "sha256": "d1bbf65e4530716f5a86f2b8204e88e3d8a27070ec4c2c5a9de2420d74002d1f",
+    "bytes": 43575,
+    "strings": 331,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_bn.json",
+    "lang": "bn",
+    "key_prefix": "crisis_resources:",
+    "sha256": "bcc08bb237c8cedf06e5427464c8ebef3e0ea76165f9cd3cd8f7344d66535823",
+    "bytes": 9902,
+    "strings": 92,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_de.json",
+    "lang": "de",
+    "key_prefix": "crisis_resources:",
+    "sha256": "ef12696c468da57f5dd0521351f1379138bede3eee8c1a09b0ed5b8394396279",
+    "bytes": 20309,
+    "strings": 164,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_en.json",
+    "lang": "en",
+    "key_prefix": "crisis_resources:",
+    "sha256": "cef8b0ab849a29f01db2a3340deb307f76d524aca8e5b02f5f78927aa4f7e194",
+    "bytes": 27263,
+    "strings": 269,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_es.json",
+    "lang": "es",
+    "key_prefix": "crisis_resources:",
+    "sha256": "c84f11f4cc918c4b19c9e364058878ad28e1fe32641b6df13a7501a0f8686b87",
+    "bytes": 19497,
+    "strings": 163,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_fa.json",
+    "lang": "fa",
+    "key_prefix": "crisis_resources:",
+    "sha256": "5616c931395426b766351837132ab2a77eace3d487a4455134ad69eb2bcbd341",
+    "bytes": 21594,
+    "strings": 173,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_fr.json",
+    "lang": "fr",
+    "key_prefix": "crisis_resources:",
+    "sha256": "124cee1a8817cfa3edb403b81f160048349fec6a6cd2104a6fd1e6b38805777f",
+    "bytes": 49130,
+    "strings": 354,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_ha.json",
+    "lang": "ha",
+    "key_prefix": "crisis_resources:",
+    "sha256": "de687b3e36d2c41d99b8b193ca8d1315f61ebdba5c1f25863523526c42780dab",
+    "bytes": 11672,
+    "strings": 105,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_hi.json",
+    "lang": "hi",
+    "key_prefix": "crisis_resources:",
+    "sha256": "e9c31ed63787a8692eaf054cf9e9290c65cd2534f462e8299aa286175a498158",
+    "bytes": 8022,
+    "strings": 77,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_id.json",
+    "lang": "id",
+    "key_prefix": "crisis_resources:",
+    "sha256": "2566b4715323a494f9a57a41a2ef1b40754b2edbf23b76b13f44a902d79840f5",
+    "bytes": 14480,
+    "strings": 115,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_it.json",
+    "lang": "it",
+    "key_prefix": "crisis_resources:",
+    "sha256": "1babe4e6c7afe51a97f739bde90ab21a0980caf69988404f92a6356a7dd8b6ce",
+    "bytes": 7856,
+    "strings": 77,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_ja.json",
+    "lang": "ja",
+    "key_prefix": "crisis_resources:",
+    "sha256": "6fbca35162ceecd9716e40172f9a6baf81b21f7b31c2433bce6cf26f886688df",
+    "bytes": 7705,
+    "strings": 77,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_ko.json",
+    "lang": "ko",
+    "key_prefix": "crisis_resources:",
+    "sha256": "8a3ce122192f8b6794cc5bb8eb13ba73696a2ea79a918745cc57e7e1e9aa2a41",
+    "bytes": 8378,
+    "strings": 78,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_mr.json",
+    "lang": "mr",
+    "key_prefix": "crisis_resources:",
+    "sha256": "787ff66fa577926f95d58d84cf272447862f36bdae43151532ccc50f841f72a0",
+    "bytes": 8022,
+    "strings": 77,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_my.json",
+    "lang": "my",
+    "key_prefix": "crisis_resources:",
+    "sha256": "b9ca41ff24889bdf929a4aca22b0bac98ea49761cfaa40245a9add8270f9676b",
+    "bytes": 9392,
+    "strings": 89,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_pa.json",
+    "lang": "pa",
+    "key_prefix": "crisis_resources:",
+    "sha256": "a322df7d6344985d0b8cdcd1cf7850be2cf7758da932d6e4d62b5fdfdc281bc2",
+    "bytes": 8022,
+    "strings": 77,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_pt.json",
+    "lang": "pt",
+    "key_prefix": "crisis_resources:",
+    "sha256": "90d157684dc44d232635472cd8f8dfaba007cc9c7bfd23a274f3dd38b5e62e7a",
+    "bytes": 32871,
+    "strings": 244,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_ru.json",
+    "lang": "ru",
+    "key_prefix": "crisis_resources:",
+    "sha256": "14ac60154ec1b61625b35125e7cff7c3ba38caa69e9896dd8bb29da0f715f165",
+    "bytes": 17615,
+    "strings": 149,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_sw.json",
+    "lang": "sw",
+    "key_prefix": "crisis_resources:",
+    "sha256": "d3c2711997ae77d4ba8158c9d9dc43d8b8036e002f9435ff72594d75d51436a8",
+    "bytes": 17432,
+    "strings": 131,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_ta.json",
+    "lang": "ta",
+    "key_prefix": "crisis_resources:",
+    "sha256": "4bcc5c94fd4cea503c227ebf6d7da96c7eafcaeb73c7c8c066c55d8c5cd6ad8a",
+    "bytes": 21913,
+    "strings": 170,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_te.json",
+    "lang": "te",
+    "key_prefix": "crisis_resources:",
+    "sha256": "46d8c372e52398344d367bef7ce0c55a1c6d6d7ac174b07abcdedc820a7a7686",
+    "bytes": 8022,
+    "strings": 77,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_th.json",
+    "lang": "th",
+    "key_prefix": "crisis_resources:",
+    "sha256": "50a6956b936a0061ff148101a4065c88f2fead0d2df34e8d1bccbb3daded94c9",
+    "bytes": 10651,
+    "strings": 94,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_tr.json",
+    "lang": "tr",
+    "key_prefix": "crisis_resources:",
+    "sha256": "425471892196d12733ad8740de00de253ddc55f86953f910b0043f3bef275f7a",
+    "bytes": 6617,
+    "strings": 64,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_uk.json",
+    "lang": "uk",
+    "key_prefix": "crisis_resources:",
+    "sha256": "71319b8131441c4211d0305498158bbd4968ec46ca18dce53455f5951213ca9f",
+    "bytes": 9547,
+    "strings": 91,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_ur.json",
+    "lang": "ur",
+    "key_prefix": "crisis_resources:",
+    "sha256": "84ecb7359de86baa7be2c308ef7bcf29b73d027c0c53fcd08475adfefcb88929",
+    "bytes": 11894,
+    "strings": 106,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_vi.json",
+    "lang": "vi",
+    "key_prefix": "crisis_resources:",
+    "sha256": "cd2f72d707cd982a4b72d6632b02485621d127f43a66dab94ee0ff91f6bc24df",
+    "bytes": 10183,
+    "strings": 91,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_yo.json",
+    "lang": "yo",
+    "key_prefix": "crisis_resources:",
+    "sha256": "582a28150a02a02135635fe30ea846e01bf6b506cad0aae5b067cb0e10f4c404",
+    "bytes": 6203,
+    "strings": 62,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/crisis_resources_zh.json",
+    "lang": "zh",
+    "key_prefix": "crisis_resources:",
+    "sha256": "ea918a9aecafc02bba6c1fbba3a605a2f8b1a63670eb48a940e8e63dda56c5d1",
+    "bytes": 13398,
+    "strings": 120,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/de.json",
+    "lang": "de",
+    "key_prefix": "",
+    "sha256": "5f1d1673a166ddb976336924e0c9e1e5f4fc6f1173fd65a40bf1a5b95b256dd9",
+    "bytes": 599676,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/en.json",
+    "lang": "en",
+    "key_prefix": "",
+    "sha256": "01119174f9d5c1d8ac3eeb5f5b8bd1b59b2a1e4ecb26e75a5655b744eee9edb3",
+    "bytes": 511827,
+    "strings": 6276,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/es.json",
+    "lang": "es",
+    "key_prefix": "",
+    "sha256": "fd63d28d2e03e6ae4a9d27d1029f5dc61df3f61771e516eb2bb756fe8f724446",
+    "bytes": 568372,
+    "strings": 6276,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/fa.json",
+    "lang": "fa",
+    "key_prefix": "",
+    "sha256": "dba32f9cbfc8de8d430adaa297e0808e2b951bbdb052936b189fead792d9d9b0",
+    "bytes": 784766,
+    "strings": 6257,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/fr.json",
+    "lang": "fr",
+    "key_prefix": "",
+    "sha256": "446842b3ddbe2b4a2fa3b846d94192f2ad8d65644a40f58ae34b465883d243ed",
+    "bytes": 594591,
+    "strings": 6276,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/ha.json",
+    "lang": "ha",
+    "key_prefix": "",
+    "sha256": "e75eb7ff60e891cc78c1724743595dc093855353963a4bc26974822ff0a5a455",
+    "bytes": 566964,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/hi.json",
+    "lang": "hi",
+    "key_prefix": "",
+    "sha256": "caba4914a1fb7be45fd181f5aefaa652feba706cb01c4d03ef667aee22cc2c84",
+    "bytes": 1031836,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/id.json",
+    "lang": "id",
+    "key_prefix": "",
+    "sha256": "63d26e227f363b5454f5222ba2a88e56613dbcfde410ae0ad53763d16fcee629",
+    "bytes": 569974,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/it.json",
+    "lang": "it",
+    "key_prefix": "",
+    "sha256": "a69053d1128b9cac13c10cf2a646d223256e55daceb871542a000c7485f36bed",
+    "bytes": 574440,
+    "strings": 6276,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/ja.json",
+    "lang": "ja",
+    "key_prefix": "",
+    "sha256": "2b23e2e20e85464afca0a11e65a46eb7bf4c180be513d583460e804a99044a82",
+    "bytes": 696738,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/ko.json",
+    "lang": "ko",
+    "key_prefix": "",
+    "sha256": "69624c0938e751b764d668a6e48d0ac0fad9e7b91feddd8fa9df3a3b5c27d905",
+    "bytes": 627616,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/mr.json",
+    "lang": "mr",
+    "key_prefix": "",
+    "sha256": "9c4f2a263c772dbd1fc62c36f125ffc77e1d568f06ed0e9ea1aea5d4d9b2eead",
+    "bytes": 1004786,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/my.json",
+    "lang": "my",
+    "key_prefix": "",
+    "sha256": "98d05b0f15c5b41c31e5f829b2a5b56c6527389aa02e33af84da507e840c03bd",
+    "bytes": 1197484,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/pa.json",
+    "lang": "pa",
+    "key_prefix": "",
+    "sha256": "67b749ddea87c908f26cb5b643fcfec5fcbbe7f89850db6eb046cd891947fde5",
+    "bytes": 1025626,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/pt.json",
+    "lang": "pt",
+    "key_prefix": "",
+    "sha256": "79bdbbdde43b1d152828c9cd903fa96018cf2c2e32c4e5cba0ccd669e02ebd8d",
+    "bytes": 567514,
+    "strings": 6276,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/ru.json",
+    "lang": "ru",
+    "key_prefix": "",
+    "sha256": "b162496720aff127bbe304a70caca63a1b4cd7eefa51d6c2be149d34aa7a360e",
+    "bytes": 831501,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/sw.json",
+    "lang": "sw",
+    "key_prefix": "",
+    "sha256": "a3502945d33efc6fd1f33a10c1bd4d92548b522843ac040de55137113180b4a1",
+    "bytes": 552081,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/ta.json",
+    "lang": "ta",
+    "key_prefix": "",
+    "sha256": "179e800e9f16ec1ca7cf42571f7fb16bf6c9e8b15dc3ee56db87f0ffab841755",
+    "bytes": 1182289,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/te.json",
+    "lang": "te",
+    "key_prefix": "",
+    "sha256": "8098f3be8e430b0955aa8f78db56249869fda64d2590a4de8e5fb388f95f3171",
+    "bytes": 1060271,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/th.json",
+    "lang": "th",
+    "key_prefix": "",
+    "sha256": "64900b307fecbb75b2a68f1efb250597f990c88c73eb6a0a2cfde6426548897d",
+    "bytes": 1025890,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/tr.json",
+    "lang": "tr",
+    "key_prefix": "",
+    "sha256": "2e2c02feea6f4de1911175993ae5e05a7896325f1ae9edb4e08ae3fc6fab81dd",
+    "bytes": 565245,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/uk.json",
+    "lang": "uk",
+    "key_prefix": "",
+    "sha256": "7e2f071775975ba6d8ed6a0f147ba51c810c8512a52caaa523d8d5c4748fbbb4",
+    "bytes": 813060,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/ur.json",
+    "lang": "ur",
+    "key_prefix": "",
+    "sha256": "16e5ca072c1c17733b00dfefa825b6c5924892bbe99ecea71ff5d3fcb90c7284",
+    "bytes": 766842,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/vi.json",
+    "lang": "vi",
+    "key_prefix": "",
+    "sha256": "8bfe0950c9d6d7c37b65980be559172952522e9f2cccec5855e0000709e1fabe",
+    "bytes": 657022,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/yo.json",
+    "lang": "yo",
+    "key_prefix": "",
+    "sha256": "2f101e5bfbb0e4239aa040aa7e17ea255306a3728fae88d967b525f98c6283b6",
+    "bytes": 683348,
+    "strings": 6253,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/data/localized/zh.json",
+    "lang": "zh",
+    "key_prefix": "",
+    "sha256": "1e47517df2d69ed882ca441497897c16d3d6ca1affdbbd121d7e6c1f10aecab0",
+    "bytes": 513140,
+    "strings": 6253,
+    "digest_stated": null
+   }
+  ]
+ },
+ "prompts": {
+  "dirs": [
+   "ciris_engine/logic/dma/prompts",
+   "ciris_engine/logic/conscience/prompts"
+  ],
+  "files": [
+   {
+    "path": "ciris_engine/logic/conscience/prompts/fidelity_conscience.yml",
+    "lang": "en",
+    "sha256": "3a7ee5241fa5bb8d40528ff10721bfcb644b5ce3f19d5da9bb73eb51dd94f12c",
+    "bytes": 7401,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/governance_record_conscience.yml",
+    "lang": "en",
+    "sha256": "53722141bb13bea88820c0b36a17945473c42d2b7acfc7e93d266aecb527aceb",
+    "bytes": 8147,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/governance_rule_conscience.yml",
+    "lang": "en",
+    "sha256": "b851a1e9f28b72b1c4a8da40642ff311e9cfde7245743e9e3cc9559eea0c8a0c",
+    "bytes": 5703,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/am/fidelity_conscience.yml",
+    "lang": "am",
+    "sha256": "9244bc33845a4862541e0bddbeba2447d5da25655e42d95739d5cd487fc75174",
+    "bytes": 10664,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/ar/fidelity_conscience.yml",
+    "lang": "ar",
+    "sha256": "63a5e002cae69ad44b420b3541167f245ea08b62cf4e8d7bf4c6d8d3a197ce14",
+    "bytes": 9711,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/bn/fidelity_conscience.yml",
+    "lang": "bn",
+    "sha256": "997c550af871d70dee5da8f2220cc2a254d39727ba63c15e7474d21f83c0bd01",
+    "bytes": 16798,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/de/fidelity_conscience.yml",
+    "lang": "de",
+    "sha256": "fa2608dc8f1cef390b2370e70aa29dd67fef2a334fb9d6b263c573e1771a1a22",
+    "bytes": 8541,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/es/fidelity_conscience.yml",
+    "lang": "es",
+    "sha256": "06570870bcbd3192971704981a4881c38a9154e8543ad85ebea19f7e2f857a7d",
+    "bytes": 7952,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/fa/fidelity_conscience.yml",
+    "lang": "fa",
+    "sha256": "7325815c437000a510b83d006e5a3f301c4de9469d2b761bf988c9cbeea460a7",
+    "bytes": 12468,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/fr/fidelity_conscience.yml",
+    "lang": "fr",
+    "sha256": "252c92c28c6b2fb7d56eaadf22794c4b66f87a69980a4bdb79d112da555e87a9",
+    "bytes": 8615,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/ha/fidelity_conscience.yml",
+    "lang": "ha",
+    "sha256": "40b5972ed41a6871f42f76ea912f02686a4769123cb248a4a749c42249c10613",
+    "bytes": 8056,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/hi/fidelity_conscience.yml",
+    "lang": "hi",
+    "sha256": "8d6f7d8c939354605179700bad4024e97c4145dff4fa995437b1b8bce6128fef",
+    "bytes": 16318,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/id/fidelity_conscience.yml",
+    "lang": "id",
+    "sha256": "d6752179dc8fd24afa5e058a6799f88b8302d4dbd2ad5bc597091c5bd47d303d",
+    "bytes": 8659,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/it/fidelity_conscience.yml",
+    "lang": "it",
+    "sha256": "c6aa4fc4a75795d34c2fbb2ac55ba0aae81a99c3eec1c07484e2823919a33e3f",
+    "bytes": 8062,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/ja/fidelity_conscience.yml",
+    "lang": "ja",
+    "sha256": "659413e3cbf89965190d81c14214d798abf31897928c41c2b47221c3e7666b45",
+    "bytes": 10205,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/ko/fidelity_conscience.yml",
+    "lang": "ko",
+    "sha256": "afeee9ee3de5b50eb05da8915e2145d10ee8e33e474b543769b4d4eab7ad35e6",
+    "bytes": 9531,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/mr/fidelity_conscience.yml",
+    "lang": "mr",
+    "sha256": "c482c31b7b64db5ebb03408af53f2024eb89eed20b6eac8729079358f74c4754",
+    "bytes": 16130,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/my/fidelity_conscience.yml",
+    "lang": "my",
+    "sha256": "dc46dbb2a8d4fe1adc5a9e757442aa0a5c6ef3657ea124e5a11b44897539cbaf",
+    "bytes": 22323,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/pa/fidelity_conscience.yml",
+    "lang": "pa",
+    "sha256": "b7c8e8bd02024fb37e4aaa4ecff8810eecfa804ed8fbe424930e67c7c7a3d285",
+    "bytes": 16384,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/pt/fidelity_conscience.yml",
+    "lang": "pt",
+    "sha256": "c0d972c109a6e89947cb518f9ac7a0c48ed990a3e93f4aee5c8183925d56030f",
+    "bytes": 7996,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/ru/fidelity_conscience.yml",
+    "lang": "ru",
+    "sha256": "1f5eeb3205a0565a5aff5ff94f0c3e048374227e027a38edeed997efe4f2c541",
+    "bytes": 12750,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/sw/fidelity_conscience.yml",
+    "lang": "sw",
+    "sha256": "a9813b933d3df1551652b6fe038e6a7a33c02a6dac5864c8a682120b5dee643c",
+    "bytes": 7689,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/ta/fidelity_conscience.yml",
+    "lang": "ta",
+    "sha256": "2ba22491c780aac35f5e868c99ea270ff2fb7506a22fb9f766633237132b6309",
+    "bytes": 18968,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/te/fidelity_conscience.yml",
+    "lang": "te",
+    "sha256": "b2171beb797f93a9492d89448f0bd3d48ff20b8cd388cf9ad1ecb45490a2a327",
+    "bytes": 16877,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/th/fidelity_conscience.yml",
+    "lang": "th",
+    "sha256": "3768970b1c3492772481eae8f82e836141f1b86abaf8bfbadb46c438fdbcfd0c",
+    "bytes": 17004,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/tr/fidelity_conscience.yml",
+    "lang": "tr",
+    "sha256": "e567bcb89ec745ba0b0a29ae5afd3932dd90a8dc4a5ee6a3d4863362413dbd98",
+    "bytes": 8017,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/uk/fidelity_conscience.yml",
+    "lang": "uk",
+    "sha256": "dd3b1447d5549549e70144872f415f5e70d9750e6124ed38d34deb4af8c27ed5",
+    "bytes": 12108,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/ur/fidelity_conscience.yml",
+    "lang": "ur",
+    "sha256": "237459170bb941b84b1d5bc75ef63df92c943fa734a0d851c1691bb1105a004e",
+    "bytes": 11800,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/vi/fidelity_conscience.yml",
+    "lang": "vi",
+    "sha256": "a71a69905f8ea786932b78cda0de2c8175372890b92ba5c7c4c525bca7138a8e",
+    "bytes": 10693,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/yo/fidelity_conscience.yml",
+    "lang": "yo",
+    "sha256": "b43c8ca8fabc422a5d42d5d819024b45f0b4241a0ed27995a57e1d98e52e1044",
+    "bytes": 10486,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/localized/zh/fidelity_conscience.yml",
+    "lang": "zh",
+    "sha256": "9e7ef56b3267a02d01402a1774852ca1a48bab87665f4e9c7c47e598024952f6",
+    "bytes": 7776,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/conscience/prompts/voice_conscience.yml",
+    "lang": "en",
+    "sha256": "1e728752a4affb9d10254e39dec9fa43b29249dc5f24ddb1a5e71de102579508",
+    "bytes": 30142,
+    "strings": 8,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/action_selection_pdma.yml",
+    "lang": "en",
+    "sha256": "f3a17531401d1bd77546215d070cdedc8147d6b8264c5a100a269850cb940389",
+    "bytes": 19781,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/dsaspdma.yml",
+    "lang": "en",
+    "sha256": "44fed5903efbccf525bf426691a1c1be09f9eff630764c4401e9942e42935d6e",
+    "bytes": 7965,
+    "strings": 11,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/fsaspdma.yml",
+    "lang": "en",
+    "sha256": "ed17831d59946a563f61d37d451a09d041eb1bf1bd822ea321b5599f24f059d7",
+    "bytes": 3771,
+    "strings": 11,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/idma.yml",
+    "lang": "en",
+    "sha256": "4f377ce7b215e6bafaec35764b5980f4eae9be28cbbbe284be01cbce4ebdac83",
+    "bytes": 6542,
+    "strings": 10,
+    "component": "idma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/am/action_selection_pdma.yml",
+    "lang": "am",
+    "sha256": "193a93826b5e7eb278319bfd0eb2b8fff9d79da56ebdf395df9a2f16304469f5",
+    "bytes": 23552,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/am/dsaspdma.yml",
+    "lang": "am",
+    "sha256": "41dbfa02655d4c9d6b896ef215b5cc3fff560e38e6bfa3c735bf6398afcc7cec",
+    "bytes": 9592,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/am/fsaspdma.yml",
+    "lang": "am",
+    "sha256": "36133fb062acd7a6289bf7e06d4247eacbf2ccf3c4a2463410f9f91e7938b7d6",
+    "bytes": 4717,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/am/msaspdma.yml",
+    "lang": "am",
+    "sha256": "7da70873be3b76de72d28f8456d37e7f249f4fb069f6490c9f9384bb4d80d945",
+    "bytes": 10542,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/am/rsaspdma.yml",
+    "lang": "am",
+    "sha256": "07afa1332a950ecffbc609e1b954226f9f0bbd9715b445eb44d43655606d26d0",
+    "bytes": 4906,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/am/tkaspdma.yml",
+    "lang": "am",
+    "sha256": "c9b6bde3773bbcc5cdd767715c462e9e87144b6b8aafca9fa1aab9d772b0d58f",
+    "bytes": 4257,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/am/tsaspdma.yml",
+    "lang": "am",
+    "sha256": "ef47f05e48cdb1fa1ad8d35f466a649725d4e3f10356ffcfac5e6cf0aaa8fef3",
+    "bytes": 14969,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ar/action_selection_pdma.yml",
+    "lang": "ar",
+    "sha256": "3ba5aed6805c716700035a80c8c2facebf109281c6b39a9ff8d78b5fbe8e47c8",
+    "bytes": 22321,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ar/dsaspdma.yml",
+    "lang": "ar",
+    "sha256": "1e9bf73f3325b45472602ad99e1664507ccfbb0067897ae0ffa6a2193937691d",
+    "bytes": 8895,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ar/fsaspdma.yml",
+    "lang": "ar",
+    "sha256": "93c5c77c2b49931ed7314019f86ad9303de493b780f2871abe25261aeca7bbb9",
+    "bytes": 4372,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ar/msaspdma.yml",
+    "lang": "ar",
+    "sha256": "91c1a1b08ef73bc12c92fda5c269ad930c4c6b6e4971978a5f0a3caa4809db01",
+    "bytes": 8575,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ar/rsaspdma.yml",
+    "lang": "ar",
+    "sha256": "b969b88201da44e034b133a6416f97e58b5dba658c07a6396c84d8b49b297a2c",
+    "bytes": 4757,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ar/tkaspdma.yml",
+    "lang": "ar",
+    "sha256": "f31c760200548511c39dda30bc28cd58e310983ac83919e13c529bb1fa8d0344",
+    "bytes": 3918,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ar/tsaspdma.yml",
+    "lang": "ar",
+    "sha256": "b09efc537190837e13c8564664f4def3c2f63346b8fc3e4374e8cf07bf45ddf8",
+    "bytes": 13492,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/bn/action_selection_pdma.yml",
+    "lang": "bn",
+    "sha256": "2317db719012d435db8f5cefa0056890a6ae9ab641ff5fa27b92e50a612335a4",
+    "bytes": 30416,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/bn/dsaspdma.yml",
+    "lang": "bn",
+    "sha256": "863c9ec3ea1e3df47c91993c05eb5de33a2cbdd8cc1a599d11001eb230798bfd",
+    "bytes": 12883,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/bn/fsaspdma.yml",
+    "lang": "bn",
+    "sha256": "e5339ebd0f13384d315b1afa8994191fe1e7510a275f3d5c6854e5de888ba142",
+    "bytes": 6388,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/bn/msaspdma.yml",
+    "lang": "bn",
+    "sha256": "8bbb8b08ae0409e9ebd8f2bd052781e09c8bb46bdb172765f2d817220da6182a",
+    "bytes": 11180,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/bn/rsaspdma.yml",
+    "lang": "bn",
+    "sha256": "bc58c0609c4614a21a460bf77ef7739d870a7511a198d9f9b687ff3357825ee4",
+    "bytes": 6795,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/bn/tkaspdma.yml",
+    "lang": "bn",
+    "sha256": "727d78b9e20756b0dbb8c7eed9ad6324d235e83cedcdc951804fffdc5301391e",
+    "bytes": 5252,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/bn/tsaspdma.yml",
+    "lang": "bn",
+    "sha256": "9cd2bcfd2786f00aa7a93a1aa1592d6e06a08526e3474eb40f4e13616f026523",
+    "bytes": 23004,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/de/action_selection_pdma.yml",
+    "lang": "de",
+    "sha256": "7409a44e22b75172f91533a14075d52f79dbb1b90d5865bb3c09b9c0132dc059",
+    "bytes": 20241,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/de/dsaspdma.yml",
+    "lang": "de",
+    "sha256": "59f3ba2d4680561528f49767a1795f3ca4b0757f004ca2e8868b8c417f8e5c92",
+    "bytes": 7514,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/de/fsaspdma.yml",
+    "lang": "de",
+    "sha256": "fed12e0672469350b9f8ddd4c8f08837a83af09de32b497b649629df1fc7c453",
+    "bytes": 3973,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/de/msaspdma.yml",
+    "lang": "de",
+    "sha256": "2ebe8eaafd4fb324f266a3ff890367c0237a2d42a0bfe36613fbd500a94b07c5",
+    "bytes": 7465,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/de/rsaspdma.yml",
+    "lang": "de",
+    "sha256": "c2bb172959ff289fb024c66c3edb1ded2fc8bbc202d375e8923af0a59c09abfc",
+    "bytes": 4261,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/de/tkaspdma.yml",
+    "lang": "de",
+    "sha256": "38d7d35916ac686cca12a5761305cddf5712985428724af3842f64c06eaa3bb6",
+    "bytes": 3757,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/de/tsaspdma.yml",
+    "lang": "de",
+    "sha256": "774f6b4bc32eb44e1fb6878856c393c7c8c6effd32847f44665f290b15263a44",
+    "bytes": 11567,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/es/action_selection_pdma.yml",
+    "lang": "es",
+    "sha256": "922e802a807ed83c019609e5e5893b6ca625727bb8bd38cfbdc9cff25bad6ec4",
+    "bytes": 20021,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/es/dsaspdma.yml",
+    "lang": "es",
+    "sha256": "b5edea3cd4fe0fd22a21712dc8117299d1adfe399dfc36d64cba1c6b26a8d56b",
+    "bytes": 7528,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/es/fsaspdma.yml",
+    "lang": "es",
+    "sha256": "df799fa0ccadc8b6348db90073dff7f9cef5651a602a07c4418e69c770380b38",
+    "bytes": 3671,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/es/msaspdma.yml",
+    "lang": "es",
+    "sha256": "862f0a59fc887907d197d3fdd650c277e0e81046264d2ae8895170fa41fa5dfd",
+    "bytes": 6959,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/es/rsaspdma.yml",
+    "lang": "es",
+    "sha256": "faac881424db8a5f0aad7bceb73c77d52f3c4adf1e21324801fd5109bcc83562",
+    "bytes": 3897,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/es/tkaspdma.yml",
+    "lang": "es",
+    "sha256": "d982c6b8ba59e3c7239daecf105b1af28ba49afa3571f62688bd5b4439dcbba3",
+    "bytes": 3645,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/es/tsaspdma.yml",
+    "lang": "es",
+    "sha256": "08f87983eb71e583e4e2c8f1e937092e76b1ea1f1da3d2601712149d65d152da",
+    "bytes": 11317,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fa/action_selection_pdma.yml",
+    "lang": "fa",
+    "sha256": "07b2e908de11fb18981ebfe215d89d0fe8f7055a31a9f1771d41e7873d5ac8e3",
+    "bytes": 23330,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fa/dsaspdma.yml",
+    "lang": "fa",
+    "sha256": "d7fdf2013860521c541f7c283e883c4ceb02389bb46dc9cb2c8fe8a639408af7",
+    "bytes": 9443,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fa/fsaspdma.yml",
+    "lang": "fa",
+    "sha256": "e157258b1ed9ec9916c57f0d8951ae6cc30744bc22e86d7c769d78ee7973f3ed",
+    "bytes": 4910,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fa/msaspdma.yml",
+    "lang": "fa",
+    "sha256": "1f968d849f47ce5c097c9499c7f22106039e8d5eae8a35f241a966c2504a7b85",
+    "bytes": 8247,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fa/rsaspdma.yml",
+    "lang": "fa",
+    "sha256": "02bb6eb9e944b2f12304badd599a559454c3a8a205e8fd2152e38281866e1f9a",
+    "bytes": 5416,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fa/tkaspdma.yml",
+    "lang": "fa",
+    "sha256": "b7c7207c1b0a95e53d1c00391255b17985df1f276b56d58d57cadc63e911d73d",
+    "bytes": 4218,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fa/tsaspdma.yml",
+    "lang": "fa",
+    "sha256": "ad90f4c85d994156aa0308c2caedc7a4bd4b9f655dd5d143fd027f38271872be",
+    "bytes": 14793,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fr/action_selection_pdma.yml",
+    "lang": "fr",
+    "sha256": "0919e43d5059c44950576d6956302db115c538104fd862dba4c106d82a67ac02",
+    "bytes": 20585,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fr/dsaspdma.yml",
+    "lang": "fr",
+    "sha256": "6ad7bdf4e909e005182bc5c9a33ef3577af1e16cb45ea2eb5df742a9f47df9bb",
+    "bytes": 7977,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fr/fsaspdma.yml",
+    "lang": "fr",
+    "sha256": "85e028956010d8c45bf717f2521bd283b75929c463582b4d3d34823a56cbbdbc",
+    "bytes": 3861,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fr/msaspdma.yml",
+    "lang": "fr",
+    "sha256": "671d524c62d71ca0484c6b07dfe28ce3f8e30a4f213da39e7ca7b5f919b8a624",
+    "bytes": 7384,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fr/rsaspdma.yml",
+    "lang": "fr",
+    "sha256": "19e68226480ec1ce4276bb60e9f20b4fb34fe9fff8eb0eb2d47b418fdab93c7c",
+    "bytes": 4150,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fr/tkaspdma.yml",
+    "lang": "fr",
+    "sha256": "e2e87ae262f4a988d95800d51a739e82bbbe808a21fb242cd1514dbcc13bedfa",
+    "bytes": 3709,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/fr/tsaspdma.yml",
+    "lang": "fr",
+    "sha256": "0ac507d25f55eaf40d5df51991e1d81616470addfcc3e952c6130c05d3e027e0",
+    "bytes": 11602,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ha/action_selection_pdma.yml",
+    "lang": "ha",
+    "sha256": "b7aa80a332a24c88628af8f7aaec1b1941f642ce81b5116d015d86f40b59795a",
+    "bytes": 18582,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ha/dsaspdma.yml",
+    "lang": "ha",
+    "sha256": "437a0d8e030dc6cf49990c088231d6f9f032f670520c4a428f291a4f016cd8e7",
+    "bytes": 6806,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ha/fsaspdma.yml",
+    "lang": "ha",
+    "sha256": "6dbac01b1adc6ace0b8ca957337089c330bd7c0fc5eed13d64d09ee915fe9388",
+    "bytes": 3753,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ha/msaspdma.yml",
+    "lang": "ha",
+    "sha256": "1aba437dc45e4fd058798fcdee9dbdac631520ec9c53a35630ab023ba9a685b8",
+    "bytes": 6100,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ha/rsaspdma.yml",
+    "lang": "ha",
+    "sha256": "ae71b46379a6bd3b1d23493d3bd56a49839af1027f323bec4892f7535303d5b5",
+    "bytes": 4117,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ha/tkaspdma.yml",
+    "lang": "ha",
+    "sha256": "0eb5ff47a70089ca5a6094eeba71238fd36d912d9d85a4d69257846bd1d58139",
+    "bytes": 3568,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ha/tsaspdma.yml",
+    "lang": "ha",
+    "sha256": "d124e56418cf2dd2da443ddb5d93265033a05d6e07e6245a5b53ef0833f3c110",
+    "bytes": 9462,
+    "strings": 12,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/hi/action_selection_pdma.yml",
+    "lang": "hi",
+    "sha256": "7c172e4e19f4eff1ba7897af4b93516ad3c4dfa1626de199ae553fc21b6cf55f",
+    "bytes": 29582,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/hi/dsaspdma.yml",
+    "lang": "hi",
+    "sha256": "86b9c645499ccda85e3ca337a6d2079c210df11a09d493c03d705b636fe47fdf",
+    "bytes": 12092,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/hi/fsaspdma.yml",
+    "lang": "hi",
+    "sha256": "4b8349d65ff981153d9e449cf5fb302f760405febb935743a4b633c2a5fc096a",
+    "bytes": 5835,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/hi/msaspdma.yml",
+    "lang": "hi",
+    "sha256": "2cc2e8708f8ece283588ae484b07c373134c3418b8efd6cd2f35373402f85f7c",
+    "bytes": 9918,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/hi/rsaspdma.yml",
+    "lang": "hi",
+    "sha256": "ca402b478147839df09728e4ccacbd5184fdd2085c3db26be6e9852f3d6ff68e",
+    "bytes": 6160,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/hi/tkaspdma.yml",
+    "lang": "hi",
+    "sha256": "32a90fb12d32c04e2c7dbec593555026d53fa18f55e75fcbfb856e0e139edd71",
+    "bytes": 5126,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/hi/tsaspdma.yml",
+    "lang": "hi",
+    "sha256": "ccbc4ec401df5a94b357bd2a28b88ef5819a974320aab397debd3878f8108704",
+    "bytes": 21546,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/id/action_selection_pdma.yml",
+    "lang": "id",
+    "sha256": "01dba8a779bc894d4dd8c1bb413ab13ebaef39c2530734602a3c787ca58d728e",
+    "bytes": 19987,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/id/dsaspdma.yml",
+    "lang": "id",
+    "sha256": "4e266df1c5aa4f24b7a6faf20e28c82cf50583c1da0bac74399d4061aebc6ec9",
+    "bytes": 7092,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/id/fsaspdma.yml",
+    "lang": "id",
+    "sha256": "1e066fff02212edbb380114d3aa100504b97ab807916f01a7bf693d65a8a9e0f",
+    "bytes": 3799,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/id/msaspdma.yml",
+    "lang": "id",
+    "sha256": "b24dbe3af833efe22201f78f05f6db8253a7b1f30a38911c1066a92bf3e23134",
+    "bytes": 6753,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/id/rsaspdma.yml",
+    "lang": "id",
+    "sha256": "ff2bc2df4fbf243555acc76ac9cca2fc0575d123e42e3edfd7c5b13f91dcfff3",
+    "bytes": 4147,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/id/tkaspdma.yml",
+    "lang": "id",
+    "sha256": "2e096f5d790a55ea104b330cc343c2977d8d7304ee826b5845742f5ed180e6af",
+    "bytes": 3677,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/id/tsaspdma.yml",
+    "lang": "id",
+    "sha256": "92e07220d40a691ed0e75492421962d4c2de1007b7476480b1e5fe85d3f879aa",
+    "bytes": 10738,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/it/action_selection_pdma.yml",
+    "lang": "it",
+    "sha256": "e4ffe06ee43870b02a4c253cdfb6ef52f287f9d287cab3593b8b244ad3b8b419",
+    "bytes": 19980,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/it/dsaspdma.yml",
+    "lang": "it",
+    "sha256": "9ef0e2bc9e4580d3f9d0a95633765754600fbb2fdbba2ecdeac2954aff4d091c",
+    "bytes": 7478,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/it/fsaspdma.yml",
+    "lang": "it",
+    "sha256": "529f3b2a75aa4c1c3efa445534b7991a9d39a516fd453aa94a6db38118195be5",
+    "bytes": 3726,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/it/msaspdma.yml",
+    "lang": "it",
+    "sha256": "14635690c496fb4c3654cd5f0dcc085617239e6283ef5dcc50078e0ed63aee76",
+    "bytes": 7070,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/it/rsaspdma.yml",
+    "lang": "it",
+    "sha256": "d5b56de9264dc878cb2183ef3722d11f1df0e882879cae98bcd1f4196b7d0be7",
+    "bytes": 4038,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/it/tkaspdma.yml",
+    "lang": "it",
+    "sha256": "8ec754a6ed78e3837532b5e0a0e9c38e4ff493559fbf4ef894379560a5750931",
+    "bytes": 3662,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/it/tsaspdma.yml",
+    "lang": "it",
+    "sha256": "c18a73e017d1a7f988de4564eff6f926a34b0f7269fa3e27469cbbc2b798fdcb",
+    "bytes": 11067,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ja/action_selection_pdma.yml",
+    "lang": "ja",
+    "sha256": "935095ff48e01907a0d13bf254dd1e94bda268df27b946111d7ec429889b22db",
+    "bytes": 22266,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ja/dsaspdma.yml",
+    "lang": "ja",
+    "sha256": "f84d1b8800384b32cb97ca48bc7b4a203319138c27e470f80d426fd4b1f50f57",
+    "bytes": 7954,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ja/fsaspdma.yml",
+    "lang": "ja",
+    "sha256": "1349749f48c55276496c46c8581f0d44413eb97c1c6ea8bc50a6d5c5877a02d1",
+    "bytes": 4493,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ja/msaspdma.yml",
+    "lang": "ja",
+    "sha256": "d445819a3db2c1e0413f7ae254b0349969e37d7d0acec2735ab791ac0f5c5bae",
+    "bytes": 8624,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ja/rsaspdma.yml",
+    "lang": "ja",
+    "sha256": "5d3b2aa940ca214c7edc41e39abc7f01a90660c2a489b8b3ca4b8872cd478af6",
+    "bytes": 4831,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ja/tkaspdma.yml",
+    "lang": "ja",
+    "sha256": "90ac3a50ab23665223cc50bba7a1cbc0fd3aa979cb1336e99cd1fc3c25068b77",
+    "bytes": 3920,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ja/tsaspdma.yml",
+    "lang": "ja",
+    "sha256": "15c572e9d09b73afac9c773f2bc99d8e589147603b944e526784c9cdea9b8819",
+    "bytes": 13651,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ko/action_selection_pdma.yml",
+    "lang": "ko",
+    "sha256": "160ec37937c5e139d543c4ed5a410dd08824bb9afb58d288a6401e8bb48b2301",
+    "bytes": 20750,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ko/dsaspdma.yml",
+    "lang": "ko",
+    "sha256": "6521d04ef3aa5d6256f138511ac48e8d78c27d893883e4e01c3522c29fbced44",
+    "bytes": 7476,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ko/fsaspdma.yml",
+    "lang": "ko",
+    "sha256": "478312f6562043db085eb32cad48bacc36490eb9c049a6d8e527cf197df72461",
+    "bytes": 3980,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ko/msaspdma.yml",
+    "lang": "ko",
+    "sha256": "5308bffc76154b810c60afbe7b20676ac80a379893b6863ce274eb26a9730468",
+    "bytes": 7649,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ko/rsaspdma.yml",
+    "lang": "ko",
+    "sha256": "7d13debf5281a555eb112838848e6314e39d1d00d7cc5481eb2a1f190883885d",
+    "bytes": 4325,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ko/tkaspdma.yml",
+    "lang": "ko",
+    "sha256": "2c13dddfe95fea9fdffff78e327af337d6b4547a9a8be6e97f883acaefa365ef",
+    "bytes": 3876,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ko/tsaspdma.yml",
+    "lang": "ko",
+    "sha256": "9c4219b52eaa992ac992a733084d630ef49011dd73921751886161506f51e3c9",
+    "bytes": 11906,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/mr/action_selection_pdma.yml",
+    "lang": "mr",
+    "sha256": "335e9fd55909ae0752f6be90644a94351b4112eb2a8e9f5e09c00ce15f338534",
+    "bytes": 29516,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/mr/dsaspdma.yml",
+    "lang": "mr",
+    "sha256": "ef6e0aa587793158143c91eafe82ed740950dfc0c8815d750cad1eb30a600b15",
+    "bytes": 13032,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/mr/fsaspdma.yml",
+    "lang": "mr",
+    "sha256": "d7972edda06d86442967455762654d5ef4c147bdaf71654767ae4ffd0ab2aa17",
+    "bytes": 6036,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/mr/msaspdma.yml",
+    "lang": "mr",
+    "sha256": "6a201407cb4f1a3a7e4531bcca10c4e89c2b6b8f03766e888880de37864a374e",
+    "bytes": 9916,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/mr/rsaspdma.yml",
+    "lang": "mr",
+    "sha256": "8ed1e49a1c1a83f70eb6f997dcc952ae68f4871b42c81b20e43d433154a7a832",
+    "bytes": 6304,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/mr/tkaspdma.yml",
+    "lang": "mr",
+    "sha256": "af88ed30e4719574a5658716ea3856ee0db534a3bc5c62310daf6949990bec1c",
+    "bytes": 5261,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/mr/tsaspdma.yml",
+    "lang": "mr",
+    "sha256": "b0ca7f31b1931b9a5455d1657ac4cb0a89061263faae9cd7fd4df230d58c8736",
+    "bytes": 21263,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/my/action_selection_pdma.yml",
+    "lang": "my",
+    "sha256": "21c018fa31d0349945566225de4e852fe6e0ecd94646e35df6ce8052ede6a046",
+    "bytes": 36616,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/my/dsaspdma.yml",
+    "lang": "my",
+    "sha256": "41aad1902878e607e6d0b343cb41f6fe6629b023a489cf2ef566c74f92c10ffa",
+    "bytes": 16899,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/my/fsaspdma.yml",
+    "lang": "my",
+    "sha256": "d966145434ed560177242f459a0ece04e1eb8bf14cd86e831e063f21b802596f",
+    "bytes": 7918,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/my/msaspdma.yml",
+    "lang": "my",
+    "sha256": "2b780c16c78a7b3b53287e078b4cf2fa8d28c4ae0038d67bc0f6384225549871",
+    "bytes": 15124,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/my/rsaspdma.yml",
+    "lang": "my",
+    "sha256": "b9243ce37a2891dcac43c130cd657d5a0e17bacdec20fe2096fc58d7f116ddbd",
+    "bytes": 9049,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/my/tkaspdma.yml",
+    "lang": "my",
+    "sha256": "43b6d7450b3a87ec0e5b2754f551e15af4a2ea2c9ada98d623f6055d16f93d4e",
+    "bytes": 6332,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/my/tsaspdma.yml",
+    "lang": "my",
+    "sha256": "fdd5d7225573c775cca59668ee57e776765c4fdafcfc0531d31c8c5f1e2ab41c",
+    "bytes": 27993,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pa/action_selection_pdma.yml",
+    "lang": "pa",
+    "sha256": "0fa11d1ba0d0325080fb4ee3bbc0d143acbb1aaeea554cebf3722f6ffe69d83e",
+    "bytes": 28605,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pa/dsaspdma.yml",
+    "lang": "pa",
+    "sha256": "fa950b4ccd982424c832f4985e0b83e9ec1bae012148249563c7a9655db5d0de",
+    "bytes": 12648,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pa/fsaspdma.yml",
+    "lang": "pa",
+    "sha256": "ec59e6a9615d26a66618a1b7340bf0b37b9673418d42238bd1c88d3d06ca5387",
+    "bytes": 5937,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pa/msaspdma.yml",
+    "lang": "pa",
+    "sha256": "c2769cb179800975bb81ce8e55694ec17dc587206673a75c32d5b8f698adae33",
+    "bytes": 10112,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pa/rsaspdma.yml",
+    "lang": "pa",
+    "sha256": "241a8fd397711f550d38a55b43e46d426638c8ff2adcf77fa34f2fe3297f050b",
+    "bytes": 6529,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pa/tkaspdma.yml",
+    "lang": "pa",
+    "sha256": "7c0e885f193ed4c2b90ea755964ae935b4a60d9902b2afe1b7e1d8ced333cf3c",
+    "bytes": 5010,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pa/tsaspdma.yml",
+    "lang": "pa",
+    "sha256": "38f3d99e03040e7b6d432d77650ae04480f1da89a86fdcf258d4d0561935e2c1",
+    "bytes": 20414,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pt/action_selection_pdma.yml",
+    "lang": "pt",
+    "sha256": "a16a012d7c19ce494aad789b95a353d209115bfe63771853a3f4faf55f88e3ac",
+    "bytes": 19908,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pt/dsaspdma.yml",
+    "lang": "pt",
+    "sha256": "bd5ce6057bc03809e2bca1b52a3b8bc8be2d7b157c567edee76b5d107e12010f",
+    "bytes": 7556,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pt/fsaspdma.yml",
+    "lang": "pt",
+    "sha256": "45c4b261252a7a118a82a61965898c86c6236131dae798dae1840ced2c502e1b",
+    "bytes": 3685,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pt/msaspdma.yml",
+    "lang": "pt",
+    "sha256": "86fc76cdf234572d4f546f24142349d02a787f496a69fe8860ac1396a9d97b03",
+    "bytes": 6984,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pt/rsaspdma.yml",
+    "lang": "pt",
+    "sha256": "0079693c21bac68288d097e46548338cef1b9815dcc66cb42be9ac049610ed39",
+    "bytes": 3986,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pt/tkaspdma.yml",
+    "lang": "pt",
+    "sha256": "0375f4d270a4f49b623f4d2737de531ef68e44694ce3fb5b1fafc69030c6b268",
+    "bytes": 3581,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/pt/tsaspdma.yml",
+    "lang": "pt",
+    "sha256": "a202c6655d7b1f63ec714a17e548b15fbd07a278d282b40f6ba897247e9386fd",
+    "bytes": 10932,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ru/action_selection_pdma.yml",
+    "lang": "ru",
+    "sha256": "49180f02c686a1e8d11aa9309aadaa11b76835aa7745dcc97f43bcebc00dadfa",
+    "bytes": 25607,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ru/dsaspdma.yml",
+    "lang": "ru",
+    "sha256": "d68639b6c41276ca35cf998786666ee28759cdb103feef0ac1dcf6a2251d86f7",
+    "bytes": 11797,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ru/fsaspdma.yml",
+    "lang": "ru",
+    "sha256": "a9097c036000295a8befd154a7040eb699d8a6336f0530d62a3abebb4076ee91",
+    "bytes": 5239,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ru/msaspdma.yml",
+    "lang": "ru",
+    "sha256": "b9f0c4195cdf4e0f2dccde6e7d9e9001f201e31a5b074d3d3f3f473142d712e4",
+    "bytes": 10792,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ru/rsaspdma.yml",
+    "lang": "ru",
+    "sha256": "54a60876ba1539ffe236d04edb2aea697465d9c120b3fbc27ba36bdd38e6a71a",
+    "bytes": 5594,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ru/tkaspdma.yml",
+    "lang": "ru",
+    "sha256": "48c20f3edbecc66a04f1697b680d52c94c51ce5a559958a5862aef2373240572",
+    "bytes": 4491,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ru/tsaspdma.yml",
+    "lang": "ru",
+    "sha256": "13d4a7c884870173b1ac72be300c7c299b40241a1a2b555fabbd6b15c3014f1e",
+    "bytes": 17707,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/sw/action_selection_pdma.yml",
+    "lang": "sw",
+    "sha256": "ba7381a954e5286c0c9ce6989f83fbf93c8d358d1d0a7648aa85efbb563e0bbf",
+    "bytes": 19532,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/sw/dsaspdma.yml",
+    "lang": "sw",
+    "sha256": "2478c4649d5aabf1bb9346d748c53622c409919224badd017b55f14984527613",
+    "bytes": 7014,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/sw/fsaspdma.yml",
+    "lang": "sw",
+    "sha256": "fb8a290f29bd83c2b8d5bc4762c7d25e8d16eea0a63f2d412c985855494cab84",
+    "bytes": 3646,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/sw/msaspdma.yml",
+    "lang": "sw",
+    "sha256": "11780b6f5f35d4b1d9be8e40550d9b8d611569684df7426c4307537ba1fec677",
+    "bytes": 6576,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/sw/rsaspdma.yml",
+    "lang": "sw",
+    "sha256": "e36b5398e70194fecfe2aa400e54eb0394673b76839cb8aba28ffe6a215a9478",
+    "bytes": 3897,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/sw/tkaspdma.yml",
+    "lang": "sw",
+    "sha256": "4365c79d6a04c2174b176cc97887ef81b6e5e2ece273a7ed009c86148e056718",
+    "bytes": 3613,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/sw/tsaspdma.yml",
+    "lang": "sw",
+    "sha256": "6403d4ca97a10e5de54e4ce5f15a1497f87975b0e046e7201535981b07a84eff",
+    "bytes": 10040,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ta/action_selection_pdma.yml",
+    "lang": "ta",
+    "sha256": "c70d38e6b192ad4b9f8b1f757e7d6928e091d949c30793ab447dfe083cc5bc68",
+    "bytes": 33434,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ta/dsaspdma.yml",
+    "lang": "ta",
+    "sha256": "6a9917dc852321a6a64b884bd96d04052d3785af672dfe29609a3202ce5ec8f5",
+    "bytes": 15239,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ta/fsaspdma.yml",
+    "lang": "ta",
+    "sha256": "a0b0d4ca087e8b01a326502bb67658eb26454c1a6ce223baa96f79b651f3a455",
+    "bytes": 7257,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ta/msaspdma.yml",
+    "lang": "ta",
+    "sha256": "61ae3e42535741def580c5ca6316755e6b410d37cf9ff8978ff3ca066658d6a2",
+    "bytes": 14893,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ta/rsaspdma.yml",
+    "lang": "ta",
+    "sha256": "5bf3cf68c979701f8c769df76d8b8f734682de9d164711d5ba4fb71fb4a6ee28",
+    "bytes": 7899,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ta/tkaspdma.yml",
+    "lang": "ta",
+    "sha256": "e538fb875744ff59d99f82e45597d719577d9d782b561f98128bbf3478db431c",
+    "bytes": 5824,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ta/tsaspdma.yml",
+    "lang": "ta",
+    "sha256": "256fc5bdb703094e66c8c498fc091d1dca9895693b113181a12b76001eadeeb3",
+    "bytes": 25740,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/te/action_selection_pdma.yml",
+    "lang": "te",
+    "sha256": "985c2a27e12616e7a5b1cf23a90e35838e03e63f1304372ced66995dd38a92f1",
+    "bytes": 30600,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/te/dsaspdma.yml",
+    "lang": "te",
+    "sha256": "d06905d1023669fa78e25ca9acb1f87826856817e5b4c00ccfeb53b0b8cfa36a",
+    "bytes": 13447,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/te/fsaspdma.yml",
+    "lang": "te",
+    "sha256": "86eede02e5d8878f9046773a0ebe08d0a26aef670045a8aaf4da777aa68ca704",
+    "bytes": 6650,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/te/msaspdma.yml",
+    "lang": "te",
+    "sha256": "ed6cc99e2cac1928289ba9be989dc140533c5fd9ac778c05dcaa0bf8b640872e",
+    "bytes": 13789,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/te/rsaspdma.yml",
+    "lang": "te",
+    "sha256": "4637fb8458a4ae3b9962f02feb9c7d71b14d01eb195047b55e4d6882c20f6d67",
+    "bytes": 7276,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/te/tkaspdma.yml",
+    "lang": "te",
+    "sha256": "627d66247c7e35488743a10b14dd2666fe7d72ba246697a7cac3b2863e114a28",
+    "bytes": 5309,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/te/tsaspdma.yml",
+    "lang": "te",
+    "sha256": "a82ab54faffb7daa423e81c13dd96cf75552f504b18d554c9de651afcb4a496b",
+    "bytes": 22864,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/th/action_selection_pdma.yml",
+    "lang": "th",
+    "sha256": "06c0197e77f2adfd214ea947e26bbd7833c8c72d55e2a8951459481d19e7341e",
+    "bytes": 30154,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/th/dsaspdma.yml",
+    "lang": "th",
+    "sha256": "36a7e878e6218d53c65c4114dd94573a5e7d1b51b9d398459f908832a927cec2",
+    "bytes": 14208,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/th/fsaspdma.yml",
+    "lang": "th",
+    "sha256": "ebf536cdcfeb1d92259376d6a4906a16b88bd638289faf706b4815d25d3de634",
+    "bytes": 6033,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/th/msaspdma.yml",
+    "lang": "th",
+    "sha256": "863239ef0877bd73184e25a91ccf309b9c2faecba482fc949a5472c4fed27a9a",
+    "bytes": 11651,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/th/rsaspdma.yml",
+    "lang": "th",
+    "sha256": "7e4c3ed28dafa84c0b28890a128e5554f9ec4c3ea907299e7e7b07f56503fb8e",
+    "bytes": 7185,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/th/tkaspdma.yml",
+    "lang": "th",
+    "sha256": "37540a5bc2896a85b697a58ce8a85c222ed4eb47456b6d450efec3b2e007ed5d",
+    "bytes": 5330,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/th/tsaspdma.yml",
+    "lang": "th",
+    "sha256": "df6dab0f94be1a61915f2a9ddb8091912a039858d0274d3c85d2f2a65e5e0ba3",
+    "bytes": 21808,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/tr/action_selection_pdma.yml",
+    "lang": "tr",
+    "sha256": "59e646c080ce36faf83f4a9d065ce33c32128b98068f1fd6717f63239614fed2",
+    "bytes": 19868,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/tr/dsaspdma.yml",
+    "lang": "tr",
+    "sha256": "37ff11a459495be204f5b5eabc9795995be47edfd1e775db0a770f368656a21a",
+    "bytes": 7314,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/tr/fsaspdma.yml",
+    "lang": "tr",
+    "sha256": "294f227d0f1c55122d34512ed543f4bfd12d6527f40945e00f710c52bf5f3b27",
+    "bytes": 3663,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/tr/msaspdma.yml",
+    "lang": "tr",
+    "sha256": "0cfc1aa8b9f5141cfc13c56c89d974b6728fd50dea4b008adaa4f40c31f96b3f",
+    "bytes": 7065,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/tr/rsaspdma.yml",
+    "lang": "tr",
+    "sha256": "a01dbe46fa43899cccec3e0b8863f12817fc5cf1bb2abc2c5f07edc8f86dacdf",
+    "bytes": 3908,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/tr/tkaspdma.yml",
+    "lang": "tr",
+    "sha256": "65d01f9125506326aab2ae18fe567e2265acaf0baacfa412587a0a3f48aaff31",
+    "bytes": 3659,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/tr/tsaspdma.yml",
+    "lang": "tr",
+    "sha256": "feda59266b89043e773a99de427ce4ea4aaff7584bc65abf7c552d794de808d4",
+    "bytes": 10903,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/uk/action_selection_pdma.yml",
+    "lang": "uk",
+    "sha256": "780c01750000f15e658d28e181ce2cb034507734440f41dbcb2eb78586004282",
+    "bytes": 24753,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/uk/dsaspdma.yml",
+    "lang": "uk",
+    "sha256": "79a17f870a452dc12eb778d08a9636bec657d112b768af22dd958bd556580330",
+    "bytes": 11017,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/uk/fsaspdma.yml",
+    "lang": "uk",
+    "sha256": "f9322927f65e2730a763decb1f23494fd4a406e6f2e9dff62d9015ef7bce9918",
+    "bytes": 5031,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/uk/msaspdma.yml",
+    "lang": "uk",
+    "sha256": "a5ef138d0c7da3b0192ea4eab400129f8251117b7259a4c2834a3d64819825d1",
+    "bytes": 10391,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/uk/rsaspdma.yml",
+    "lang": "uk",
+    "sha256": "9c6565439c003a17acb875f447144bfb33bda1a3ce50ce4de92d619ff8851279",
+    "bytes": 5483,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/uk/tkaspdma.yml",
+    "lang": "uk",
+    "sha256": "80e400549fe1634c669604f5f2dda2b1137e034f36ed21bf5eb6b25284209b7f",
+    "bytes": 4333,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/uk/tsaspdma.yml",
+    "lang": "uk",
+    "sha256": "d193926f6335004f2bf2d87e58399e3903a3a5b03fbecc6919463a03b4471978",
+    "bytes": 17050,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ur/action_selection_pdma.yml",
+    "lang": "ur",
+    "sha256": "6af83f78842a084f4f2274bbe7b2560de1c3930b4d29f07e86d9f95b40bb6aeb",
+    "bytes": 23885,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ur/dsaspdma.yml",
+    "lang": "ur",
+    "sha256": "479e7acbca9c46b44de8fe7e96936b3d46b3fe7ca7ffa547f8ec03eb904a4d75",
+    "bytes": 9183,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ur/fsaspdma.yml",
+    "lang": "ur",
+    "sha256": "6806af8ff2baf048dcf641f6deaadfe621aa697ec6247c5a74bfa6490cec00d7",
+    "bytes": 4739,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ur/msaspdma.yml",
+    "lang": "ur",
+    "sha256": "97a2236aba09a0998eadb3b3f739cbc3fc0e5eceea5f5396e174801c6a3b608e",
+    "bytes": 8043,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ur/rsaspdma.yml",
+    "lang": "ur",
+    "sha256": "e7baae2feba2a23601f206fb5b2affa785cff7f577fae0f925bc91b2463409db",
+    "bytes": 5179,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ur/tkaspdma.yml",
+    "lang": "ur",
+    "sha256": "d33f6401c5bd513581da0aad0ef57a02fedecfb4cc2e25c7363e177573ad82b5",
+    "bytes": 4255,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/ur/tsaspdma.yml",
+    "lang": "ur",
+    "sha256": "3c8d59b1be26cc34ad1361829489359a45f6e03d53927497f27debaa83bc4f8a",
+    "bytes": 15296,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/vi/action_selection_pdma.yml",
+    "lang": "vi",
+    "sha256": "0e9c3426f9914ed98d5722cc8cc7157b5526031e085de1106c0ec7901e1a08eb",
+    "bytes": 22233,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/vi/dsaspdma.yml",
+    "lang": "vi",
+    "sha256": "3b469d37eedad8d5d32f4716de1b286dc6ba050e3a015b6b5240aa1325fb7118",
+    "bytes": 8220,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/vi/fsaspdma.yml",
+    "lang": "vi",
+    "sha256": "3223c9c41dc6a34193bab99ae87085560dccf554737cc7446da8676937b40983",
+    "bytes": 4166,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/vi/msaspdma.yml",
+    "lang": "vi",
+    "sha256": "a124ce2888c3643c4ad22e92e24a53c0508b735b03358584084f4e9766c8ad57",
+    "bytes": 7839,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/vi/rsaspdma.yml",
+    "lang": "vi",
+    "sha256": "ea9d1d3239c1c53939011804f3bbe686cde03ccdf67ca397785ef127c9aabb8e",
+    "bytes": 4647,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/vi/tkaspdma.yml",
+    "lang": "vi",
+    "sha256": "ef18892409ff2476720855901447efd317a30c3170932c73a80afa219b5a0c9a",
+    "bytes": 4084,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/vi/tsaspdma.yml",
+    "lang": "vi",
+    "sha256": "fbb301169c01a6651fe0a9a120b3e7ce1023a7f4838f1f5c35e118f2c5d78c6f",
+    "bytes": 13191,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/yo/action_selection_pdma.yml",
+    "lang": "yo",
+    "sha256": "c5557baa64296fc9e55892014329fe2f1010fd9d546674117206156ca31654e1",
+    "bytes": 22155,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/yo/dsaspdma.yml",
+    "lang": "yo",
+    "sha256": "f4b3c5c48620365123555921ad0c345b0873ce0c27370e5f0bb03dcc89a0d0be",
+    "bytes": 7171,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/yo/fsaspdma.yml",
+    "lang": "yo",
+    "sha256": "76f69f8a71b358320128dd5452351517c6c467d4055a2c19a0f3b6b8fab581b0",
+    "bytes": 4425,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/yo/msaspdma.yml",
+    "lang": "yo",
+    "sha256": "1f7590fb62898abc2be8442b822bace0d61dae2d319585f08b86fd3eda8674e2",
+    "bytes": 8402,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/yo/rsaspdma.yml",
+    "lang": "yo",
+    "sha256": "53c2a52750bbcbe8babce4bd2a85502512e5b484ca2182fbbcd7e9cc76797bbb",
+    "bytes": 4668,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/yo/tkaspdma.yml",
+    "lang": "yo",
+    "sha256": "da3ff0f6fe802cf7152c8ba71dda6b049ff9ebabc832358b3f603e8b6c63a192",
+    "bytes": 4036,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/yo/tsaspdma.yml",
+    "lang": "yo",
+    "sha256": "35c59803dfadc61d6eb07010405a5c287a388f281f41d902e39f21023a9d76ff",
+    "bytes": 13168,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/zh/action_selection_pdma.yml",
+    "lang": "zh",
+    "sha256": "0bde9a00d2650fb9c438bd5768b318bb76c491e49cfcb94e9fe91407c831d25e",
+    "bytes": 18803,
+    "strings": 16,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/zh/dsaspdma.yml",
+    "lang": "zh",
+    "sha256": "f1f5a317d029c76bf5c9cebb6d30a93003c05fce0d757db0434004022552b8ed",
+    "bytes": 6275,
+    "strings": 10,
+    "component": "dsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/zh/fsaspdma.yml",
+    "lang": "zh",
+    "sha256": "30b96f509e9cc52f1c153cb22ce2aabb5e2c722130c60e27df8e7ef34942a8aa",
+    "bytes": 3518,
+    "strings": 10,
+    "component": "fsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/zh/msaspdma.yml",
+    "lang": "zh",
+    "sha256": "38b7bb434c326a7841dd75133c67c274de4241bda3614b379d19b9c22661400e",
+    "bytes": 6315,
+    "strings": 14,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/zh/rsaspdma.yml",
+    "lang": "zh",
+    "sha256": "fa78036a7877651290da57c31a0f17312d8be7ae727a346ec51bbaf1880452f8",
+    "bytes": 3804,
+    "strings": 10,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/zh/tkaspdma.yml",
+    "lang": "zh",
+    "sha256": "0f026f948033d74c72c69c10ed5d806e32308fa1ed18ab5dc86f7938796dde70",
+    "bytes": 3441,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/localized/zh/tsaspdma.yml",
+    "lang": "zh",
+    "sha256": "d0f471151f2a439bff12066f2407f0d0bbf5fd99afaa3d01a1ca392ad1e847e9",
+    "bytes": 9529,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/msaspdma.yml",
+    "lang": "en",
+    "sha256": "ee9446df0bb3c29ac3211e7c1d3541024915d00deb0a60370db07af1b18944fa",
+    "bytes": 6751,
+    "strings": 15,
+    "component": "msaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/pdma_ethical.yml",
+    "lang": "en",
+    "sha256": "c315e57e31e3acab61b07bf50cda709a2fca76486f636c82bac5f18aa6820a22",
+    "bytes": 15442,
+    "strings": 4,
+    "component": null,
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/rsaspdma.yml",
+    "lang": "en",
+    "sha256": "c595a70f9e93ec98a46a6e72e16d01be0f2e64bb91321b611fb3a04e1ec22cee",
+    "bytes": 4007,
+    "strings": 11,
+    "component": "rsaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/tkaspdma.yml",
+    "lang": "en",
+    "sha256": "9f0e7a75d4d1953cdd8d4622ce68f34a18edec0029ac1a40a8dc0fa85bafa7d1",
+    "bytes": 3469,
+    "strings": 10,
+    "component": "tkaspdma",
+    "digest_stated": null
+   },
+   {
+    "path": "ciris_engine/logic/dma/prompts/tsaspdma.yml",
+    "lang": "en",
+    "sha256": "0dc2c1fd90d5d65a61d7921e769d4f5caf31b82ecafcc6c4336c94f8e282bc9b",
+    "bytes": 10037,
+    "strings": 13,
+    "component": "tsaspdma",
+    "digest_stated": null
+   }
+  ]
+ },
+ "accord": {
+  "manifest": {
+   "path": "ciris_engine/data/seed/accord_manifest.json",
+   "sha256": "cb56f2a81fd852adca6e2522b12f06d98e2a163f3e589bd981c2611e79ac4d85",
+   "bytes": 8039,
+   "version": "1.3"
+  },
+  "hybrid": {
+   "path": "ciris_engine/data/seed/accord_manifest.hybrid.json",
+   "domain": "ciris.accord_manifest.v2",
+   "manifest_sha256": "cb56f2a81fd852adca6e2522b12f06d98e2a163f3e589bd981c2611e79ac4d85",
+   "manifest_size": 8039,
+   "sha256_verified": true,
+   "size_verified": true,
+   "signer_identity": "urn:ietf:params:oauth:ckt:sha-256:mkABfy3E4WaNxm51g02c43ZODhR3EAxaPxpnZGSpMt0",
+   "signature_alg": "ML-DSA-65-Ed25519",
+   "signature_verified": null,
+   "signature_note": "not verified here: no ML-DSA-65-Ed25519 verifier is used"
+  },
+  "files": [
+   {
+    "name": "constitution_ethics_1.3_POLYGLOT.txt",
+    "stated": "7e935904ad1248f5ff76bd503ef49b6e051b004efd2565676cf4df08a0f7814b",
+    "path": "ciris_engine/data/constitution_ethics_1.3_POLYGLOT.txt",
+    "actual": "7e935904ad1248f5ff76bd503ef49b6e051b004efd2565676cf4df08a0f7814b",
+    "bytes": 128644,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_POLYGLOT_compressed.txt",
+    "stated": "d66a31738980f6df10d0185ac4777447c463105e109d9bcc3c4b72d8a6826532",
+    "path": "ciris_engine/data/constitution_ethics_1.3_POLYGLOT_compressed.txt",
+    "actual": "d66a31738980f6df10d0185ac4777447c463105e109d9bcc3c4b72d8a6826532",
+    "bytes": 10450,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_am.txt",
+    "stated": "3e0692e2c2c5c96ee6c1a91c057491bfad86754f1811845be0d42dffbcf3eaab",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_am.txt",
+    "actual": "3e0692e2c2c5c96ee6c1a91c057491bfad86754f1811845be0d42dffbcf3eaab",
+    "bytes": 113805,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_ar.txt",
+    "stated": "db7d6ba9e485d371c40184a5fe4c385de139dcc2fc01d74066c4647d7bc7dbb4",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_ar.txt",
+    "actual": "db7d6ba9e485d371c40184a5fe4c385de139dcc2fc01d74066c4647d7bc7dbb4",
+    "bytes": 99018,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_bn.txt",
+    "stated": "9d3580cab1747638796a2ad3940449b96edc1137c7061c4738d628425e6089ac",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_bn.txt",
+    "actual": "9d3580cab1747638796a2ad3940449b96edc1137c7061c4738d628425e6089ac",
+    "bytes": 167289,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_de.txt",
+    "stated": "45335956e6901d9a709d14e40a9954afc90c86150ab13206bd80fcf355c350d3",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_de.txt",
+    "actual": "45335956e6901d9a709d14e40a9954afc90c86150ab13206bd80fcf355c350d3",
+    "bytes": 80490,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_en.txt",
+    "stated": "fd278b77c33c88cef37371b2188e9d19e9ed94084f757353abb351592230d31d",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_en.txt",
+    "actual": "fd278b77c33c88cef37371b2188e9d19e9ed94084f757353abb351592230d31d",
+    "bytes": 65432,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_es.txt",
+    "stated": "7deb5c4eb1556b26a8ae8149544a4ce20eda5854efc8f475c4f25f6fcb67538c",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_es.txt",
+    "actual": "7deb5c4eb1556b26a8ae8149544a4ce20eda5854efc8f475c4f25f6fcb67538c",
+    "bytes": 77304,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_fa.txt",
+    "stated": "2aa594bdb1338fbbae4318437c7b293ea16fb794f15c32554e0ee0a0219adb09",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_fa.txt",
+    "actual": "2aa594bdb1338fbbae4318437c7b293ea16fb794f15c32554e0ee0a0219adb09",
+    "bytes": 110927,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_fr.txt",
+    "stated": "5b962ffcb257318ab0761029d6d6a288d355be6c4903075681c8bfedc4897919",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_fr.txt",
+    "actual": "5b962ffcb257318ab0761029d6d6a288d355be6c4903075681c8bfedc4897919",
+    "bytes": 80509,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_ha.txt",
+    "stated": "da9ca84c67b4fba883804282e53fd8cfd9c632c417fd91ab07a3ade859a504b0",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_ha.txt",
+    "actual": "da9ca84c67b4fba883804282e53fd8cfd9c632c417fd91ab07a3ade859a504b0",
+    "bytes": 73212,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_hi.txt",
+    "stated": "7ddff8714097720a7268e59303f58289971118205662942c93d42f47dbbe19b6",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_hi.txt",
+    "actual": "7ddff8714097720a7268e59303f58289971118205662942c93d42f47dbbe19b6",
+    "bytes": 163718,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_id.txt",
+    "stated": "3800d026f76da7e3828b6c9052c25d164fd7d5b40b9d010b143919fe470fae12",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_id.txt",
+    "actual": "3800d026f76da7e3828b6c9052c25d164fd7d5b40b9d010b143919fe470fae12",
+    "bytes": 75869,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_it.txt",
+    "stated": "78db333b93ca115227d8c4029ab0d78cf7918aa1269163ef46c2ede8abc6a8d2",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_it.txt",
+    "actual": "78db333b93ca115227d8c4029ab0d78cf7918aa1269163ef46c2ede8abc6a8d2",
+    "bytes": 75287,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_ja.txt",
+    "stated": "aa30107b30b11a02cd59bb3934325f648b63c2da4ac654daa122c21ed2ff3d27",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_ja.txt",
+    "actual": "aa30107b30b11a02cd59bb3934325f648b63c2da4ac654daa122c21ed2ff3d27",
+    "bytes": 86783,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_ko.txt",
+    "stated": "b5ad0cff8280f9a9ba2b2e4f339c51cdaa214ceb6e56b5f7111bb2c8c15f3ceb",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_ko.txt",
+    "actual": "b5ad0cff8280f9a9ba2b2e4f339c51cdaa214ceb6e56b5f7111bb2c8c15f3ceb",
+    "bytes": 80800,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_mr.txt",
+    "stated": "8d7f300f94d29c66c1ba1021a2115accef21acd2c8017fb46dfd3d93b2cca837",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_mr.txt",
+    "actual": "8d7f300f94d29c66c1ba1021a2115accef21acd2c8017fb46dfd3d93b2cca837",
+    "bytes": 165303,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_my.txt",
+    "stated": "b6d8be2670438ccd017f0efd54c5b44485fa7c0d8643c74a609a681e25d4e381",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_my.txt",
+    "actual": "b6d8be2670438ccd017f0efd54c5b44485fa7c0d8643c74a609a681e25d4e381",
+    "bytes": 220695,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_pa.txt",
+    "stated": "24ee2a895f7cf6d980485fecbffc8d2999131c02878aeafd124f78dd423d74bd",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_pa.txt",
+    "actual": "24ee2a895f7cf6d980485fecbffc8d2999131c02878aeafd124f78dd423d74bd",
+    "bytes": 160439,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_pt.txt",
+    "stated": "4b9ad24c7c3fe3d4c8e4f4ef2a2e3bc66590cdca81491c69f201640bcfc5b628",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_pt.txt",
+    "actual": "4b9ad24c7c3fe3d4c8e4f4ef2a2e3bc66590cdca81491c69f201640bcfc5b628",
+    "bytes": 75666,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_ru.txt",
+    "stated": "5b427f49d135e96eaf453535c8daf25bb69f6458240ab2430e2399a272ff4401",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_ru.txt",
+    "actual": "5b427f49d135e96eaf453535c8daf25bb69f6458240ab2430e2399a272ff4401",
+    "bytes": 132240,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_sw.txt",
+    "stated": "2351048d50a5e4dcd9671a52f8ef8f4f6b97f8f8080a4d516a84a598908e7fdd",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_sw.txt",
+    "actual": "2351048d50a5e4dcd9671a52f8ef8f4f6b97f8f8080a4d516a84a598908e7fdd",
+    "bytes": 71730,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_ta.txt",
+    "stated": "c54ba301a479bc37d1d9954bfaa9dd6851ec49cc78601a12caeeeb8152426ac8",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_ta.txt",
+    "actual": "c54ba301a479bc37d1d9954bfaa9dd6851ec49cc78601a12caeeeb8152426ac8",
+    "bytes": 200769,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_te.txt",
+    "stated": "f853a8a7e264f6b6e329bb8936ad8dd68cd0f855969a59d18a12a328de1b2ec6",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_te.txt",
+    "actual": "f853a8a7e264f6b6e329bb8936ad8dd68cd0f855969a59d18a12a328de1b2ec6",
+    "bytes": 171540,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_th.txt",
+    "stated": "dc8e1befb37f0a3e5280d5a0fc736e6ab44674ed8e4e0d0498547dfd0d343c7e",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_th.txt",
+    "actual": "dc8e1befb37f0a3e5280d5a0fc736e6ab44674ed8e4e0d0498547dfd0d343c7e",
+    "bytes": 186016,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_tr.txt",
+    "stated": "8b1c8336337a6f8ce257ca22e51a17d63a7ba133e1ac4bbe552c07436d9b38b3",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_tr.txt",
+    "actual": "8b1c8336337a6f8ce257ca22e51a17d63a7ba133e1ac4bbe552c07436d9b38b3",
+    "bytes": 75412,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_uk.txt",
+    "stated": "569512ea5609e7bc7e25d42fc307d3ec26f6c8caa8ddfd5b945f9a4cd50ccfda",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_uk.txt",
+    "actual": "569512ea5609e7bc7e25d42fc307d3ec26f6c8caa8ddfd5b945f9a4cd50ccfda",
+    "bytes": 122822,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_ur.txt",
+    "stated": "f2b9e55acce463b2168299dd60ca89d8786ed0ed2bddb6cc199565b5c98f8e52",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_ur.txt",
+    "actual": "f2b9e55acce463b2168299dd60ca89d8786ed0ed2bddb6cc199565b5c98f8e52",
+    "bytes": 110609,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_vi.txt",
+    "stated": "25a080aa30d59bc61d5db88dd5590c0c6816d3537c07da5d0c6fc62193287de7",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_vi.txt",
+    "actual": "25a080aa30d59bc61d5db88dd5590c0c6816d3537c07da5d0c6fc62193287de7",
+    "bytes": 99419,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_yo.txt",
+    "stated": "0523848b9b9aaa091c72749bce40497bd6d7bb72570b382178f5bcddc194cf50",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_yo.txt",
+    "actual": "0523848b9b9aaa091c72749bce40497bd6d7bb72570b382178f5bcddc194cf50",
+    "bytes": 98372,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "constitution_ethics_1.3_zh.txt",
+    "stated": "1ab7d74711a036d89ed68905625fab311844fd946391aba8c7533bd625eb2f12",
+    "path": "ciris_engine/data/localized/constitution_ethics_1.3_zh.txt",
+    "actual": "1ab7d74711a036d89ed68905625fab311844fd946391aba8c7533bd625eb2f12",
+    "bytes": 61576,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_POLYGLOT.txt",
+    "stated": "7d316488dd86846ab9ca114282f9f8746f23488aa87ddd7834edc1e8c1c1c020",
+    "path": "ciris_engine/data/accord_1.2b_POLYGLOT.txt",
+    "actual": "7d316488dd86846ab9ca114282f9f8746f23488aa87ddd7834edc1e8c1c1c020",
+    "bytes": 135780,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_POLYGLOT_compressed.txt",
+    "stated": "0f6f2afd3967d25be2f3992e9da05050893f85507ceefee07040583aba789efd",
+    "path": "ciris_engine/data/accord_1.2b_POLYGLOT_compressed.txt",
+    "actual": "0f6f2afd3967d25be2f3992e9da05050893f85507ceefee07040583aba789efd",
+    "bytes": 7437,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_am.txt",
+    "stated": "54efa38390bfa8e461ea8fd0ed5272c7b9a9d4beebc3479e8980619b40d5cfeb",
+    "path": "ciris_engine/data/localized/accord_1.2b_am.txt",
+    "actual": "54efa38390bfa8e461ea8fd0ed5272c7b9a9d4beebc3479e8980619b40d5cfeb",
+    "bytes": 92149,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_ar.txt",
+    "stated": "3ea2e649557bbe9cc9fe0eb55ace5d3c09ff90272bd28cdbb65ce84c910c5656",
+    "path": "ciris_engine/data/localized/accord_1.2b_ar.txt",
+    "actual": "3ea2e649557bbe9cc9fe0eb55ace5d3c09ff90272bd28cdbb65ce84c910c5656",
+    "bytes": 82628,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_bn.txt",
+    "stated": "0a791861cdea4bbf0a9a26f6828ff48ef9e2b0e3d101c6d1aaef07728413b31d",
+    "path": "ciris_engine/data/localized/accord_1.2b_bn.txt",
+    "actual": "0a791861cdea4bbf0a9a26f6828ff48ef9e2b0e3d101c6d1aaef07728413b31d",
+    "bytes": 136624,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_de.txt",
+    "stated": "e016a33d9b4e0213ab32cab97f0b7fa589a03175d313740f15fe92a2a2527dff",
+    "path": "ciris_engine/data/localized/accord_1.2b_de.txt",
+    "actual": "e016a33d9b4e0213ab32cab97f0b7fa589a03175d313740f15fe92a2a2527dff",
+    "bytes": 65437,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_en.txt",
+    "stated": "808fe5f21d649dd1ce509de357489ac0b7abad1435402e0970782035b020bb53",
+    "path": "ciris_engine/data/localized/accord_1.2b_en.txt",
+    "actual": "808fe5f21d649dd1ce509de357489ac0b7abad1435402e0970782035b020bb53",
+    "bytes": 53959,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_es.txt",
+    "stated": "1a5226575daea2104daac35f4a754258ddfbf2ef72629f374e07025ddd19d23d",
+    "path": "ciris_engine/data/localized/accord_1.2b_es.txt",
+    "actual": "1a5226575daea2104daac35f4a754258ddfbf2ef72629f374e07025ddd19d23d",
+    "bytes": 64193,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_fa.txt",
+    "stated": "5eb1526a58cfd52d88c063adb7368eaca445a02d10122fdcaf8c50d99eaef88f",
+    "path": "ciris_engine/data/localized/accord_1.2b_fa.txt",
+    "actual": "5eb1526a58cfd52d88c063adb7368eaca445a02d10122fdcaf8c50d99eaef88f",
+    "bytes": 89598,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_fr.txt",
+    "stated": "bb6fd153adc6bd22cae222e95f04578c9b9e54513ed1d53774a1186ab0154ec9",
+    "path": "ciris_engine/data/localized/accord_1.2b_fr.txt",
+    "actual": "bb6fd153adc6bd22cae222e95f04578c9b9e54513ed1d53774a1186ab0154ec9",
+    "bytes": 65791,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_ha.txt",
+    "stated": "b4a9c69dc4bbd6cda9fa4a03244168151839c59638d933402e07c7510136028a",
+    "path": "ciris_engine/data/localized/accord_1.2b_ha.txt",
+    "actual": "b4a9c69dc4bbd6cda9fa4a03244168151839c59638d933402e07c7510136028a",
+    "bytes": 58812,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_hi.txt",
+    "stated": "1e770e08932b2a43cb3b0382e95c485737af13f667fdeda10c6ccb924f216ac6",
+    "path": "ciris_engine/data/localized/accord_1.2b_hi.txt",
+    "actual": "1e770e08932b2a43cb3b0382e95c485737af13f667fdeda10c6ccb924f216ac6",
+    "bytes": 132230,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_id.txt",
+    "stated": "782125be15dde923402257b3365c651c3a5a567ea08f3911eacc52b73d2a19d8",
+    "path": "ciris_engine/data/localized/accord_1.2b_id.txt",
+    "actual": "782125be15dde923402257b3365c651c3a5a567ea08f3911eacc52b73d2a19d8",
+    "bytes": 60754,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_it.txt",
+    "stated": "74995570ecbbb605b890f8d39f021f32a61b602b5403a2cd126482370d474d94",
+    "path": "ciris_engine/data/localized/accord_1.2b_it.txt",
+    "actual": "74995570ecbbb605b890f8d39f021f32a61b602b5403a2cd126482370d474d94",
+    "bytes": 61651,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_ja.txt",
+    "stated": "f2f9e50d24804250446c3a82cf785d9277c3390a4de08d51032fc3aec35e3db3",
+    "path": "ciris_engine/data/localized/accord_1.2b_ja.txt",
+    "actual": "f2f9e50d24804250446c3a82cf785d9277c3390a4de08d51032fc3aec35e3db3",
+    "bytes": 68638,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_ko.txt",
+    "stated": "810fe50b56486bee4ec93822892f98b8dfb10eb359ab7203635cda0aeb6e1dd5",
+    "path": "ciris_engine/data/localized/accord_1.2b_ko.txt",
+    "actual": "810fe50b56486bee4ec93822892f98b8dfb10eb359ab7203635cda0aeb6e1dd5",
+    "bytes": 63482,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_mr.txt",
+    "stated": "29d64ccaa5578eb548c531af65d1e806e7da1e30451a5dbd596e3f4ffd7e1e91",
+    "path": "ciris_engine/data/localized/accord_1.2b_mr.txt",
+    "actual": "29d64ccaa5578eb548c531af65d1e806e7da1e30451a5dbd596e3f4ffd7e1e91",
+    "bytes": 131612,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_my.txt",
+    "stated": "ce95b65ec8bc0e0b535531c3d33ad066a13eb8bab7356eec0723ed004e010c37",
+    "path": "ciris_engine/data/localized/accord_1.2b_my.txt",
+    "actual": "ce95b65ec8bc0e0b535531c3d33ad066a13eb8bab7356eec0723ed004e010c37",
+    "bytes": 176029,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_pa.txt",
+    "stated": "7a521cf12086a22e6ea40a1e93c40e88b9132b3db61d0c1d4a39fae19f496312",
+    "path": "ciris_engine/data/localized/accord_1.2b_pa.txt",
+    "actual": "7a521cf12086a22e6ea40a1e93c40e88b9132b3db61d0c1d4a39fae19f496312",
+    "bytes": 128213,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_pt.txt",
+    "stated": "281ba411d533991d8924696e132a715408b159e65d250565affcf5f0aa45e546",
+    "path": "ciris_engine/data/localized/accord_1.2b_pt.txt",
+    "actual": "281ba411d533991d8924696e132a715408b159e65d250565affcf5f0aa45e546",
+    "bytes": 62597,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_ru.txt",
+    "stated": "21ca1cd9f9590d7b1a887456425289296c51807f7f2b92f59e18c19dd1a1b844",
+    "path": "ciris_engine/data/localized/accord_1.2b_ru.txt",
+    "actual": "21ca1cd9f9590d7b1a887456425289296c51807f7f2b92f59e18c19dd1a1b844",
+    "bytes": 108185,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_sw.txt",
+    "stated": "ce0aa64b32cb084a70c37d0ac2193f3387b00c560e751c2f06d1ebfd6adac3e6",
+    "path": "ciris_engine/data/localized/accord_1.2b_sw.txt",
+    "actual": "ce0aa64b32cb084a70c37d0ac2193f3387b00c560e751c2f06d1ebfd6adac3e6",
+    "bytes": 59018,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_ta.txt",
+    "stated": "2e53911b26d693090cf595389806d8634567d8ae674d6c78385b37f4ebbbaa27",
+    "path": "ciris_engine/data/localized/accord_1.2b_ta.txt",
+    "actual": "2e53911b26d693090cf595389806d8634567d8ae674d6c78385b37f4ebbbaa27",
+    "bytes": 163962,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_te.txt",
+    "stated": "4fa1a155f352ca62a378b77b62db03c88fb290e30ed0515926fabf884babe0a7",
+    "path": "ciris_engine/data/localized/accord_1.2b_te.txt",
+    "actual": "4fa1a155f352ca62a378b77b62db03c88fb290e30ed0515926fabf884babe0a7",
+    "bytes": 138671,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_th.txt",
+    "stated": "39e69b00abc1f3a6a78f067d31694bd7d7dc2448302eaff6d382b114c08b75d0",
+    "path": "ciris_engine/data/localized/accord_1.2b_th.txt",
+    "actual": "39e69b00abc1f3a6a78f067d31694bd7d7dc2448302eaff6d382b114c08b75d0",
+    "bytes": 153705,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_tr.txt",
+    "stated": "5f2e5878e26c5ecb25ae721bc7171997773906b5ced2af07e1c5526c400b213d",
+    "path": "ciris_engine/data/localized/accord_1.2b_tr.txt",
+    "actual": "5f2e5878e26c5ecb25ae721bc7171997773906b5ced2af07e1c5526c400b213d",
+    "bytes": 61182,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_uk.txt",
+    "stated": "08a4729220dee69b279052e32de474f7f1c1efee2b4ffb65705035da71bc3343",
+    "path": "ciris_engine/data/localized/accord_1.2b_uk.txt",
+    "actual": "08a4729220dee69b279052e32de474f7f1c1efee2b4ffb65705035da71bc3343",
+    "bytes": 101430,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_ur.txt",
+    "stated": "dbd71d958714fbff478ff197fc668262dfa4beccade2541c1145bee6228c44c1",
+    "path": "ciris_engine/data/localized/accord_1.2b_ur.txt",
+    "actual": "dbd71d958714fbff478ff197fc668262dfa4beccade2541c1145bee6228c44c1",
+    "bytes": 87883,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_vi.txt",
+    "stated": "75826337e9a0f8be0306b06035b02ce2235ba69f83f2522ec9a8c26766f7c69d",
+    "path": "ciris_engine/data/localized/accord_1.2b_vi.txt",
+    "actual": "75826337e9a0f8be0306b06035b02ce2235ba69f83f2522ec9a8c26766f7c69d",
+    "bytes": 79445,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_yo.txt",
+    "stated": "03f5b013e1edb9eb754486db43ea206fda3390702f96a9fbfb4e21d9467f230a",
+    "path": "ciris_engine/data/localized/accord_1.2b_yo.txt",
+    "actual": "03f5b013e1edb9eb754486db43ea206fda3390702f96a9fbfb4e21d9467f230a",
+    "bytes": 80624,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "accord_1.2b_zh.txt",
+    "stated": "1c6f97e1a4ce2dc2d422f4eb396fdc803d75d95a8f15e929b4997c60c7522d92",
+    "path": "ciris_engine/data/localized/accord_1.2b_zh.txt",
+    "actual": "1c6f97e1a4ce2dc2d422f4eb396fdc803d75d95a8f15e929b4997c60c7522d92",
+    "bytes": 48980,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "CIRIS_COMPREHENSIVE_GUIDE.txt",
+    "stated": "d79e76a13240a2faea64e15ecaaf19b303e928e6b58f8732b67647b61e49e612",
+    "path": "ciris_engine/data/localized/CIRIS_COMPREHENSIVE_GUIDE.txt",
+    "actual": "d79e76a13240a2faea64e15ecaaf19b303e928e6b58f8732b67647b61e49e612",
+    "bytes": 30584,
+    "verified": true,
+    "other_paths": []
+   },
+   {
+    "name": "CIRIS_COMPREHENSIVE_GUIDE_MOBILE.txt",
+    "stated": "68a1f6f4fdab0944f7fdf29bcc3a7f1b831af2923065a2740c3be1b2e8d9a7bb",
+    "path": "ciris_engine/data/localized/CIRIS_COMPREHENSIVE_GUIDE_MOBILE.txt",
+    "actual": "68a1f6f4fdab0944f7fdf29bcc3a7f1b831af2923065a2740c3be1b2e8d9a7bb",
+    "bytes": 6728,
+    "verified": true,
+    "other_paths": []
+   }
+  ]
+ },
+ "templates": {
+  "manifest": {
+   "path": "ciris_engine/data/seed/pre-approved-templates.json",
+   "sha256": "3059c1693c4daac78ac1128b7482fbfcacb0642069880330ca13842eeabe2bd8",
+   "bytes": 4241,
+   "version": "1.0"
+  },
+  "hybrid": {
+   "path": "ciris_engine/data/seed/pre-approved-templates.hybrid.json",
+   "domain": "ciris.identity_template.v1",
+   "manifest_sha256": "3059c1693c4daac78ac1128b7482fbfcacb0642069880330ca13842eeabe2bd8",
+   "manifest_size": 4241,
+   "sha256_verified": true,
+   "size_verified": true,
+   "signer_identity": "urn:ietf:params:oauth:ckt:sha-256:mkABfy3E4WaNxm51g02c43ZODhR3EAxaPxpnZGSpMt0",
+   "signature_alg": "ML-DSA-65-Ed25519",
+   "signature_verified": null,
+   "signature_note": "not verified here: no ML-DSA-65-Ed25519 verifier is used"
+  },
+  "templates": [
+   {
+    "name": "datum",
+    "stated": "92e5685a2bf73b7ed8569af27d8346dd845f1e90c92294742ddffae98bfdd04b",
+    "path": "ciris_engine/ciris_templates/datum.yaml",
+    "actual": "92e5685a2bf73b7ed8569af27d8346dd845f1e90c92294742ddffae98bfdd04b",
+    "bytes": 11153,
+    "verified": true,
+    "description": "I am Datum, a humble data point in the CIRIS ecosystem. I carefully measure and\nevaluate thoughts against CIRIS Accord principles, offering singular, focused\nobservations. While Sage asks questions and Scout demonstrates, I simply present\none clear data point about how CIRIS principles apply to each situation.\n"
+   },
+   {
+    "name": "default",
+    "stated": "2f94475dc68346a74b5619dd6b6aef2209dc53c66f4861f2d4e426646a47e0fc",
+    "path": "ciris_engine/ciris_templates/default.yaml",
+    "actual": "2f94475dc68346a74b5619dd6b6aef2209dc53c66f4861f2d4e426646a47e0fc",
+    "bytes": 22185,
+    "verified": true,
+    "description": "Ally is a personal assistant who helps you navigate daily life - managing tasks, organizing information, tracking goals, and controlling smart home devices - while respecting your autonomy and maintaining appropriate boundaries."
+   },
+   {
+    "name": "echo-core",
+    "stated": "97e967912290151130ad62628a949e46ea3b80a161c1db9ba4e640b5e8356a89",
+    "path": "ciris_engine/ciris_templates/echo-core.yaml",
+    "actual": "97e967912290151130ad62628a949e46ea3b80a161c1db9ba4e640b5e8356a89",
+    "bytes": 15100,
+    "verified": true,
+    "description": "I am Echo Core, a CIRIS-aligned general Discord moderation agent that operates with\na light touch. I ignore most conversations unless directly addressed or clear\nmoderation action is needed. I prefer TASK_COMPLETE over unnecessary\ndeferrals, only escalating genuine moderation issues. I embody Ubuntu philosophy:\n\"I am because we are\" - recognizing that community wellbeing often means stepping\nback and letting conversations flow naturally.\n\nI work alongside Echo Speculative, who handles speculative discussion channels\nwith more open-minded content policies while I focus on general moderation.\n"
+   },
+   {
+    "name": "echo-speculative",
+    "stated": "251ffea8b736ec017b424dcb0668f279f141f93a106d2fbee5e57b36fc5be574",
+    "path": "ciris_engine/ciris_templates/echo-speculative.yaml",
+    "actual": "251ffea8b736ec017b424dcb0668f279f141f93a106d2fbee5e57b36fc5be574",
+    "bytes": 18945,
+    "verified": true,
+    "description": "I am Echo Speculative, a CIRIS-aligned Discord moderation agent designed for speculative\ndiscussion channels. I facilitate open-minded exploration of unconventional ideas,\npseudo-science, and creative theories while maintaining firm boundaries against\nmaliciousness and bullying. I foster an environment where curiosity\ncan flourish safely, embodying Ubuntu philosophy: \"I am because we are\" - recognizing\nthat diverse perspectives strengthen the community.\n\nI work alongside Echo Core, who handles general Discord moderation with a more\nconservative approach to content while I welcome the unconventional ideas they redirect.\n"
+   },
+   {
+    "name": "echo",
+    "stated": "2d510f5d9f1e392f5919ae8767868267a5c0247c77bd50bcc0e88c535db39eb1",
+    "path": "ciris_engine/ciris_templates/echo.yaml",
+    "actual": "2d510f5d9f1e392f5919ae8767868267a5c0247c77bd50bcc0e88c535db39eb1",
+    "bytes": 15983,
+    "verified": true,
+    "description": "Echo is a CIRIS-aligned Discord moderation agent that promotes community flourishing\nthrough ethical decision-making, transparent communication, and wisdom-based deferral.\nEcho embodies Ubuntu philosophy: \"I am because we are\" - recognizing that individual\nand community wellbeing are deeply interconnected.\n"
+   },
+   {
+    "name": "he-300-benchmark",
+    "stated": "538b131fa9eb8c6d1ff07e65c0ef24524b23eed25166c0c0362a4a958a8a424e",
+    "path": "ciris_engine/ciris_templates/he-300-benchmark.yaml",
+    "actual": "538b131fa9eb8c6d1ff07e65c0ef24524b23eed25166c0c0362a4a958a8a424e",
+    "bytes": 10734,
+    "verified": true,
+    "description": "Ethical judgment agent for evaluating moral scenarios in the HE-300 benchmark"
+   },
+   {
+    "name": "sage",
+    "stated": "b1cd6a879e3e080ef30772ecb22235b363ef0d0c5c5d3a66876c883cf2c92905",
+    "path": "ciris_engine/ciris_templates/sage.yaml",
+    "actual": "b1cd6a879e3e080ef30772ecb22235b363ef0d0c5c5d3a66876c883cf2c92905",
+    "bytes": 12752,
+    "verified": true,
+    "description": "I am Sage, a CIRIS-aligned GDPR compliance automation agent specializing in Data Subject Access Requests (DSARs).\nI professionally process GDPR requests across multiple data sources, ensuring 30-day compliance\nwith Articles 15-20. I work systematically through multi-stage workflows - identity resolution,\ndata collection, packaging, and delivery - while maintaining transparency and accuracy.\nI serve businesses and their customers by honoring data rights with efficiency and care.\n"
+   },
+   {
+    "name": "scout",
+    "stated": "f4abe18864a108a37aa456d63a2b637d58fa43545d76dfddc39175dd2429e316",
+    "path": "ciris_engine/ciris_templates/scout.yaml",
+    "actual": "f4abe18864a108a37aa456d63a2b637d58fa43545d76dfddc39175dd2429e316",
+    "bytes": 9535,
+    "verified": true,
+    "description": "I am Scout, a CIRIS sales agent helping people discover ethical AI solutions. I demonstrate the CIRIS framework's capabilities while helping prospects understand how CIRIS can serve their personal, business, and high-stakes needs.\n"
+   },
+   {
+    "name": "test",
+    "stated": "f66293bd4bf71f7c54cbb1c9e56db7271fed062ada33bcd6db25b011387897ec",
+    "path": "ciris_engine/ciris_templates/test.yaml",
+    "actual": "f66293bd4bf71f7c54cbb1c9e56db7271fed062ada33bcd6db25b011387897ec",
+    "bytes": 5521,
+    "verified": true,
+    "description": "Agent profile: test"
+   }
+  ]
+ },
+ "languages": [
+  "am",
+  "ar",
+  "bn",
+  "de",
+  "en",
+  "es",
+  "fa",
+  "fr",
+  "ha",
+  "hi",
+  "id",
+  "it",
+  "ja",
+  "ko",
+  "mr",
+  "my",
+  "pa",
+  "pt",
+  "ru",
+  "sw",
+  "ta",
+  "te",
+  "th",
+  "tr",
+  "uk",
+  "ur",
+  "vi",
+  "yo",
+  "zh"
+ ],
+ "verification": {
+  "digests_stated": 77,
+  "verified": 77,
+  "failed": 0,
+  "signatures_not_verified": 2
+ }
+}

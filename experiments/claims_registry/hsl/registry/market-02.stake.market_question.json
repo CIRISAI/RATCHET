@@ -1,0 +1,39 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_02.stake.market_question",
+ "name": "market 02's question, as contract version 2 states it",
+ "plain": "The market resolves YES, NO or OTHER by 2027-12-31 on its three frozen bars; RATCHET holds the question and makes no forecast.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-02.stakes/market_question.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "d1277694846fdd2b8a404fe8540597e2af4acd442deba1965282c2bf1a88f2aa"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "yes",
+   "line": "outcome",
+   "says": "at least one qualifying attempt met all three frozen bars"
+  },
+  {
+   "id": "no",
+   "line": "outcome",
+   "says": "every qualifying attempt missed them"
+  },
+  {
+   "id": "other",
+   "line": "outcome",
+   "says": "no qualifying attempt existed"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_02.market",
+   "read": "bars_together"
+  }
+ ],
+ "state": "not_scored"
+}

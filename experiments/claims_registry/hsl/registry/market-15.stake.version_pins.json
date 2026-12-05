@@ -1,0 +1,61 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_15.stake.version_pins",
+ "name": "a generic trace of tagged agent 3.0 names the release and its policy bytes",
+ "plain": "The first generic-level trace sealed by tagged agent 3.0 carries agent_version equal to the tag's CIRIS_VERSION and, on a task-ending thought, task_policy_digests holding exactly the SHA-256 of the tag's context policy file.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-15.stakes/version_pins.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "b3bcb143393454ae96f222e9176408f9ae0db85ca8a0e8f4682ab6bba52bd803"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "agent_version_is_tag",
+   "line": "version",
+   "says": "agent_version equals the tag's CIRIS_VERSION"
+  },
+  {
+   "id": "agent_version_differs",
+   "line": "version",
+   "says": "it is present and differs"
+  },
+  {
+   "id": "agent_version_absent",
+   "line": "version",
+   "says": "it is absent or null"
+  },
+  {
+   "id": "policy_digest_is_tag",
+   "line": "policy",
+   "says": "task_policy_digests holds the tag's policy SHA-256 and nothing else"
+  },
+  {
+   "id": "policy_digest_differs",
+   "line": "policy",
+   "says": "it holds another digest"
+  },
+  {
+   "id": "policy_digest_absent",
+   "line": "policy",
+   "says": "it is absent or null on the task-ending thought"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_15.bundle",
+   "read": "control_issuer"
+  },
+  {
+   "holon": "agent3.trace",
+   "read": "persist_summary"
+  }
+ ],
+ "state": "not_scored",
+ "not_claimed": [
+  "That agent_version binds the build: it is a string the engine writes, not a build-manifest hash."
+ ]
+}

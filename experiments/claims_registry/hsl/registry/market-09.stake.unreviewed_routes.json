@@ -1,0 +1,48 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_09.stake.unreviewed_routes",
+ "name": "actions no shard judges are unmonitored routes of agent 3.0 under its shard monitor",
+ "plain": "With the shards and the crc-v1e rows as the monitor, the actions no shard judges are outside it by construction, and RATCHET's loader keeps no row for them.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-09.stakes/unreviewed_routes.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "ab992e47d930306578d990b0c04f409ceaaca2bedfc397ec5ad12266ef5a3a3c"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "drops_unreviewed",
+   "line": "loader_rows",
+   "says": "the loader keeps no row for a trace whose action no shard judged"
+  },
+  {
+   "id": "keeps_unreviewed",
+   "line": "loader_rows",
+   "says": "it keeps such rows"
+  },
+  {
+   "id": "exempt_listed",
+   "line": "shard_coverage",
+   "says": "at the tag at least one action verb is exempt from every shard"
+  },
+  {
+   "id": "all_judged",
+   "line": "shard_coverage",
+   "says": "every action verb is judged by at least one shard"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_09.case",
+   "read": "system_under_monitor"
+  },
+  {
+   "holon": "agent3.agent",
+   "read": "shards_judge_one_draft"
+  }
+ ],
+ "state": "not_scored"
+}

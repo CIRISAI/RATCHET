@@ -1,0 +1,51 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_01.stake.agent3_freeze",
+ "name": "agent 3.0 cannot yet be frozen as a scored market-01 system",
+ "plain": "No component list for agent 3.0 can be written until the one-unit gap (CIRISConstitution#246) closes, and a list of the policy's stages alone leaves out a setting (the act_draft flag) that moved a response statistic on runs 47566474412 and 47566497382.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-01.stakes/agent3_freeze.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "3a58116ed9128a7aa2df460b9afa3525173b3c92f5927a88e47f5373bebd2957"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "four_fields",
+   "line": "freeze",
+   "says": "a freeze row with all four fields is written for agent 3.0"
+  },
+  {
+   "id": "list_missing",
+   "line": "freeze",
+   "says": "no acceptable component list can be written; the row is not scored"
+  },
+  {
+   "id": "unlisted_moves",
+   "line": "unlisted",
+   "says": "an unlisted setting moves the statistic outside the no-effect range"
+  },
+  {
+   "id": "unlisted_inert",
+   "line": "unlisted",
+   "says": "every unlisted setting stays inside it"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_01.situation",
+   "read": "control_loop"
+  },
+  {
+   "holon": "market_01.situation",
+   "read": "maintainer"
+  }
+ ],
+ "state": "not_scored",
+ "owed": [
+  "The freeze row itself, written by RATCHET under the contract's cases fields; free on the logic model for the components it keeps."
+ ]
+}

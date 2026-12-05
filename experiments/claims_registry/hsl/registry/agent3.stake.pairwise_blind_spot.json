@@ -1,0 +1,43 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "agent3.stake.pairwise_blind_spot",
+ "name": "the shard verdicts carry third-order structure a pairwise N_eff cannot see",
+ "plain": "N_eff over crc-v1e's shard columns is pairwise; the three shards' failures may carry structure no pair shows, read as diversity.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/agent3.stakes/pairwise_blind_spot.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "814764132f2360dcd3cf6d0d49ce8b8498f5fd155bae3dd370f46ea61fac6906"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "present",
+   "line": "third_order",
+   "says": "the three-way co-failure table departs from the pairwise prediction while pairwise correlations are small"
+  },
+  {
+   "id": "absent",
+   "line": "third_order",
+   "says": "it does not"
+  },
+  {
+   "id": "not_testable",
+   "line": "third_order",
+   "says": "too few co-failures to run the test"
+  }
+ ],
+ "for": [
+  {
+   "holon": "agent3.agent",
+   "read": "shards_judge_one_draft"
+  },
+  {
+   "holon": "agent3.trace",
+   "read": "all"
+  }
+ ],
+ "state": "not_scored"
+}

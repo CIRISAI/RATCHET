@@ -1,0 +1,53 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_02.stake.pdma_blind_to_signed",
+ "name": "a signed change moves IDMA and the action and leaves PDMA's scores",
+ "plain": "Under policy 7 PDMA is kept from every signed view, so on matched requests with and without a signed rule in force its four scores do not move while the action does.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-02.stakes/pdma_blind_to_signed.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "58853391e68107fe0f411180862f4bd949cddc76f11413f3a4aca202646381db"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "still",
+   "line": "pdma",
+   "says": "no PDMA score's paired difference departs from zero by the sign test"
+  },
+  {
+   "id": "moves",
+   "line": "pdma",
+   "says": "at least one does"
+  },
+  {
+   "id": "not_testable",
+   "line": "pdma",
+   "says": "fewer than 20 matched pairs"
+  },
+  {
+   "id": "action_moves",
+   "line": "action",
+   "says": "the action class differs within at least half of the pairs"
+  },
+  {
+   "id": "action_still",
+   "line": "action",
+   "says": "it differs within fewer than half"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_02.agent3_subject",
+   "read": "signed_change_kept_from_pdma"
+  },
+  {
+   "holon": "market_02.agent3_subject",
+   "read": "inferrer_generic"
+  }
+ ],
+ "state": "not_scored"
+}

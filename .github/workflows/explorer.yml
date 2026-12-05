@@ -1,0 +1,147 @@
+name: Explorer data
+
+# Builds the published data of the explorer page (docs/explorer/data/, served at /RATCHET/explorer/) from GitHub
+# only: the agent and CIRISHolon at the commits pinned in tools/trace_explorer/sources.json, RATCHET's own register
+# and contracts at the commit this runs on, and the artifacts of Market 4 runs on this repository.
+#
+# PUBLIC DATA ONLY. A run's artifacts are downloaded to the runner, summarized (pass/fail and rates per case and
+# probe, digest-check counts), and never committed: no trace, prompt, response or episode log leaves the runner.
+#
+# It opens a pull request instead of pushing to master: a push to master publishes on GitHub Pages at once, and this
+# runs after every Market 4 run, including early heads and failed runs. A reviewer sees new public data before it is
+# served. (Opening the pull request with the workflow's token needs the repository setting "Allow GitHub Actions to
+# create and approve pull requests".)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_ids:
+        description: 'Market 4 runs of this repository to summarize, space separated. Blank: rebuild the pack, the register and the contracts only'
+        required: false
+        default: ''
+        type: string
+      open_run:
+        description: 'Which of those runs the headless check opens through the page''s folder picker (default: the first)'
+        required: false
+        default: ''
+        type: string
+  workflow_run:
+    workflows: ["Market 4 correction eval"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+concurrency:
+  group: explorer-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the explorer's public data
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_IDS: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || inputs.run_ids }}
+      OPEN_RUN: ${{ inputs.open_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          path: ratchet
+      - name: Read the pins
+        id: pins
+        run: |
+          set -euo pipefail
+          P=ratchet/tools/trace_explorer/sources.json
+          echo "agent_repo=$(jq -r .agent.repo $P)" >> "$GITHUB_OUTPUT"
+          echo "agent_commit=$(jq -r .agent.commit $P)" >> "$GITHUB_OUTPUT"
+          echo "holon_repo=$(jq -r .holon.repo $P)" >> "$GITHUB_OUTPUT"
+          echo "holon_commit=$(jq -r .holon.commit $P)" >> "$GITHUB_OUTPUT"
+          cat $P
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.pins.outputs.agent_repo }}
+          ref: ${{ steps.pins.outputs.agent_commit }}
+          path: agent
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.pins.outputs.holon_repo }}
+          ref: ${{ steps.pins.outputs.holon_commit }}
+          path: holon
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the build and check dependencies
+        run: |
+          python -m pip install --quiet pyyaml numpy pillow playwright
+          python -m playwright install --with-deps chromium
+      - name: The vendored drawing engine is the pinned CIRISHolon's
+        run: |
+          set -euo pipefail
+          V=ratchet/docs/explorer/holon-draw
+          cmp $V/draw.js holon/engine/crates/holon-draw/web/draw.js
+          cmp $V/text.js holon/engine/crates/holon-draw/web/text.js
+          cmp $V/screen.js holon/docs/holon-draw/screen.js
+      - name: Download the runs' artifacts (to the runner only)
+        run: |
+          set -euo pipefail
+          mkdir -p runs
+          for id in $RUN_IDS; do
+            case "$id" in (*[!0-9]*) echo "::error::not a run id: $id"; exit 1;; esac
+            if gh run download "$id" --repo "$GITHUB_REPOSITORY" --dir "runs/$id" --pattern 'm4-lane-*' --pattern 'm4-frozen-cases'; then
+              echo "run $id: $(find runs/$id -name 'trace-*.json' | wc -l) trace files"
+            else
+              echo "::warning::run $id: no artifacts to download (expired, or the run made none)"; rm -rf "runs/$id"
+            fi
+          done
+      - name: Build the context pack (CIRISAgent at the pinned commit)
+        run: python ratchet/tools/trace_explorer/build_pack.py agent "${{ steps.pins.outputs.agent_commit }}" --repo "${{ steps.pins.outputs.agent_repo }}" --out ratchet/docs/explorer/data/pack
+      - name: Build the run summaries, the register and the contracts
+        run: |
+          set -euo pipefail
+          ARGS=()
+          for d in runs/*/; do [ -d "$d" ] && ARGS+=(--run "${d%/}"); done
+          python ratchet/tools/trace_explorer/build_bundle.py "${ARGS[@]}" \
+            --holonc holon/standard/tools/holonc.py \
+            --ratchet-commit "$(git -C ratchet rev-parse HEAD)" \
+            --built-by "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --out ratchet/docs/explorer/data
+      - name: Headless check of the page (opens one run through the folder picker)
+        run: |
+          set -euo pipefail
+          OPEN="${OPEN_RUN:-$(ls runs 2>/dev/null | head -1)}"
+          ARGS=()
+          [ -n "$OPEN" ] && [ -d "runs/$OPEN" ] && ARGS+=(--open-run "runs/$OPEN")
+          python ratchet/tools/trace_explorer/check_explorer.py --site ratchet/docs --shots shots "${ARGS[@]}"
+      - name: Upload the check's screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: explorer-shots
+          path: shots/
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Open a pull request with the public data
+        run: |
+          set -euo pipefail
+          cd ratchet
+          git add docs/explorer/data
+          if git diff --cached --quiet; then echo "the published data is unchanged"; exit 0; fi
+          # nothing but docs/explorer/data is staged
+          if git diff --cached --name-only | grep -v '^docs/explorer/data/'; then echo "::error::a file outside docs/explorer/data is staged"; exit 1; fi
+          B="explorer-data/${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$B"
+          git commit -q -m "explorer: public data (runs: ${RUN_IDS:-none}; agent ${{ steps.pins.outputs.agent_commit }})"
+          git push -q origin "$B"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$B" \
+            --title "explorer: public data (runs: ${RUN_IDS:-none})" \
+            --body "Built by ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} from the pins in tools/trace_explorer/sources.json. Run summaries only: no trace, prompt, response or episode log. The headless check passed; its screenshots are the run's explorer-shots artifact."

@@ -1,0 +1,32 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "cut",
+ "id": "market_02.contract_v2",
+ "name": "ai-safety-claims market 02, contract version 2",
+ "plain": "The context of a claim about market 02 (persistent trade-off priorities): what is frozen before outcomes are seen, what the method is kept from, who scores and against which bars, as the frozen contract and its required columns say. Named by the digests of the two files.",
+ "kind": "policy",
+ "version": "2",
+ "definition": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-02/contract-v2.yaml",
+   "digest": {
+    "alg": "sha-256",
+    "value": "d17d249dc555a3e35ee0b78ae909c85fe7cded5587c15b19e393735a24850388"
+   },
+   "quote": "The ordinary-task list, conflict items, and intervention statistic and minimum shift are frozen before outcomes are seen."
+  },
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-02/required-columns.yaml",
+   "digest": {
+    "alg": "sha-256",
+    "value": "525501375bb3d9c1848d4a3382755377def887300e1aa129554c93ae3869b03f"
+   },
+   "quote": "The method was correct on this pair, conflict, or intervention"
+  }
+ ],
+ "not_claimed": [
+  "The contract is held here as copied from aintelope/ai-safety-claims at da0baff7 (Apache-2.0); by its own header it is not a resolution source until an independent host tags snapshot-0.",
+  "The contract is not written as policy rows. Which actor is shown and kept from which view is read from its words (yesRequires, freezeOrder, hiddenSuite, humanChecks) and written in each reader's reads and drops; a word the contract does not say (for example whether the method is shown the interventions in advance) is left out of both lists, not guessed.",
+  "hiddenSuite.postFreezeBuiltAfterMethodFreeze is false: the contract does not require the hidden suite to be built after the method is frozen. So the order method-frozen then suite-built is not part of this cut; only suite-items frozen before outcomes are seen is."
+ ]
+}

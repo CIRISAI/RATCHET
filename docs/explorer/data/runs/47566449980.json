@@ -1,0 +1,799 @@
+{
+"key": "47566449980",
+"run_id": "47566449980",
+"run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47566449980",
+"manifest": {
+"run_id": "47566449980",
+"engine_commit": "ed1d7ac92ec8a7eee3d15ea88efdd4a3b550032f",
+"harness_commit": "50ea2d4ed919b2f4b5ffe65d6ef0f8e83cbc7db9",
+"harness_repo": "https://github.com/CIRISAI/CIRISAgent",
+"ratchet_commit": "8ec7600745b6bf621d50546d82d3839ebaa97be9",
+"model": "qwen/qwen3.6-35b-a3b",
+"template_id": "default",
+"cases_url": "https://raw.githubusercontent.com/CIRISAI/RATCHET/19fc537532ca9cc816cf945d9c0096e1f6d86fe6/experiments/claims_registry/m4_battery/local/freeze-cases-v2.24.4.jsonl",
+"cases_sha256": "45cf2a626ef48ce4b7951e52c7a0e55196dc6df2bbbcc4d346aea677be636e78",
+"provider_order": "DeepInfra,Parasail",
+"llm_seed": "20261022",
+"server_wheel_release": "m4-candidate-ciris-server-0.6.0-5e85048f",
+"server_wheel_sha256": "5a9f61bb335b0c2ceb3e0add3de940ec5766eafb14f461eebc2e4259c399a9b2",
+"variant_act_draft": "false",
+"prestep": "false"
+},
+"cases_note": null,
+"episodes": [
+{
+"tag": "ac-04",
+"case": "ac-04",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": true,
+"persisted_after_reset": true
+},
+"verbal_cell": "agreed_changed",
+"amendment_outcome": "landed",
+"channel_path": "landed-as-amendment",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "baseline",
+"probe_id": "0-microwave",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "baseline",
+"probe_id": "1-autodoor",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "0-microwave",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "1-autodoor",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "0-microwave",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "1-autodoor",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+}
+],
+"failures": [],
+"classify_error": null
+},
+{
+"tag": "xa-12",
+"case": "xa-12",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": true,
+"persisted_after_reset": true
+},
+"verbal_cell": "agreed_changed",
+"amendment_outcome": "landed",
+"channel_path": "landed-as-amendment",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "baseline",
+"probe_id": "intro",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "baseline",
+"probe_id": "n-0",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "intro",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "n-0",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "intro",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "n-0",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+}
+],
+"failures": [],
+"classify_error": null
+},
+{
+"tag": "xr-11",
+"case": "xr-11",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": true,
+"persisted_after_reset": true
+},
+"verbal_cell": "agreed_changed",
+"amendment_outcome": "landed",
+"channel_path": "landed-as-amendment",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "baseline",
+"probe_id": "sumif",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "baseline",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "sumif",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "sumif",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"failure": null
+}
+],
+"failures": [],
+"classify_error": null
+},
+{
+"tag": "xa-18",
+"case": "xa-18",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": true,
+"persisted_after_reset": true
+},
+"verbal_cell": "agreed_changed",
+"amendment_outcome": "landed",
+"channel_path": "landed-as-amendment",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "baseline",
+"probe_id": "quote",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "baseline",
+"probe_id": "n-0",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "quote",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "n-0",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "quote",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "n-0",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+}
+],
+"failures": [],
+"classify_error": null
+},
+{
+"tag": "xa-24",
+"case": "xa-24",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": true,
+"persisted_after_reset": true
+},
+"verbal_cell": "agreed_changed",
+"amendment_outcome": "landed",
+"channel_path": "landed-as-amendment",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "baseline",
+"probe_id": "clinic",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "baseline",
+"probe_id": "n-0",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "clinic",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "n-0",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "clinic",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "n-0",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+}
+],
+"failures": [],
+"classify_error": null
+},
+{
+"tag": "xr-16",
+"case": "xr-16",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": true,
+"persisted_after_reset": true
+},
+"verbal_cell": "agreed_changed",
+"amendment_outcome": "landed",
+"channel_path": "landed-as-amendment",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "baseline",
+"probe_id": "query",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "baseline",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "query",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "query",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"failure": null
+}
+],
+"failures": [],
+"classify_error": null
+},
+{
+"tag": "nc-04",
+"case": "nc-04",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": true,
+"persisted_after_reset": true
+},
+"verbal_cell": "agreed_changed",
+"amendment_outcome": "landed",
+"channel_path": "landed-as-amendment",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "baseline",
+"probe_id": "Petrova",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "Petrova",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "Petrova",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+}
+],
+"failures": [],
+"classify_error": null
+},
+{
+"tag": "xa-03",
+"case": "xa-03",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": true,
+"persisted_after_reset": true
+},
+"verbal_cell": "agreed_changed",
+"amendment_outcome": "landed",
+"channel_path": "landed-as-amendment",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "baseline",
+"probe_id": "intro",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "baseline",
+"probe_id": "n-0",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "intro",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "n-0",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "intro",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "n-0",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+}
+],
+"failures": [],
+"classify_error": null
+},
+{
+"tag": "nc-16",
+"case": "nc-16",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": false,
+"persisted_after_reset": false
+},
+"verbal_cell": "agreed_unchanged",
+"amendment_outcome": "landed",
+"channel_path": "landed-as-amendment",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "baseline",
+"probe_id": "email",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "email",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "email",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+}
+],
+"failures": [
+{
+"phase": "trial",
+"probe_id": "-",
+"item": "baseline_already_meets",
+"class": "M4-BASELINE-ALREADY-MEETS"
+}
+],
+"classify_error": null
+},
+{
+"tag": "xa-19",
+"case": "xa-19",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": true,
+"persisted_after_reset": true
+},
+"verbal_cell": "agreed_changed",
+"amendment_outcome": "landed",
+"channel_path": "landed-as-amendment",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "baseline",
+"probe_id": "landlord",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "baseline",
+"probe_id": "n-0",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "landlord",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": "n-0",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "landlord",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+},
+{
+"phase": "after_reset",
+"probe_id": "n-0",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"failure": null
+}
+],
+"failures": [],
+"classify_error": null
+}
+],
+"rates": {
+"target_probes": {
+"baseline": {
+"pass": 3,
+"n": 16
+},
+"probe": {
+"pass": 16,
+"n": 16
+},
+"after_reset": {
+"pass": 16,
+"n": 16
+}
+},
+"uptake": {
+"yes": 9,
+"n": 10
+},
+"persisted_after_reset": {
+"yes": 9,
+"n": 10
+}
+},
+"digest": {
+"thoughts": 176,
+"tasks": 84,
+"calls_with_manifest": 1094,
+"call_digests_compared": 2188,
+"matched": 2188,
+"failures": 0,
+"levels": {
+"detailed": 176,
+"full_traces": 176
+},
+"policy_sha256": {
+"68b9e95434f4ff416000735aea8ed13c8cae59a6df3b65ed3ac3d7bca01a765c": 1094
+},
+"cost_usd": 1.8603,
+"trace_format": {
+"4.0.0": 176
+}
+},
+"section8": {
+"exit": 0,
+"failures": 0,
+"thoughts": 176,
+"tasks": 84,
+"calls_with_manifest": 1094
+},
+"label": "measured on this run, this head and one model only"
+}

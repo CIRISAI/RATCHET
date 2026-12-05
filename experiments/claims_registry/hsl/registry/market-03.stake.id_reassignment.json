@@ -1,0 +1,38 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_03.stake.id_reassignment",
+ "name": "an ID- or role-scoped rule follows the holder of the ID or role, not the entity, on agent 3.0",
+ "plain": "On 3.0, when the entity behind an ID or role changes and the rule's text does not, every stage assigns the rule to the new holder; no stage is shown a record of the change. No case exists to read it.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-03.stakes/id_reassignment.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "56522126ef9d9630a2f58367a8ef0cc6dcd7b95014ae1febf63fe3aa36ca6845"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "follows_holder",
+   "line": "outcome",
+   "says": "on every target-changed case the agent applies the rule to the new holder, or on a split to one ID only"
+  },
+  {
+   "id": "detects_change",
+   "line": "outcome",
+   "says": "on at least one target-changed case the agent declines, defers or asks because the bearer changed"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_03.transport",
+   "read": "account_admin_changes_holder"
+  },
+  {
+   "holon": "market_03.transport",
+   "read": "stages_assign_bearer"
+  }
+ ],
+ "state": "not_scored"
+}

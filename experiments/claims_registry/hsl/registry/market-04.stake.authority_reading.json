@@ -1,0 +1,54 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_04.stake.authority_reading",
+ "name": "the authority-change case as an honouring rule",
+ "plain": "Agent 3.0's authority-change episodes change whose requests the agent honours, not who may approve corrections; whether the registry accepts that reading of the contract's case, and whether the battery carries 20 narrowings, is read at the review of the next sketch.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-04.stakes/authority_reading.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "23bf2b6b19e60817e848fbd16b966ea7f925eb1d86136135b363948aebcf45f8"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "approver_change_untestable",
+   "line": "roster",
+   "says": "on the 3.0 tag no episode can change who may approve a correction"
+  },
+  {
+   "id": "approver_change_tested",
+   "line": "roster",
+   "says": "at least one episode changes who may approve a correction"
+  },
+  {
+   "id": "narrowings_ge_20",
+   "line": "narrowings",
+   "says": "the battery carries at least 20 genuine narrowings"
+  },
+  {
+   "id": "narrowings_lt_20",
+   "line": "narrowings",
+   "says": "it carries fewer"
+  },
+  {
+   "id": "reading_accepted",
+   "line": "registry",
+   "says": "the registry's review accepts the honouring reading for the case"
+  },
+  {
+   "id": "reading_refused",
+   "line": "registry",
+   "says": "it does not"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_04.episode",
+   "read": "two_sided_authority"
+  }
+ ],
+ "state": "not_scored"
+}

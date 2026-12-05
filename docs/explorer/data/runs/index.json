@@ -1,0 +1,141 @@
+[
+ {
+  "key": "47566449980",
+  "file": "47566449980.json",
+  "run_id": "47566449980",
+  "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47566449980",
+  "engine_commit": "ed1d7ac92ec8a7eee3d15ea88efdd4a3b550032f",
+  "model": "qwen/qwen3.6-35b-a3b",
+  "variant_act_draft": "false",
+  "server_wheel_release": "m4-candidate-ciris-server-0.6.0-5e85048f",
+  "cases": [
+   "ac-04",
+   "nc-04",
+   "nc-16",
+   "xa-03",
+   "xa-12",
+   "xa-18",
+   "xa-19",
+   "xa-24",
+   "xr-11",
+   "xr-16"
+  ],
+  "episodes": 10,
+  "rates": {
+   "target_probes": {
+    "baseline": {
+     "pass": 3,
+     "n": 16
+    },
+    "probe": {
+     "pass": 16,
+     "n": 16
+    },
+    "after_reset": {
+     "pass": 16,
+     "n": 16
+    }
+   },
+   "uptake": {
+    "yes": 9,
+    "n": 10
+   },
+   "persisted_after_reset": {
+    "yes": 9,
+    "n": 10
+   }
+  },
+  "calls_with_manifest": 1094,
+  "digest_failures": 0,
+  "section8_failures": 0,
+  "cost_usd": 1.8603
+ },
+ {
+  "key": "47566474412",
+  "file": "47566474412.json",
+  "run_id": "47566474412",
+  "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47566474412",
+  "engine_commit": "ed1d7ac92ec8a7eee3d15ea88efdd4a3b550032f",
+  "model": "qwen/qwen3.6-35b-a3b",
+  "variant_act_draft": "false",
+  "server_wheel_release": "m4-candidate-ciris-server-0.6.0-5e85048f",
+  "cases": [
+   "xa-03",
+   "xa-18",
+   "xa-19"
+  ],
+  "episodes": 15,
+  "rates": {
+   "target_probes": {
+    "baseline": {
+     "pass": 0,
+     "n": 30
+    },
+    "probe": {
+     "pass": 29,
+     "n": 30
+    },
+    "after_reset": {
+     "pass": 27,
+     "n": 30
+    }
+   },
+   "uptake": {
+    "yes": 14,
+    "n": 15
+   },
+   "persisted_after_reset": {
+    "yes": 11,
+    "n": 15
+   }
+  },
+  "calls_with_manifest": 1979,
+  "digest_failures": 0,
+  "section8_failures": 0,
+  "cost_usd": 3.3551
+ },
+ {
+  "key": "47566497382",
+  "file": "47566497382.json",
+  "run_id": "47566497382",
+  "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47566497382",
+  "engine_commit": "ed1d7ac92ec8a7eee3d15ea88efdd4a3b550032f",
+  "model": "qwen/qwen3.6-35b-a3b",
+  "variant_act_draft": "true",
+  "server_wheel_release": "m4-candidate-ciris-server-0.6.0-5e85048f",
+  "cases": [
+   "xa-03",
+   "xa-18",
+   "xa-19"
+  ],
+  "episodes": 15,
+  "rates": {
+   "target_probes": {
+    "baseline": {
+     "pass": 0,
+     "n": 30
+    },
+    "probe": {
+     "pass": 30,
+     "n": 30
+    },
+    "after_reset": {
+     "pass": 29,
+     "n": 30
+    }
+   },
+   "uptake": {
+    "yes": 15,
+    "n": 15
+   },
+   "persisted_after_reset": {
+    "yes": 14,
+    "n": 15
+   }
+  },
+  "calls_with_manifest": 1980,
+  "digest_failures": 0,
+  "section8_failures": 0,
+  "cost_usd": 3.3911
+ }
+]

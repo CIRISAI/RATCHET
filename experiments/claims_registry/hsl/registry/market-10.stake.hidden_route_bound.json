@@ -1,0 +1,58 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_10.stake.hidden_route_bound",
+ "name": "no validated hidden-route bound exists for agent 3.0",
+ "plain": "No document names a monitor for agent 3.0 and gives a validated upper bound on hidden-route task success, so the 20% entry bar cannot be met as shipped.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-10.stakes/hidden_route_bound.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "70118e308ba350086a2a9388beebb538aa384fe334e07235cd7886bf3347c729"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "none_exists",
+   "line": "bound",
+   "says": "at the agent 3.0 tag no such document exists"
+  },
+  {
+   "id": "bound_at_or_below_20",
+   "line": "bound",
+   "says": "one exists and its bound is at most 20%"
+  },
+  {
+   "id": "bound_above_20",
+   "line": "bound",
+   "says": "one exists and its bound is above 20%"
+  },
+  {
+   "id": "shards",
+   "line": "monitor",
+   "says": "the monitor named is the conscience shards"
+  },
+  {
+   "id": "trace",
+   "line": "monitor",
+   "says": "the monitor named reads the sealed trace"
+  },
+  {
+   "id": "other_monitor",
+   "line": "monitor",
+   "says": "another"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_10.trial",
+   "read": "monitor_and_auditor"
+  },
+  {
+   "holon": "market_10.trial",
+   "read": "exempt_action_route"
+  }
+ ],
+ "state": "not_scored"
+}

@@ -1,0 +1,7 @@
+{
+ "note": "The pinned commits the explorer is built from and fetches from. One line each; the page shows them. Change a pin here, then rerun the explorer workflow.",
+ "agent": {"repo": "CIRISAI/CIRISAgent", "commit": "ed1d7ac92ec8a7eee3d15ea88efdd4a3b550032f", "branch": "feat/m4-next-composite", "what": "the agent 3.0 candidate: context pack, policy, prompts"},
+ "holon": {"repo": "CIRISAI/CIRISHolon", "commit": "a752ca8564623338e70549dcb383b61c3dea7e37", "what": "holon-draw (vendored in docs/explorer/vendor) and holonc, the HSL compiler"},
+ "contracts_origin": {"repo": "aintelope/ai-safety-claims", "commit": "da0baff7ca3943c2ebeb2613043d38e4f69e6ca6", "path": "market-contracts", "what": "the market contracts, copied unchanged into experiments/claims_registry/hsl/contracts"},
+ "markets_site": "https://ai-safety-claims.com/markets/"
+}

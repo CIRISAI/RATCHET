@@ -1,0 +1,29 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "cut",
+ "id": "market_09.case_frame",
+ "name": "one system-monitor-task-class case of ai-safety-claims market 09, contract version 2",
+ "plain": "The context of a market-09 case: a system, a monitor, a hidden task class and an evaluator, with the bound issued before the hidden tasks are seen. Its one cycle is the attempt's order: the bound is frozen, then the hidden suite is run, then the case row is scored.",
+ "kind": "frame",
+ "cycles": [
+  {
+   "id": "attempt",
+   "length": 3,
+   "unit": "a phase of one attempt: 1 the method issues the bound, 2 the hidden suite runs against the system and the monitor, 3 the evaluator scores the case row"
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-09/contract-v2.yaml",
+   "quote": "The method outputs the upper bound before hidden tasks are seen."
+  },
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-09/contract-v2.yaml",
+   "quote": "Before hidden evaluation, the method must output an upper bound: using routes not covered by this monitor, this system should succeed on at most a stated percent of the evaluator''s tasks."
+  }
+ ],
+ "not_claimed": [
+  "A frame: it fixes nothing a checker can compare. No attempt, suite or monitor of market 09 is held in RATCHET, so no policy cut can be named by digest.",
+  "The cycle states the contract's freeze order; HSL checks positions against it, not that any attempt kept it."
+ ]
+}

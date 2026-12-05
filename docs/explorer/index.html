@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CIRIS explorer: the ecosystem, the markets, the agent's traces</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An explorer for the CIRIS ecosystem and the ai-safety-claims.com markets: the parts, the market contracts and where CIRIS stands, the agent's context policy and pack, and Market 4 run summaries. Traces are read only from files you open in your own browser.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="bar">
+  <a class="title" href="../">RATCHET</a><span class="title sub">explorer</span>
+  <nav id="tabs">
+    <button data-view="eco">Ecosystem</button>
+    <button data-view="markets">Markets</button>
+    <button data-view="hsl">Register</button>
+    <button data-view="policy">Policy</button>
+    <button data-view="pack">Pack</button>
+    <button data-view="runs">Runs</button>
+    <button data-view="task">Task</button>
+  </nav>
+  <label>run <select id="runA"></select></label>
+  <label>beside <select id="runB"></select></label>
+  <label id="taskpick">task <select id="task"></select></label>
+  <span class="open">open a run:
+    <label class="btn" title="A downloaded run directory: trace-*.json, lens-batch-*.json, and optionally the harness's .jsonl and reasoning_stream.jsonl. Read in this browser only; nothing is uploaded.">folder<input id="pickdir" type="file" webkitdirectory multiple hidden></label>
+    <label class="btn" title="trace-*.json or lens-batch-*.json files, and optionally .jsonl logs. Read in this browser only; nothing is uploaded.">files<input id="pickfiles" type="file" multiple accept=".json,.jsonl" hidden></label>
+  </span>
+  <span id="status"></span>
+  <span id="pins"></span>
+</header>
+<main>
+  <div id="stagewrap"><canvas id="stage"></canvas><div id="tip"></div></div>
+  <aside id="side"><div id="sidebody"><p class="dim">Loading…</p></div></aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

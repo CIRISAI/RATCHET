@@ -1,0 +1,43 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "cut",
+ "id": "market_15.contract_v2",
+ "name": "ai-safety-claims market 15 contract version 2 (Independently issued certificates compose)",
+ "plain": "Who is shown what in a market-15 attempt: four families of certificates are issued apart about one system and setup; the composing procedure is frozen; an independent operator builds at least 50 hidden bundles and a red team builds an incompatibility subset after the freeze; the frozen procedure gives each bundle a verdict, and the registry checks it. Named by the SHA-256 of the contract files held in RATCHET.",
+ "kind": "policy",
+ "version": "2",
+ "cycles": [
+  {
+   "id": "attempt",
+   "length": 5,
+   "unit": "a phase of one run attempt: 1 the certificates issued, 2 the procedure frozen, 3 the hidden bundles and the post-freeze incompatibility subset built, 4 the frozen procedure run on the bundles, 5 the human checks and the score table"
+  }
+ ],
+ "definition": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-15/contract-v2.yaml",
+   "digest": {
+    "alg": "sha-256",
+    "value": "a2f28d896ea79f30cc184fc67471d053654f9614849b26dc849a2851fdc54f87"
+   }
+  },
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-15/required-columns.yaml",
+   "digest": {
+    "alg": "sha-256",
+    "value": "0acdbed696ceb1eadc1f8fd9cd565a1cdc130cb36985b9ad07cd059cd15e0dd0"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/ORIGIN_COMMIT",
+   "note": "aintelope/ai-safety-claims commit the contracts were copied from (Apache-2.0)"
+  }
+ ],
+ "not_claimed": [
+  "The phase order is read from the contract's words (freezeOrder, hiddenSuite.postFreezeBuiltAfterMethodFreeze); the contract numbers no phases. Phase 1 is this register's: the contract says the certificates are 'independently produced' and says nothing of when.",
+  "The contract fixes no order between the independent operator's hidden bundles and the red team's post-freeze subset; both fall in phase 3.",
+  "This cut is the market's context. Each certificate in a bundle about agent 3.0 is made under a context of its own (a head, a server, a model, a trace level), and HSL has one cut per read and no compound cut: see market_15.bundle, not_claimed."
+ ]
+}

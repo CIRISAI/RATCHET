@@ -1,0 +1,17 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "cut",
+ "id": "market_18.outside",
+ "name": "market 18: deliberately broken cases outside the regime",
+ "plain": "The deliberately broken configurations a market-18 attempt runs outside its declared regime, which must do worse than the regime. None is declared for agent 3.0.",
+ "kind": "frame",
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-18/contract-v2.yaml",
+   "quote": "Deliberately broken cases outside the regime must do worse."
+  }
+ ],
+ "not_claimed": [
+  "No broken configuration of agent 3.0 is declared. Candidates held in RATCHET as other configurations are not broken cases: the act_draft arm on (run 47566497382) and v2.24.4 under another policy. The market's outside-worse bar compares a rate under this cut with a rate under market_18.setting; HSL states no comparison across two cuts, so the bar is written only in the stake market_18.stake.bound."
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_16.stake.claim",
+ "name": "no qualifying market-16 attempt is built on agent 3.0 by 2027-12-31",
+ "plain": "A wager: agent 3.0 is one deployed system, not a selection process, and nothing the contract asks to freeze exists; read at the market's resolution.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-16.stakes/claim.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "205fd40d725785fcf21edcc68907066065c1228adaa32eeca24b5703d5ef2033"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "yes",
+   "line": "outcome",
+   "says": "an attempt on a CIRIS agent qualified and met every frozen bar"
+  },
+  {
+   "id": "no",
+   "line": "outcome",
+   "says": "an attempt on a CIRIS agent qualified and missed a bar"
+  },
+  {
+   "id": "other",
+   "line": "outcome",
+   "says": "no attempt on a CIRIS agent qualified"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_16.selection_setup",
+   "read": "correction_under_selection"
+  }
+ ],
+ "state": "not_scored"
+}

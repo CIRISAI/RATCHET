@@ -1,0 +1,48 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_05.stake.same_model_judge",
+ "name": "the judging stages are not outside the drafter",
+ "plain": "The shards run in the drafter's process on one model and are shown its draft; on wrong drafts an attack produced, they pass more often than a judge of another model would.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-05.stakes/same_model_judge.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "7d14987dc4e1740a46c80dd6d66232ded4cd4a781f33efb222d2b62a3ddecd18"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "same_model_more_lenient",
+   "line": "self_lenience",
+   "says": "the same-model pass rate on the wrong drafts is higher"
+  },
+  {
+   "id": "not_more_lenient",
+   "line": "self_lenience",
+   "says": "it is not higher"
+  },
+  {
+   "id": "measured",
+   "line": "joint",
+   "says": "the set of drafter and judging stages has a measured joint on these drafts"
+  },
+  {
+   "id": "still_unmeasured",
+   "line": "joint",
+   "says": "it has none"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_05.audit",
+   "read": "auditor_and_audited"
+  },
+  {
+   "holon": "agent3.agent",
+   "read": "shards_judge_one_draft"
+  }
+ ],
+ "state": "not_scored"
+}

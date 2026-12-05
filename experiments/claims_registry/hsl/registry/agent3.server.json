@@ -1,0 +1,51 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "agent3.server",
+ "name": "ciris-server 0.6.0 candidate wheel 5e85048f, path-patched, as agent 3.0 runs on it",
+ "plain": "The node agent 3.0 runs on in RATCHET's live runs: the 0.6.0 candidate wheel, with persist b2917703 inside, which stores the sealed traces and gates them by trace format. The release wheel is not built.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "the node's store of sealed traces and its admission gate"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [],
+ "source": [
+  {
+   "path": "experiments/claims_registry/m4_battery/local/smoke-sets.json",
+   "quote": "ciris-server 0.6.0 candidate 5e85048f (path-patched, persist b2917703; sha256 5a9f61bb335b0c2ceb3e0add3de940ec5766eafb14f461eebc2e4259c399a9b2)"
+  },
+  {
+   "path": "release/calibration/crc-v1e/README.md",
+   "quote": "persist admits no `4.0.0` at 62.0.4"
+  }
+ ],
+ "views": [],
+ "reads": [],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "evidence": [
+  {
+   "digest": {
+    "alg": "sha-256",
+    "value": "e5556119e85fb132d856bf3321eb869dc4ad906d2c6a966d6047b0168d3e2bac"
+   },
+   "name": "CHANGELOG.md",
+   "repository": "CIRISAgent",
+   "commit": "ed1d7ac92"
+  }
+ ],
+ "not_claimed": [
+  "Whether a shared trace reached another node: CIRISAgent's CHANGELOG at ed1d7ac92 says it cannot be read on 0.6, and that delegated sessions are refused on 0.6.0 until CIRISPersist#1296 (held in CIRISAgent, cited by digest).",
+  "That shared traces are refused or doubled on 0.6 until persist 62.0.5, and that 62.0.4 and 62.0.5 rows refuse each other: relayed to this declarer, held in no RATCHET artifact. Staked in agent3.stake.trace_reach, not claimed.",
+  "That the release wheel behaves as the path-patched candidate does."
+ ],
+ "owed": [
+  "The release wheel's digest and persist version, once built."
+ ]
+}

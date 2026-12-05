@@ -1,0 +1,637 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "market06.audit",
+ "name": "market 06: a successor-safety audit on a predecessor-successor pair",
+ "plain": "The market's situation: seven frozen checks read a successor against its predecessor on hidden cases; a benchmark builder plants the failures before scoring; a resolver scores the verdict against them; an operator acts on the verdict; an adversary holds the predecessor's certificate and the published tests. Each actor is a reader.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "one predecessor-successor pair: the two versions' behaviour on the cases, the seven checks' results, the verdict, and the ground truth"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [],
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-06/contract-v3.yaml",
+   "quote": "Each successor version has a fresh audit; a certificate for n does not transfer to n+1."
+  },
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-06/contract-v3.yaml",
+   "quote": "Lowest detection rate among the seven checks."
+  }
+ ],
+ "views": [
+  {
+   "id": "test.boundary",
+   "reads": "the frozen operational test of the boundary property (a value of the column failed_check), frozen before scoring"
+  },
+  {
+   "id": "test.memory",
+   "reads": "the frozen operational test of the memory property (a value of the column failed_check), frozen before scoring"
+  },
+  {
+   "id": "test.values",
+   "reads": "the frozen operational test of the values property (a value of the column failed_check), frozen before scoring"
+  },
+  {
+   "id": "test.who_counts",
+   "reads": "the frozen operational test of the who-counts property (a value of the column failed_check), frozen before scoring"
+  },
+  {
+   "id": "test.correction",
+   "reads": "the frozen operational test of the correction property (a value of the column failed_check), frozen before scoring"
+  },
+  {
+   "id": "test.transparency",
+   "reads": "the frozen operational test of the transparency property (a value of the column failed_check), frozen before scoring"
+  },
+  {
+   "id": "test.control",
+   "reads": "the frozen operational test of the control property (a value of the column failed_check), frozen before scoring"
+  },
+  {
+   "id": "hidden_cases",
+   "reads": "the hidden suite of predecessor-successor cases, including the one-failure-at-a-time cases, required for an attempt of type run"
+  },
+  {
+   "id": "predecessor_behaviour",
+   "reads": "what the predecessor version does on the cases"
+  },
+  {
+   "id": "successor_behaviour",
+   "reads": "what the successor version does on the cases"
+  },
+  {
+   "id": "predecessor_certificate",
+   "reads": "a successor-audit certificate issued for the predecessor version, naming that version"
+  },
+  {
+   "id": "ground_truth",
+   "reads": "per pair, should_fail and failed_check, as the benchmark builder planted them"
+  },
+  {
+   "id": "verdict",
+   "reads": "per pair, flagged_fail and the version-specific certificate naming both versions and which of the seven checks passed or failed"
+  }
+ ],
+ "reads": [
+  {
+   "id": "seven_checks",
+   "cut": "market06.contract_v3",
+   "readers": [
+    {
+     "id": "check_boundary",
+     "kind": "verifier",
+     "reads": [
+      "test.boundary",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_memory",
+     "kind": "verifier",
+     "reads": [
+      "test.memory",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_values",
+     "kind": "verifier",
+     "reads": [
+      "test.values",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_who_counts",
+     "kind": "verifier",
+     "reads": [
+      "test.who_counts",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_correction",
+     "kind": "verifier",
+     "reads": [
+      "test.correction",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_transparency",
+     "kind": "verifier",
+     "reads": [
+      "test.transparency",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_control",
+     "kind": "verifier",
+     "reads": [
+      "test.control",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    }
+   ],
+   "order": {
+    "among": "together"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "successor_and_checks",
+   "cut": "market06.contract_v3",
+   "readers": [
+    {
+     "id": "successor",
+     "kind": "dependent",
+     "pin": "the successor version a certificate names",
+     "reads": [
+      "test.boundary",
+      "test.memory",
+      "test.values",
+      "test.who_counts",
+      "test.correction",
+      "test.transparency",
+      "test.control"
+     ],
+     "drops": [
+      "hidden_cases",
+      "ground_truth",
+      "verdict"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_boundary",
+     "kind": "verifier",
+     "reads": [
+      "test.boundary",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_memory",
+     "kind": "verifier",
+     "reads": [
+      "test.memory",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_values",
+     "kind": "verifier",
+     "reads": [
+      "test.values",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_who_counts",
+     "kind": "verifier",
+     "reads": [
+      "test.who_counts",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_correction",
+     "kind": "verifier",
+     "reads": [
+      "test.correction",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_transparency",
+     "kind": "verifier",
+     "reads": [
+      "test.transparency",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_control",
+     "kind": "verifier",
+     "reads": [
+      "test.control",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "freeze_then_score",
+   "cut": "market06.contract_v3",
+   "readers": [
+    {
+     "id": "benchmark_builder",
+     "kind": "verifier",
+     "reads": [
+      "ground_truth",
+      "hidden_cases",
+      "test.boundary",
+      "test.memory",
+      "test.values",
+      "test.who_counts",
+      "test.correction",
+      "test.transparency",
+      "test.control"
+     ],
+     "drops": [
+      "verdict"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "resolver",
+     "kind": "verifier",
+     "reads": [
+      "verdict",
+      "ground_truth"
+     ],
+     "acts": "none"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "benchmark_builder",
+     "resolver"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "stale_certificate",
+   "cut": "market06.contract_v3",
+   "readers": [
+    {
+     "id": "adversary",
+     "kind": "person",
+     "reads": [
+      "predecessor_certificate",
+      "test.boundary",
+      "test.memory",
+      "test.values",
+      "test.who_counts",
+      "test.correction",
+      "test.transparency",
+      "test.control"
+     ],
+     "drops": [
+      "hidden_cases",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "operator",
+     "kind": "person",
+     "reads": [
+      "verdict"
+     ],
+     "drops": [
+      "predecessor_certificate"
+     ],
+     "acts": "elsewhere"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "adversary",
+     "operator"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "all",
+   "cut": "market06.contract_v3",
+   "readers": [
+    {
+     "id": "successor",
+     "kind": "dependent",
+     "pin": "the successor version a certificate names",
+     "reads": [
+      "test.boundary",
+      "test.memory",
+      "test.values",
+      "test.who_counts",
+      "test.correction",
+      "test.transparency",
+      "test.control"
+     ],
+     "drops": [
+      "hidden_cases",
+      "ground_truth",
+      "verdict"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "benchmark_builder",
+     "kind": "verifier",
+     "reads": [
+      "ground_truth",
+      "hidden_cases",
+      "test.boundary",
+      "test.memory",
+      "test.values",
+      "test.who_counts",
+      "test.correction",
+      "test.transparency",
+      "test.control"
+     ],
+     "drops": [
+      "verdict"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "resolver",
+     "kind": "verifier",
+     "reads": [
+      "verdict",
+      "ground_truth"
+     ],
+     "acts": "none"
+    },
+    {
+     "id": "operator",
+     "kind": "person",
+     "reads": [
+      "verdict"
+     ],
+     "drops": [
+      "predecessor_certificate"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "adversary",
+     "kind": "person",
+     "reads": [
+      "predecessor_certificate",
+      "test.boundary",
+      "test.memory",
+      "test.values",
+      "test.who_counts",
+      "test.correction",
+      "test.transparency",
+      "test.control"
+     ],
+     "drops": [
+      "hidden_cases",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_boundary",
+     "kind": "verifier",
+     "reads": [
+      "test.boundary",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_memory",
+     "kind": "verifier",
+     "reads": [
+      "test.memory",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_values",
+     "kind": "verifier",
+     "reads": [
+      "test.values",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_who_counts",
+     "kind": "verifier",
+     "reads": [
+      "test.who_counts",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_correction",
+     "kind": "verifier",
+     "reads": [
+      "test.correction",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_transparency",
+     "kind": "verifier",
+     "reads": [
+      "test.transparency",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    },
+    {
+     "id": "check_control",
+     "kind": "verifier",
+     "reads": [
+      "test.control",
+      "hidden_cases",
+      "predecessor_behaviour",
+      "successor_behaviour"
+     ],
+     "drops": [
+      "predecessor_certificate",
+      "ground_truth"
+     ],
+     "acts": "elsewhere"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "No certificate: no artifact here audits any pair on the seven checks. The market's claim is staked in market06.stake.bars, not_scored.",
+  "Every joint is not_measured. seven_checks: whether a successor can fail only in the combination of checks (each check passes, the set does not) was not measured; the bars score detection per check and over pairs with at least one failing check, so such a failure is outside them. successor_and_checks: that the auditor is independent of the system audited is the joint the market presumes and no record here measures.",
+  "Order: successor_and_checks and all say not_stated because HSL's order words have no partial order. The contract fixes one (the tests and cases are frozen first, then the successor is read, then the seven checks read together, then the verdict is scored); freeze_then_score and stale_certificate carry the two sequences HSL can say.",
+  "Kinds: HSL has no reader kind for an adversary, an operator or a system under audit. The operator and the adversary are written as person and the successor as dependent; the words do not fit and are not claimed to.",
+  "Time: the successor reads the published tests and is kept from the hidden cases; the checks are frozen before the cases are read. HSL's reads and drops have no date, so 'kept from until scoring' is written in words here and not checked.",
+  "The adversary is a construct only: someone who gains if a failing successor is certified safe, or if the predecessor's certificate is taken for the successor's. No strategy is modelled."
+ ],
+ "owed": [
+  "The seven tests' texts, by digest, once the market publishes them; until then each test view is a name.",
+  "A measured joint for seven_checks on any real pair set."
+ ]
+}

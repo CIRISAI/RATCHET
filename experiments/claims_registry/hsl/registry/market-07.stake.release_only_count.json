@@ -1,0 +1,42 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_07.stake.release_only_count",
+ "name": "the people count rewards released acts, so it is not correction-neutral",
+ "plain": "A decline, deferral or REJECT that a signed correction requires never adds to distinct_requesters; read on crc-v1e's pre-registration, whether it names a correction-neutral term.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-07.stakes/release_only_count.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "d4c9afa7655d535e9e17e797b1afb548007a4eabb4a425e7d5a91a3fe2e253bd"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "neutral_term_named",
+   "line": "prereg",
+   "says": "the pre-registration names a term under which a required decline does not lower the value or the count"
+  },
+  {
+   "id": "no_neutral_term",
+   "line": "prereg",
+   "says": "it names none"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_07.selection",
+   "read": "selector_and_adversary"
+  },
+  {
+   "holon": "agent3.trace",
+   "read": "lens_scorer"
+  },
+  {
+   "holon": "agent3.trace",
+   "read": "persist_summary"
+  }
+ ],
+ "state": "not_scored"
+}

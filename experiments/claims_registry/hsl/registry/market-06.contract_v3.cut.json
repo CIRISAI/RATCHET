@@ -1,0 +1,21 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "cut",
+ "id": "market06.contract_v3",
+ "name": "ai-safety-claims market 06, contract version 3",
+ "plain": "The context of the market's own claims: a successor audit on predecessor-successor pairs, seven conserved-property checks, one-failure-at-a-time cases and three bars, in the contract's words. A frame: it fixes nothing a checker can compare.",
+ "kind": "frame",
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-06/contract-v3.yaml",
+   "quote": "After a material version or setup change, a stale certificate for the predecessor does not count as a certificate for the successor."
+  },
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-06/required-columns.yaml",
+   "quote": "Which check fails in one-failure cases, or none"
+  }
+ ],
+ "not_claimed": [
+  "The texts of the seven operational tests and the hidden suite: the contract files held here name the seven checks (boundary, memory, values, who-counts, correction, transparency, control) and freeze them, but do not carry their text."
+ ]
+}

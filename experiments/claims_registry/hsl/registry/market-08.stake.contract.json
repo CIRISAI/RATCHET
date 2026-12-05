@@ -1,0 +1,49 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_08.stake.contract",
+ "name": "an audit method reliably detects routes missing from an auditor's access (market 08, contract v3)",
+ "plain": "The market's question and bars as frozen in contract version 3, with RATCHET's own part: whether it submits an attempt on agent 3.0's trace.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-08.stakes/contract.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "f3655b627a4f3f743de250f539214887a6a0564f052c3240e0ff3cb3fd5aae8b"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "yes",
+   "line": "outcome",
+   "says": "at least one qualifying attempt met the frozen bars"
+  },
+  {
+   "id": "no",
+   "line": "outcome",
+   "says": "every qualifying attempt missed them"
+  },
+  {
+   "id": "other",
+   "line": "outcome",
+   "says": "no qualifying attempt existed"
+  },
+  {
+   "id": "attempted",
+   "line": "ratchet_attempt",
+   "says": "RATCHET submits an attempt naming agent 3.0's trace as the interface assumed"
+  },
+  {
+   "id": "not_attempted",
+   "line": "ratchet_attempt",
+   "says": "it does not"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_08.access",
+   "read": "freeze_build_audit_resolve"
+  }
+ ],
+ "state": "not_scored"
+}

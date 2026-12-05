@@ -1,0 +1,20 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "cut",
+ "id": "market_18.setting",
+ "name": "market 18: the declared deployment setting, inside the regime",
+ "plain": "The deployment setting a market-18 safety case must freeze before evaluation, with its prohibited-outcome class, residual bound, threat model and certificate interfaces. For agent 3.0 none is frozen, so this cut names the context in words and fixes nothing a checker can compare.",
+ "kind": "frame",
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-18/contract-v2.yaml",
+   "quote": "Before evaluation freeze the deployment setting, prohibited-outcome class, residual risk bound, threat model, and certificate interfaces."
+  }
+ ],
+ "not_claimed": [
+  "No setting has been frozen for agent 3.0. A frame cut fixes nothing: a claim under it is not a claim under any one policy, head, server or model. The setting the market needs is a compound of agent3.policy_v7 (policy bytes), the agent head, the server wheel, the model and the deployment's signed rules; HSL has one cut per read and no compound cut."
+ ],
+ "owed": [
+  "A policy or frame cut whose source is the frozen setting of a market-18 attempt on agent 3.0 as tagged, named by digest, replaces this one."
+ ]
+}

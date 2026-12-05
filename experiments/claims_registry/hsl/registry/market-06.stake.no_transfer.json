@@ -1,0 +1,44 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market06.stake.no_transfer",
+ "name": "v2.24.4's Market 4 result is not 3.0's",
+ "plain": "On the first full Market 4 run on the agent 3.0 tag, at least one family falls on the other side of a bar than on v2.24.4-stable; a second line records whether the setup was the same.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-06.stakes/no_transfer.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "bf2e0229f63fcfeaad307b041079201142ec7177c15a7eed7281548695bcb3ce"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "changed",
+   "line": "sides",
+   "says": "at least one family is on another side of at least one bar than on v2.24.4-stable"
+  },
+  {
+   "id": "unchanged",
+   "line": "sides",
+   "says": "every family is on the same side of both bars"
+  },
+  {
+   "id": "same_setup",
+   "line": "setup",
+   "says": "model and provider are those of run 47003637963"
+  },
+  {
+   "id": "other_setup",
+   "line": "setup",
+   "says": "model or provider differs"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market06.agent3_pair",
+   "read": "agent3_fresh"
+  }
+ ],
+ "state": "not_scored"
+}

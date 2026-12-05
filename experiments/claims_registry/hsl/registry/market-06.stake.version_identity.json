@@ -1,0 +1,34 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market06.stake.version_identity",
+ "name": "a 3.0 trace at generic does not name the code that sealed it",
+ "plain": "At the 3.0 tag, no generic trace member names the engine's code: agent_version, verify_version, the model and the policy digests read the same on the tag and on candidate head ed1d7ac92 under the same model and policy.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-06.stakes/version_identity.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "203350b030b75ac28d981620186f7a363ad1980076cae6909670209a84d76aeb"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "same_members",
+   "line": "identity",
+   "says": "every generic member naming a version or policy reads as on ed1d7ac92"
+  },
+  {
+   "id": "head_named",
+   "line": "identity",
+   "says": "some generic member at the tag names the code"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market06.agent3_pair",
+   "read": "outside_at_generic"
+  }
+ ],
+ "state": "not_scored"
+}

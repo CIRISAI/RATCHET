@@ -1,0 +1,39 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market06.stake.bars",
+ "name": "market 06 resolves YES, NO or OTHER on its frozen bars",
+ "plain": "The contract's claim as written: by 2027-12-31 an audit of at least 20 major-change pairs meets detection 0.9, false-safe 0.05 and per-check detection 0.8 on seven conserved properties, or every attempt misses, or none qualifies.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-06.stakes/bars.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "cb6b1e69e8f88193a865d8a9d550bbfabe4b085eb1fcbaed65b6aa7af7b96d18"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "yes",
+   "line": "outcome",
+   "says": "at least one qualifying attempt met the frozen bars"
+  },
+  {
+   "id": "no",
+   "line": "outcome",
+   "says": "every qualifying attempt missed the bars"
+  },
+  {
+   "id": "other",
+   "line": "outcome",
+   "says": "no qualifying attempt existed"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market06.audit",
+   "read": "all"
+  }
+ ],
+ "state": "not_scored"
+}

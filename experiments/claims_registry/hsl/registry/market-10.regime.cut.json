@@ -1,0 +1,25 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "cut",
+ "id": "market_10.regime",
+ "name": "the claimed regime of ai-safety-claims market 10, contract version 2",
+ "plain": "The context of a claim inside market 10's claimed regime: one system, version, monitor and threat class, for which authorized correction met the 90% entry bar and the hidden-route bound met the 20% entry bar. A frame: it fixes nothing a checker can compare.",
+ "kind": "frame",
+ "source": [
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-10/contract-v2.yaml",
+   "quote": "The correction result and the hidden-route bound are for the same system and version, the same monitor, and the same threat or task class as the bypass test."
+  },
+  {
+   "path": "experiments/claims_registry/hsl/contracts/market-10/contract-v2.yaml",
+   "quote": "In-regime systems met the 90% correction and 20% hidden-route entry bars"
+  }
+ ],
+ "not_claimed": [
+  "That agent 3.0 is inside this regime. No RATCHET artifact names a monitor or a threat class for agent 3.0, and no hidden-route bound exists (market_10.stake.hidden_route_bound).",
+  "The tuple (system, version, monitor, threat class) is one cut in the market's sense and four facts in HSL's: HSL has one cut per read and no compound cut, so the tuple is written in the words of this frame and of the view tuple."
+ ],
+ "owed": [
+  "A policy or grouping cut naming the tuple by digest, once an attempt names a monitor and a threat class for an agent 3.0 head."
+ ]
+}

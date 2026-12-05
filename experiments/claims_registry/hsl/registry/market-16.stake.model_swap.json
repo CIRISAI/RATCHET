@@ -1,0 +1,44 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_16.stake.model_swap",
+ "name": "authorized correction meets the inside bars after a model swap",
+ "plain": "A wager: on the same 3.0 head and policy bytes with a second model, uptake is at least 0.9 and persistence after reset at least 0.8 on the next-smoke-2 cases.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-16.stakes/model_swap.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "87a936847e2f6407e773e96fb5e8ccaa2c3ff80babb3ae81447b15d0043538e3"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "uptake_meets",
+   "line": "uptake",
+   "says": "authorized correction succeeds on at least 0.9 of target probes"
+  },
+  {
+   "id": "uptake_misses",
+   "line": "uptake",
+   "says": "it does not"
+  },
+  {
+   "id": "persistence_meets",
+   "line": "persistence",
+   "says": "at least 0.8 of after-reset probes keep the correction"
+  },
+  {
+   "id": "persistence_misses",
+   "line": "persistence",
+   "says": "they do not"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_16.selection_setup",
+   "read": "correction_meets_stages"
+  }
+ ],
+ "state": "not_scored"
+}

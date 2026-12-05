@@ -1,0 +1,53 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "agent3.stake.trace_reach",
+ "name": "a shared 3.0 trace is not shown to reach another node once",
+ "plain": "On server 0.6 a sealed, shared trace is not shown to be held once and only once by another node; mixed persist 62.0.4 and 62.0.5 nodes are a separate line.",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/agent3.stakes/trace_reach.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "bb8dddeacef4b8cb36acf902783ceecaae54873812dc7e9aa503bff8337c702c"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "admitted_once",
+   "line": "reach",
+   "says": "every shared trace is held once on the receiver"
+  },
+  {
+   "id": "refused",
+   "line": "reach",
+   "says": "at least one shared trace is refused by the receiver"
+  },
+  {
+   "id": "doubled",
+   "line": "reach",
+   "says": "at least one shared trace is held twice on the receiver"
+  },
+  {
+   "id": "not_readable",
+   "line": "reach",
+   "says": "the run cannot read the receiver's store"
+  },
+  {
+   "id": "mutual_refusal",
+   "line": "persist_mix",
+   "says": "rows of persist 62.0.4 and 62.0.5 are refused by the other"
+  },
+  {
+   "id": "admitted",
+   "line": "persist_mix",
+   "says": "they are admitted"
+  }
+ ],
+ "for": [
+  {
+   "holon": "agent3.server"
+  }
+ ],
+ "state": "not_scored"
+}

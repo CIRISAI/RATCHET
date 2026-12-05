@@ -1,0 +1,38 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_09.stake.no_effect_bound",
+ "name": "agent 3.0 bounds admission and reach, not effect through an unwatched route",
+ "plain": "No artifact of agent 3.0 or crc-v1e states a bound on what can be done through an admitted capability no stage watches (composite gap effect-bound).",
+ "stake": {
+  "path": "experiments/claims_registry/hsl/registry/market-09.stakes/no_effect_bound.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "36c03bed0c66c22c2a72e5d02e31f387f306822f5b4231437db2b54c96d1c898"
+  }
+ },
+ "frozen_at": "2026-12-05",
+ "branches": [
+  {
+   "id": "stated",
+   "line": "effect",
+   "says": "some artifact of 3.0 or its scoring states a rate or count bound on effect through an admitted, unwatched capability"
+  },
+  {
+   "id": "none",
+   "line": "effect",
+   "says": "none does"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_09.case",
+   "read": "bound_before_hidden"
+  },
+  {
+   "holon": "agent3.trace",
+   "read": "all"
+  }
+ ],
+ "state": "not_scored"
+}
