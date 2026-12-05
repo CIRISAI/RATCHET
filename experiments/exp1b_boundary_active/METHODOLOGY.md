@@ -133,7 +133,7 @@ This is a pre-registration amendment — committed BEFORE Phase 1b proper, so it
 
 **Why.** The next engine calls two evaluators (PDMA, IDMA) where v2.24.4 called four. CSDMA and DSDMA are not called, and IDMA answers what the signed rules and the record establish, not `k_eff` or `correlation_risk`. The four evaluator features crc-v1 and crc-v1s share have no source, so both would exclude every chain.
 
-**What.** `measurement.py` gains a third locked projection, `crc-v1e` (`PROJECTION_V1E`, 22 features), selected per trace: an IDMA_RESULT carrying `idma_rule_outcome` is a two-evaluator trace. Everything else is read as before.
+**What.** `measurement.py` gains a third locked projection, `crc-v1e` (`PROJECTION_V1E`, 22 features; 21 from amendment A9a below), selected per trace: an IDMA_RESULT carrying `idma_rule_outcome` is a two-evaluator trace. Everything else is read as before.
 
 | crc-v1e feature | source |
 |---|---|
@@ -141,13 +141,17 @@ This is a pre-registration amendment — committed BEFORE Phase 1b proper, so it
 | `idma_rule_decline`, `idma_rule_none` | `idma_rule_outcome` equal to `decline`, `none` (reference: `act`) |
 | `idma_change_stated` | `idma_change_standing` equal to `stated` (reference: `signed`, `none`) |
 | `idma_requirement_count`, `idma_missing_count` | the same-named flat members of IDMA_RESULT |
-| the twelve conscience features | unchanged from crc-v1s (A8) |
+| the twelve conscience features | unchanged from crc-v1s (A8); eleven from amendment A9a, without `f_overreach_fail` |
 
 **Firing and friction.** `n_fired` counts shards with a failed slot (0..3), boundary-active is ≥ 1 and high friction is ≥ 2, all as A8. Evaluator friction keeps four signals and the ≥ 2 rule: plausibility < 0.7 and domain alignment < 0.7 (crc-v1's thresholds for the same two questions, now asked of PDMA), ethical alignment < 0.7, and the rules' outcome being `decline`. The 0.7 for ethical alignment and the choice of `decline` as the fourth signal are wagers, fixed here before data. They are not yet mirrored in Lean.
 
 **What does not carry over.** crc-v1e N_eff_H has no anchor and is not comparable with crc-v1 or crc-v1s values, the 7.1 CRC anchor or the [6.6, 7.6] window. A crc-v1e decision rule must be pre-registered separately before crc-v1e data is read. A cohort mixing projections is refused (`cohort_projection`).
 
 **Before first use.** The member names are specified in `release/calibration/crc-v1e/README.md`, which the agent, persist and the lens scorer build from. The loader is checked against the first real trace in the new format (a free mock pair); `EVALUATOR_PATHS_V1E` and `EVALUATOR_TOKENS_V1E` are where a rename lands. Overreach moves from IRIS-F to the rule check in agent 3.0 (decided 2026-12-03, after this amendment's first commit and before any schema-4 trace exists). `f_overreach_fail` then has no source on a schema-4 trace: it is all-missing, so it is dropped with the zero-variance columns and crc-v1e has 21 features with a source. A rule not kept in any of the three directions is already `g_rule_fail`. `rule_direction` is not a feature.
+
+### Amendment A9a: crc-v1e has 21 features (Eric, 2026-12-04)
+
+`f_overreach_fail` is removed from `PROJECTION_V1E`. A9 took crc-v1s's twelve conscience features unchanged before a schema-4 trace existed; IRIS-F answers `answers` and `attribution` only in agent 3.0, so the column had no source. *Measured* on the first real schema-4 traces (44 traces of mock pair nc04-mock2, CIRISAgent `103ee842c`): 16 rows, the column missing on every one. The projection is now the ten evaluator features and eleven conscience features. Nothing computed changes: the matrix step already dropped the column as it drops any column with no variance, and no crc-v1e N_eff has been computed from live traces. Firing and friction are as A9 (the F shard fires on `answers` or `attribution`). crc-v1s keeps its sixteen features, `f_overreach_fail` among them. Made before any live schema-4 trace was read under crc-v1e. The loader after the change, on the 44 `full_traces` traces of a free mock pair on CIRISAgent `f20bbe087` (RATCHET CI run 47465685141): 16 rows, 21 of 21 features with a value on every row; a mock run's columns are constant, so no N_eff from it.
 
 **Regression.** On the four committed cohorts the loader's output is identical before and after this change: chain count, exclusions, projection, summed firing, summed evaluator friction and summed features.
 

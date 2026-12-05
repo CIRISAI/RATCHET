@@ -620,7 +620,7 @@ Rules for work here:
   them. The loader's one place for a rename is `EVALUATOR_PATHS_V1E` / `EVALUATOR_TOKENS_V1E` in
   `experiments/exp1b_boundary_active/measurement.py`.
 - **Three locked projections, selected per trace, never mixed**: `crc-v1` (four consciences), `crc-v1s` (shards,
-  trace format 3.3.0, amendment A8), `crc-v1e` (schema 4, amendment A9, 22 features). `crc-v1s` and `crc-v1e`
+  trace format 3.3.0, amendment A8), `crc-v1e` (schema 4, amendments A9 and A9a, 21 features). `crc-v1s` and `crc-v1e`
   have **no anchor and no decision rule**; pre-register one before reading values. Their N_eff is not comparable
   with crc-v1's or with each other's.
 - **Labels.** That today's lens scorer keeps no schema-4 trace is read from the three repositories' code, not
@@ -631,7 +631,7 @@ Rules for work here:
   successor yet.
 - The loader has read real schema-4 traces once (2026-12-04, 44 traces of mock pair nc04-mock2 on `103ee842c`):
   16 rows, 21 of 22 features present; **`f_overreach_fail` has no source in this design** (IRIS-F no longer answers
-  overreach), so crc-v1e has 21 live features until Eric amends A9. A mock run's columns are constant: no N_eff from it.
+  overreach), and Eric removed it (amendment A9a, 2026-12-04): crc-v1e has 21 features. A mock run's columns are constant: no N_eff from it.
   No live schema-4 trace has been through the loader, and no schema-4 trace has been through persist's summary or the
   server's scorer outside their own tests. Say so when asked.
 

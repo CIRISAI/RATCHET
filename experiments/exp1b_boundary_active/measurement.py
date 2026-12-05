@@ -225,7 +225,10 @@ EVALUATOR_FEATURES_V1E = [
     "idma_requirement_count",
     "idma_missing_count",
 ]
-PROJECTION_V1E = EVALUATOR_FEATURES_V1E + PROJECTION_V1S[4:]
+# Amendment A9a (Eric, 2026-12-04): `f_overreach_fail` is not a crc-v1e feature. IRIS-F does not answer overreach in
+# this design, so the column had no source on any schema-4 trace; a rule not kept in any direction is `g_rule_fail`.
+PROJECTION_V1E = EVALUATOR_FEATURES_V1E + [f for f in PROJECTION_V1S[4:] if f != "f_overreach_fail"]
+assert len(PROJECTION_V1E) == 21
 
 #: numeric members, read flat from the component's data
 EVALUATOR_PATHS_V1E = {
