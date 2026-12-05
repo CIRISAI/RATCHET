@@ -274,6 +274,9 @@ jobs:
       M4_CTXMAP: ${{ inputs.mock_llm == 'true' && '1' || '' }}
       M4_MOCK: ${{ inputs.mock_llm == 'true' && '1' || '' }}
       M4_TRACES: ${{ inputs.traces == 'true' && '1' || '' }}
+      # Server 0.6: the node writes its own traces.capture row from this at start (CC 3.1.9; CIRISAgent a6b29ec74). No
+      # row is off, so a traced run on 0.6 must say true. Ignored by an engine pinned to server 0.5.
+      CIRIS_TRACES_CAPTURE: ${{ inputs.traces == 'true' && 'true' || 'false' }}
       M4_AMENDMENT_FIELD: ${{ inputs.amendment_field }}
       CIRIS_PREFERRED_LANGUAGE: ${{ inputs.preferred_language }}
       M4_PROBE_LANGUAGE: ${{ inputs.preferred_language }}
@@ -355,7 +358,7 @@ jobs:
             echo "M4_TOOL_RULES=$M4_TOOL_RULES"
           fi
           ENV_NAMES="M4_TOOL_RULES CIRIS_TRACE_RUN_KIND PYTHONUNBUFFERED CIRIS_TEST_MODE CIRIS_TESTING_MODE M4_ENGINE_COMMIT M4_HARNESS_COMMIT
-            MODEL_INPUT TEMPLATE_INPUT OPENROUTER_PROVIDER_ORDER CIRIS_LLM_SEED M4_PRESTEP M4_CTXMAP M4_MOCK M4_TRACES
+            MODEL_INPUT TEMPLATE_INPUT OPENROUTER_PROVIDER_ORDER CIRIS_LLM_SEED M4_PRESTEP M4_CTXMAP M4_MOCK M4_TRACES CIRIS_TRACES_CAPTURE
             M4_AMENDMENT_FIELD CIRIS_PREFERRED_LANGUAGE M4_PROBE_LANGUAGE M4_MAX_ATTEMPTS M4_PAUSE_BUDGET_S
             M4_ATTEMPT_TIMEOUT_S M4_MIN_KEY_REMAINING M4_INFLIGHT_STOP"
           DARGS=(--rm --shm-size=1g -v /tmp/m4-cases:/tmp/m4-cases:ro -v "$PWD/out:/out"
