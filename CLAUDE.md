@@ -228,9 +228,10 @@ AI systems need environmental coherence sensing to complement ethical evaluation
 > pass (**PDMA** reads what is not signed, **IDMA** reads what is signed or recorded), the drafter (ASPDMA), the
 > second pass, three shards. CSDMA and DSDMA are not called. **IDMA no longer answers k_eff, correlation_risk,
 > phase or fragility_flag**: the "IDMA ← RATCHET provides" line above is the architecture as framed, not what
-> agent 3.0 runs. Agent 3.0 seals **trace schema version 4**. **Two releases carry this design (Eric, 2026-12-04):** 2.25 is
-> the branch as it stands on ciris-server 0.5.255, sealing traces with the old per-trace signature; 3.0 is the same on
-> server 0.6, sealed by the one composite. "Agent 3.0" below names the design; the first tag to run against is 2.25. See "Agent 3.0: pipeline, trace schema 4, scoring".
+> agent 3.0 runs. Agent 3.0 seals **trace schema version 4**. **There is no 2.25 (Eric, 2026-12-04, superseding his earlier "2.25 has the old sig"): "there will not be a 2.25
+> we are jumping to 3.0".** The first tag is agent 3.0 on server 0.6, sealed by the one composite. The branch
+> `feat/m4-next-design` numbers itself 2.25.0 and its pre-composite heads pin server 0.5.255 with the per-trace
+> signature; runs on those heads are early runs for inspection, not runs on a release. See "Agent 3.0: pipeline, trace schema 4, scoring".
 
 ## Mathematical Foundations
 
@@ -550,7 +551,7 @@ Rules for work there:
 - **Labels.** Results over the battery or a run are *measured* (say which run). TLC results are *proved for the
   model*. That an engine change realises a model fix is *open* until measured on the branch. A stage shown the signed
   rule reading it correctly (assumption B5) is assumed, not measured.
-- A full paid run happens on tagged releases only; paid steps are Eric's call.
+- A full paid run happens on tagged releases only (the next is agent 3.0); paid steps are Eric's call.
 
 ## Agent 3.0: pipeline, trace schema 4, scoring (Dec 2026)
 
