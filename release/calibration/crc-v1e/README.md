@@ -335,6 +335,13 @@ Each is the digest that the holder's signature over that manifest covers, as the
 
 **Variant switches.** When `run_kind` is production, every `CIRIS_VARIANT_*` setting is ignored with a warning, as the mock LLM is refused in production. Only qa, battery and mock runs honour them. This changes no member.
 
+**The amendments in force: `identity_profile_sha256` moves to `generic`** (Eric, 2026-12-05: "make sure we also include a checksum of any amendments in force"; "templates can be changed"). The member already exists. It is `THOUGHT_START.identity_profile_sha256`, at `detailed` in 4.0.0 at CIRISAgent `e63e6e607`. It is the whole-profile digest the agent derives from the signed `identity_amendment` chain (`ciris_engine/logic/context/identity_profile.py`): SHA-256 over `["CEG-profile/2", d0, d1..dn]`, where d0 is the base link's digest (the base template's) and d1..dn are the amendments counted in force. So it changes when an amendment is approved or when the base template changes. A template can change; the template manifest digest names the shipped templates, and this member names the profile the agent actually ran.
+- Its level moves to `generic`; its name and meaning stay.
+- It is not required. With no base link (`profile_unanchored`) there is no digest, and the seal removes the null. `THOUGHT_START.identity_profile_status`, already at `generic`, says why.
+- Persist adds one more summary row: `THOUGHT_START`, `identity_profile_sha256`, same name, text maximum, appended after the three manifest rows. That moves the 62.1 hash from the `f7f1235c…` computed before this row.
+
+**The pipeline itself (2-1-1-3) is fixed by the release.** Which stages run, in what order, and what each is shown is engine code and the context policy. The policy is covered by the reasoning manifest. The code is named by `agent_version` (`SNAPSHOT_AND_CONTEXT`, `generic`) and signed by the release build. A change to the pipeline is therefore a new agent version (Eric, 2026-12-05: "tied to the release").
+
 **The model is already at `generic`.** `LLM_CALL.model` and `served_model` are `generic` in the 4.0.0 schema file at CIRISAgent `11b435d92` (`x-ciris-min-level`). They hold 1,748 of 1,748 traces of the four ed1d runs, which are at `detailed` and `full_traces`; no `generic` trace has been read. No member is added for it.
 
 **Order.** The names are fixed here first. Then:
