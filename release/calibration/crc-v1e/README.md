@@ -297,6 +297,12 @@ One pair per CONSCIENCE_RESULT, so a retry has its own. Absent on a draft no jud
 
 **Labels.** Specified, not built. `output_of` is the engine's own statement of where it put a call's output; a verifier can check that each entry resolves and comes earlier, not that the segment's bytes are that call's output unless it holds both at `full_traces`. With `output_of` filled, the reach `joint_reads.py` computes from the rows (an upper bound) can be compared with the routes a run took: that comparison is *measured* on the run it is made on, and has not been made.
 
+## 9. `audit_signature` under the composite (ruled 2026-12-05; not built)
+
+`ACTION_RESULT.audit_signature` (level `detailed`, older than this file) is a token of at most 256 characters in the schema file (blob `a678e501`). Under server 0.5 it held the audit entry's Ed25519 signature, 88 base64 characters. Under server 0.6 every signature is one composite (ML-DSA-65 with Ed25519, 3,373 bytes, about 4,500 base64 characters), so the egress filter cuts the value and records an alteration on every trace (found by the agent session on its first run on a 0.6 wheel; not seen by RATCHET, whose runs were all on 0.5.255).
+
+From the first head that signs with the composite the member holds a digest of the signature, not the signature: the characters `sha256:` followed by the 64 lowercase hex digits of the SHA-256 of the audit entry's signature bytes (the bytes, not their base64 text). The signature itself stays in the audit chain, reached by `audit_entry_id`, which the same component carries; the member keeps its job, binding the sealed trace to one signed audit entry. A value that begins `sha256:` cannot be base64, so the two forms cannot be confused, and a reader that tries the value as a signature fails where it can be seen. A trace from a 0.5 head keeps the signature. The schema file does not change: the member's name, level, pattern and length stand. Nothing in the summary, the scorer or RATCHET's loader reads the member (read 2026-12-05: no reference in `measurement.py`, the M4 harness, `check_section8.py`; persist asked). The name now says less than the value; a rename is a schema change and waits for the next format version.
+
 ## Labels
 
 - That the new engine leaves today's scorer with no rows: read from the code of the three repositories (2026-12-03), not measured on a deployed lens.
