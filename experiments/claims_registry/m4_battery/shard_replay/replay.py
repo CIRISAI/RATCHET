@@ -212,11 +212,24 @@ class Sender:
             self.models[name] = getattr(importlib.import_module(RESPONSE_MODELS[name]), name)
         return self.models[name]
 
-    async def send(self, rec, messages, temperature, seed, provider_order):
+    def reordered(self, name, first):
+        """The response model with the fields in `first` moved to the front, so the schema instructor sends lists
+        them first and the model answers them first. Same fields and types; the class's validators are not carried."""
+        k = (name, tuple(first))
+        if k not in self.models:
+            from pydantic import create_model
+            base = self.model(name)
+            order = list(first) + [f for f in base.model_fields if f not in first]
+            self.models[k] = create_model(name, **{f: (base.model_fields[f].annotation, base.model_fields[f]) for f in order})
+        return self.models[k]
+
+    async def send(self, rec, messages, temperature, seed, provider_order, first_fields=None):
         async with self.sem:
             if self.spent >= self.budget:
                 return {"error": "budget"}
             resp_model = self.model(rec["context_manifest"]["response_model"])
+            if first_fields:
+                resp_model = self.reordered(rec["context_manifest"]["response_model"], first_fields)
             kw = dict(model=rec.get("model") or "qwen/qwen3.6-35b-a3b", messages=messages, response_model=resp_model,
                       max_retries=0, temperature=temperature, max_tokens=rec.get("sent_max_tokens") or 4096,
                       extra_body={"reasoning": {"enabled": False}, "usage": {"include": True},
@@ -289,7 +302,7 @@ async def run(a):
                                      temperature=exp.get("temperature", rec.get("sent_temperature", 0.0)),
                                      seed=(rec.get("sent_seed") if exp.get("seed", "recorded") == "recorded"
                                            else (None if exp.get("seed") is None else exp["seed"] + i)),
-                                     changed=vm != msgs))
+                                     first_fields=v.get("first_fields"), changed=vm != msgs))
     print(f"{len(jobs)} calls planned over {len({(j['exp'], j['key']) for j in jobs})} (experiment, exemplar) pairs")
     if a.dry_run:
         for j in jobs:
@@ -304,7 +317,7 @@ async def run(a):
     provider_order = spec.get("provider_order", ["DeepInfra", "Parasail"])
 
     async def one(j):
-        r = await s.send(j["rec"], j["msgs"], j["temperature"], j["seed"], provider_order)
+        r = await s.send(j["rec"], j["msgs"], j["temperature"], j["seed"], provider_order, j.get("first_fields"))
         ok, why = score(r.get("parsed"), j["rules"], j["ex"])
         return {k: j[k] for k in ("exp", "key", "variant", "i", "recorded_fixed", "temperature", "seed")} | \
                {"fixed": ok, "why": why, "call_id": j["rec"]["context_manifest"]["call_id"],
