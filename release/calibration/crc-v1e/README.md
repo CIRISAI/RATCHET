@@ -297,7 +297,7 @@ One pair per CONSCIENCE_RESULT, so a retry has its own. Absent on a draft no jud
 
 **Labels.** Specified, not built. `output_of` is the engine's own statement of where it put a call's output; a verifier can check that each entry resolves and comes earlier, not that the segment's bytes are that call's output unless it holds both at `full_traces`. With `output_of` filled, the reach `joint_reads.py` computes from the rows (an upper bound) can be compared with the routes a run took: that comparison is *measured* on the run it is made on, and has not been made.
 
-## 9. `audit_signature` under the composite (ruled 2026-12-05; not built)
+## 9. `audit_signature` under the composite (ruled 2026-12-05; built at CIRISAgent `95af2955e` on `feat/m4-next-composite`, not yet seen by RATCHET on a trace)
 
 `ACTION_RESULT.audit_signature` (level `detailed`, older than this file) is a token of at most 256 characters in the schema file (blob `a678e501`). Under server 0.5 it held the audit entry's Ed25519 signature, 88 base64 characters. Under server 0.6 every signature is one composite (ML-DSA-65 with Ed25519, 3,373 bytes, about 4,500 base64 characters), so the egress filter cuts the value and records an alteration on every trace (found by the agent session on its first run on a 0.6 wheel; not seen by RATCHET, whose runs were all on 0.5.255).
 
