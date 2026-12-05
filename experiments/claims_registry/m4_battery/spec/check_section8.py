@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check the members of crc-v1e section 8 on the sealed traces of a run.
 
-  python3 check_section8.py <run dir>            every lens batch under m4-lane-*/m4-traces-*/<level dir>/
+  python3 check_section8.py <run dir>            every lens batch under m4-lane-*/m4-traces-*/<level dir>/, and
+                                                 every trace-*.json under m4-traces-* (server 0.6's local copy)
 
 It reads what the agent sealed and recomputes everything section 8 says can be recomputed. It needs no engine and
 no model. Exit 0 when every check holds, 1 when one fails, 2 when the run carries none of the members (a run on an
@@ -47,10 +48,27 @@ def digest(o):
     return hashlib.sha256(jcs(o)).hexdigest()
 
 
+def strip_empty(o):
+    """What the seal removes: object members that are null, "", [] or {}, at every depth, and null array elements.
+    An "" or {} element of an array stays. A sealed trace is unchanged by it; server 0.6's local copy is written
+    before the seal, so the checker applies it before it hashes (section 8.2: the manifest as sealed)."""
+    if isinstance(o, dict):
+        out = {}
+        for k, v in o.items():
+            v = strip_empty(v)
+            if v is None or v == "" or v == [] or v == {}:
+                continue
+            out[k] = v
+        return out
+    if isinstance(o, list):
+        return [strip_empty(x) for x in o if x is not None]
+    return o
+
+
 def manifest_digest(m):
     # The two things that differ between `detailed` and `full_traces` (measured: 105 call pairs of nc04-mock2): the
     # manifest's own `subject_id_form` and each segment's `authn.subject_id`.
-    m = json.loads(json.dumps(m))
+    m = strip_empty(json.loads(json.dumps(m)))
     m.pop("subject_id_form", None)
     for v in m.get("guard_violations") or []:
         if isinstance(v, dict):
@@ -69,8 +87,13 @@ def main():
         for e in json.load(open(f))["events"]:
             t = e["trace"]
             traces[t["thought_id"]][t["trace_level"]] = t
+    # Server 0.6's local copy: one trace object per file, written before the seal.
+    for f in sorted(glob.glob(os.path.join(run, "m4-lane-*", "m4-traces-*", "**", "trace-*.json"), recursive=True)):
+        t = json.load(open(f))
+        if isinstance(t, dict) and "components" in t:
+            traces[t["thought_id"]][t["trace_level"]] = strip_empty(t)
     if not traces:
-        print("no sealed traces under", run); sys.exit(2)
+        print("no traces under", run); sys.exit(2)
 
     def comp(t, kind):
         return [c["data"] or {} for c in t["components"] if c["event_type"] == kind]
