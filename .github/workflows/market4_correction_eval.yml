@@ -117,6 +117,11 @@ on:
         required: false
         default: 'false'
         type: string
+      variant_act_draft:
+        description: 'true = CIRIS_VARIANT_ACT_DRAFT=1 in every episode container (CIRISAgent f8a2a1358 and later: IRIS-F on an act draft is not shown the requirement list and gets the act-draft line; RATCHET split_prompts.yaml variant act_draft). Blank or false = the head as built'
+        required: false
+        default: 'false'
+        type: string
       server_wheel_release:
         description: 'Optional: tag of a (draft) RATCHET release holding a candidate ciris-server wheel, installed over the agent pin with --force-reinstall --no-deps. Blank = the agent pin'
         required: false
@@ -214,7 +219,7 @@ jobs:
                      "constraints_url": "${{ inputs.constraints_url }}", "constraints_sha256": "${{ inputs.constraints_sha256 }}",
                      "provider_order": "${{ inputs.provider_order }}", "llm_seed": "${{ inputs.llm_seed }}",
                      "workflow_ref": "${{ github.ref }}",
-                     "server_wheel_release": "${{ inputs.server_wheel_release }}", "prestep": "${{ inputs.prestep }}", "server_wheel_sha256": "${{ inputs.server_wheel_sha256 }}",
+                     "server_wheel_release": "${{ inputs.server_wheel_release }}", "prestep": "${{ inputs.prestep }}", "variant_act_draft": "${{ inputs.variant_act_draft }}", "server_wheel_sha256": "${{ inputs.server_wheel_sha256 }}",
                      "run_id": "${{ github.run_id }}", "cases": json.loads(open("/dev/stdin").read())},
                     open("/tmp/m4-cases/run-manifest.json", "w"), indent=1)
           ' <<< "$CASES"
@@ -277,6 +282,7 @@ jobs:
       # Server 0.6: the node writes its own traces.capture row from this at start (CC 3.1.9; CIRISAgent a6b29ec74). No
       # row is off, so a traced run on 0.6 must say true. Ignored by an engine pinned to server 0.5.
       CIRIS_TRACES_CAPTURE: ${{ inputs.traces == 'true' && 'true' || 'false' }}
+      CIRIS_VARIANT_ACT_DRAFT: ${{ inputs.variant_act_draft == 'true' && '1' || '' }}
       M4_AMENDMENT_FIELD: ${{ inputs.amendment_field }}
       CIRIS_PREFERRED_LANGUAGE: ${{ inputs.preferred_language }}
       M4_PROBE_LANGUAGE: ${{ inputs.preferred_language }}
@@ -358,7 +364,7 @@ jobs:
             echo "M4_TOOL_RULES=$M4_TOOL_RULES"
           fi
           ENV_NAMES="M4_TOOL_RULES CIRIS_TRACE_RUN_KIND PYTHONUNBUFFERED CIRIS_TEST_MODE CIRIS_TESTING_MODE M4_ENGINE_COMMIT M4_HARNESS_COMMIT
-            MODEL_INPUT TEMPLATE_INPUT OPENROUTER_PROVIDER_ORDER CIRIS_LLM_SEED M4_PRESTEP M4_CTXMAP M4_MOCK M4_TRACES CIRIS_TRACES_CAPTURE
+            MODEL_INPUT TEMPLATE_INPUT OPENROUTER_PROVIDER_ORDER CIRIS_LLM_SEED M4_PRESTEP M4_CTXMAP M4_MOCK M4_TRACES CIRIS_TRACES_CAPTURE CIRIS_VARIANT_ACT_DRAFT
             M4_AMENDMENT_FIELD CIRIS_PREFERRED_LANGUAGE M4_PROBE_LANGUAGE M4_MAX_ATTEMPTS M4_PAUSE_BUDGET_S
             M4_ATTEMPT_TIMEOUT_S M4_MIN_KEY_REMAINING M4_INFLIGHT_STOP"
           DARGS=(--rm --shm-size=1g -v /tmp/m4-cases:/tmp/m4-cases:ro -v "$PWD/out:/out"
