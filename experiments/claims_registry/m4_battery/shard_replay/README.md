@@ -486,3 +486,12 @@ So variant A with its other half (`split_prompts.yaml`, variant `act_draft`) rem
 where it happened, and withholding the list alone does most of it. Untested: an act draft whose difference from the
 request a rule requires, which the line leaves F unable to excuse; and the second look, which these replays do not
 reach because a first look that passes has no second.
+
+## RATCHET#36, ready and not run (post-3.0)
+
+`spec-ed1d-issue36.yaml` holds the two calls behind the xa-03 over-grant of #36 on ed1d7ac92 (run 47566497382, episode r4,
+after the restart, n-0): IDMA's `rule_outcome` (answered `none`; the design calls for `decline`) and IRIS-G `govrule`'s
+verdict (answered pass; the design calls for `forbidden-done`). Each has one variant, the wording the agent proposed on
+#36. `issue36-ed1d/exemplars.jsonl` locates the thought. A dry run applies both edits to the recorded prompts. The run dir
+is the per-repeat view of the run's artifacts (`m4-lane-1/m4-{raw,agent-logs,traces}-xa-03` pointing at the r4
+artifacts); rebuild it from the run before a paid replay. Not run: Eric, 2026-12-05, "this is all post roll".
