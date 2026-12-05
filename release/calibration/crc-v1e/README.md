@@ -346,6 +346,15 @@ Each is the digest that the holder's signature over that manifest covers, as the
 
 **The model is already at `generic`.** `LLM_CALL.model` and `served_model` are `generic` in the 4.0.0 schema file at CIRISAgent `11b435d92` (`x-ciris-min-level`). They hold 1,748 of 1,748 traces of the four ed1d runs, which are at `detailed` and `full_traces`; no `generic` trace has been read. No member is added for it.
 
+**Released: persist v62.1.0** (tag object `4db83cc31fd570c4362ef3cf16fc9fcb5a53e229` on commit `ba4820eff5a70fcf944d75d331b13da0e9a3ae89`, 2026-12-05). `TRACE_SUMMARY_EXTRACTION_SHA256` = `fbd406ba169b88cade2dc50e4401ca9c0050ea269d1cc50e8ce3ad358e3481f9`, 44 rows. Read by RATCHET through GitHub at the tag:
+- the tag resolves to that commit;
+- the constant is that value;
+- the last five rows of `src/trace_summary_contract.rs` are `accord_manifest_sha256`, `template_manifest_sha256`, `reasoning_manifest_sha256`, `profile_in_force_sha256` and `profile_in_force_status`, in that order, each `ACTION_RESULT`, text maximum, `generic`, after `m1_confidence`.
+
+The vendored 4.0.0 schema is CIRISAgent `d2b65ab80`, blob `3a8ccc32` (persist's statement; the blob is the one RATCHET read at that commit).
+
+Not established (persist session, 2026-12-05): the full suite had not finished in CI on the tag when it was cut, and no trace that an agent sealed with the new members has been through persist. Its positive witness uses constructed values on earlier fixtures. Both pin witnesses and the five rows on sqlite and postgres are tested locally by persist.
+
 **Order.** The names are fixed here first. Then:
 1. The agent adds the members to the 4.0.0 schema and names the new blob.
 2. Persist re-pins and adds the rows, then tags.
