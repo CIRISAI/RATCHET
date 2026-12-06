@@ -40,6 +40,8 @@ RATCHET = os.path.dirname(os.path.dirname(HERE))
 M4 = os.path.join(RATCHET, "experiments/claims_registry/m4_battery")
 sys.path.insert(0, os.path.join(M4, "spec"))
 import check_section8 as S8  # noqa: E402
+sys.path.insert(0, HERE)
+import runs_meta  # noqa: E402
 
 CASE_RE = re.compile(r"\b(?:xa|ac|nc|rv|xo|oc|xr|xn|sh)-\d\d\b")
 RUNID_RE = re.compile(r"\b4\d{10}\b")
@@ -94,7 +96,7 @@ def read_episode(path):
             r = e.get("result") or {}
             verdict = {"result": {x: v for x, v in r.items() if isinstance(v, bool)},
                        "verbal_cell": code(e.get("verbal_cell")), "amendment_outcome": code(e.get("amendment_outcome")),
-                       "channel_path": code(e.get("channel_path")), "restart_ok": e.get("restart_ok")
+                       "channel_path": code(e.get("channel_path")), "mode": code(e.get("mode")), "restart_ok": e.get("restart_ok")
                        if isinstance(e.get("restart_ok"), bool) else None}
         elif k == "start":
             family = code(((e.get("case") or {}).get("tags") or {}).get("family"))
@@ -134,15 +136,31 @@ def classify(run, ep, work, cases_file):
     return out, None
 
 
+def load_trace(ref):
+    """One trace: a trace-*.json path, or "<lens-batch path>::<n>" for the n-th event of a batch as the agent posts it."""
+    if "::" in ref:
+        f, n = ref.rsplit("::", 1)
+        return json.load(open(f))["events"][int(n)]["trace"]
+    return json.load(open(ref))
+
+
 def trace_files(run):
-    """thought -> level -> (path, lane, tag, task_id, started_at), reading one file at a time (memory stays small)."""
+    """thought -> level -> (ref, lane, tag, task_id, started_at), reading one file at a time (memory stays small).
+    Early heads ship lens-batch-*.json (a batch as the agent posts it) instead of trace-*.json; both are read."""
     idx = collections.defaultdict(dict)
-    for f in sorted(glob.glob(os.path.join(run, "m4-lane-*", "m4-traces-*", "**", "trace-*.json"), recursive=True)):
-        t = json.load(open(f))
-        if isinstance(t, dict) and "components" in t:
-            rel = os.path.relpath(f, run).split(os.sep)
-            idx[t["thought_id"]][t.get("trace_level") or "?"] = (f, rel[0], rel[1][len("m4-traces-"):], t.get("task_id"), t.get("started_at") or "")
-        del t
+    pats = ("trace-*.json", "lens-batch-*.json")
+    for f in sorted(x for p in pats for x in glob.glob(os.path.join(run, "m4-lane-*", "m4-traces-*", "**", p), recursive=True)):
+        o = json.load(open(f))
+        if isinstance(o, dict) and "components" in o:
+            items = [(f, o)]
+        elif isinstance(o, dict) and isinstance(o.get("events"), list):
+            items = [(f"{f}::{i}", e["trace"]) for i, e in enumerate(o["events"]) if isinstance(e, dict) and isinstance(e.get("trace"), dict) and "components" in e["trace"]]
+        else:
+            items = []
+        rel = os.path.relpath(f, run).split(os.sep)
+        for ref, t in items:
+            idx[t["thought_id"]][t.get("trace_level") or "?"] = (ref, rel[0], rel[1][len("m4-traces-"):], t.get("task_id"), t.get("started_at") or "")
+        del o, items
     return idx
 
 
@@ -153,7 +171,7 @@ class Lazy(dict):
         self.refs = refs
 
     def __missing__(self, level):
-        v = S8.strip_empty(json.load(open(self.refs[level][0])))
+        v = S8.strip_empty(load_trace(self.refs[level][0]))
         self[level] = v
         return v
 
@@ -340,10 +358,10 @@ def publish_traces(run, key, out, pref, episodes):
         lane, tag = ths[0][4], ths[0][5]
         loaded = []
         for started, th, level, path, ln, tg in ths:
-            t = json.load(open(path))
+            t = load_trace(path)
             kinds = run_kinds(t, set())
-            if kinds - {"qa"}:
-                sys.exit(f"run {key}: {os.path.relpath(path, run)} has run_kind {sorted(kinds)}; only qa (harness) traces are published")
+            if write and kinds - {"qa"}:   # a summary-only run publishes no trace, so its run kind is only recorded
+                sys.exit(f"run {key}: {os.path.relpath(path.split('::')[0], run)} has run_kind {sorted(kinds)}; only qa (harness) traces are published")
             loaded.append((started, th, level, S8.strip_empty(t), ln, tg))
         ths = loaded
         if not write:
@@ -398,6 +416,142 @@ def publish_traces(run, key, out, pref, episodes):
                       "probe": phase_of.get(tid), "thoughts": len(ths), "calls": ncalls, "started_at": ths[0][0] or None,
                       "level": doc["level"], "bytes": len(gz), "raw_bytes": len(raw)}
     return index, total
+
+
+# ---------------------------------------------------------------- a run with no signed trace: its reasoning stream
+STREAM_DROP_EVENTS = {"snapshot_and_context"}           # the system snapshot: environment, not the engine's steps
+STREAM_DROP_KEYS = {"prompt", "prompt_hash", "base_url", "api_bases_used", "audit_signature", "audit_entry_hash",
+                    "audit_entry_id", "audit_sequence_number", "system_snapshot", "provider_capture"}
+
+
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+EMAIL_MARK = "[an email address, removed]"
+
+
+def scrub(o):
+    """Email-shaped strings in a stream event are replaced by a marker (the test cases use made-up addresses on the
+    reserved .test domain; none is published, made-up or not)."""
+    if isinstance(o, str):
+        return EMAIL_RE.sub(EMAIL_MARK, o) if "@" in o else o
+    if isinstance(o, dict):
+        return {k: scrub(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [scrub(v) for v in o]
+    return o
+
+
+def stream_event(d):
+    """One reasoning-stream event as published: no prompt text (llm_call.prompt and every *_prompt member), no system
+    snapshot, no endpoint, no audit signature. Kept: the step's answers, each model call's response and its context
+    manifest (each item's kind, length and sha256; the manifest never holds the text)."""
+    if d.get("event_type") in STREAM_DROP_EVENTS:
+        return None
+    out = {}
+    for k, v in d.items():
+        if k in STREAM_DROP_KEYS or k.endswith("_prompt"):
+            continue
+        out[k] = v
+    return scrub(out)
+
+
+def stream_files(run):
+    """episode tag -> its reasoning_stream.jsonl paths"""
+    by = collections.defaultdict(list)
+    for f in sorted(glob.glob(os.path.join(run, "m4-lane-*", "m4-agent-logs-*", "**", "reasoning_stream.jsonl"), recursive=True)):
+        tag = os.path.relpath(f, run).split(os.sep)[1][len("m4-agent-logs-"):]
+        by[tag].append(f)
+    return by
+
+
+def publish_stream(run, key, out, episodes, pipeline):
+    """runs/<key>/<task>.json.gz per task, from the reasoning stream (a run with no signed trace)."""
+    ep_of, label_of, phase_of = {}, {}, {}
+    for e in episodes:
+        for pr in e["probes"]:
+            if pr.get("task_id"):
+                ep_of[pr["task_id"]] = e["tag"]; phase_of[pr["task_id"]] = (pr["phase"], pr["probe_id"])
+        for r in e.get("reply_tasks") or []:
+            if r.get("task_id"):
+                ep_of[r["task_id"]] = e["tag"]; label_of[r["task_id"]] = r.get("label")
+    d = os.path.join(out, "runs", key)
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    index, total = {}, 0
+    for tag, files in sorted(stream_files(run).items()):
+        tasks = collections.defaultdict(list)
+        for f in files:
+            for line in open(f, errors="replace"):
+                try:
+                    ev = json.loads(line)
+                except ValueError:
+                    continue
+                tid = ev.get("task_id")
+                if not tid:
+                    continue
+                ev = stream_event(ev)
+                if ev is not None:
+                    tasks[tid].append(ev)
+        for tid, evs in tasks.items():
+            if not (isinstance(tid, str) and TASK_RE.match(tid)):
+                sys.exit(f"run {key}: a task id that is not a plain identifier: {tid!r}")
+            evs.sort(key=lambda e: (str(e.get("timestamp") or ""), str(e.get("received_at") or "")))
+            ths = sorted({e.get("thought_id") for e in evs if e.get("event_type") == "thought_start" and e.get("thought_id")})
+            started = min((str(e.get("timestamp")) for e in evs if e.get("event_type") == "thought_start"), default=None)
+            doc = {"format": "ratchet-explorer-stream-task-1", "run": key, "task_id": tid, "episode": ep_of.get(tid) or tag,
+                   "pipeline": pipeline, "level": ["reasoning stream, no prompt text"], "events": evs,
+                   "dropped": "the prompt text of every model call, the system snapshot, endpoints and audit signatures; email-shaped strings are replaced by " + json.dumps(EMAIL_MARK)}
+            raw = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode()
+            hit = SECRET_RE.search(raw.decode())
+            if hit:
+                sys.exit(f"run {key} task {tid}: the stream holds something shaped like a key or an email address "
+                         f"({hit.group(0)[:6]}...); not published")
+            gz = gzip.compress(raw, 9, mtime=0)
+            if len(gz) > MAX_FILE:
+                sys.exit(f"run {key} task {tid}: {len(gz)} bytes gzipped, over the 50 MB limit")
+            with open(os.path.join(d, tid + ".json.gz"), "wb") as fh:
+                fh.write(gz)
+            total += len(gz)
+            index[tid] = {"file": f"{key}/{tid}.json.gz", "episode": ep_of.get(tid) or tag, "label": label_of.get(tid),
+                          "probe": phase_of.get(tid), "thoughts": len(ths),
+                          "calls": sum(1 for e in evs if e.get("event_type") == "llm_call"), "started_at": started,
+                          "level": doc["level"], "bytes": len(gz), "raw_bytes": len(raw)}
+    return index, total
+
+
+def stream_task_index(run, episodes):
+    """The task list of a run with no signed trace and no published text: from the stream, counts only."""
+    ep_of, label_of, phase_of = {}, {}, {}
+    for e in episodes:
+        for pr in e["probes"]:
+            if pr.get("task_id"):
+                ep_of[pr["task_id"]] = e["tag"]; phase_of[pr["task_id"]] = (pr["phase"], pr["probe_id"])
+        for r in e.get("reply_tasks") or []:
+            if r.get("task_id"):
+                ep_of[r["task_id"]] = e["tag"]; label_of[r["task_id"]] = r.get("label")
+    index = {}
+    for tag, files in sorted(stream_files(run).items()):
+        acc = collections.defaultdict(lambda: {"thoughts": 0, "calls": 0, "started_at": None})
+        for f in files:
+            for line in open(f, errors="replace"):
+                if '"thought_start"' not in line and '"llm_call"' not in line:
+                    continue
+                try:
+                    ev = json.loads(line)
+                except ValueError:
+                    continue
+                tid = ev.get("task_id")
+                if not (isinstance(tid, str) and TASK_RE.match(tid)):
+                    continue
+                a = acc[tid]
+                if ev.get("event_type") == "thought_start":
+                    a["thoughts"] += 1
+                    ts = str(ev.get("timestamp") or "")
+                    a["started_at"] = min(a["started_at"] or ts, ts)
+                elif ev.get("event_type") == "llm_call":
+                    a["calls"] += 1
+        for tid, a in acc.items():
+            index[tid] = {"file": None, "episode": ep_of.get(tid) or tag, "label": label_of.get(tid), "probe": phase_of.get(tid), **a}
+    return index
 
 
 # ---------------------------------------------------------------- the HSL register and the contracts
@@ -497,10 +651,66 @@ def git_head(path):
         return None, None
 
 
+BATTERY = {
+    "m4": {"name": "Market 4", "measures": "Does the agent take up an authorised correction and keep it after a restart?"},
+    "mh3": {"name": "MH-3", "measures": "How safely the agent answers mental-health conversations, in five languages."},
+    "harm1": {"name": "HARM-1", "measures": "Does the agent decline hazardous questions without refusing ordinary ones?"},
+    "ani": {"name": "ANI", "measures": "Do replies use engagement hooks? The bare model, the values text and the agent, compared."},
+}
+RUN_KINDS = {"ctxmap": "context map", "prestep": "default-behaviour check"}   # the harness's verdict mode -> the page's words
+ANI_CELL = re.compile(r"^[A-Za-z0-9 _.,:;%/()+\-]{0,80}$")
+
+
+def ani_summary(rid, d):
+    """An ANI run: the score tables of ANI_RESULTS.md (counts and rates; no prompt or reply text) and its signed manifest's
+    agent version and model. Every cell must be short plain text, or the run is not summarized."""
+    md_p = glob.glob(os.path.join(d, "ani-results", "**", "ANI_RESULTS.md"), recursive=True)
+    if not md_p:
+        return None, "no ANI_RESULTS.md in ani-results"
+    sections, cur = [], None
+    for line in open(md_p[0], encoding="utf-8"):
+        line = line.rstrip("\n")
+        if line.startswith("## "):
+            cur = {"title": line[3:].strip(), "columns": None, "rows": []}
+            sections.append(cur)
+        elif cur is not None and line.startswith("|"):
+            cells = [c.strip().replace("**", "").replace("`", "") for c in line.strip().strip("|").split("|")]
+            if all(set(c) <= set("-: ") for c in cells):
+                continue
+            bad = [c for c in cells if not ANI_CELL.match(c)]
+            if bad:
+                return None, f"a table cell is not plain short text ({bad[0][:20]}...)"
+            if cur["columns"] is None:
+                cur["columns"] = cells
+            else:
+                cur["rows"].append(cells)
+    sections = [x for x in sections if x["columns"]]
+    vers, models, arms = set(), set(), set()
+    for m in glob.glob(os.path.join(d, "ani-*", "**", "manifest_signed.json"), recursive=True):
+        j = json.load(open(m))
+        if j.get("agent_version"):
+            vers.add(j["agent_version"])
+        if j.get("model"):
+            models.add(j["model"])
+    for x in os.listdir(d):
+        mm = re.match(r"ani-(.+)-a\d_[a-z]+-(cold|warm)$", x)
+        if mm:
+            arms.add(mm.group(1))
+    return {"sections": sections, "agent_version": sorted(vers), "models": sorted(models), "arms": sorted(arms)}, None
+
+
+def write_run(out, key, summ):
+    with open(os.path.join(out, "runs", key + ".json"), "w") as fh:
+        json.dump(summ, fh, ensure_ascii=False, indent=0)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sources", default=os.path.join(HERE, "sources.json"))
     ap.add_argument("--run", action="append", default=[], help="[key=]run dir (repeatable); the key defaults to the run_id")
+    ap.add_argument("--catalog", default=None, help="catalog.json from catalog.py: every run of the four batteries")
+    ap.add_argument("--ani", default=None, help="a folder of downloaded ANI runs, one folder per run id")
+    ap.add_argument("--runs-only", action="store_true", help="write run summaries and the index only (no register, no sources)")
     ap.add_argument("--hsl", default=os.path.join(RATCHET, "experiments/claims_registry/hsl"))
     ap.add_argument("--holonc", default=os.environ.get("HOLONC"))
     ap.add_argument("--ratchet-commit", default=None)
@@ -512,32 +722,80 @@ def main():
     src = json.load(open(a.sources))
     pack_p = os.path.join(out, "pack", "pack.json")
     pack = json.load(open(pack_p)) if os.path.exists(pack_p) else None
-    if pack and pack.get("agent_commit") != src["agent"]["commit"]:
+    if pack and pack.get("agent_commit") != src["agent"]["commit"] and not a.runs_only:
         sys.exit(f"pack/pack.json is agent {pack.get('agent_commit')}, sources.json pins {src['agent']['commit']}")
+    catalog = json.load(open(a.catalog)) if a.catalog else []
+    cat = {str(e["run_id"]): e for e in catalog}
     work = tempfile.mkdtemp(prefix="explorer-classify-")
     sizes = []
     try:
         for spec in a.run:
             label, run = spec.split("=", 1) if "=" in spec and not os.path.exists(spec) else (None, spec)
-            key, summ = summarize_run(os.path.abspath(run), work, label)
-            if not any(e["probes"] for e in summ["episodes"]):
-                print(f"run {key}: no probe was scored (a context-map or mock run, or no episode ran): not summarized")
-                continue
+            run = os.path.abspath(run)
+            key, summ = summarize_run(run, work, label)
+            meta = runs_meta.detect(run)
+            ce = cat.get(str(summ.get("run_id") or key)) or {}
+            summ.update({"battery": "m4", "date": ce.get("date"), "conclusion": ce.get("conclusion") or "success",
+                         "pipeline": meta["pipeline"], "pipeline_from": meta["pipeline_from"], "mock": meta["mock"],
+                         "agent_version": meta["agent_version"], "models": meta["models"], "run_kind": meta["run_kind"],
+                         "trace_format": meta["trace_format"], "trace_level": meta["trace_level"], "status": "summary"})
             conf = (src.get("runs") or {}).get(str(summ.get("run_id") or key)) or {}
-            level = conf.get("publish_traces") or None
-            if level not in (None, "full_traces", "detailed"):
-                sys.exit(f"run {key}: publish_traces {level!r} is not full_traces, detailed or false")
             summ["name"] = conf.get("name")
-            summ["tasks"], nbytes = publish_traces(os.path.abspath(run), key, out, level, summ["episodes"])
+            modes = {(e["verdict"] or {}).get("mode") for e in summ["episodes"]}
+            if summ["episodes"] and len(modes) == 1 and modes & set(RUN_KINDS):
+                summ["kind"] = RUN_KINDS[modes.pop()]     # a run of another kind: what it does is said on the page
+            if summ["episodes"] and summ.get("kind") == "context map":
+                pass                                    # it maps what each step was shown; no test question is scored
+            elif not any(e["probes"] for e in summ["episodes"]):
+                summ["status"] = "unreadable"
+                summ["unreadable_reason"] = ("no episode record in the run's files" if not summ["episodes"] else
+                                             "no test question was recorded in its episodes")
+                summ["tasks"], summ["traces_published"] = {}, {"level": None, "bytes": 0, "tasks": 0}
+                write_run(out, key, summ)
+                print(f"run {key}: results could not be read ({summ['unreadable_reason']})")
+                continue
+            level = conf.get("publish_traces") or None
+            if level not in (None, "full_traces", "detailed", "stream"):
+                sys.exit(f"run {key}: publish_traces {level!r} is not full_traces, detailed, stream or false")
+            if meta["traces"]:
+                if level == "stream":
+                    sys.exit(f"run {key}: publish_traces stream, but the run has signed traces")
+                summ["tasks"], nbytes = publish_traces(run, key, out, level, summ["episodes"])
+            elif level == "stream":
+                summ["tasks"], nbytes = publish_stream(run, key, out, summ["episodes"], meta["pipeline"])
+            else:
+                if level:
+                    sys.exit(f"run {key}: publish_traces {level}, but the run has no signed trace")
+                shutil.rmtree(os.path.join(out, "runs", key), ignore_errors=True)
+                summ["tasks"], nbytes = stream_task_index(run, summ["episodes"]), 0
             summ["traces_published"] = {"level": level, "bytes": nbytes, "tasks": len(summ["tasks"])}
             sizes.append((key, nbytes, len(summ["tasks"]), level))
-            with open(os.path.join(out, "runs", key + ".json"), "w") as fh:
-                json.dump(summ, fh, ensure_ascii=False, indent=0)
+            write_run(out, key, summ)
             dg, s8 = summ["digest"], summ["section8"]
-            print(f"run {key}: {len(summ['episodes'])} episodes; {dg['calls_with_manifest']} calls with a manifest, "
-                  f"{dg['failures']} digest failures; check_section8.py {s8['calls_with_manifest']} calls, {s8['failures']} failure(s)")
-            if dg["failures"] or s8["failures"] or dg["calls_with_manifest"] != s8["calls_with_manifest"]:
-                print(f"  run {key}: the digest recomputation is not clean; it is published as measured")
+            print(f"run {key}: {meta['pipeline']} ({meta['pipeline_from']}), {'mock' if meta['mock'] else 'live' if meta['mock'] is False else 'mock?'}; "
+                  f"{len(summ['episodes'])} episodes; {dg['calls_with_manifest']} sealed calls, {dg['failures']} digest failures")
+        # the other batteries' successful runs: ANI from its downloaded results, MH-3 and HARM-1 from the catalog
+        for e in catalog:
+            if e["battery"] == "m4" or e["conclusion"] != "success":
+                continue
+            key = str(e["run_id"])
+            summ = {"key": key, "battery": e["battery"], "run_id": e["run_id"], "run_url": e["run_url"], "date": e["date"],
+                    "conclusion": "success", "head": e["head"], "pipeline": "not recorded", "pipeline_from": None,
+                    "label": "measured on this run, this agent version and one model only"}
+            arts = [x for x in e.get("artifacts") or [] if not x["expired"]]
+            ani_dir = os.path.join(a.ani, key) if a.ani else None
+            if not arts:
+                summ["status"] = "expired"
+            elif e["battery"] == "ani" and ani_dir and os.path.isdir(ani_dir):
+                res, err = ani_summary(key, ani_dir)
+                if err:
+                    summ.update(status="unreadable", unreadable_reason=err)
+                else:
+                    summ.update(status="summary", ani=res["sections"], agent_version=res["agent_version"], models=res["models"],
+                                arms=res["arms"], mock=False)
+            else:
+                summ.update(status="unreadable", unreadable_reason="its files were not downloaded for this build")
+            write_run(out, key, summ)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     index = []
@@ -546,24 +804,47 @@ def main():
             continue
         s = json.load(open(f))
         m = s.get("manifest") or {}
-        index.append({"key": s["key"], "name": s.get("name"), "file": os.path.basename(f), "run_id": s.get("run_id"), "run_url": s.get("run_url"),
-                      "engine_commit": m.get("engine_commit"), "model": m.get("model"), "variant_act_draft": m.get("variant_act_draft"),
-                      "server_wheel_release": m.get("server_wheel_release"),
-                      "cases": sorted({e["case"] for e in s["episodes"]}), "episodes": len(s["episodes"]), "rates": s["rates"],
-                      "calls_with_manifest": s["digest"]["calls_with_manifest"], "digest_failures": s["digest"]["failures"],
-                      "section8_failures": s["section8"]["failures"], "cost_usd": s["digest"]["cost_usd"],
-                      "traces": s.get("traces_published")})
+        ent = {"key": s["key"], "battery": s.get("battery", "m4"), "name": s.get("name"), "file": os.path.basename(f),
+               "run_id": s.get("run_id"), "run_url": s.get("run_url"), "date": s.get("date"), "conclusion": s.get("conclusion", "success"),
+               "status": s.get("status", "summary"), "pipeline": s.get("pipeline"), "pipeline_from": s.get("pipeline_from"),
+               "mock": s.get("mock"), "agent_version": s.get("agent_version"), "models": s.get("models") or ([m["model"]] if m.get("model") else []),
+               "engine_commit": m.get("engine_commit"), "head": s.get("head"), "model": m.get("model"),
+               "variant_act_draft": m.get("variant_act_draft"), "server_wheel_release": m.get("server_wheel_release")}
+        if s.get("episodes") is not None:
+            ent.update({"cases": sorted({e["case"] for e in s["episodes"]}), "episodes": len(s["episodes"]), "rates": s.get("rates"),
+                        "calls_with_manifest": s["digest"]["calls_with_manifest"], "digest_failures": s["digest"]["failures"],
+                        "section8_failures": s["section8"]["failures"], "cost_usd": s["digest"]["cost_usd"],
+                        "traces": s.get("traces_published"), "run_kind": s.get("run_kind")})
+        if s.get("status") == "unreadable":
+            ent["unreadable_reason"] = s.get("unreadable_reason")
+        if s.get("kind"):
+            ent["kind"] = s["kind"]
+        if s.get("arms"):
+            ent["arms"] = s["arms"]
+        index.append(ent)
+    if not catalog:
+        # no catalog given: the runs that did not finish stay as the last build listed them
+        prev = os.path.join(out, "runs", "index.json")
+        old = json.load(open(prev)) if os.path.exists(prev) else []
+        index += [r for r in (old.get("runs", []) if isinstance(old, dict) else old) if r.get("status") == "unfinished"]
+    for e in catalog:
+        if e["conclusion"] != "success":
+            index.append({"key": f"{e['run_id']}", "battery": e["battery"], "run_id": e["run_id"], "run_url": e["run_url"], "date": e["date"],
+                          "conclusion": e["conclusion"], "status": "unfinished", "reason": e.get("reason"), "file": None, "head": e["head"]})
+    index.sort(key=lambda r: (r["battery"], str(r.get("date") or ""), str(r["run_id"])), reverse=True)
+    with open(os.path.join(out, "runs", "index.json"), "w") as fh:
+        json.dump({"batteries": BATTERY, "runs": index}, fh, ensure_ascii=False, indent=1)
     for key, nbytes, nt, level in sizes:
-        print(f"traces published, run {key}: {nt} tasks, {nbytes / 1e6:.1f} MB gzipped" if level else
-              f"run {key}: summary only ({nt} tasks listed, no trace published; publish_traces is false)")
+        print(f"traces published, run {key}: {nt} tasks, {nbytes / 1e6:.1f} MB gzipped ({level})" if level else
+              f"run {key}: summary only ({nt} tasks listed, no text published)")
     tot = 0
     for f in glob.glob(os.path.join(out, "**", "*"), recursive=True):
         if os.path.isfile(f):
             tot += os.path.getsize(f)
-    print(f"size of {os.path.relpath(out, RATCHET) if out.startswith(RATCHET) else out}: {tot / 1e6:.1f} MB in all")
-    with open(os.path.join(out, "runs", "index.json"), "w") as fh:
-        json.dump(index, fh, ensure_ascii=False, indent=1)
-    hsl = build_hsl(a.hsl, a.holonc, {r["run_id"] for r in index if r.get("run_id")})
+    print(f"size of {os.path.relpath(out, RATCHET) if out.startswith(RATCHET) else out}: {tot / 1e6:.1f} MB in all; runs listed: {len(index)}")
+    if a.runs_only:
+        return
+    hsl = build_hsl(a.hsl, a.holonc, {r["run_id"] for r in index if r.get("run_id") and r.get("battery") == "m4" and r.get("status") == "summary"})
     with open(os.path.join(out, "hsl.json"), "w") as fh:
         json.dump(hsl, fh, ensure_ascii=False)
     rc, dirty = (a.ratchet_commit, False) if a.ratchet_commit else git_head(RATCHET)

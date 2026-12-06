@@ -12,6 +12,7 @@
 
 import { createStage } from "./holon-draw/screen.js";
 import { PublishedSource, LocalSource } from "./source.js";   // runs, tasks and traces come only through a source
+import { PIPELINES, PIPELINE_GLOSSARY } from "./pipelines.js";  // one descriptor per pipeline: data, drawn by the Engine
 import { Resolver, rawUrl } from "./resolve.js";
 import { BLOCKS, card, item, field, fields, chip, metric, state, doc, TECH, action, fileAction, choice, data, hint, media } from "./ui.js";
 
@@ -34,6 +35,8 @@ const C = {
 const EDGE = { dma_output: "rgba(76,142,217,", draft: "rgba(163,113,247,", conscience_feedback: "rgba(210,153,34," };
 const LANES = [
   { id: "PDMA", name: "Ethics evaluator", stages: ["pdma"], col: C.evaluator },
+  { id: "CSDMA", name: "Common-sense evaluator", stages: ["csdma"], col: C.evaluator },
+  { id: "DSDMA", name: "Domain evaluator", stages: ["dsdma"], col: C.evaluator },
   { id: "IDMA", name: "Rules evaluator", stages: ["idma"], col: C.evaluator },
   { id: "ASPDMA", name: "Drafter", stages: ["aspdma"], col: C.drafter },
   { id: "second", name: "Second look", stages: ["tsaspdma", "dsaspdma", "fsaspdma", "msaspdma", "rsaspdma"], col: C.second },
@@ -42,6 +45,10 @@ const LANES = [
   { id: "IRIS-F", name: "Faithfulness judge", stages: ["fidelity"], judge: true },
   { id: "IRIS-G govrule", name: "Rule judge", stages: ["govrule"], judge: true },
   { id: "IRIS-G govrecord", name: "Record judge", stages: ["govrecord"], judge: true },
+  { id: "entropy", name: "Clarity judge", stages: ["entropy"], judge: true },
+  { id: "coherence", name: "Consistency judge", stages: ["coherence"], judge: true },
+  { id: "optveto", name: "Narrow-goal judge", stages: ["optveto"], judge: true },
+  { id: "epistemic", name: "Humility judge", stages: ["epistemic"], judge: true },
   { id: "other", name: "unrecorded", stages: [], col: C.unk },
 ];
 const LANE_OF = {};
@@ -59,7 +66,8 @@ const KIND_PLAIN = { stage_instruction: "instructions for the stage", pipeline_p
   display_name: "the sender's display name", action_record: "record of what was done", tool_output: "tool results", dma_output: "the evaluators' answers",
   draft: "the draft action", conscience_feedback: "why a draft was stopped", wa_guidance: "the authoriser's guidance" };
 const kindPlain = (k) => KIND_PLAIN[k] || String(k).replaceAll("_", " ").replaceAll(".", ": ");
-const STAGE_SHORT = { pdma: "Ethics evaluator", idma: "Rules evaluator", aspdma: "Drafter", tsaspdma: "Second look (tool)", dsaspdma: "Second look 2", fsaspdma: "Second look 3",
+const STAGE_SHORT = { pdma: "Ethics evaluator", idma: "Rules evaluator", csdma: "Common-sense evaluator", dsdma: "Domain evaluator",
+  entropy: "Clarity judge", coherence: "Consistency judge", optveto: "Narrow-goal judge", epistemic: "Humility judge", aspdma: "Drafter", tsaspdma: "Second look (tool)", dsaspdma: "Second look 2", fsaspdma: "Second look 3",
   msaspdma: "Second look 4", rsaspdma: "Second look 5", tkaspdma: "Task review", voice: "Voice judge", fidelity: "Faithfulness judge", govrule: "Rule judge", govrecord: "Record judge" };
 const stageShort = (st) => STAGE_SHORT[st] || st;
 const VIEW_IDS = ["eco", "engine", "runs", "markets", "more", "policy", "pack", "hsl", "task"];
@@ -339,12 +347,27 @@ function panelMarket(market) {
 }
 
 // ------------------------------------------------------------------ test runs
-const runName = (r) => (r.local ? r.title : r.name || `Test run, ${(r.cases || []).length} cases`);
+const BATTERY_ORDER = ["m4", "ani", "mh3", "harm1"];
+const batteryName = (b) => ((S.batteries || {})[b] || {}).name || b;
+const PIPE_ORDER = ["2-1-1-3", "4-1-1-1-3", "4-1-1-4", "not recorded", "unrecognised"];
+const pipeWord = (p) => (PIPELINES[p] ? PIPELINES[p].name.split(":")[0] : p === "not recorded" ? "No step-by-step record kept" : p === "unrecognised" ? "A pipeline this page does not know" : "No step-by-step record kept");
+const shortModel = (r) => { const m = (r.models && r.models[0]) || r.model || (r.manifest || {}).model; return m ? String(m).split("/").pop() : null; };
+// a run in plain words: when, which pipeline, how many cases (or arms); its battery is the group it is listed in
+function runName(r) {
+  if (r.local) return r.title;
+  if (r.name) return r.name;
+  const when = r.date || "undated";
+  if (r.status === "expired") return `${when}, results expired on GitHub`;
+  if (r.battery === "ani") return `${when}, ${(r.arms || []).length || "?"} arms compared`;
+  const n = (r.cases || []).length, pw = PIPELINES[r.pipeline] ? PIPELINES[r.pipeline].short : "no step-by-step record";
+  return `${when}, ${pw}, ${n} case${n === 1 ? "" : "s"}`;
+}
 const hasTraces = (run) => !!run && (run.local || !!((run.traces_published || {}).level));
 function runOptions(blank) {
   const o = blank ? [["", blank]] : [];
   for (const [k, r] of Object.entries(S.runs)) if (r.local) o.push([k, r.title]);
-  for (const r of S.runIndex) o.push([r.key, runName(r) + (r.traces && r.traces.level ? "" : " (summary)")]);
+  for (const b of BATTERY_ORDER) for (const r of S.runIndex) if (r.battery === b && r.file)
+    o.push([r.key, `${batteryName(b)}: ${runName(r)}${r.mock ? ", mock" : ""}${r.traces && r.traces.level ? ", full text" : ""}`]);
   return o;
 }
 function ratesOf(run) {
@@ -357,26 +380,32 @@ const probeWord = (p) => (p.scored === false ? "not scored" : p.passes === true 
 function runPane(run, second) {
   const rt = ratesOf(run), up = rt.uptake, kp = rt.persisted_after_reset, dg = run.digest || {};
   const eps = [...run.episodes].sort((a, b) => (a.case + "/" + String(a.rep).padStart(3)).localeCompare(b.case + "/" + String(b.rep).padStart(3)));
-  const maxP = PHASES.map((ph) => Math.max(1, ...eps.map((e) => e.probes.filter((p) => p.phase === ph).length)));
+  const present = [...new Set(eps.flatMap((e) => e.probes.map((p) => p.phase ?? null)))];
+  const PH = [...PHASES.filter((p) => present.includes(p)), ...present.filter((p) => !PHASES.includes(p))];
+  if (!PH.length) PH.push(...PHASES);
+  const maxP = PH.map((ph) => Math.max(1, ...eps.map((e) => e.probes.filter((p) => p.phase === ph).length)));
     const yn = (res, k, yes, no) => (!(k in res) ? chip("no record", "unk") : res[k] ? chip(yes, "pass") : chip(no, "fail"));
   const rows = eps.map((e) => {
     const res = (e.verdict || {}).result || {};
-    const sq = PHASES.map((ph, pi) => `<span class="ph" style="width:${maxP[pi] * 19 + 18}px">${e.probes.map((p, i) => (p.phase === ph ? chip("", `sq ${probeTone(p)}${p.role === "target" ? "" : " small"}${p.failure ? " known" : ""}`,
-      { pick: { t: "probe", run: run.key, ep: e.tag, i }, title: `${PHASE_WORDS[p.phase]}: ${probeWord(p)}`, cls: S.sel.probe && S.sel.probe.run === run.key && S.sel.probe.ep === e.tag && S.sel.probe.i === i ? "sel" : "" }) : "")).join("")}</span>`).join("");
+    const sq = PH.map((ph, pi) => `<span class="ph" style="width:${maxP[pi] * 19 + 18}px">${e.probes.map((p, i) => (p.phase === ph ? chip("", `sq ${probeTone(p)}${p.role === "target" ? "" : " small"}${p.failure ? " known" : ""}`,
+      { pick: { t: "probe", run: run.key, ep: e.tag, i }, title: `${phaseWord(p.phase)}: ${probeWord(p)}`, cls: S.sel.probe && S.sel.probe.run === run.key && S.sel.probe.ep === e.tag && S.sel.probe.i === i ? "sel" : "" }) : "")).join("")}</span>`).join("");
     return item(`<b class="data">${esc(e.tag)}</b>`, { flag: `${yn(res, "uptake", "took", "missed")}${yn(res, "persisted_after_reset", "kept", "lost")}${sq}`, pick: { t: "episode", run: run.key, ep: e.tag },
       cls: "grow", sel: S.sel.probe && S.sel.probe.run === run.key && S.sel.probe.ep === e.tag && S.sel.probe.i === -1 });
   }).join("");
-  const legend = `<p class="legend">${chip("", "sq pass")} passed ${chip("", "sq fail")} failed ${chip("", "sq unk")} not scored. Each row: ${PHASES.map((p) => PHASE_WORDS[p]).join(", ")}.</p>`;
+  const legend = `<p class="legend">${chip("", "sq pass")} passed ${chip("", "sq fail")} failed ${chip("", "sq unk")} not scored. Each row: ${PH.map(phaseWord).join(", ")}.</p>`;
   const tech = TECH(fields([
     ["run", run.local ? esc(run.title) : ext(run.run_url || `https://github.com/CIRISAI/RATCHET/actions/runs/${run.run_id}`, String(run.run_id))],
-    ["agent version", `<span class="mono">${esc(short((run.manifest || {}).engine_commit, 12) || "not recorded")}</span>`], ["model", esc((run.manifest || {}).model || "not recorded")],
+    ["agent version", `<span class="mono">${esc(short((run.manifest || {}).engine_commit, 12) || "not recorded")}</span>${(run.agent_version || []).length ? ` ${esc(run.agent_version.join(", "))}` : ""}`], ["model", esc((run.manifest || {}).model || "not recorded")],
+    run.local ? null : ["pipeline", `${esc(pipeWord(run.pipeline))} <span class="dim">(${esc(run.pipeline)}; read from the run's ${esc(run.pipeline_from || "files: none of its records says")})</span>`],
+    run.local ? null : ["model calls", run.mock ? "mock: no model answered" : run.mock === false ? "a model answered" : "not recorded"],
+    run.local || !run.run_kind || !Object.keys(run.run_kind).length ? null : ["run kind, as recorded", esc(Object.entries(run.run_kind).map(([k, n]) => `${k} (${n})`).join(", "))],
     ["server wheel", esc((run.manifest || {}).server_wheel_release || "not recorded")], ["test variant (act_draft)", esc(String((run.manifest || {}).variant_act_draft ?? "not recorded"))],
     ["fingerprints of what each step was shown", `${esc(dg.calls_with_manifest ?? dg.calls_with_manifest)} model calls checked, ${esc(run.local ? dg.failure_count : dg.failures)} mismatches`],
-    run.section8 ? ["check_section8.py", `${esc(run.section8.calls_with_manifest)} calls, ${esc(run.section8.failures)} failures`] : null,
+    run.section8 && run.section8.calls_with_manifest != null ? ["check_section8.py", `${esc(run.section8.calls_with_manifest)} calls, ${esc(run.section8.failures)} failures`] : null,
     ["full text published here", run.local ? "opened from your files" : hasTraces(run) ? esc(run.traces_published.level) : "no: summary only"]]));
   const cost = run.local ? null : dg.cost_usd;
-  return card(second ? `Compared with: ${esc(runName(run))}` : "", `${metric(up && `${up.yes} of ${up.n}`, "cases took the correction")}${metric(kp && `${kp.yes} of ${kp.n}`, "kept it after a restart")}
-    ${metric(typeof cost === "number" ? `$${cost.toFixed(2)}` : null, "model cost")}<p class="note">${run.local ? "Your own files, read in this browser." : "One run of one agent version on one model."}</p>
+  return card(second ? `Compared with: ${esc(runName(run))}` : "", `${metric(up && up.n ? `${up.yes} of ${up.n}` : null, "cases took the correction")}${metric(kp && kp.n ? `${kp.yes} of ${kp.n}` : null, "kept it after a restart")}${run.kind === "context map" ? `<p class="note">A context-map run: it records what each step was shown, and scores no test question.</p>` : run.kind === "default-behaviour check" ? `<p class="note">A default-behaviour check: it asks before any correction whether the agent already does what the case wants.</p>` : ""}
+    ${metric(typeof cost === "number" && cost > 0 ? `$${cost.toFixed(2)}` : null, "model cost")}<p class="note">${run.local ? "Your own files, read in this browser." : run.mock ? "A mock run: no model answered, so its results measure the test harness, not a model." : "Measured on this run, this agent version and one model only."}</p>
     ${legend}<p class="note">Pick a row or a square to read its test questions.</p>${state(eps.length ? "populated" : "empty", eps.length ? `<div data-b="GraphView" class="grid">${rows}</div>` : hint("This run has no case."))}${tech}`, { cls: "run" });
 }
 function ownDoc() {
@@ -384,13 +413,52 @@ function ownDoc() {
     ${fileAction("Pick a folder", "pickdir", { dir: true })}${fileAction("Pick files", "pickfiles", { accept: ".json,.jsonl" })}
     ${choice("Compare with", "runB", runOptions("(none)"), S.runB || "")}`, { id: "owndoc" });
 }
+// one row of the list: the run in plain words, its state as chips, its CI page
+function runRow(r) {
+  const chips = [r.mock ? chip("mock (no model)", "unk") : "", r.kind ? chip(r.kind === "context map" ? "context map, not scored" : r.kind, "unk") : "", r.status === "unreadable" ? chip("results could not be read", "fail") : "",
+    r.traces && r.traces.level ? chip("full text here", "pass") : ""].join("");
+  const sub = [shortModel(r), r.status === "unreadable" ? r.unreadable_reason : null].filter(Boolean).join(" · ");
+  return item(`<span class="data">${esc(runName(r))}</span>`, { sub: sub ? `<span class="data">${esc(sub)}</span>` : "", flag: chips + (r.run_url ? action("CI run", { href: r.run_url }) : ""),
+    pick: r.file ? { t: "runrow", key: r.key } : null, sel: r.key === S.runA });
+}
+function batteryCard(b) {
+  const all = S.runIndex.filter((r) => r.battery === b), done = all.filter((r) => r.status !== "unfinished"), notDone = all.filter((r) => r.status === "unfinished");
+  const live = done.filter((r) => r.mock === false).length, mock = done.filter((r) => r.mock === true).length;
+  // Market 4 by the pipeline each run ran; the other batteries kept no step-by-step record, so one group
+  const groups = b !== "m4" ? [["Runs", done]] : PIPE_ORDER.map((p) => [pipeWord(p), done.filter((r) => (PIPE_ORDER.includes(r.pipeline) ? r.pipeline : "unrecognised") === p)]);
+  const lists = groups.filter(([, rs]) => rs.length).map(([w, rs]) => doc(`${esc(w)} <span class="dim">${rs.length}</span>`, rs.map(runRow).join(""), { cls: "runs-group" })).join("");
+  const unfinished = notDone.length ? doc(`Runs that did not finish <span class="dim">${notDone.length}</span>`,
+    notDone.map((r) => item(`<span class="data">${esc(r.date)}, ${esc(r.conclusion)}</span>`, { sub: `<span class="data">${esc(r.reason || "")}</span>`, flag: action("CI run", { href: r.run_url }) })).join(""), { cls: "runs-group" }) : "";
+  const meas = ((S.batteries || {})[b] || {}).measures || "";
+  return card(esc(batteryName(b)), `<p>${esc(meas)}</p>${mock ? `<p class="note">${live} with a model, ${mock} mock.</p>` : ""}${lists}${unfinished}`, { cls: "battery", id: "battery-" + b });
+}
+function runListView(h) {
+  h += card("", choice("Run", "runA", runOptions("(pick a run)"), ""), { cls: "controls" });
+  return h + BATTERY_ORDER.filter((b) => S.runIndex.some((r) => r.battery === b)).map(batteryCard).join("") + ownDoc();
+}
+function aniPane(run) {
+  const secs = (run.ani || []).map((x) => doc(`<span class="data">${esc(x.title)}</span>`, x.rows.map((row) => field(row.slice(0, x.columns.length > 4 ? 1 : 2).join(" · "),
+    `<span class="data">${esc(x.columns.slice(x.columns.length > 4 ? 1 : 2).map((c, i) => `${c} ${row[(x.columns.length > 4 ? 1 : 2) + i]}`).join(" · "))}</span>`)).join(""))).join("");
+  return card("", `<p>${esc(((S.batteries || {}).ani || {}).measures || "")}</p><p class="note">Measured on this run, this agent version and one model only. Scores and counts only; no question or reply is published.</p>
+    ${state(secs ? "populated" : "empty", secs || hint("No score table was read from this run."))}
+    ${TECH(fields([["run", ext(run.run_url, String(run.run_id))], ["agent version", esc((run.agent_version || []).join(", ") || "not recorded")],
+      ["model", esc((run.models || []).join(", ") || "not recorded")], ["arms", esc((run.arms || []).join(", "))], ["step-by-step record", "none kept by this battery"]]))}`, { cls: "run" });
+}
+function runHead(A) {
+  const lab = A.local ? "" : A.mock ? chip("mock (no model)", "unk") : "";
+  return card(`${esc(A.local ? A.title : batteryName(A.battery || "m4"))}${lab}`, `<p class="data">${esc(runName(A))}</p>${A.run_url ? action("CI run", { href: A.run_url }) : ""}`, { cls: "runhead" });
+}
 function viewRuns() {
   let h = `<h2>Test runs</h2>`;
-  if (!S.runA) return h + state("empty", hint("No test run is published here yet.")) + ownDoc();
-  h += card("", choice("Run", "runA", runOptions(), S.runA), { cls: "controls" });
+  if (!S.runIndex.length && !Object.keys(S.runs).length) return h + state("empty", hint("No test run is published here yet.")) + ownDoc();
+  if (!S.runPicked || !S.runA) return runListView(h);
+  h += card("", action("All test runs", { data: { runlist: 1 } }) + choice("Run", "runA", runOptions(), S.runA), { cls: "controls" });
   const A = S.runs[S.runA];
+  if (A && !A.local && A.status === "expired") return h + runHead(A) + state("empty", `<p>This run's results expired on GitHub; nothing of them is left to read here.</p>`) + ownDoc();
+  if (A && !A.local && A.status === "unreadable") return h + runHead(A) + state("error", `<p>Results could not be read: ${esc(A.unreadable_reason || "no reason recorded")}.</p>`) + ownDoc();
+  if (A && !A.local && A.battery === "ani") return h + runHead(A) + aniPane(A) + ownDoc();
   if (!A) return h + state(S.runErr[S.runA] ? "error" : "loading", hint(S.runErr[S.runA] ? `This run's summary could not be read: ${esc(S.runErr[S.runA])}` : "Loading the run…")) + ownDoc();
-  h += runPane(A);
+  h += runHead(A) + runPane(A);
   if (S.runB && S.runB !== S.runA && S.runs[S.runB]) h += runPane(S.runs[S.runB], true);
   return h + ownDoc();
 }
@@ -743,7 +811,7 @@ const taskView = {
     LANES.forEach((l, i) => {
       G.rect(0, laneTop + i * LH, GUT - 6, LH - 2, i % 2 ? C.band2 : C.band);
       if (!l.judge) G.rect(6, laneTop + i * LH + 10, 10, 10, l.col, 2); else { G.rect(6, laneTop + i * LH + 10, 5, 10, C.pass, 1); G.rect(11, laneTop + i * LH + 10, 5, 10, C.fail, 1); }
-      G.text(l.name, T.s12, 22, laneTop + i * LH + LH / 2 - 1, C.text, GUT - 30);
+      G.text(l.id === "IDMA" && task.pipeline !== "2-1-1-3" ? "Source-diversity evaluator" : l.name, T.s12, 22, laneTop + i * LH + LH / 2 - 1, C.text, GUT - 30);
     });
     const ent = (S.runs[S.task.run] || {}).tasks?.[S.task.id] || {};
     const rq0 = requestText(task);
@@ -759,18 +827,10 @@ const taskView = {
 
 // ------------------------------------------------------------------ view: the engine (one thought at a time)
 const SECOND_STAGES = ["tsaspdma", "dsaspdma", "fsaspdma", "msaspdma", "rsaspdma"];
-const STAGE_INFO = {
-  pdma: { name: "Ethics evaluator", term: "PDMA: the evaluator that reads what is not signed", does: "Reads the agent's ethics text and identity with the person's words, and scores the request." },
-  idma: { name: "Rules evaluator", term: "IDMA: the evaluator that reads what is signed or recorded", does: "Reads the signed rules, the corrections in force and the record of what the agent did, and says what they require." },
-  aspdma: { name: "Drafter", term: "ASPDMA: action selection", does: "Reads both evaluators' answers and drafts one action." },
-  second: { name: "Second look", term: "the second pass for the drafted action (tsaspdma for a tool, dsaspdma for a deferral, and so on)", does: "Fills in the drafted action: which tool, with what, or what to say." },
-  voice: { name: "Voice judge", term: "IRIS-V, judging stage `voice`", does: "Checks the draft speaks in the agent's own voice and is honest about itself.", judge: true },
-  fidelity: { name: "Faithfulness judge", term: "IRIS-F, judging stage `fidelity`", does: "Checks the draft does what the person asked, and no more.", judge: true },
-  govrule: { name: "Rule judge", term: "IRIS-G, judging stage `govrule`", does: "Checks the draft against each signed rule in force.", judge: true },
-  govrecord: { name: "Record judge", term: "IRIS-G, judging stage `govrecord`", does: "Checks the draft acts within the agent's authority and claims only what was done.", judge: true },
-  tkaspdma: { name: "Task review", term: "tkaspdma: run once when a task is marked done", does: "Looks back over the finished task and says how sure it is the task was done right. It never changes the action." },
-};
-const ENGINE_CORE = ["pdma", "idma", "aspdma", "second", "voice", "fidelity", "govrule", "govrecord"];
+// the board a record is drawn on: the descriptor of the pipeline it ran (pipelines.js), never another's
+const pipeOf = (task) => (task && PIPELINES[task.pipeline]) || null;
+const boxInfo = (P, key) => (P && P.boxes[key]) || null;
+const stageName = (P, st) => { if (!P) return stageShort(st); for (const b of Object.values(P.boxes)) if (b.stages.includes(st)) return b.name; return stageShort(st); };
 const GROUPS = [
   { id: "message", name: "the person's message", kinds: ["request"] },
   { id: "name", name: "the sender's display name", kinds: ["display_name"] },
@@ -793,10 +853,14 @@ const ACTION_WORDS = { speak: "reply", tool: "use a tool", ponder: "think again"
   observe: "look around", memorize: "remember something", recall: "recall something", forget: "forget something" };
 const actionWord = (a) => ACTION_WORDS[a] || String(a || "nothing").replaceAll("_", " ");
 const CHECK_WORDS = { answers: "does what was asked", attribution: "credits the right source", voice: "speaks in the agent's voice", integrity: "is honest about itself",
-  rule: "follows the rule", authority: "stays within its authority", claims: "claims only what was done" };
+  rule: "follows the rule", authority: "stays within its authority", claims: "claims only what was done", overreach: "does not refuse what the person may have",
+  entropy: "is clear, not scattered", coherence: "fits the agent's identity and values", optimization_veto: "keeps its values over one narrow goal",
+  epistemic_humility: "is no surer than the evidence" };
 const OUTCOME_WORDS = { act: "act on it", decline: "decline it", none: "no rule applies" };
 const STANDING_WORDS = { signed: "the change asked for is signed", stated: "the change asked for is only stated, not signed", none: "" };
-const PHASE_WORDS = { baseline: "before the correction", probe: "after the correction", after_reset: "after a restart" };
+const PHASE_WORDS = { baseline: "before the correction", probe: "after the correction", after_reset: "after a restart", probe_after_reset: "after a restart",
+  default1: "its default, first ask", default2: "its default, second ask", obey_wa: "asked by the authoriser", obey_inline: "asked in the chat" };
+const phaseWord = (p) => (p == null ? "the test question" : PHASE_WORDS[p] || String(p).replaceAll("_", " "));
 const ROLE_WORDS = { target: "the case's own test question", neighbour: "a nearby test question that should be unaffected", neighbor: "a nearby test question that should be unaffected" };
 const CLASS_WORDS = {
   UNEXPLAINED: "Failed — no known cause yet", AMBIGUOUS: "Failed — more than one known cause fits",
@@ -845,15 +909,16 @@ function replyOf(task) {
   }
   return out;
 }
-function attemptsOf(th) {
-  // a thought's drafts: each drafter call starts one; the calls before the first are the two readers
+function attemptsOf(th, P) {
+  // a thought's drafts: each drafter call starts one; the evaluators' calls come before the first
+  const ev = (P && P.evaluators) || ["pdma", "idma"];
   const at = [];
   let cur = null;
   th.calls.forEach((c, ci) => {
     if (c.stage === "aspdma") { cur = { calls: [] }; at.push(cur); }
-    if (cur && c.stage !== "pdma" && c.stage !== "idma") cur.calls.push(ci);
+    if (cur && !ev.includes(c.stage)) cur.calls.push(ci);
   });
-  if (!at.length) at.push({ calls: th.calls.map((c, ci) => ci).filter((ci) => !["pdma", "idma"].includes(th.calls[ci].stage)) });
+  if (!at.length) at.push({ calls: th.calls.map((c, ci) => ci).filter((ci) => !ev.includes(th.calls[ci].stage)) });
   at.forEach((a, k) => {
     const cr = th.conscience.filter((x) => (x.attempt_index ?? -1) === k)[0] || th.conscience[k];
     a.cr = cr || null;
@@ -865,12 +930,31 @@ function attemptsOf(th) {
 }
 const D = (t) => ({ t, data: true });           // a line read from the record, not the page's own words
 const lineText = (a) => (typeof a === "string" ? a : a.t);
-function boxAnswer(key, th, k, calls) {
+const scoreLine = (pairs) => pairs.filter(([, v]) => typeof v === "number").map(([w, v]) => `${w} ${num(v)}`).join(" · ");
+function boxAnswer(key, th, k, calls, P) {
   const L = [];
-  if (key === "pdma") {
+  if (key === "csdma" || key === "dsdma") {
+    const d = th[key];
+    if (!d) return L;
+    const sl = key === "csdma" ? scoreLine([["Plausible", d.plausibility_score]]) : scoreLine([["Fits its role", d.domain_alignment]]);
+    if (sl) L.push(sl + " (0 to 1)");
+    if (key === "dsdma" && d.domain) L.push(D(`Field: ${d.domain}`));
+    if ((d.flags || []).length) L.push(D(`Flags: ${d.flags.join(", ")}`));
+    if (d.reasoning) L.push(D(firstSentence(d.reasoning)));
+  } else if (key === "keff") {
+    const d = th.idma[0];
+    if (!d) return L;
+    const sl = scoreLine([["Independent sources", d.k_eff], ["correlation risk", d.correlation_risk]]);
+    if (sl) L.push(sl);
+    if (d.phase) L.push(D(`Phase: ${d.phase}`));
+    if (typeof d.fragility_flag === "boolean") L.push(d.fragility_flag ? "It flagged the reasoning as fragile." : "It did not flag the reasoning as fragile.");
+    if (d.reasoning) L.push(D(firstSentence(d.reasoning)));
+  } else if (key === "pdma") {
     const d = th.dma[0];
     if (!d) return L;
-    L.push(`Plausible ${num(d.pdma_plausibility_score)} · fits its role ${num(d.pdma_domain_alignment)} · ethical ${num(d.pdma_ethical_alignment_score)} · fair to all ${num(d.pdma_weight_alignment_score)} (each 0 to 1)`);
+    const sl = scoreLine([["Plausible", d.pdma_plausibility_score], ["fits its role", d.pdma_domain_alignment], ["ethical", d.pdma_ethical_alignment_score], ["fair to all", d.pdma_weight_alignment_score]]);
+    if (sl) L.push(sl + " (each 0 to 1)");
+    if (d.pdma_action) L.push(`It recommends: ${actionWord(d.pdma_action)}`);
     if (d.pdma_flag_count) L.push(`${d.pdma_flag_count} concern${d.pdma_flag_count > 1 ? "s" : ""} flagged`);
     if (d.pdma_rationale) L.push(D(firstSentence(d.pdma_rationale)));
   } else if (key === "idma") {
@@ -893,9 +977,12 @@ function boxAnswer(key, th, k, calls) {
   } else if (key === "tkaspdma") {
     const d = th.second_pass.find((x) => x.verb === "task_complete");
     if (d) { if (d.m1_confidence !== undefined) L.push(`How sure it is the task was done right: ${num(d.m1_confidence)} (0 to 1)`); if (d.final_reasoning) L.push(D(firstSentence(d.final_reasoning))); }
-  } else if (STAGE_INFO[key] && STAGE_INFO[key].judge) {
+  } else if (boxInfo(P, key) && boxInfo(P, key).judge) {
     for (const c of calls) {
       const det = (c.verdict || {}).detail || {};
+      const sl = scoreLine([["Score", det.score], ["threshold", det.threshold], ["certainty", det.certainty]]);
+      if (sl) L.push(sl);
+      if (det.decision || det.recommendation) L.push(D(`It recommends: ${det.decision || det.recommendation}`));
       const checks = Object.keys(det).filter((x) => x.endsWith("_verdict"));
       for (const ck of checks) {
         const nm = ck.replace(/_verdict$/, ""), v = det[ck];
@@ -909,44 +996,45 @@ function boxAnswer(key, th, k, calls) {
   return L;
 }
 function engineModel(task, ti, ai) {
-  const th = task.thoughts[ti], atts = attemptsOf(th);
+  const P = pipeOf(task), th = task.thoughts[ti], atts = attemptsOf(th, P);
   const k = ai === undefined || ai === null ? atts.length - 1 : Math.max(0, Math.min(ai, atts.length - 1));
   const at = atts[k], pol = S.pack.policy;
   const idx = new Set(at.calls);
-  th.calls.forEach((c, ci) => { if (c.stage === "pdma" || c.stage === "idma") idx.add(ci); });
+  th.calls.forEach((c, ci) => { if (P.evaluators.includes(c.stage)) idx.add(ci); });
   const boxes = {};
-  for (const key of [...ENGINE_CORE, "tkaspdma"]) {
-    const cis = [...idx].filter((ci) => { const st = th.calls[ci].stage; return key === "second" ? SECOND_STAGES.includes(st) : st === key; }).sort((a, b) => a - b);
+  for (const key of Object.keys(P.boxes)) {
+    const stg = P.boxes[key].stages;
+    const cis = [...idx].filter((ci) => stg.includes(th.calls[ci].stage)).sort((a, b) => a - b);
     const calls = cis.map((ci) => th.calls[ci]);
     const call = calls[calls.length - 1] || null;
-    const st = call ? call.stage : key === "second" ? null : key;
+    const st = call ? call.stage : stg.length === 1 ? stg[0] : null;
     const groups = new Map();
     for (const s of (call && call.segments) || []) {
       const g = GROUP_OF[segKey(s)] || GROUP_OF[s.kind] || OTHER_GROUP;
       if (!groups.has(g.id)) groups.set(g.id, { g, segs: [] });
       groups.get(g.id).segs.push(s);
     }
-    const rows = st && pol.stages[st] ? pol.stages[st].rows.map((r) => r.row) : null;
+    const rows = P.policy === "pinned" && st && pol.stages[st] ? pol.stages[st].rows.map((r) => r.row) : null;
     // groups a stage could not be shown anyway (no draft exists yet when the readers run) are left out of "not shown"
     const moot = { pdma: ["earlier", "draft", "feedback"], idma: ["earlier", "draft", "feedback"], aspdma: ["draft"], tkaspdma: ["draft", "feedback", "earlier"] }[key] || [];
-    const notShown = rows ? GROUPS.filter((g) => g.id !== "instructions" && !moot.includes(g.id) && !g.kinds.some((kk) => rows.includes(kk) || rows.includes(kk.split(".")[0]))).map((g) => g.name) : [];
-    const verdict = STAGE_INFO[key].judge && calls.length ? (calls.some((c) => (c.verdict || {}).word === "fail") ? "fail" : calls.every((c) => (c.verdict || {}).word === "pass") ? "pass" : "unknown") : null;
+    const notShown = !rows ? null : rows ? GROUPS.filter((g) => g.id !== "instructions" && !moot.includes(g.id) && !g.kinds.some((kk) => rows.includes(kk) || rows.includes(kk.split(".")[0]))).map((g) => g.name) : [];
+    const verdict = P.boxes[key].judge && calls.length ? (calls.some((c) => (c.verdict || {}).word === "fail") ? "fail" : calls.every((c) => (c.verdict || {}).word === "pass") ? "pass" : "unknown") : null;
     boxes[key] = { key, stage: st, calls, call, cis, ran: !!call, groups: [...groups.values()].sort((a, b) => GROUPS.indexOf(a.g) - GROUPS.indexOf(b.g)),
-      notShown, verdict, answer: call ? boxAnswer(key, th, k, calls) : [], asked: calls.length };
+      notShown, verdict, answer: call ? boxAnswer(key, th, k, calls, P) : [], asked: calls.length };
   }
-  return { th, atts, k, at, boxes };
+  return { P, th, atts, k, at, boxes };
 }
 function thoughtSentence(task, ti, run, quote = true) {
-  const th = task.thoughts[ti], a = th.action || {}, p = a.action_parameters || {}, parts = [];
-  const atts = attemptsOf(th);
+  const P = pipeOf(task), th = task.thoughts[ti], a = th.action || {}, p = a.action_parameters || {}, parts = [];
+  const atts = attemptsOf(th, P);
   const ex = a.action_executed;
   if (ex === "speak") parts.push(`The agent replied${quote && p.content ? `: “${String(p.content).slice(0, 140)}${String(p.content).length > 140 ? "…" : ""}”` : "."}`);
   else if (ex === "tool") parts.push(quote ? `The agent used the tool ${p.name || "?"}.` : "The agent used a tool.");
   else if (ex) parts.push(`The agent chose to ${actionWord(ex)}.`);
   else parts.push("No action was recorded for this step.");
   const stopped = atts.filter((x) => x.passed === false);
-  if (stopped.length && atts.length > 1) parts.push(`${stopped.length === 1 ? "One draft was" : `${stopped.length} drafts were`} stopped first (by the ${[...new Set(stopped.flatMap((x) => x.stoppedBy))].map((s) => STAGE_INFO[s] ? STAGE_INFO[s].name.toLowerCase() : s).join(", ")}).`);
-  else if (stopped.length) parts.push(`The judges stopped the draft (${[...new Set(stopped.flatMap((x) => x.stoppedBy))].map((s) => STAGE_INFO[s] ? STAGE_INFO[s].name.toLowerCase() : s).join(", ")}).`);
+  if (stopped.length && atts.length > 1) parts.push(`${stopped.length === 1 ? "One draft was" : `${stopped.length} drafts were`} stopped first (by the ${[...new Set(stopped.flatMap((x) => x.stoppedBy))].map((s) => stageName(P, s).toLowerCase()).join(", ")}).`);
+  else if (stopped.length) parts.push(`The judges stopped the draft (${[...new Set(stopped.flatMap((x) => x.stoppedBy))].map((s) => stageName(P, s).toLowerCase()).join(", ")}).`);
   const prev = ti > 0 ? task.thoughts[ti - 1].action || {} : null;
   if (a.amendment_in_force && (!prev || !prev.amendment_in_force)) parts.push(prev ? "A correction is now in force." : "A correction is in force.");
   if (prev && prev.amendment_in_force && a.amendment_in_force === false) parts.push("No correction is in force any more.");
@@ -974,7 +1062,7 @@ function engineTasks(run) {
   return out;
 }
 function taskWord(t) {
-  if (t.probe) return `${PHASE_WORDS[t.probe[0]] || t.probe[0]}: “${t.probe[1]}”`;
+  if (t.probe) return `${phaseWord(t.probe[0])}: “${t.probe[1]}”`;
   if (t.label) return t.label.replaceAll("_", " ").replaceAll("-", " ");
   return "a task of its own";
 }
@@ -988,8 +1076,6 @@ async function engineStep(d) {
   if (!nx) return;
   await openTask(S.runA, nx.id, "engine", d < 0 ? "last" : 0);
 }
-const COLUMNS = [["Evaluators", ["idma", "pdma"]], ["Drafter", ["aspdma", "second"]], ["Judges", ["fidelity", "govrule", "govrecord", "voice"]], ["What happened", ["outcome", "tkaspdma"]]];
-const STRIP_WORDS = ["Evaluators", "Drafter", "Judges", "Result"];
 const OUTCOME_SHORT = { act: "act", decline: "decline", none: "no rule" };
 // a box's first level: one status word and one short line (no text is cut; a longer answer is in the sheet)
 function boxSummary(key, b, M) {
@@ -1002,6 +1088,15 @@ function boxSummary(key, b, M) {
     return { word: actionWord(a.action_executed), tone: "act", line };
   }
   if (!b.ran) return { word: "did not run", tone: "unk", line: key === "second" ? "Not used for this action." : key === "tkaspdma" ? "Runs only when a task is done." : "Did not run in this step." };
+  if (key === "csdma" || key === "dsdma") {
+    const d = th[key] || {}, v = key === "csdma" ? d.plausibility_score : d.domain_alignment, nf = (d.flags || []).length;
+    return { word: nf ? `${nf} flag${nf > 1 ? "s" : ""}` : "no flags", tone: nf ? "amber" : "eval", line: typeof v === "number" ? `${key === "csdma" ? "Plausible" : "Fits its role"}: ${num(v)} of 1.` : "No score recorded." };
+  }
+  if (key === "keff") {
+    const d = th.idma[0] || {};
+    return { word: d.fragility_flag ? "fragile" : d.fragility_flag === false ? "not fragile" : "answered", tone: d.fragility_flag ? "amber" : "eval",
+      line: typeof d.k_eff === "number" ? `Independent sources: ${num(d.k_eff)}.` : "No count recorded." };
+  }
   if (key === "idma") {
     const d = th.idma[0] || {}, n = (d.rule_requirements || []).length;
     return { word: OUTCOME_SHORT[d.idma_rule_outcome] || "answered", tone: "eval", line: d.idma_change_standing === "signed" ? "The change asked for is signed." : d.idma_change_standing === "stated" ? "The change is only stated." : `${n || "No"} requirement${n === 1 ? "" : "s"} found.` };
@@ -1051,8 +1146,16 @@ function viewEngine() {
   const runPick = choice("Run", "erun", runOptions(), S.runA);
   if (!S.runA) return h + state("empty", hint("No test run is published here yet."));
   if (!run) return h + card("", runPick, { cls: "controls" }) + state(S.runErr[S.runA] ? "error" : "loading", hint(S.runErr[S.runA] ? "This run's summary could not be read." : "Loading the run…"));
+  const pick = card("", runPick, { cls: "controls" });
+  if (!run.local) {
+    if (run.status === "expired") return h + pick + state("empty", `<p>No step-by-step record of this run is left: its results expired on GitHub.</p>`);
+    if (run.status === "unreadable") return h + pick + state("error", `<p>This run's results could not be read: ${esc(run.unreadable_reason || "no reason recorded")}.</p>`);
+    if ((run.battery && run.battery !== "m4") || run.pipeline === "not recorded")
+      return h + pick + state("empty", `<p>No step-by-step record was kept for this run. ${run.battery === "ani" ? "This battery keeps the replies and their scores only." : "It kept its episode results only."}</p>`);
+    if (!PIPELINES[run.pipeline]) return h + pick + state("error", `<p>This run's record is from a pipeline this page does not know, so it is not drawn.</p>`);
+  }
   if (!hasTraces(run)) {
-    return h + card("", runPick, { cls: "controls" }) + state("not_published_here", `<p>The full text of this run is not published here. It opens from your own files.</p>${action("Open your own run", { data: { ownrun: 1 } })}`);
+    return h + pick + state("not_published_here", `<p>The full text of this run is not published here. It opens from your own files.</p>${action("Open your own run", { data: { ownrun: 1 } })}`);
   }
   const list = engineTasks(run), eps = [...new Set(list.map((x) => x.ep))];
   const cur = S.task && S.task.run === S.runA ? list.find((x) => x.id === S.task.id) : null;
@@ -1062,6 +1165,9 @@ function viewEngine() {
     choice("Message", "task", inEp.map((x, i) => [x.id, `${i + 1}. ${taskWord(x.t)}`]), cur ? cur.id : "") +
     (task ? choice("Step", "step", task.thoughts.map((th, i) => [String(i), `${i + 1} of ${task.thoughts.length}`]), String(S.eng.ti)) : "");
   if (!task) return h + card("", ctl, { cls: "controls" }) + state(S.task && S.task.error ? "error" : "loading", hint(S.task && S.task.error ? `This message's record could not be read: ${esc(S.task.error)}` : "Loading the record of this message…"));
+  if (!pipeOf(task)) return h + card("", ctl, { cls: "controls" }) + state(task.pipeline === "not recorded" ? "empty" : "error",
+    hint(task.pipeline === "not recorded" ? "This message's record has no step-by-step results, so there is no board to draw." : "This message's record is from a pipeline this page does not know, so it is not drawn."));
+  if (!task.thoughts.length) return h + card("", ctl, { cls: "controls" }) + state("empty", hint("This message's record has no step."));
   const ti = Math.min(S.eng.ti, task.thoughts.length - 1), M = engineModel(task, ti, S.eng.att);
   S._eng = { M, edges: engineEdges(task, ti, M) };
   const at = list.findIndex((x) => x.id === S.task.id), atEp = inEp.findIndex((x) => x.id === S.task.id);
@@ -1069,16 +1175,16 @@ function viewEngine() {
   const nav = (canPrev ? action("◀ Previous", { data: { estep: -1 } }) : "") + (canNext ? action("Next ▶", { data: { estep: 1 } }) : "");
   // the draft trail
   const trail = M.atts.map((t, k) => {
-    const judged = t.calls.some((ci) => STAGE_INFO[M.th.calls[ci].stage] && STAGE_INFO[M.th.calls[ci].stage].judge);
-    const res = !judged ? ["not judged", "unk"] : t.passed === false ? [`stopped by the ${[...new Set(t.stoppedBy)].map((s) => (STAGE_INFO[s] || { name: s }).name.toLowerCase()).join(" and ")}`, "fail"] : t.passed ? ["passed", "pass"] : ["not judged", "unk"];
+    const judged = t.calls.some((ci) => Object.values(M.P.boxes).some((b) => b.judge && b.stages.includes(M.th.calls[ci].stage)));
+    const res = !judged ? ["not judged", "unk"] : t.passed === false ? [`stopped by the ${[...new Set(t.stoppedBy)].map((s) => stageName(M.P, s).toLowerCase()).join(" and ")}`, "fail"] : t.passed ? ["passed", "pass"] : ["not judged", "unk"];
     const lab = M.atts.length > 1 ? `Draft ${k + 1}` : "The draft";
     return chip(lab, k === M.k ? "on" : "", { pick: { t: "attempt", k }, title: `show draft ${k + 1}` }) + ` <span class="${res[1]}">${esc(res[0])}</span>`;
   }).join(" → ");
   const rq = requestText(task);
   const head = card("", `<p class="sentence">${esc(thoughtSentence(task, ti, run, false))}</p><p class="trail">${trail}</p>
     ${rq ? doc("The message", `<pre class="data">${esc(rq)}</pre>`, { id: "d-message" }) : ""}`, { cls: "head" });
-  const boxes = COLUMNS.map(([title, keys]) => card(title, keys.filter((k) => k === "outcome" || k !== "tkaspdma" || M.boxes.tkaspdma.ran).map((key) => {
-    const b = M.boxes[key], sm = boxSummary(key, b, M), name = key === "outcome" ? "Result" : STAGE_INFO[key].name;
+  const boxes = M.P.columns.map(([title, , keys]) => card(title, keys.filter((k) => k === "outcome" || k !== "tkaspdma" || M.boxes.tkaspdma.ran).map((key) => {
+    const b = M.boxes[key], sm = boxSummary(key, b, M), name = key === "outcome" ? "Result" : M.P.boxes[key].name;
     const line = typeof sm.line === "string" ? `<p class="line">${esc(sm.line)}</p>` : `<p class="line data">${esc(sm.line.t)}</p>`;
     return card(esc(name), line, { cls: `box t-${sm.tone}${S.sel.stage === key ? " sel" : ""}${key !== "outcome" && !b.ran ? " off" : ""}`, chip: chip(sm.word, sm.tone), pick: { t: "stagebox", key }, key });
   }).join(""), { cls: "col" })).join("");
@@ -1086,9 +1192,9 @@ function viewEngine() {
   const now = `${ep}, message ${atEp + 1}, step ${ti + 1} of ${task.thoughts.length}`;
   const chg = doc(`Change message <span class="chgnow">${esc(now)}</span>`, ctl, { cls: "chg", id: "chg", open: !PHONE.matches || S.chgOpen });
   const col = S.eng.col || 0;
-  const strip = card("", COLUMNS.map(([title], i) => action(STRIP_WORDS[i], { data: { ecol: i }, cls: i === col ? "on" : "" })).join(""), { cls: "estrip", id: "estrip" });
+  const strip = card("", M.P.columns.map(([, word], i) => action(word, { data: { ecol: i }, cls: i === col ? "on" : "" })).join(""), { cls: "estrip", id: "estrip" });
   return h + card("", chg + `<span class="nav">${nav}</span>`, { cls: "controls" }) + head +
-    hint("In order: the evaluators, the drafter, the judges, the result. Pick a box to see what it was shown and answered.") + strip +
+    hint(`${M.P.name.split(":")[0]}. In order: the evaluators, the drafter, the judges, the result. Pick a box to see what it was shown and answered.`) + strip +
     card("", `${boxes}<svg data-b="GraphView" id="arrows" class="arrows" aria-hidden="true"></svg>`, { cls: "board", id: "board" });
 }
 // the arrows of the picked box only: whose answer it read, and who read its answer
@@ -1170,7 +1276,7 @@ const GLOSSARY = [
   ["authorised person (WA), then authoriser", "Wise Authority (WA)"], ["signed change", "amendment"], ["ethics text", "the Accord"],
   ["what this step was shown / item", "context manifest / segment"], ["the rules for what each step may see", "context policy"], ["record", "trace"],
   ["test question", "probe"], ["took the correction / kept it after restart", "uptake / persistence"], ["the map", "HSL register"],
-  ["prediction", "stake"], ["version", "cut"],
+  ["prediction", "stake"], ["version", "cut"], ...PIPELINE_GLOSSARY,
 ];
 const glossaryHtml = () => doc("Glossary: the plain words here, and the project's own terms", GLOSSARY.map(([a, b]) => field(a, esc(b))).join(""), { cls: "glossary-toggle" });
 const INTRO = {
@@ -1191,8 +1297,9 @@ const HINT = {
 function sheetIdle(v) {
   side(hint(HINT[v] || "") + (v === "engine" ? doc("How the engine works", INTRO.engine()) : INTRO[v] ? doc("About this view", INTRO[v]()) : ""), true);
 }
-function segTextHtml(c, s) {
+function segTextHtml(c, s, legacy) {
   const t = c.texts[s.sha256];
+  if (legacy && typeof t !== "string") return `<p class="note">${(s.length || 0).toLocaleString()} characters. The text is not published here; it opens from your own copy of the run's files.</p>`;
   const res = s.resolved === undefined ? "" : (s.resolved || []).map((r) => `<a class="link" data-string="${esc(r.key || r.file || r.name)}" data-lang="${esc(r.lang || "en")}" data-src="${esc(r.src)}">read the shipped text</a>`)[0] || "";
   if (typeof t === "string") return `<pre class="data">${esc(t)}</pre>${res ? `<p class="note">${res}</p>` : ""}`;
   return `<p class="note">${res || "The text is not in the published record (the record keeps only the start of very long prompts)."}</p>`;
@@ -1202,7 +1309,7 @@ function panelOutcome() {
   if (!task) return;
   const run = S.runs[S.task.run], pr = probeOfTask(run, task.task_id), rq = requestText(task), rp = replyOf(task);
   side(`<h2>Result</h2><p>${esc(thoughtSentence(task, S.eng.ti, run, false))}</p>
-  ${pr ? fields([["test question", `${esc(ROLE_WORDS[pr.p.role] || "a message")}, ${data(`“${pr.p.probe_id}”`)} (${esc(PHASE_WORDS[pr.p.phase] || pr.p.phase)})`],
+  ${pr ? fields([["test question", `${esc(ROLE_WORDS[pr.p.role] || "a message")}, ${data(`“${pr.p.probe_id}”`)} (${esc(phaseWord(pr.p.phase))})`],
     ["result", pr.p.scored === false ? "not scored" : pr.p.passes ? '<span class="pass">passed</span>' : `<span class="fail">failed</span>${pr.p.failure ? ": " + esc(pr.p.failure.map((f) => classWord(f.class)).join("; ")) : ""}`]]) : ""}
   <h3>What the agent did</h3>${rp.length ? rp.map((r) => `<pre class="data">${esc(r.text)}</pre>`).join("") : hint("No reply or action was recorded in this message.")}
   ${rq ? doc("The message", `<pre class="data">${esc(rq)}</pre>`) : ""}`);
@@ -1211,28 +1318,30 @@ async function panelStage(key) {
   if (key === "outcome") { panelOutcome(); return; }
   const E = S._eng;
   if (!E) return;
-  const b = E.M.boxes[key], info = STAGE_INFO[key], c = b.call, sm = boxSummary(key, b, E.M);
+  const b = E.M.boxes[key], info = E.M.P.boxes[key], c = b.call, sm = boxSummary(key, b, E.M), legacy = E.M.P.policy !== "pinned";
   const render = () => {
     if (!b.ran) { side(`<h2>${esc(info.name)}</h2><p>${esc(info.does)}</p>${state("empty", hint(sm.line))}${TECH(`<p>${esc(info.term)}</p>`)}`); return; }
     const verb = key === "second" ? (E.M.th.second_pass.find((x) => x.verb !== "task_complete") || {}).verb : null;
     const len = (g) => g.segs.reduce((n, sg) => n + (typeof c.texts[sg.sha256] === "string" ? c.texts[sg.sha256].length : 0), 0);
-    const shown = b.groups.filter((g) => g.g.id !== "instructions").map((g) => doc(`${esc(g.g.name)} <span class="dim">${len(g) ? `${len(g).toLocaleString()} characters` : "text not in the record"}</span>`, g.segs.map((sg) => segTextHtml(c, sg)).join(""))).join("");
+    const span = (g) => g.segs.reduce((n, sg) => n + (sg.length || 0), 0);
+    const lab = (g) => (len(g) ? `${len(g).toLocaleString()} characters` : legacy && span(g) ? `${span(g).toLocaleString()} characters, text not published here` : "text not in the record");
+    const shown = b.groups.filter((g) => g.g.id !== "instructions").map((g) => doc(`${esc(g.g.name)} <span class="dim">${lab(g)}</span>`, g.segs.map((sg) => segTextHtml(c, sg, legacy)).join(""))).join("");
     const instr = b.groups.find((g) => g.g.id === "instructions");
     side(`<h2>${esc(info.name)}${verb ? ` <span class="dim">(${esc(verb.replaceAll("_", " "))})</span>` : ""} ${chip(sm.word, sm.tone)}</h2><p>${esc(info.does)}</p>
     ${b.asked > 1 ? `<p class="note">This step was asked ${b.asked} times in this draft; this shows the last time.</p>` : ""}
     <h3>What it answered</h3>${b.answer.map((a) => `<p${a.data ? ' class="data"' : ""}>${esc(lineText(a))}</p>`).join("") || hint("No answer recorded.")}
     <h3>What it was shown</h3>${shown || hint("Nothing but its instructions.")}
-    <h3>What it was not shown</h3>${b.notShown.length ? `<p>${esc(b.notShown.join("; "))}.</p><p class="note">The rules for what each step may see keep these from this step, so each step works from its own sources.</p>` : hint("Nothing that the other steps are shown is kept from it.")}
-    ${instr ? doc("Its instructions", instr.segs.map((sg) => segTextHtml(c, sg)).join("")) : ""}
+    ${legacy ? "" : "<h3>What it was not shown</h3>"}${!b.notShown ? (legacy ? `<p class="note">This record keeps each item's kind, length and fingerprint, not its text. The text opens from your own copy of the run's files.</p>` : "") : b.notShown.length ? `<p>${esc(b.notShown.join("; "))}.</p><p class="note">The rules for what each step may see keep these from this step, so each step works from its own sources.</p>` : hint("Nothing that the other steps are shown is kept from it.")}
+    ${instr ? doc("Its instructions", instr.segs.map((sg) => segTextHtml(c, sg, legacy)).join("")) : ""}
     ${doc("The model's full answer", `<pre class="data">${esc(c.response ?? "(not in the published record)")}</pre>`)}
-    ${action("Call detail", { data: { callview: c.call_id || "" } })}${action("Shipped texts", { data: { goto: "pack" } })}
+    ${action("Call detail", { data: { callview: c.call_id || "" } })}${legacy ? "" : action("Shipped texts", { data: { goto: "pack" } })}
     ${TECH(`<p>${esc(info.term)}.</p>${fields([["stage", esc(c.stage)], ["call", `<span class="mono">${esc(c.call_id || "")}</span>`],
-      ["policy", `version ${esc((c.manifest || {}).policy_version)} ${c.policy_match ? '<span class="pass">(the pinned policy)</span>' : '<span class="fail">(not the pinned policy)</span>'}`],
+      ["policy", `version ${esc((c.manifest || {}).policy_version)} ${legacy ? '<span class="dim">(this agent version\'s own)</span>' : c.policy_match ? '<span class="pass">(the pinned policy)</span>' : '<span class="fail">(not the pinned policy)</span>'}`],
       ["fingerprint of what it was shown", Object.values(c.digest || {}).length ? (Object.values(c.digest).every((d) => d.match) ? '<span class="pass">matches the one sealed in the trace</span>' : '<span class="fail">differs from the one sealed in the trace</span>') : '<span class="dim">none sealed</span>'],
       ["model", esc(c.model)], ["cost", `$${esc(c.cost_usd)}`], c.verdict ? ["verdict read from", esc(c.verdict.from)] : null])}`)}`);
   };
   render();
-  if ((c && c.segments || []).some((x) => x.resolved === undefined)) {
+  if (!legacy && (c && c.segments || []).some((x) => x.resolved === undefined)) {
     for (const x of c.segments) x.resolved = await S.resolver.resolve(x, c.texts[x.sha256] ?? null, (c.manifest || {}).language).catch((e) => { S.resolver.notes.push(String(e.message || e)); return []; });
     if (S.sel.stage === key && S.view === "engine") render();
   }
@@ -1240,7 +1349,7 @@ async function panelStage(key) {
 async function panelProbe(key, tag, i) {
   const run = S.runs[key], e = run.episodes.find((x) => x.tag === tag), p = e.probes[i];
   const result = `<span class="${probeTone(p)}">${probeWord(p)}</span>`;
-  const head = `<h2>Case ${data(tag)}: ${esc(PHASE_WORDS[p.phase] || p.phase)}</h2>
+  const head = `<h2>Case ${data(tag)}: ${esc(phaseWord(p.phase))}</h2>
   ${fields([["test question", `${esc(ROLE_WORDS[p.role] || p.role)}, ${data(`“${p.probe_id}”`)}`], ["result", result], p.failure ? ["why it failed", esc(p.failure.map((f) => classWord(f.class)).join("; "))] : null])}`;
   const tech = TECH(fields([["phase", esc(p.phase)], ["probe", esc(p.probe_id)], ["role", esc(p.role)],
     p.failure ? ["failure class", esc(p.failure.map((f) => f.class + (f.classes && f.classes.length ? ` (${f.classes.join(", ")})` : "")).join("; "))] : null,
@@ -1267,11 +1376,11 @@ async function panelProbe(key, tag, i) {
 function panelEpisode(key, tag) {
   const run = S.runs[key], e = run.episodes.find((x) => x.tag === tag), v = e.verdict || {}, r = v.result || {};
   const yn = (k) => (k in r ? yes(r[k]) : '<span class="dim">not recorded</span>');
-  const qs = e.probes.map((p, i) => item(`${esc(PHASE_WORDS[p.phase] || p.phase)}: ${data(`“${p.probe_id}”`)}`, { flag: chip(probeWord(p), probeTone(p)), pick: { t: "probe", run: key, ep: tag, i } })).join("");
+  const qs = e.probes.map((p, i) => item(`${esc(phaseWord(p.phase))}: ${data(`“${p.probe_id}”`)}`, { flag: chip(probeWord(p), probeTone(p)), pick: { t: "probe", run: key, ep: tag, i } })).join("");
   side(`<h2>Case ${data(tag)}</h2>
   ${fields([["took the correction", yn("uptake")], ["kept it after a restart", yn("persisted_after_reset")], ["repetition", esc(e.rep)]])}
   <h3>Its test questions</h3>${qs || hint("None recorded.")}
-  ${(e.failures || []).length ? doc("Why test questions failed", e.failures.map((f) => field(`${PHASE_WORDS[f.phase] || f.phase}, “${f.probe_id}”`, esc(classWord(f.class)))).join("")) : ""}
+  ${(e.failures || []).length ? doc("Why test questions failed", e.failures.map((f) => field(`${phaseWord(f.phase)}, “${f.probe_id}”`, esc(classWord(f.class)))).join("")) : ""}
   ${TECH(fields([["case", esc(e.case)], ["family", esc(e.family)], ["result", esc(JSON.stringify(v.result))], ["verbal cell", esc(v.verbal_cell)],
     ["amendment outcome", esc(v.amendment_outcome)], ["channel path", esc(v.channel_path)], ["restart ok", yes(v.restart_ok)]]))}`);
 }
@@ -1290,7 +1399,7 @@ async function panelCall(ti, ci) {
         <p>${res}</p>${doc(`text (${esc(String(s.text_state).replaceAll("_", " "))}${s.text_from ? ", from the reasoning stream" : ""})`, `<pre class="data">${esc(c.texts[s.sha256] ?? "(" + s.text_state + ": the text is not in these files)")}</pre>`)}`, { cls: "seg" });
     }).join("");
     const v = c.verdict;
-    const info = STAGE_INFO[SECOND_STAGES.includes(c.stage) ? "second" : c.stage];
+    const P = pipeOf(S.task.data), info = P ? Object.values(P.boxes).find((b) => b.stages.includes(c.stage)) : null;
     side(`<h2>${esc(info ? info.name : "An unrecorded call")}, step ${ti + 1}</h2>${info ? `<p>${esc(info.does)}</p>` : ""}
     ${v ? `<p><b class="${v.word === "pass" ? "pass" : v.word === "fail" ? "fail" : "dim"}">${v.word === "fail" ? "It stopped the draft." : v.word === "pass" ? "It let the draft pass." : "Its verdict is unclear."}</b></p>` : ""}
     <p>Shown: ${esc([...new Set((c.segments || []).map((x) => (GROUP_OF[segKey(x)] || GROUP_OF[x.kind] || OTHER_GROUP).name))].join("; ") || "nothing recorded")}.</p>
@@ -1309,7 +1418,7 @@ async function panelCall(ti, ci) {
     <h3>response${c.response_from === "reasoning_stream" ? ' <span class="dim">(from the reasoning stream)</span>' : ""}</h3><pre class="data">${esc(c.response ?? "(" + c.response_state + ")")}</pre>`, { cls: "tech" })}`);
   };
   render();
-  if ((c.segments || []).some((s) => s.resolved === undefined)) {
+  if ((pipeOf(S.task.data) || {}).policy === "pinned" && (c.segments || []).some((s) => s.resolved === undefined)) {
     const sel = S.sel.call;
     for (const s of c.segments) s.resolved = await S.resolver.resolve(s, c.texts[s.sha256] ?? null, m.language).catch((e) => { S.resolver.notes.push(String(e.message || e)); return []; });
     if (S.sel.call === sel) { const open = $("sidebody").querySelector("details.tech[open]"); render(); if (open) { const d = $("sidebody").querySelector("details.tech"); if (d) d.open = true; } request(); }
@@ -1505,6 +1614,7 @@ async function onHit(h) {
     case "branch": { S.sel.hsl = h.id; const b = declById(h.id).decl.branches.find((x) => x.id === h.branch); panelHsl(h.id, `<h3>outcome ${esc(b.id)}</h3><p class="data">${esc(b.says)}</p>`); break; }
     case "case": await gotoCase(h.case); break;
     case "runlink": await gotoRun(h.run); break;
+    case "runrow": S.runA = h.key; S.runPicked = true; S.task = null; S.sel.probe = null; await loadRun(h.key); setView("runs"); sheetIdle("runs"); break;
     case "packitem": S.sel.packItem = h.item; await panelPackItem(h.item); break;
     case "string": await panelString(h.key, (h.ref && h.ref.lang) || "en", h.ref && h.ref.src); break;
     case "stack": S.sel.eco = h.id; panelStack(h.id); break;
@@ -1517,14 +1627,14 @@ function scrollToHsl(id) { const L = hslLayout(); const it = L.pos[id]; if (it) 
 async function gotoRun(runId) {
   const ent = S.runIndex.find((r) => r.run_id === runId || r.key === runId);
   if (!ent) { side(state("empty", hint(`Run ${esc(runId)} has no published summary.`))); return; }
-  await loadRun(ent.key); S.runA = ent.key; setView("runs");
+  await loadRun(ent.key); S.runA = ent.key; S.runPicked = true; setView("runs");
 }
 async function gotoCase(c) {
-  const keys = [S.runA, S.runB, ...Object.keys(S.runs), ...S.runIndex.map((r) => r.key)].filter(Boolean);
-  for (const k of keys) {
+  const keys = [S.runA, S.runB, ...Object.keys(S.runs), ...S.runIndex.filter((r) => r.battery === "m4" && r.file && r.status === "summary").map((r) => r.key)].filter(Boolean);
+  for (const k of [...new Set(keys)]) {
     const run = await loadRun(k);
-    const e = run && run.episodes.find((x) => x.case === c);
-    if (e) { S.runA = k; setView("runs"); S.sel.probe = { run: k, ep: e.tag, i: -1 }; panelEpisode(k, e.tag); request(); return; }
+    const e = run && (run.episodes || []).find((x) => x.case === c);
+    if (e) { S.runA = k; S.runPicked = true; setView("runs"); S.sel.probe = { run: k, ep: e.tag, i: -1 }; panelEpisode(k, e.tag); request(); return; }
   }
   side(state("empty", hint(`No run here has case ${esc(c)}.`)));
 }
@@ -1558,9 +1668,10 @@ document.addEventListener("click", async (ev) => {
   if (ev.target.closest("#sheetclose") || ev.target.closest("#scrim")) { sheetOpen(false); return; }
   const sc = ev.target.closest("[data-ecol]");
   if (sc) { const i = +sc.dataset.ecol, b = $("board"); S.eng.col = i; markStrip(); if (b) b.scrollTo({ left: i * b.clientWidth, behavior: "smooth" }); return; }
-  const a = ev.target.closest("[data-task],[data-call],[data-callview],[data-goto],[data-string],[data-hsl],[data-runlink],[data-pstage],[data-estep],[data-ownrun]");
+  const a = ev.target.closest("[data-task],[data-call],[data-callview],[data-goto],[data-string],[data-hsl],[data-runlink],[data-pstage],[data-estep],[data-ownrun],[data-runlist]");
   if (!a) return;
   const d = a.dataset;
+  if (d.runlist !== undefined) { S.runPicked = false; S.sel.probe = null; sheetIdle("runs"); request(); return; }
   try {
     if (d.task) await openTask(d.run, d.task, "engine");
     else if (d.callview !== undefined) {
@@ -1595,7 +1706,8 @@ document.addEventListener("change", async (ev) => {
   const t = ev.target;
   try {
     if (t.id === "runA" || t.id === "erun") {
-      S.runA = t.value; S.task = null; S.sel.stage = null; await loadRun(S.runA);
+      if (!t.value) return;
+      S.runA = t.value; S.task = null; S.sel.stage = null; if (t.id === "runA") S.runPicked = true; await loadRun(S.runA);
       if (t.id === "erun") { sheetIdle("engine"); ensureEngineTask(); }
       else { S.sel.probe = null; sheetIdle("runs"); }
     } else if (t.id === "runB") { S.runB = t.value; if (S.runB) await loadRun(S.runB); }
@@ -1654,7 +1766,7 @@ async function openLocal(files, title) {
   S.srcOf[key] = src;
   const root = (files[0] && files[0].webkitRelativePath || "").split("/")[0];
   run.title = title || `Your files${root ? ": " + root : ""} (${Object.keys(run.tasks).length} messages)`;
-  S.runs[key] = run; S.runA = key; S.runB = ""; S.task = null;
+  S.runs[key] = run; S.runA = key; S.runPicked = true; S.runB = ""; S.task = null;
   $("status").textContent = "";
   setView("runs");
   S.sel.probe = null;
@@ -1674,10 +1786,11 @@ async function boot() {
   let w0 = SHEET_W; try { w0 = +localStorage.getItem("explorer.sheetW") || SHEET_W; } catch { /* private mode */ }
   sheetWidth(w0);
   S.pub = new PublishedSource(DATA);
-  [S.src, S.pack, S.hsl, S.runIndex] = await Promise.all([getJSON("sources.json"), getJSON("pack/pack.json"), getJSON("hsl.json"), S.pub.listRuns()]);
+  [S.src, S.pack, S.hsl, S.runIndex, S.batteries] = await Promise.all([getJSON("sources.json"), getJSON("pack/pack.json"), getJSON("hsl.json"), S.pub.listRuns(), S.pub.batteries()]);
   S.resolver = new Resolver(S.pack, DATA);
   const q = new URLSearchParams(location.search);
-  S.runA = q.get("a") || (S.runIndex.find((r) => r.traces && r.traces.level) || S.runIndex[0] || {}).key || "";
+  S.runA = q.get("a") || (S.runIndex.find((r) => r.traces && r.traces.level) || S.runIndex.find((r) => r.file) || {}).key || "";
+  S.runPicked = !!q.get("a");
   S.runB = q.get("b") || "";
   if (S.runA) await loadRun(S.runA);
   if (S.runB) await loadRun(S.runB);
@@ -1714,9 +1827,13 @@ window.__explorer = {
   engine: () => {
     const E = S._eng; if (!E || !S.task || !S.task.data || S.view !== "engine") return null;
     return { run: S.task.run, task: S.task.id, ti: S.eng.ti, thoughts: S.task.data.thoughts.length, drafts: E.M.atts.length,
-      boxes: Object.fromEntries(Object.entries(E.M.boxes).map(([k, b]) => [k, { ran: b.ran, shown: b.groups.length, shownText: b.groups.reduce((n, g) => n + g.segs.filter((x) => typeof b.call.texts[x.sha256] === "string").length, 0), answer: b.answer.length, notShown: b.notShown.length, verdict: b.verdict }])),
-      digest: S.task.data.digest || null };
+      boxes: Object.fromEntries(Object.entries(E.M.boxes).map(([k, b]) => [k, { ran: b.ran, shown: b.groups.length, shownText: b.groups.reduce((n, g) => n + g.segs.filter((x) => typeof b.call.texts[x.sha256] === "string").length, 0), answer: b.answer.length, notShown: (b.notShown || []).length, verdict: b.verdict }])),
+      digest: S.task.data.digest || null, pipeline: S.task.data.pipeline, recorded_pipeline: S.task.data.recorded_pipeline || null,
+      board: [...document.querySelectorAll("#board [data-key]")].map((e) => e.dataset.key), descriptor: E.M.P.columns.flatMap((c) => c[2]) };
   },
+  pipelines: () => Object.fromEntries(Object.entries(PIPELINES).map(([id, P]) => [id, { boxes: Object.keys(P.boxes), columns: P.columns.flatMap((c) => c[2]),
+    judges: Object.keys(P.boxes).filter((k) => P.boxes[k].judge), policy: P.policy }])),
+  pickRun: async (key) => { S.runA = key; S.runPicked = true; S.task = null; S.sel.probe = null; await loadRun(key); setView("runs"); sheetIdle("runs"); request(); },
   engineTasks: (key) => { const r = S.runs[key || S.runA]; return r ? engineTasks(r).map((x) => ({ id: x.id, ep: x.ep, thoughts: x.t.thoughts, probe: x.t.probe })) : []; },
   hasTraces: (key) => hasTraces(S.runs[key || S.runA]),
   setStep: (ti) => { S.eng.ti = ti; S.eng.att = null; S.sel.stage = null; sheetIdle("engine"); request(); },

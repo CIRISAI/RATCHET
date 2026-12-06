@@ -2,7 +2,7 @@
 
 The page is RATCHET's public explorer, served by GitHub Pages from `docs/explorer/` at
 **https://cirisai.github.io/RATCHET/explorer/**. It is a way to understand CIRIS, to explore the ai-safety-claims.com
-markets, and to browse how the agent's 2-1-1-3 engine handled each message of a test run, stage by stage, from the
+markets, and to browse how the agent's engine (2-1-1-3, and the older 4-1-1-1-3 and 4-1-1-4) handled each message of a test run, stage by stage, from the
 published traces. The page's own words are plain; the precise terms sit in hovers and "In technical terms" Documents. This directory holds what builds its data and what checks it; the page itself is static
 files in `docs/explorer/` and has no build step.
 
@@ -14,7 +14,7 @@ Everything the page and its build read is on GitHub or made in CI:
 | the HSL register, the compiler's answers, the pinned contracts, the run summaries | `CIRISAI/RATCHET` | the commit the workflow runs on |
 | the contracts' origin | `aintelope/ai-safety-claims` `market-contracts/` | `sources.json` `contracts_origin.commit` |
 | holon-draw (vendored, byte copies) and holonc | `CIRISAI/CIRISHolon` | `sources.json` `holon.commit` |
-| Market 4 runs | this repository's `Market 4 correction eval` artifacts | the run id |
+| the safety-battery runs (Market 4, MH-3, HARM-1, ANI) | this repository's workflow runs and artifacts (`catalog.py`) | the run id |
 
 The page shows each pin as one line (the "About this page" toggle in its footer).
 
@@ -31,8 +31,8 @@ The page shows each pin as one line (the "About this page" toggle in its footer)
   --json`), the stakes' frozen texts with their digest check, and the contract fields the Markets view shows.
 - `runs/<run_id>.json` and `runs/index.json`: per episode the case, repetition, family and verdict booleans; per probe
   its phase, id, role, pass/fail and failure classes (`shard_replay/failures.py`); per run the rates, the section 8
-  digest recomputation counts beside `check_section8.py`'s, and the recorded LLM cost. A run with no scored probe
-  (a context-map or mock run) is not summarized. A summary stays listed after the run's artifacts expire. Each summary
+  digest recomputation counts beside `check_section8.py`'s, and the recorded LLM cost. A context-map run is summarized
+  with its kind and no rates; a run with no test question recorded is listed as "results could not be read". A summary stays listed after the run's artifacts expire. Each summary
   also has a task index (task, episode, the probe it answers, steps, calls, bytes) and each probe its task id.
 - `runs/<run_id>/<task_id>.json.gz`: the traces of one task, only for a run whose `sources.json`
   `runs.<run_id>.publish_traces` is `full_traces` or `detailed` (a run not listed, or listed with `false`, is a
@@ -44,6 +44,24 @@ The page shows each pin as one line (the "About this page" toggle in its footer)
   their sha256 is the manifest's. The page fetches one file when a message is opened and gunzips it with
   `DecompressionStream`. Size, measured on the 2026-12-05 build: 84 task files, 29.5 MB; `docs/explorer/data` 33.2 MB
   in all (it was 139.9 MB with the arms' traces); the largest file 1.5 MB.
+- `runs/<run_id>/<task_id>.json.gz` with format `ratchet-explorer-stream-task-1`: for a run with no signed trace whose
+  `publish_traces` is `stream`, the task's reasoning-stream events with no prompt text. Each model call keeps its stage
+  and its manifest (each item's kind, span and sha256), never the item's text; the page shows each item's length and
+  says the text opens from the reader's own files. Dropped: the `snapshot_and_context` event, `prompt`, every
+  `*_prompt`, `system_snapshot`, `provider_capture`, base URLs and the audit fields. The made-up addresses in the Market
+  4 test cases (`*.test`) are replaced with "[an email address, removed]", and the file's `dropped` field says so.
+  Today: 47003637963 (the full run of the three-judge pipeline) and 46677704204 (a four-judge run).
+- **Every safety-battery run.** `runs/index.json` is `{batteries, runs}`: one entry per completed run of the four
+  workflows (`catalog.py`). Market 4: a summary per successful run, with the pipeline it ran (`runs_meta.py`), its
+  model, mock or not (a mock run is marked "mock (no model)" and counted apart), its kind as its episodes record it
+  (context map, default-behaviour check) and whether its results could be read (and why not). ANI: the score tables of
+  its `ANI_RESULTS.md` (short cells only) and the arms; no question or reply. MH-3 and HARM-1: one row per successful
+  run with its CI link; their results have expired on GitHub, and no score is shown. A failed or cancelled run is one
+  line in a closed "Runs that did not finish" per battery, with where it stopped. Today (built 2026-12-06): 169 runs;
+  Market 4 114 summaries (2-1-1-3: 6 live, 7 mock; 4-1-1-1-3: 9 live, 12 mock; 4-1-1-4: 36 live, 35 mock; 9 with no
+  step-by-step record) and 32 that did not finish; ANI 8 summaries, 1 expired, 3 did not finish; HARM-1 3 expired, 2 did
+  not finish; MH-3 1 expired, 5 did not finish. Size: `docs/explorer/data` 75.1 MB in all; the smoke run's traces 29 MB,
+  the two stream runs 36 MB and 2.1 MB; the largest file under 1.5 MB.
 - `sources.json`: the pins, the RATCHET commit, and the workflow run that built it.
 
 `build_bundle.py` refuses a run any of whose traces says `run_kind` other than `qa` (a production trace is never
@@ -67,8 +85,29 @@ an ethics text), fetching the strings from GitHub at the pinned commit.
 | `build_pack.py` | `<agent checkout> <commit> [--repo] [--out]`: the pack, read with `git show <commit>:<path>` only; verifies every digest a manifest states |
 | `build_bundle.py` | `--run <run dir>` (repeatable) `--holonc <holonc.py>`: run summaries, the task trace files, the register and the contracts |
 | `check_explorer.py` | the headless check (Python + Playwright) |
+| `catalog.py` | `--out catalog.json`: every completed run of the four battery workflows from GitHub (`gh`), with its artifacts or where it stopped |
+| `fetch_run.py` | `<catalog.json> <run_id> <dest>`: one run's artifacts, only the files the build reads, each zip deleted after reading |
+| `runs_meta.py` | `<run dir>`: the pipeline a run ran (from its traces, its reasoning stream and its episode record, which must agree), its model, mock or not, run kind, trace format |
+| `../../docs/explorer/pipelines.js` | the three pipeline descriptors the Engine draws, and the same detection rules as `runs_meta.py` |
 | `../../docs/explorer/` | the page: `index.html`, `ui.js` (the building blocks), `source.js` (the data source), `app.js` (views, sheets), `reader.js` (open a run), `resolve.js` (shipped strings), `styles.css`, `holon-draw/` (byte copies; their sha256 and source commit in its README; the workflow `cmp`s them against the pinned CIRISHolon) |
 | `../../.github/workflows/explorer.yml` | builds and checks the data in CI and opens a pull request with it |
+
+## The pipelines and where each descriptor comes from
+
+The Engine draws a step on the board of the pipeline its record ran, never on another's. `pipelines.js` holds one
+descriptor per generation; plain names, with the original term in the glossary and "In technical terms":
+
+| pipeline | plain name | its stage list comes from |
+|---|---|---|
+| 2-1-1-3 | two-evaluator pipeline | `m4_battery/spec/stages-split.m4` and `split_prompts.yaml` (the clean split) |
+| 4-1-1-1-3 | three-judge pipeline | `m4_battery/spec/stages-v2.24.4.m4` (what each stage is for) and `context-v2.24.4.m4` (the eleven stages and what each is shown, from run 47003637963's manifests). Those files and the streams have no separate review step: four evaluators, the drafter, the second pass, IRIS-V, IRIS-F and IRIS-G at four stages |
+| 4-1-1-4 | four-judge pipeline | the reasoning streams of its runs: the stages their model calls name (entropy, coherence, optveto, epistemic) and the members of their results |
+
+In both older pipelines IDMA is the **source-diversity evaluator**: it answered k_eff, correlation risk, phase and
+fragility. In agent 3.0 the same slot (the rules evaluator) reads signed rules instead. The four-judge pipeline's
+judges are the clarity (entropy), consistency (coherence), narrow-goal (optimization veto) and humility (epistemic
+humility) judges. An older step's stage sheet shows each item's kind and length, not its text, and has no "Shipped
+texts" match: the resolver and the policy grid are pinned to the agent 3.0 pack only.
 
 ## The workflow
 
@@ -159,8 +198,13 @@ The header has five tabs: Overview, Engine, Test runs, Markets, More.
    answer; Call detail. Arrows (the manifests' `output_of`) are drawn for the picked box only. ◀ ▶ and the arrow keys
    step through the steps, then the messages. On a phone: one stage column at a time, a strip of the four stages
    above it (tap one, or swipe the board), and the four pickers folded into one "Change message" row. For a summary-only run the Engine says the full text is not published
-   here and offers "Open your own run".
-3. **Test runs.** Took the correction, kept it after a restart and model cost as Metrics, "one run of one agent version
+   here and offers "Open your own run"; for a run with no step-by-step record (ANI, MH-3, HARM-1, and Market 4 runs
+   from before the stream was kept) it says no step-by-step record was kept; for a run whose results expired or could
+   not be read, it says that.
+3. **Test runs.** First the list: one card per battery (Market 4, MH-3, HARM-1, ANI) with what it measures, Market
+   4's runs grouped by pipeline in closed Documents, each run a row (date, pipeline, cases; its model; chips for mock,
+   kind, "results could not be read", "full text here"; a "CI run" link), and "Runs that did not finish". Picking a row
+   opens that run. An ANI run shows its score tables; an expired run says so. For a Market 4 run: took the correction, kept it after a restart and model cost as Metrics, "one run of one agent version
    on one model", the legend, then one row per case: took / kept and a square per test question in three groups
    (before the correction, after it, after a restart). A case's sheet lists its test questions; a test question's
    sheet shows the message and the reply from the published record (or "not published here"). "Open your own run" (a
@@ -174,7 +218,7 @@ The header has five tabs: Overview, Engine, Test runs, Markets, More.
 
 ## The check
 
-`check_explorer.py` states its pass conditions P1 to P15 in its header. P1 to P8: no console error or failed request;
+`check_explorer.py` states its pass conditions P1 to P17 in its header. P1 to P8: no console error or failed request;
 every view non-blank; the Overview lists the nine parts and three checks, opens the Server with its repo link, and
 shows no "3.0", "0.6" or "candidate", holds the product sentence with its links, a GitHub link per part, a website link
 exactly for the six sites that answered 200, and at least two app screenshots that loaded; every contract listed with its ai-safety-claims.com link; the published data
@@ -192,7 +236,11 @@ bottom sheet opens on a pick and closes by Close and by a swipe, and the Engine 
 strip and swipe and a closed "Change message" row. P14: every `?view=` deep link lands in the layout of a tab click at
 1440x900 and 1920x1080; the divider drags (120 px) and the width survives a reload; Close folds to the rail and the
 rail opens it. P15: on a phone nothing is told only on hover: every title is in its element's own text or in the sheet
-of what it belongs to. Without `--open-run`, P6 and P7 are reported SKIPPED, not passed.
+of what it belongs to. P16: every listed run's board matches its detected pipeline, in the build (every
+published task file's members detect to the index's pipeline) and in the browser (up to eight messages per published
+run, spread over its episodes: the page's pipeline equals the index's and the board's boxes are the descriptor's). P17: no battery text other than Market 4's is published (only the
+allowed summary keys in an ANI, MH-3 or HARM-1 entry; with `--battery-text`, none of the downloaded ANI runs'
+question or reply strings appears in `docs/explorer/data`). Without `--open-run`, P6 and P7 are reported SKIPPED, not passed.
 
 **Words.** The page uses plain terms; the glossary (a Document in "About this page") lists each with the
 project's own term: evaluators (DMA), ethics evaluator (PDMA), rules evaluator (IDMA), drafter (ASPDMA), second look
@@ -201,10 +249,11 @@ project's own term: evaluators (DMA), ethics evaluator (PDMA), rules evaluator (
 record (trace), test question (probe), took the correction / kept it after restart (uptake / persistence), the map
 (HSL register), prediction (stake), version (cut). Original terms stay in toggles, data and file names.
 
-Last local result (2026-12-05, page and data as in the working tree, agent ed1d7ac92, real GPU Chrome): all fifteen
-hold. P6 on the smoke run 47566449980 opened from disk (1094 calls, 2313 call digests compared, 0 failures, equal to
-`check_section8.py`); P9 found a step with all eight boxes filled in the smoke run (ac-04, digests 25/25), and both
-summary-only arms say "not published here"; P13 first-screen words: Overview 436 (limit 450), Engine 124 (150), Test
-runs 97 (120), Markets 149 (250), More 61 (80); the phone checks hold at 390x844 and 360x780; P14: ten deep links
-equal to tab clicks, the divider 400 → 520 px and 520 after a reload; P15: 21 titles checked. Data 33.2 MB (the smoke
-run's traces 29.5 MB; the arms are summaries). Build peak memory 423 MB.
+Last local result (2026-12-06, page and data as in the working tree, real Chrome): all seventeen hold. P6 on the smoke
+run 47566449980 opened from disk (1094 calls, 2313 call digests compared, 0 failures, equal to `check_section8.py`);
+P9 found a step with every box filled on each pipeline: 2-1-1-3 in the smoke run (digests 25/25), 4-1-1-1-3 in
+47003637963 and 4-1-1-4 in 46677704204 (reasoning streams; no digest is sealed there), and every sampled summary-only
+run says so in the Engine; P13 first-screen words: Overview 436 (limit 450), Engine 130 (150), Test runs 114 (120),
+Markets 149 (250), More 61 (80); the phone checks hold at 390x844 and 360x780; P16: every published task file and the
+messages drawn agree with the index's pipeline; P17: no ANI question or reply string is in the data. Data 75.1 MB.
+Build peak memory 420 MB (the largest run); the check's browser 0.93 GB.

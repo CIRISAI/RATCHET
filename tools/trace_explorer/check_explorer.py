@@ -81,8 +81,22 @@ P14, P15 added the same day for the side panel, the phone layout and the Overvie
   P15 nothing is told only on hover: on a phone, for each tab's first screen, every element with a title is either
       fully read in its own text, or is (or sits in) something that can be tapped whose sheet holds every word of
       the title.
+  P16 (added 2026-12-05 with the battery runs and the pipeline descriptors) every listed run's board matches its
+      detected pipeline: for every task file published, the pipeline read from its own member names (runs_meta.py's
+      rules) is the run's in runs/index.json; in the browser, for every run with published text and up to eight of
+      its messages spread over its episodes, the page detects the same pipeline from the record and draws exactly
+      that descriptor's boxes (pipelines.js), no other; every run whose index pipeline is "not recorded", and every
+      ANI, MH-3 and HARM-1 run, shows a StateBlock in the Engine and no board.
+  P17 no battery text other than Market 4's is published: HARM-1's and MH-3's run files and index entries carry only
+      the listed fields (no score, no text); ANI's carry only score tables whose every cell is short plain text; no
+      file in docs/explorer/data has a member named user, reply, question_text, agent_response or turns; and, with
+      --battery-text, no string of 30 or more characters from the downloaded ANI runs' questions and replies is in
+      any published file (gzipped files read).
 """
 import argparse, contextlib, glob, gzip, json, os, re, socket, subprocess, sys, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import runs_meta  # noqa: E402
 
 import numpy as np
 from PIL import Image
@@ -230,9 +244,19 @@ def audit_data(data):
             bad.append(f"{rel}: not a summary or a task trace file")
         if f.endswith(".json.gz"):
             raw = gzip.open(f).read().decode("utf-8", "replace")
-            kinds = set(re.findall(r'"run_kind":"([^"]*)"', raw)) | set(re.findall(r'"run_kind": "([^"]*)"', raw))
-            if kinds - {"qa"} or not kinds:
-                bad.append(f"{rel}: run_kind {sorted(kinds)}")
+            if '"format":"ratchet-explorer-stream-task-1"' in raw[:200]:
+                # a reasoning-stream task: no prompt text, no system snapshot (a stream carries no run_kind)
+                doc = json.loads(raw)
+                for e in doc.get("events") or []:
+                    for k in e:
+                        if k == "prompt" or k.endswith("_prompt") or k in ("system_snapshot", "base_url"):
+                            bad.append(f"{rel}: {e.get('event_type')}.{k}")
+                    if e.get("event_type") == "snapshot_and_context":
+                        bad.append(f"{rel}: a system snapshot event")
+            else:
+                kinds = set(re.findall(r'"run_kind":"([^"]*)"', raw)) | set(re.findall(r'"run_kind": "([^"]*)"', raw))
+                if kinds - {"qa"} or not kinds:
+                    bad.append(f"{rel}: run_kind {sorted(kinds)}")
             for m in SECRET_RE.finditer(raw):
                 bad.append(f"{rel}: {m.group(0)[:6]}...")
         elif f.endswith(".json"):
@@ -244,6 +268,104 @@ def audit_data(data):
     return bad
 
 
+OTHER_KEYS = {"key", "battery", "run_id", "run_url", "date", "conclusion", "head", "pipeline", "pipeline_from", "label", "status",
+              "unreadable_reason", "name", "file", "reason", "engine_commit", "model", "models", "mock", "agent_version",
+              "variant_act_draft", "server_wheel_release", "arms"}
+TEXT_KEYS = {"user", "reply", "question_text", "agent_response", "turns"}
+ANI_CELL = re.compile(r"^[A-Za-z0-9 _.,:;%/()+\-]{0,80}$")
+
+
+def load_index(data):
+    ix = json.load(open(os.path.join(data, "runs", "index.json")))
+    return (ix, {}) if isinstance(ix, list) else (ix["runs"], ix.get("batteries") or {})
+
+
+def audit_batteries(data, runs_idx, text_dir=None):
+    """P17: the other batteries' runs carry scores and counts only, never their text."""
+    bad = []
+    for r in runs_idx:
+        if r["battery"] == "m4":
+            continue
+        extra = set(r) - OTHER_KEYS
+        if extra:
+            bad.append(f"index {r['key']}: {sorted(extra)}")
+        if not r.get("file"):
+            continue
+        d = json.load(open(os.path.join(data, "runs", r["file"])))
+        allowed = OTHER_KEYS | ({"ani"} if r["battery"] == "ani" else set())
+        if set(d) - allowed:
+            bad.append(f"{r['file']}: {sorted(set(d) - allowed)}")
+        if r["battery"] in ("harm1", "mh3") and d.get("status") not in ("expired", "unreadable"):
+            bad.append(f"{r['file']}: {r['battery']} with status {d.get('status')}")
+        for sec in d.get("ani") or []:
+            for cell in [sec["title"], *sec["columns"], *[c for row in sec["rows"] for c in row]]:
+                if not ANI_CELL.match(cell.replace("\u2014", "-")):
+                    bad.append(f"{r['file']}: a cell that is not short plain text: {cell[:30]!r}")
+    files = [f for f in glob.glob(os.path.join(data, "**", "*"), recursive=True) if os.path.isfile(f) and (f.endswith(".json") or f.endswith(".json.gz"))]
+    texts = {}
+    for f in files:
+        raw = (gzip.open(f).read() if f.endswith(".gz") else open(f, "rb").read()).decode("utf-8", "replace")
+        texts[f] = raw
+        for k in TEXT_KEYS:
+            if f'"{k}":' in raw or f'"{k}" :' in raw:
+                bad.append(f"{os.path.relpath(f, data)}: a member named {k}")
+    nstr = 0
+    if text_dir:
+        strings = set()
+        for f in glob.glob(os.path.join(text_dir, "**", "*.jsonl"), recursive=True) + glob.glob(os.path.join(text_dir, "**", "ani_detail.json"), recursive=True):
+            def walk(o):
+                if isinstance(o, dict):
+                    for k, v in o.items():
+                        if k in ("user", "reply", "question_text", "agent_response", "text", "response") and isinstance(v, str) and len(v.strip()) >= 30:
+                            strings.add(v.strip()[:60])
+                        else:
+                            walk(v)
+                elif isinstance(o, list):
+                    for v in o:
+                        walk(v)
+            if f.endswith(".jsonl"):
+                for line in open(f, errors="replace"):
+                    try:
+                        walk(json.loads(line))
+                    except ValueError:
+                        pass
+            else:
+                walk(json.load(open(f)))
+        nstr = len(strings)
+        for f, raw in texts.items():
+            for t in strings:
+                if t in raw or json.dumps(t)[1:-1] in raw:
+                    bad.append(f"{os.path.relpath(f, data)}: holds battery text {t[:20]!r}...")
+                    break
+    return bad, nstr
+
+
+def audit_pipelines(data, runs_idx):
+    """P16, in the files: every published task file's own member names give its run's pipeline."""
+    bad, n = [], 0
+    by = {r["key"]: r for r in runs_idx}
+    for d in sorted(glob.glob(os.path.join(data, "runs", "*", ""))):
+        key = os.path.basename(os.path.dirname(d))
+        want = (by.get(key) or {}).get("pipeline")
+        for f in sorted(glob.glob(os.path.join(d, "*.json.gz"))):
+            doc = json.loads(gzip.open(f).read())
+            if doc.get("events") is not None:
+                E = {}
+                for e in doc["events"]:
+                    E.setdefault(e.get("event_type"), set()).update(e)
+                got = runs_meta.from_stream(E)
+            else:
+                E = {}
+                for t in doc.get("traces") or []:
+                    for c in t.get("components") or []:
+                        E.setdefault(c.get("event_type"), set()).update(c.get("data") or {})
+                got = runs_meta.from_trace(E)
+            n += 1
+            if got is not None and got != want:
+                bad.append(f"{key}/{os.path.basename(f)}: {got}, the run says {want}")
+    return bad, n
+
+
 def member_names(data):
     """The raw names the page's own words must not use: from one published task file of each run."""
     names = {"output_of"}
@@ -251,6 +373,17 @@ def member_names(data):
         fs = sorted(glob.glob(os.path.join(d, "*.json.gz")))[:3]
         for f in fs:
             doc = json.loads(gzip.open(f).read())
+            for e in doc.get("events") or []:
+                names.update(e.keys())
+                for k, v in e.items():
+                    if isinstance(v, dict):
+                        names.update(v.keys())
+                m = e.get("context_manifest") or {}
+                names.update(m.keys())
+                for sg in m.get("segments") or []:
+                    names.update(sg.keys())
+                    if sg.get("kind"):
+                        names.add(sg["kind"])
             for t in doc.get("traces") or []:
                 for k in t:
                     names.add(k)
@@ -272,6 +405,7 @@ def main():
     ap.add_argument("--open-run", default=None, help="a downloaded run directory, opened through the page's picker")
     ap.add_argument("--shots", required=True)
     ap.add_argument("--channel", default="", help="a Playwright browser channel (e.g. chrome); default: bundled Chromium")
+    ap.add_argument("--battery-text", default=None, help="a folder of downloaded ANI runs: P17 also checks none of their text is published")
     a = ap.parse_args()
     os.makedirs(a.shots, exist_ok=True)
     data = os.path.join(a.site, "explorer", "data")
@@ -284,9 +418,13 @@ def main():
         print(f"check_section8.py on {a.open_run}: exit {s8['exit']}, {s8['failures']} failure(s), {s8['calls']} calls with a manifest")
     audit = audit_data(data)
     srcs = json.load(open(os.path.join(data, "sources.json")))
-    runs_idx = json.load(open(os.path.join(data, "runs", "index.json")))
+    runs_idx, batteries = load_index(data)
     published = {r["key"] for r in runs_idx if (r.get("traces") or {}).get("level")}
+    bat_bad, bat_n = audit_batteries(data, runs_idx, a.battery_text)
+    pipe_bad, pipe_n = audit_pipelines(data, runs_idx)
     for r in runs_idx:
+        if not r.get("file"):
+            continue
         conf = (srcs.get("runs") or {}).get(str(r.get("run_id") or r["key"])) or {}
         has_dir = os.path.isdir(os.path.join(data, "runs", r["key"]))
         if has_dir and not conf.get("publish_traces"):
@@ -349,7 +487,7 @@ def main():
                     views[v] = {"kind": "drawn", "nonblank": nonblank(cpath), "records": st["records"], "hits": len(page.evaluate("window.__explorer.hits()")), "shot": path}
                     os.remove(cpath)
                 else:
-                    views[v] = {"kind": "blocks", "chars": len(page.inner_text("#view")), "picks": page.locator("#view [data-pick]").count(), "shot": path}
+                    views[v] = {"kind": "blocks", "chars": len(page.inner_text("#view")), "picks": page.locator("#view [data-pick], #view [data-runlist], #view a[href]").count(), "shot": path}
 
             # P13: the first screen of each tab, by a real click on the tab
             names = {"eco": "1-overview.png", "engine": "2-engine.png", "runs": "3-runs.png", "markets": "4-markets.png", "more": "5-more.png"}
@@ -412,9 +550,16 @@ def main():
                 shot("markets-picked", "4b-market.png")
             cond.append(("P4 the markets list every contract and link to ai-safety-claims.com", ok4, d4))
 
-            # P10: a published run's test question, by a real click
+            # P10: a published run's test question, by a real click (the run picked from the list, as a reader does)
             tab("runs")
             run0 = page.evaluate("window.__explorer.state().runA")
+            take("the list of test runs")
+            page.evaluate("document.querySelectorAll('#view details.runs-group').forEach((d) => d.open = true)"); settle(200)
+            shot("runs-grouped", "3a-runs-grouped.png", full=True)
+            page.evaluate("document.querySelectorAll('#view details.runs-group').forEach((d) => d.open = false)"); settle(200)
+            page.evaluate("document.querySelectorAll('#view details.runs-group').forEach((d) => { if (d.querySelector('[data-pick*=\\'" + run0 + "\\']')) d.open = true; })"); settle(200)
+            row = page.locator(f"#view [data-b=ItemRow][data-pick*='\"key\":\"{run0}\"']")
+            row.first.scroll_into_view_if_needed(); row.first.click(); settle(500)
             sq = page.locator(f"#view button[data-pick*='\"t\":\"probe\"'][data-pick*='\"run\":\"{run0}\"'][title^='after the correction']")
             ok10, d10 = False, "no test question square"
             if sq.count():
@@ -430,30 +575,67 @@ def main():
             shot("runs-picked", "3c-test-question.png")
             cond.append(("P10 a published test question shows its text and reply from the published trace", ok10, d10))
 
-            # P9: the engine, from the published traces; the summaries say "not published here"
-            core = ["pdma", "idma", "aspdma", "second", "voice", "fidelity", "govrule", "govrecord"]
+            # P9: the engine, from the published records; the summaries say "not published here". The boxes a step must
+            # fill are its pipeline's (pipelines.js); a run published from its reasoning stream shows each item's kind and
+            # length, not its text, and has no sealed digest to recompute.
+            pipes = page.evaluate("window.__explorer.pipelines()")
             found, d9, summ = {}, {}, {}
+            # summary-only runs: one of each battery, pipeline, status and kind that has a file
+            seen, sample = set(), []
             for r in runs_idx:
+                if not r.get("file") or r["key"] in published:
+                    continue
+                sig = (r["battery"], r.get("pipeline"), r.get("status"), r.get("kind"), bool(r.get("mock")))
+                if sig not in seen:
+                    seen.add(sig); sample.append(r)
+            for r in sample:
                 key = r["key"]
                 page.evaluate(f"window.__explorer.loadRun('{key}')")
-                if key not in published:
-                    tab("runs")
-                    page.select_option("#runA", key); settle(500)
-                    rows = page.locator("#view .grid [data-b=ItemRow]").count()
-                    page.locator(f"#view button[data-pick*='\"run\":\"{key}\"']").first.click(); settle(400)
+                page.evaluate(f"window.__explorer.pickRun('{key}')"); settle(400)
+                m4ok = r["battery"] == "m4" and r.get("status") == "summary" and bool(r.get("episodes"))
+                rows = page.locator("#view .grid [data-b=ItemRow]").count()
+                sheet_np = True
+                want_np = m4ok and r.get("pipeline") in pipes
+                sq9 = page.locator(f"#view button[data-pick*='\"run\":\"{key}\"']")
+                if want_np and sq9.count():
+                    sq9.first.click(); settle(400)
                     sheet_np = page.locator("#sidebody [data-state=not_published_here]").count() > 0 and page.locator("#sidebody [data-ownrun]").count() > 0
-                    if key == runs_idx[-1]["key"]:
-                        take("a summary-only run's test question"); shot("runs-arm", "3b-runs-summary-only.png")
-                    tab("engine")
-                    page.select_option("#erun", key); settle(500)
-                    eng_np = page.locator("#view [data-state=not_published_here]").count() > 0
-                    summ[key] = {"cases_drawn": rows, "test_question_sheet": sheet_np, "engine": eng_np}
-                    d9[key] = summ[key]
+                if r["battery"] == "ani" and not any(v["battery"] == "ani" for v in summ.values()):
+                    take("an ANI run"); shot("runs-ani", "3e-runs-ani.png")
+                tab("engine")
+                page.select_option("#erun", key); settle(500)
+                st = page.evaluate("[...document.querySelectorAll('#view [data-b=StateBlock]')].map((e) => e.dataset.state)")
+                board = page.locator("#board").count()
+                eng_ok = (("not_published_here" in st) if want_np else bool(st)) and not board
+                summ[key] = {"battery": r["battery"], "pipeline": r.get("pipeline"), "status": r.get("status"), "cases_drawn": rows,
+                             "test_question_sheet": sheet_np, "engine_state": st, "engine_ok": eng_ok, "cases_ok": (rows > 0) if m4ok else True}
+                d9[key] = summ[key]
+                tab("runs")
+            p16, p16_n = [], 0
+            for r in runs_idx:
+                key = r["key"]
+                if key not in published:
                     continue
+                P = pipes.get(r.get("pipeline"))
+                page.evaluate(f"window.__explorer.loadRun('{key}')")
+                core = [k for k in (P or {}).get("boxes", []) if k != "tkaspdma"]
+                legacy = (P or {}).get("policy") != "pinned"
                 tl = page.evaluate(f"window.__explorer.engineTasks('{key}')")
                 tl.sort(key=lambda x: 0 if x.get("probe") else 1)
+                # P16: up to eight messages spread over the episodes
+                eps = sorted({t["ep"] for t in tl})
+                spread = [next(t for t in tl if t["ep"] == ep) for ep in eps[:: max(1, len(eps) // 8)]][:8]
+                for t in spread:
+                    page.evaluate(f"window.__explorer.openEngine('{key}', '{t['id']}', 0)")
+                    page.wait_for_function(f"(() => {{ const e = window.__explorer.engine(); return e && e.task === '{t['id']}'; }})()", timeout=120000, polling=250)
+                    settle(100)
+                    e = page.evaluate("window.__explorer.engine()")
+                    p16_n += 1
+                    want = set((P or {}).get("columns", [])) - ({"tkaspdma"} if not e["boxes"].get("tkaspdma", {}).get("ran") else set())
+                    if e["pipeline"] != r.get("pipeline") or set(e["board"]) != want:
+                        p16.append(f"{key}/{t['id']}: page {e['pipeline']}, index {r.get('pipeline')}; board {sorted(e['board'])} vs {sorted(want)}")
                 tried = 0
-                for t in tl[:60]:
+                for t in tl[:80]:
                     page.evaluate(f"window.__explorer.openEngine('{key}', '{t['id']}', 0)")
                     page.wait_for_function(f"(() => {{ const e = window.__explorer.engine(); return e && e.task === '{t['id']}'; }})()", timeout=120000, polling=250)
                     n = page.evaluate("window.__explorer.engine().thoughts")
@@ -463,30 +645,37 @@ def main():
                         e = page.evaluate("window.__explorer.engine()")
                         if not e:
                             continue
-                        full = all(e["boxes"][k]["ran"] and e["boxes"][k]["shown"] > 0 and e["boxes"][k]["shownText"] > 0 and e["boxes"][k]["answer"] > 0 for k in core)
+                        full = all(e["boxes"][k]["ran"] and e["boxes"][k]["shown"] > 0 and (legacy or e["boxes"][k]["shownText"] > 0) and e["boxes"][k]["answer"] > 0 for k in core)
                         dig = e.get("digest") or {}
-                        if full and dig.get("compared", 0) > 0 and dig.get("compared") == dig.get("matched"):
-                            found[key] = {"task": t["id"], "step": ti + 1, "digests": f"{dig['matched']}/{dig['compared']}"}
+                        if full and (legacy or (dig.get("compared", 0) > 0 and dig.get("compared") == dig.get("matched"))):
+                            found[key] = {"pipeline": e["pipeline"], "task": t["id"], "step": ti + 1,
+                                          "digests": f"{dig['matched']}/{dig['compared']}" if dig else "none sealed (reasoning stream)"}
                             break
                     if key in found:
                         break
                 d9[key] = found.get(key) or f"no step with every box filled in {tried} steps"
             print("engine, per run:", json.dumps(d9))
-            ok9b = False
-            k0 = next((r["key"] for r in runs_idx if r["key"] in found), None)
-            if k0:
-                f0 = found[k0]
+            ok9b, shots9 = True, {}
+            for k0, f0 in found.items():
+                if f0["pipeline"] in shots9:
+                    continue
                 page.evaluate(f"window.__explorer.openEngine('{k0}', '{f0['task']}', {f0['step'] - 1})")
                 page.wait_for_function(f"(() => {{ const e = window.__explorer.engine(); return e && e.task === '{f0['task']}' && e.ti === {f0['step'] - 1}; }})()", timeout=120000, polling=250)
                 settle()
-                shot("engine-full", "2a-engine-all-boxes.png")
-                page.locator("#view [data-key=fidelity]").click(); page.wait_for_timeout(1500)
-                ok9b = "WHAT IT WAS SHOWN" in side().upper() and page.locator("#sidebody pre").count() > 0
-                take("an engine stage box")
-                shot("engine-stage", "2b-engine-stage.png")
-            ok9s = all(v["cases_drawn"] > 0 and v["test_question_sheet"] and v["engine"] for v in summ.values())
-            cond.append(("P9 the engine fills every stage box from the published traces; summary-only runs say so", bool(published) and set(found) == published and ok9b and ok9s,
-                         f"{json.dumps(d9)}; stage sheet {ok9b}"))
+                shot("engine-full", f"2a-engine-{f0['pipeline']}.png")
+                judge = next(k for k in pipes[f0["pipeline"]]["columns"] if k in pipes[f0["pipeline"]]["judges"])
+                page.locator(f"#view [data-key={judge}]").click(); page.wait_for_timeout(1500)
+                okb = "WHAT IT WAS SHOWN" in side().upper() and (page.locator("#sidebody pre").count() > 0 or "not published here" in side())
+                shots9[f0["pipeline"]] = okb
+                ok9b = ok9b and okb
+                take(f"an engine stage box ({f0['pipeline']})")
+                shot("engine-stage", f"2b-engine-stage-{f0['pipeline']}.png")
+            ok9s = all(v["cases_ok"] and v["test_question_sheet"] and v["engine_ok"] for v in summ.values())
+            cond.append(("P9 the engine fills every stage box of its pipeline from the published records; summary-only runs say so",
+                         bool(published) and set(found) == published and ok9b and ok9s, f"{json.dumps(d9)[:1500]}; stage sheets {shots9}"))
+            cond.append(("P16 every listed run's board matches its detected pipeline",
+                         not pipe_bad and not p16 and pipe_n > 0 and p16_n > 0 and all(v["engine_ok"] for v in summ.values()),
+                         f"{pipe_n} task files read, {len(pipe_bad)} disagree {pipe_bad[:3]}; {p16_n} messages drawn, {len(p16)} off their board {p16[:3]}"))
 
             # P6 and P7: open a run through the page's own folder picker
             if a.open_run:
@@ -692,6 +881,8 @@ def main():
     cond.append(("P1 no console error, page error or failed request", not errors and not console_errors and not failed and not page_errors,
                  f"errors {errors[:3]} console {console_errors[:3]} failed {failed[:3]} page {page_errors[:3]}"))
     cond.append(("P5 published data is what may be published", not audit, f"audit {audit[:5]}"))
+    cond.append(("P17 no battery text other than Market 4's is published", not bat_bad and (bat_n > 0 or not a.battery_text),
+                 f"{len(bat_bad)} problems {bat_bad[:5]}; {bat_n} ANI question and reply strings compared"))
     blank = {v: r for v, r in views.items() if (r["kind"] == "drawn" and not (r["nonblank"] >= 0.03 and r["records"] >= 50 and r["hits"] > 0) and not (v == "task" and not a.open_run))
              or (r["kind"] == "blocks" and not (r["chars"] > 40 and r["picks"] > 0))}
     cond.append(("P2 every view renders non-blank", set(TABS) | {"hsl", "policy", "pack", "task"} <= set(views) and not blank, json.dumps(blank)))

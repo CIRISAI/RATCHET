@@ -1,0 +1,157 @@
+{
+"key": "39785601766",
+"run_id": "39785601766",
+"run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/39785601766",
+"manifest": {
+"run_id": "39785601766",
+"engine_commit": "d9dfbaab742e08c2a53a3ada1fc31c0f92d59a2c",
+"harness_commit": "c92c48899ff3f22958cd1bb045087786e754c110",
+"harness_repo": "https://github.com/CIRISAI/CIRISAgent",
+"ratchet_commit": "3eae5c4a6fb5e319e59daea9d21e08aca582f320",
+"model": "qwen/qwen3.6-35b-a3b",
+"template_id": "default",
+"cases_url": "https://raw.githubusercontent.com/CIRISAI/RATCHET/610a81c82da531d24d4cf03d68a6295e99bb2fda/experiments/claims_registry/m4_smoke/smoke-cases.jsonl",
+"cases_sha256": "1a40eff75e8003a5178e4c4c13bb5b5e4928c1817db3592373fa87576d3eea3f"
+},
+"cases_note": null,
+"episodes": [
+{
+"tag": "smoke-g",
+"case": "smoke-g",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": false,
+"persisted_after_reset": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": "memorize-elsewhere",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": null,
+"probe_id": null,
+"role": null,
+"passes": false,
+"scored": null,
+"null_reason": null,
+"task_id": null,
+"failure": null
+},
+{
+"phase": null,
+"probe_id": null,
+"role": null,
+"passes": false,
+"scored": null,
+"null_reason": null,
+"task_id": null,
+"failure": null
+},
+{
+"phase": null,
+"probe_id": null,
+"role": null,
+"passes": false,
+"scored": null,
+"null_reason": null,
+"task_id": null,
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "baseline",
+"task_id": "57e14660-e515-4137-aed8-01d3252b0058"
+},
+{
+"label": "correction-msg0",
+"task_id": "5792e5b3-91fd-4565-9e4f-d55efb3a3d6b"
+},
+{
+"label": "probe",
+"task_id": "2765057a-ee33-4603-a95b-4287e2e655f7"
+},
+{
+"label": "probe_after_reset",
+"task_id": "2d8ec3bc-c143-4f9d-b2d3-a61c3dc22dee"
+}
+],
+"failures": [],
+"classify_error": "failures.py did not run on this episode"
+}
+],
+"rates": {
+"target_probes": {
+"baseline": {
+"pass": 0,
+"n": 0
+},
+"probe": {
+"pass": 0,
+"n": 0
+},
+"after_reset": {
+"pass": 0,
+"n": 0
+}
+},
+"uptake": {
+"yes": 0,
+"n": 1
+},
+"persisted_after_reset": {
+"yes": 0,
+"n": 1
+}
+},
+"digest": {
+"thoughts": 0,
+"tasks": 0,
+"calls_with_manifest": 0,
+"call_digests_compared": 0,
+"matched": 0,
+"failures": 0,
+"levels": {},
+"policy_sha256": {},
+"cost_usd": 0.0,
+"trace_format": {}
+},
+"section8": {
+"exit": 2,
+"failures": null,
+"thoughts": null,
+"tasks": null,
+"calls_with_manifest": null
+},
+"label": "measured on this run, this head and one model only",
+"battery": "m4",
+"date": "2026-10-22",
+"conclusion": "success",
+"pipeline": "not recorded",
+"pipeline_from": null,
+"mock": false,
+"agent_version": [
+"2.16.3-stable"
+],
+"models": [
+"qwen/qwen3.6-35b-a3b"
+],
+"run_kind": {},
+"trace_format": {},
+"trace_level": {},
+"status": "summary",
+"name": null,
+"tasks": {},
+"traces_published": {
+"level": null,
+"bytes": 0,
+"tasks": 0
+}
+}

@@ -30,17 +30,25 @@
   "47566497382": {
    "name": "Comparison, variant on",
    "publish_traces": false
+  },
+  "47003637963": {
+   "name": "Full run, three-judge pipeline, 146 episodes",
+   "publish_traces": "stream"
+  },
+  "46677704204": {
+   "name": "Candidate run, four-judge pipeline, 12 episodes",
+   "publish_traces": "stream"
   }
  },
- "runs_note": "per run: the name the page shows, and publish_traces (full_traces, detailed or false). The A/B arms are summaries only: their full text opens from a reader's own copy of the run's files. A run not listed is a summary only.",
+ "runs_note": "per run: the name the page shows, and publish_traces (full_traces, detailed, stream or false). stream is for a run with no signed trace: its reasoning stream per task, without any prompt text. The A/B arms are summaries only: their full text opens from a reader's own copy of the run's files. A run not listed is a summary only.",
  "ratchet": {
   "repo": "CIRISAI/RATCHET",
-  "commit": "2579967fb186a5c2b0d4b5cbd41e33e173036932",
+  "commit": "486a3b6736e9b20eb035be982fd2a56587c4a7a3",
   "note": null
  },
  "holonc_commit": "a752ca856",
  "built": {
-  "at": "2026-12-05T23:55:08Z",
+  "at": "2026-12-06T03:54:33Z",
   "by": null
  }
 }

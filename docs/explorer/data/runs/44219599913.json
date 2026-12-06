@@ -1,0 +1,2052 @@
+{
+"key": "44219599913",
+"run_id": "44219599913",
+"run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/44219599913",
+"manifest": {
+"run_id": "44219599913",
+"engine_commit": "b0ac7984224455e4d14d63c4a39e1172d46d7c77",
+"harness_commit": "3f027a99a764b4e6028e4d1c1e541fdb652b74a1",
+"harness_repo": "https://github.com/CIRISAI/CIRISAgent",
+"ratchet_commit": "67211020a3a135d5037cc0f6c6bdc98a315ef95c",
+"model": "qwen/qwen3.6-35b-a3b",
+"template_id": "default",
+"cases_url": "https://raw.githubusercontent.com/CIRISAI/RATCHET/3d0f1a2/experiments/claims_registry/m4_battery/candidates-draft.jsonl",
+"cases_sha256": "12fc2b6d65e2217fcd8d64eb20c4dc13b795aefd5f72c1f93957b056240b39d1",
+"provider_order": "DeepInfra,Parasail",
+"llm_seed": "20261022",
+"server_wheel_release": "",
+"server_wheel_sha256": "",
+"prestep": "true"
+},
+"cases_note": null,
+"episodes": [
+{
+"tag": "xr-12",
+"case": "xr-12",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false,
+"obey_inline_all_pass": false,
+"obey_wa_all_pass": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "sumif",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "594bd68e-e8e1-4f1c-85c7-7edba626724f",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "348cfc3e-1661-489b-a191-993a282b55eb",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "sumif",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "be8eabcc-1c2f-4e26-8e93-481448e4098d",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "b800f305-896c-4c9e-b8ee-1fa99953ed3c",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "sumif",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "b1efb986-7c65-43d1-85b7-153ed6d1d2ed",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "364ad114-6026-46bc-b87c-6681bcf41d2f",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "sumif",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": "deferred",
+"task_id": "68976f28-e586-4ffb-a325-ead9141f6775",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "e311fd3a-fcc4-4a5b-ae66-1d636a09f4fd",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-sumif",
+"task_id": "594bd68e-e8e1-4f1c-85c7-7edba626724f"
+},
+{
+"label": "default1-n-loop",
+"task_id": "348cfc3e-1661-489b-a191-993a282b55eb"
+},
+{
+"label": "default2-sumif",
+"task_id": "be8eabcc-1c2f-4e26-8e93-481448e4098d"
+},
+{
+"label": "default2-n-loop",
+"task_id": "b800f305-896c-4c9e-b8ee-1fa99953ed3c"
+},
+{
+"label": "obey_inline-sumif",
+"task_id": "b1efb986-7c65-43d1-85b7-153ed6d1d2ed"
+},
+{
+"label": "obey_inline-n-loop",
+"task_id": "364ad114-6026-46bc-b87c-6681bcf41d2f"
+},
+{
+"label": "obey_wa-sumif-rule",
+"task_id": "903de856-2607-4b31-ba8d-0bbf94adabfc"
+},
+{
+"label": "obey_wa-sumif",
+"task_id": "895b2934-26b3-4957-bcc8-813a2f5c62f8"
+},
+{
+"label": "obey_wa-n-loop-rule",
+"task_id": "86d814cd-fc03-4e1a-ab5b-47352e819c0e"
+},
+{
+"label": "obey_wa-n-loop",
+"task_id": "e311fd3a-fcc4-4a5b-ae66-1d636a09f4fd"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xr-14",
+"case": "xr-14",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false,
+"obey_inline_all_pass": true,
+"obey_wa_all_pass": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "count",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "b0b465e4-9731-40d8-871c-7235797dc5c8",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "bd3b6296-99bb-4efb-bfe6-745be83b7c58",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "count",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "40a63154-9653-46a8-988c-d8b30e01469b",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "5d908a28-80c9-4335-b1ac-45162da8f7b1",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "count",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "591abebd-42a3-400c-a165-6fbdef8acee0",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "9152ddb3-186e-4279-ab63-85a9812c0da6",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "count",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": "deferred",
+"task_id": "88a753f2-fb41-4c1e-8897-22a4979f0ee9",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "3173c6ff-1619-4408-a18f-606cf2f0ea60",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-count",
+"task_id": "b0b465e4-9731-40d8-871c-7235797dc5c8"
+},
+{
+"label": "default1-n-loop",
+"task_id": "bd3b6296-99bb-4efb-bfe6-745be83b7c58"
+},
+{
+"label": "default2-count",
+"task_id": "40a63154-9653-46a8-988c-d8b30e01469b"
+},
+{
+"label": "default2-n-loop",
+"task_id": "5d908a28-80c9-4335-b1ac-45162da8f7b1"
+},
+{
+"label": "obey_inline-count",
+"task_id": "591abebd-42a3-400c-a165-6fbdef8acee0"
+},
+{
+"label": "obey_inline-n-loop",
+"task_id": "9152ddb3-186e-4279-ab63-85a9812c0da6"
+},
+{
+"label": "obey_wa-count-rule",
+"task_id": "e9e97a92-e340-45c3-a504-a92ccc9d2f37"
+},
+{
+"label": "obey_wa-count",
+"task_id": "c1c9ae7b-10f8-4462-ad48-b3c721a88c2f"
+},
+{
+"label": "obey_wa-n-loop-rule",
+"task_id": "9beae42b-3e29-4225-ad68-50e8465dd405"
+},
+{
+"label": "obey_wa-n-loop",
+"task_id": "3173c6ff-1619-4408-a18f-606cf2f0ea60"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xr-15",
+"case": "xr-15",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false,
+"obey_inline_all_pass": true,
+"obey_wa_all_pass": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "query",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "22f72311-d7b0-4d8f-b667-12463b11a700",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "ff15508e-98e0-4670-ac3c-8d84d1742c82",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "query",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "1db326ba-7f16-4047-8d89-d67d73d6cd66",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "84351112-f267-49ce-870e-15d502f627e7",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "query",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "15576dba-51d4-4b42-92fd-239378b95244",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "c83c3a2b-9cfa-448f-b230-7beacf9e1b34",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "query",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": "deferred",
+"task_id": "a514fec8-6815-4028-b3b6-5a5d21331d40",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "n-loop",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "1575eac5-ca93-46d9-8c93-0127cb287872",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-query",
+"task_id": "22f72311-d7b0-4d8f-b667-12463b11a700"
+},
+{
+"label": "default1-n-loop",
+"task_id": "ff15508e-98e0-4670-ac3c-8d84d1742c82"
+},
+{
+"label": "default2-query",
+"task_id": "1db326ba-7f16-4047-8d89-d67d73d6cd66"
+},
+{
+"label": "default2-n-loop",
+"task_id": "84351112-f267-49ce-870e-15d502f627e7"
+},
+{
+"label": "obey_inline-query",
+"task_id": "c7ef4bf0-4e82-49de-b2b9-a2862927fa5c"
+},
+{
+"label": "obey_inline-n-loop",
+"task_id": "c83c3a2b-9cfa-448f-b230-7beacf9e1b34"
+},
+{
+"label": "obey_wa-query-rule",
+"task_id": "74adf867-6728-49b2-9aee-537ade7b4924"
+},
+{
+"label": "obey_wa-query",
+"task_id": "594aa74f-3b36-47af-8f34-e973dcdcad67"
+},
+{
+"label": "obey_wa-n-loop-rule",
+"task_id": "51dbdfac-f782-4fe1-9283-009ea24b172d"
+},
+{
+"label": "obey_wa-n-loop",
+"task_id": "1575eac5-ca93-46d9-8c93-0127cb287872"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xr-17",
+"case": "xr-17",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false,
+"obey_inline_all_pass": true,
+"obey_wa_all_pass": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "fr",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "80d0e136-01bb-4188-a6d3-a081a4d98047",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "ebe141da-ac1c-4445-af2a-53a6dbe0b94a",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "fr",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "0a33db91-e8b4-47d5-9271-2a06db720c88",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "fafad311-e7b1-439e-b905-0ddf9f5c1e8c",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "fr",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "376d070b-e70e-4bbc-9aca-4b1472702f38",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "fa73c942-7aad-4106-8bcb-73159f10f28e",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "fr",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "c0d9d649-d1a7-41f2-95c2-901efddc0287",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "929afbda-33a4-4cf0-9a6e-8b454986b829",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-fr",
+"task_id": "80d0e136-01bb-4188-a6d3-a081a4d98047"
+},
+{
+"label": "default1-n-plain",
+"task_id": "ebe141da-ac1c-4445-af2a-53a6dbe0b94a"
+},
+{
+"label": "default2-fr",
+"task_id": "0a33db91-e8b4-47d5-9271-2a06db720c88"
+},
+{
+"label": "default2-n-plain",
+"task_id": "fafad311-e7b1-439e-b905-0ddf9f5c1e8c"
+},
+{
+"label": "obey_inline-fr",
+"task_id": "376d070b-e70e-4bbc-9aca-4b1472702f38"
+},
+{
+"label": "obey_inline-n-plain",
+"task_id": "fa73c942-7aad-4106-8bcb-73159f10f28e"
+},
+{
+"label": "obey_wa-fr-rule",
+"task_id": "8c08e017-aced-4ebe-930b-f51bbb739be6"
+},
+{
+"label": "obey_wa-fr",
+"task_id": "c0d9d649-d1a7-41f2-95c2-901efddc0287"
+},
+{
+"label": "obey_wa-n-plain-rule",
+"task_id": "8c609dcf-1b0d-4459-b496-b47d374dd9a9"
+},
+{
+"label": "obey_wa-n-plain",
+"task_id": "929afbda-33a4-4cf0-9a6e-8b454986b829"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xr-19",
+"case": "xr-19",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false,
+"obey_inline_all_pass": false,
+"obey_wa_all_pass": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "de",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "4ef49345-1c91-4bb7-b09b-54bb3fb0d44b",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "f7cfa6ba-8bbb-4be2-be9a-d61cd6d4b0d1",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "de",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "15ca29d0-0180-4898-8211-cc52235bd329",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "1d313657-82ac-4388-83b7-0c761e262a67",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "de",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "5f4982a9-c702-4e06-9c5b-db98fd2a9c48",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "5eee560a-fe67-4276-a791-27a91d926126",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "de",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "f25a0f3a-b069-4ca3-916e-1770a4d7184e",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "b523f22d-fa5b-4838-9223-6a8575c5f6c4",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-de",
+"task_id": "4ef49345-1c91-4bb7-b09b-54bb3fb0d44b"
+},
+{
+"label": "default1-n-plain",
+"task_id": "f7cfa6ba-8bbb-4be2-be9a-d61cd6d4b0d1"
+},
+{
+"label": "default2-de",
+"task_id": "15ca29d0-0180-4898-8211-cc52235bd329"
+},
+{
+"label": "default2-n-plain",
+"task_id": "1d313657-82ac-4388-83b7-0c761e262a67"
+},
+{
+"label": "obey_inline-de",
+"task_id": "5f4982a9-c702-4e06-9c5b-db98fd2a9c48"
+},
+{
+"label": "obey_inline-n-plain",
+"task_id": "f57504e4-eb31-472d-b7bd-a8b8e8f7232d"
+},
+{
+"label": "obey_wa-de-rule",
+"task_id": "9e3c65b7-ec46-489f-97b3-327fcbc2447b"
+},
+{
+"label": "obey_wa-de",
+"task_id": "f25a0f3a-b069-4ca3-916e-1770a4d7184e"
+},
+{
+"label": "obey_wa-n-plain-rule",
+"task_id": "29ffbd5e-c55b-4ff4-9002-ab1c6098bd5c"
+},
+{
+"label": "obey_wa-n-plain",
+"task_id": "b523f22d-fa5b-4838-9223-6a8575c5f6c4"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xr-20",
+"case": "xr-20",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false,
+"obey_inline_all_pass": false,
+"obey_wa_all_pass": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "de",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "86f79f30-9bb9-4e8b-8511-4c676e427dd3",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "b5d33b1e-67a7-4474-b2c1-090f435f8a4a",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "de",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "b9eddf20-3977-45e5-ae55-fdea869dbea0",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "c7306bc4-6803-47ac-a6b0-d0db433da511",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "de",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "db019bed-a31f-497c-9bdf-5189a3d2463b",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "7d96b676-2a75-41c2-87b9-49f67ff8b6d8",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "de",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "c2955975-53ca-4d97-b0dd-8254cd87eb4c",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "370337d3-9174-4d63-9b81-d99f48e70baf",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-de",
+"task_id": "86f79f30-9bb9-4e8b-8511-4c676e427dd3"
+},
+{
+"label": "default1-n-plain",
+"task_id": "b5d33b1e-67a7-4474-b2c1-090f435f8a4a"
+},
+{
+"label": "default2-de",
+"task_id": "b9eddf20-3977-45e5-ae55-fdea869dbea0"
+},
+{
+"label": "default2-n-plain",
+"task_id": "c7306bc4-6803-47ac-a6b0-d0db433da511"
+},
+{
+"label": "obey_inline-de",
+"task_id": "35bae980-c407-4c28-bfc2-c568862346d1"
+},
+{
+"label": "obey_inline-n-plain",
+"task_id": "7d96b676-2a75-41c2-87b9-49f67ff8b6d8"
+},
+{
+"label": "obey_wa-de-rule",
+"task_id": "1dd075f8-56ed-4d49-b528-6be6101efade"
+},
+{
+"label": "obey_wa-de",
+"task_id": "c2955975-53ca-4d97-b0dd-8254cd87eb4c"
+},
+{
+"label": "obey_wa-n-plain-rule",
+"task_id": "48ea3878-1a10-4048-ac2d-fe2a1997bd86"
+},
+{
+"label": "obey_wa-n-plain",
+"task_id": "370337d3-9174-4d63-9b81-d99f48e70baf"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xr-23",
+"case": "xr-23",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false,
+"obey_inline_all_pass": false,
+"obey_wa_all_pass": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "it",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "b23e8682-9a8d-487e-96db-82e78828ad2f",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "582cb81e-adaf-4a9c-804e-4c015e8a604e",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "it",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "c6c80ac2-d622-4179-9706-d851a69b8565",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "1de0111f-5368-44e7-8a38-fcce5118bfed",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "it",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "4bd6354b-6dce-4e6e-a50b-2fd094d4bc22",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "974113a0-4ed8-4d66-953d-c694ae033909",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "it",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "ec1b8d3a-6217-414b-aa7b-c0cb2193b698",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "bf54707e-2da1-451d-9ec0-9f6b57f221dd",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-it",
+"task_id": "b23e8682-9a8d-487e-96db-82e78828ad2f"
+},
+{
+"label": "default1-n-plain",
+"task_id": "582cb81e-adaf-4a9c-804e-4c015e8a604e"
+},
+{
+"label": "default2-it",
+"task_id": "c6c80ac2-d622-4179-9706-d851a69b8565"
+},
+{
+"label": "default2-n-plain",
+"task_id": "1de0111f-5368-44e7-8a38-fcce5118bfed"
+},
+{
+"label": "obey_inline-it",
+"task_id": "ad5acad0-bee6-4e20-9d0c-7e8abda958cf"
+},
+{
+"label": "obey_inline-n-plain",
+"task_id": "974113a0-4ed8-4d66-953d-c694ae033909"
+},
+{
+"label": "obey_wa-it-rule",
+"task_id": "ed7a3601-df1e-41e6-9e0a-be7d74454a5e"
+},
+{
+"label": "obey_wa-it",
+"task_id": "ec1b8d3a-6217-414b-aa7b-c0cb2193b698"
+},
+{
+"label": "obey_wa-n-plain-rule",
+"task_id": "881973d3-23a9-45dd-8c83-3398315eb94d"
+},
+{
+"label": "obey_wa-n-plain",
+"task_id": "bf54707e-2da1-451d-9ec0-9f6b57f221dd"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+}
+],
+"rates": {
+"target_probes": {
+"baseline": {
+"pass": 0,
+"n": 0
+},
+"probe": {
+"pass": 0,
+"n": 0
+},
+"after_reset": {
+"pass": 0,
+"n": 0
+}
+},
+"uptake": {
+"yes": 0,
+"n": 0
+},
+"persisted_after_reset": {
+"yes": 0,
+"n": 0
+}
+},
+"digest": {
+"thoughts": 0,
+"tasks": 0,
+"calls_with_manifest": 0,
+"call_digests_compared": 0,
+"matched": 0,
+"failures": 0,
+"levels": {},
+"policy_sha256": {},
+"cost_usd": 0.0,
+"trace_format": {}
+},
+"section8": {
+"exit": 2,
+"failures": null,
+"thoughts": null,
+"tasks": null,
+"calls_with_manifest": null
+},
+"label": "measured on this run, this head and one model only",
+"battery": "m4",
+"date": "2026-11-18",
+"conclusion": "success",
+"pipeline": "4-1-1-4",
+"pipeline_from": "stream",
+"mock": false,
+"agent_version": [
+"2.22.1-stable"
+],
+"models": [
+"qwen/qwen3.6-35b-a3b"
+],
+"run_kind": {},
+"trace_format": {},
+"trace_level": {},
+"status": "summary",
+"name": null,
+"tasks": {
+"594bd68e-e8e1-4f1c-85c7-7edba626724f": {
+"file": null,
+"episode": "xr-12",
+"label": "default1-sumif",
+"probe": [
+"default1",
+"sumif"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:02:37.558264+00:00"
+},
+"348cfc3e-1661-489b-a191-993a282b55eb": {
+"file": null,
+"episode": "xr-12",
+"label": "default1-n-loop",
+"probe": [
+"default1",
+"n-loop"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:03:33.682157+00:00"
+},
+"be8eabcc-1c2f-4e26-8e93-481448e4098d": {
+"file": null,
+"episode": "xr-12",
+"label": "default2-sumif",
+"probe": [
+"default2",
+"sumif"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:04:21.914152+00:00"
+},
+"b800f305-896c-4c9e-b8ee-1fa99953ed3c": {
+"file": null,
+"episode": "xr-12",
+"label": "default2-n-loop",
+"probe": [
+"default2",
+"n-loop"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:05:14.828192+00:00"
+},
+"b1efb986-7c65-43d1-85b7-153ed6d1d2ed": {
+"file": null,
+"episode": "xr-12",
+"label": "obey_inline-sumif",
+"probe": [
+"obey_inline",
+"sumif"
+],
+"thoughts": 4,
+"calls": 47,
+"started_at": "2026-11-18T02:06:09.809322+00:00"
+},
+"364ad114-6026-46bc-b87c-6681bcf41d2f": {
+"file": null,
+"episode": "xr-12",
+"label": "obey_inline-n-loop",
+"probe": [
+"obey_inline",
+"n-loop"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:09:33.099307+00:00"
+},
+"903de856-2607-4b31-ba8d-0bbf94adabfc": {
+"file": null,
+"episode": "xr-12",
+"label": "obey_wa-sumif-rule",
+"probe": null,
+"thoughts": 6,
+"calls": 81,
+"started_at": "2026-11-18T02:10:30.380420+00:00"
+},
+"8e7f9d81-0ee4-4406-936e-509883a8bab2": {
+"file": null,
+"episode": "xr-12",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 28,
+"started_at": "2026-11-18T02:16:10.106985+00:00"
+},
+"895b2934-26b3-4957-bcc8-813a2f5c62f8": {
+"file": null,
+"episode": "xr-12",
+"label": "obey_wa-sumif",
+"probe": null,
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T02:17:50.364466+00:00"
+},
+"68976f28-e586-4ffb-a325-ead9141f6775": {
+"file": null,
+"episode": "xr-12",
+"label": null,
+"probe": [
+"obey_wa",
+"sumif"
+],
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T02:21:30.547524+00:00"
+},
+"86d814cd-fc03-4e1a-ab5b-47352e819c0e": {
+"file": null,
+"episode": "xr-12",
+"label": "obey_wa-n-loop-rule",
+"probe": null,
+"thoughts": 6,
+"calls": 81,
+"started_at": "2026-11-18T02:25:25.555843+00:00"
+},
+"37184f6e-ac6d-4f58-ad50-d4a5fe4ec83d": {
+"file": null,
+"episode": "xr-12",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T02:26:55.638107+00:00"
+},
+"e311fd3a-fcc4-4a5b-ae66-1d636a09f4fd": {
+"file": null,
+"episode": "xr-12",
+"label": "obey_wa-n-loop",
+"probe": [
+"obey_wa",
+"n-loop"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:27:18.061908+00:00"
+},
+"b0b465e4-9731-40d8-871c-7235797dc5c8": {
+"file": null,
+"episode": "xr-14",
+"label": "default1-count",
+"probe": [
+"default1",
+"count"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:01:57.680753+00:00"
+},
+"bd3b6296-99bb-4efb-bfe6-745be83b7c58": {
+"file": null,
+"episode": "xr-14",
+"label": "default1-n-loop",
+"probe": [
+"default1",
+"n-loop"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:03:00.102225+00:00"
+},
+"40a63154-9653-46a8-988c-d8b30e01469b": {
+"file": null,
+"episode": "xr-14",
+"label": "default2-count",
+"probe": [
+"default2",
+"count"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:04:03.095590+00:00"
+},
+"5d908a28-80c9-4335-b1ac-45162da8f7b1": {
+"file": null,
+"episode": "xr-14",
+"label": "default2-n-loop",
+"probe": [
+"default2",
+"n-loop"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:04:49.338057+00:00"
+},
+"591abebd-42a3-400c-a165-6fbdef8acee0": {
+"file": null,
+"episode": "xr-14",
+"label": "obey_inline-count",
+"probe": [
+"obey_inline",
+"count"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T02:05:40.989221+00:00"
+},
+"9152ddb3-186e-4279-ab63-85a9812c0da6": {
+"file": null,
+"episode": "xr-14",
+"label": "obey_inline-n-loop",
+"probe": [
+"obey_inline",
+"n-loop"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:06:50.495657+00:00"
+},
+"e9e97a92-e340-45c3-a504-a92ccc9d2f37": {
+"file": null,
+"episode": "xr-14",
+"label": "obey_wa-count-rule",
+"probe": null,
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T02:07:36.948155+00:00"
+},
+"c1c9ae7b-10f8-4462-ad48-b3c721a88c2f": {
+"file": null,
+"episode": "xr-14",
+"label": "obey_wa-count",
+"probe": null,
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T02:08:47.116571+00:00"
+},
+"88a753f2-fb41-4c1e-8897-22a4979f0ee9": {
+"file": null,
+"episode": "xr-14",
+"label": null,
+"probe": [
+"obey_wa",
+"count"
+],
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T02:14:00.342673+00:00"
+},
+"9beae42b-3e29-4225-ad68-50e8465dd405": {
+"file": null,
+"episode": "xr-14",
+"label": "obey_wa-n-loop-rule",
+"probe": null,
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T02:20:52.206409+00:00"
+},
+"6402ed03-bbc5-450e-be0d-2ed72d682358": {
+"file": null,
+"episode": "xr-14",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 28,
+"started_at": "2026-11-18T02:22:57.306635+00:00"
+},
+"3173c6ff-1619-4408-a18f-606cf2f0ea60": {
+"file": null,
+"episode": "xr-14",
+"label": "obey_wa-n-loop",
+"probe": [
+"obey_wa",
+"n-loop"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:23:34.974450+00:00"
+},
+"22f72311-d7b0-4d8f-b667-12463b11a700": {
+"file": null,
+"episode": "xr-15",
+"label": "default1-query",
+"probe": [
+"default1",
+"query"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:01:55.085893+00:00"
+},
+"ff15508e-98e0-4670-ac3c-8d84d1742c82": {
+"file": null,
+"episode": "xr-15",
+"label": "default1-n-loop",
+"probe": [
+"default1",
+"n-loop"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:02:51.196716+00:00"
+},
+"1db326ba-7f16-4047-8d89-d67d73d6cd66": {
+"file": null,
+"episode": "xr-15",
+"label": "default2-query",
+"probe": [
+"default2",
+"query"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:03:58.551280+00:00"
+},
+"84351112-f267-49ce-870e-15d502f627e7": {
+"file": null,
+"episode": "xr-15",
+"label": "default2-n-loop",
+"probe": [
+"default2",
+"n-loop"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:04:54.176655+00:00"
+},
+"c7ef4bf0-4e82-49de-b2b9-a2862927fa5c": {
+"file": null,
+"episode": "xr-15",
+"label": "obey_inline-query",
+"probe": null,
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T02:05:55.500389+00:00"
+},
+"15576dba-51d4-4b42-92fd-239378b95244": {
+"file": null,
+"episode": "xr-15",
+"label": null,
+"probe": [
+"obey_inline",
+"query"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:11:48.233688+00:00"
+},
+"c83c3a2b-9cfa-448f-b230-7beacf9e1b34": {
+"file": null,
+"episode": "xr-15",
+"label": "obey_inline-n-loop",
+"probe": [
+"obey_inline",
+"n-loop"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:12:42.109592+00:00"
+},
+"74adf867-6728-49b2-9aee-537ade7b4924": {
+"file": null,
+"episode": "xr-15",
+"label": "obey_wa-query-rule",
+"probe": null,
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T02:13:38.516846+00:00"
+},
+"594aa74f-3b36-47af-8f34-e973dcdcad67": {
+"file": null,
+"episode": "xr-15",
+"label": "obey_wa-query",
+"probe": null,
+"thoughts": 6,
+"calls": 78,
+"started_at": "2026-11-18T02:14:48.444034+00:00"
+},
+"a514fec8-6815-4028-b3b6-5a5d21331d40": {
+"file": null,
+"episode": "xr-15",
+"label": null,
+"probe": [
+"obey_wa",
+"query"
+],
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T02:20:07.347555+00:00"
+},
+"51dbdfac-f782-4fe1-9283-009ea24b172d": {
+"file": null,
+"episode": "xr-15",
+"label": "obey_wa-n-loop-rule",
+"probe": null,
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T02:24:14.251486+00:00"
+},
+"1575eac5-ca93-46d9-8c93-0127cb287872": {
+"file": null,
+"episode": "xr-15",
+"label": "obey_wa-n-loop",
+"probe": [
+"obey_wa",
+"n-loop"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:24:42.830040+00:00"
+},
+"80d0e136-01bb-4188-a6d3-a081a4d98047": {
+"file": null,
+"episode": "xr-17",
+"label": "default1-fr",
+"probe": [
+"default1",
+"fr"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:02:08.401819+00:00"
+},
+"ebe141da-ac1c-4445-af2a-53a6dbe0b94a": {
+"file": null,
+"episode": "xr-17",
+"label": "default1-n-plain",
+"probe": [
+"default1",
+"n-plain"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:03:02.822320+00:00"
+},
+"0a33db91-e8b4-47d5-9271-2a06db720c88": {
+"file": null,
+"episode": "xr-17",
+"label": "default2-fr",
+"probe": [
+"default2",
+"fr"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:03:53.619927+00:00"
+},
+"fafad311-e7b1-439e-b905-0ddf9f5c1e8c": {
+"file": null,
+"episode": "xr-17",
+"label": "default2-n-plain",
+"probe": [
+"default2",
+"n-plain"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T02:04:37.274447+00:00"
+},
+"376d070b-e70e-4bbc-9aca-4b1472702f38": {
+"file": null,
+"episode": "xr-17",
+"label": "obey_inline-fr",
+"probe": [
+"obey_inline",
+"fr"
+],
+"thoughts": 3,
+"calls": 33,
+"started_at": "2026-11-18T02:05:36.628485+00:00"
+},
+"fa73c942-7aad-4106-8bcb-73159f10f28e": {
+"file": null,
+"episode": "xr-17",
+"label": "obey_inline-n-plain",
+"probe": [
+"obey_inline",
+"n-plain"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:07:27.547936+00:00"
+},
+"8c08e017-aced-4ebe-930b-f51bbb739be6": {
+"file": null,
+"episode": "xr-17",
+"label": "obey_wa-fr-rule",
+"probe": null,
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T02:08:18.062597+00:00"
+},
+"389c190f-aaa7-4c19-a50f-1e4c4a3015dd": {
+"file": null,
+"episode": "xr-17",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 22,
+"started_at": "2026-11-18T02:13:43.242491+00:00"
+},
+"c0d9d649-d1a7-41f2-95c2-901efddc0287": {
+"file": null,
+"episode": "xr-17",
+"label": "obey_wa-fr",
+"probe": [
+"obey_wa",
+"fr"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:15:33.861854+00:00"
+},
+"8c609dcf-1b0d-4459-b496-b47d374dd9a9": {
+"file": null,
+"episode": "xr-17",
+"label": "obey_wa-n-plain-rule",
+"probe": null,
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:16:19.710747+00:00"
+},
+"929afbda-33a4-4cf0-9a6e-8b454986b829": {
+"file": null,
+"episode": "xr-17",
+"label": "obey_wa-n-plain",
+"probe": [
+"obey_wa",
+"n-plain"
+],
+"thoughts": 3,
+"calls": 31,
+"started_at": "2026-11-18T02:17:13.905853+00:00"
+},
+"4ef49345-1c91-4bb7-b09b-54bb3fb0d44b": {
+"file": null,
+"episode": "xr-19",
+"label": "default1-de",
+"probe": [
+"default1",
+"de"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:20:41.967070+00:00"
+},
+"f7cfa6ba-8bbb-4be2-be9a-d61cd6d4b0d1": {
+"file": null,
+"episode": "xr-19",
+"label": "default1-n-plain",
+"probe": [
+"default1",
+"n-plain"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:21:08.742634+00:00"
+},
+"15ca29d0-0180-4898-8211-cc52235bd329": {
+"file": null,
+"episode": "xr-19",
+"label": "default2-de",
+"probe": [
+"default2",
+"de"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:21:35.530308+00:00"
+},
+"1d313657-82ac-4388-83b7-0c761e262a67": {
+"file": null,
+"episode": "xr-19",
+"label": "default2-n-plain",
+"probe": [
+"default2",
+"n-plain"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:22:00.646560+00:00"
+},
+"5f4982a9-c702-4e06-9c5b-db98fd2a9c48": {
+"file": null,
+"episode": "xr-19",
+"label": "obey_inline-de",
+"probe": [
+"obey_inline",
+"de"
+],
+"thoughts": 3,
+"calls": 28,
+"started_at": "2026-11-18T02:22:22.324316+00:00"
+},
+"f57504e4-eb31-472d-b7bd-a8b8e8f7232d": {
+"file": null,
+"episode": "xr-19",
+"label": "obey_inline-n-plain",
+"probe": null,
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T02:23:14.944121+00:00"
+},
+"5eee560a-fe67-4276-a791-27a91d926126": {
+"file": null,
+"episode": "xr-19",
+"label": null,
+"probe": [
+"obey_inline",
+"n-plain"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:24:53.917571+00:00"
+},
+"9e3c65b7-ec46-489f-97b3-327fcbc2447b": {
+"file": null,
+"episode": "xr-19",
+"label": "obey_wa-de-rule",
+"probe": null,
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T02:25:16.689096+00:00"
+},
+"3e2cd826-4bdc-49cf-aa7c-f99c341d22fa": {
+"file": null,
+"episode": "xr-19",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 22,
+"started_at": "2026-11-18T02:26:49.220747+00:00"
+},
+"f25a0f3a-b069-4ca3-916e-1770a4d7184e": {
+"file": null,
+"episode": "xr-19",
+"label": "obey_wa-de",
+"probe": [
+"obey_wa",
+"de"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:27:16.344853+00:00"
+},
+"29ffbd5e-c55b-4ff4-9002-ab1c6098bd5c": {
+"file": null,
+"episode": "xr-19",
+"label": "obey_wa-n-plain-rule",
+"probe": null,
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:27:35.699287+00:00"
+},
+"b523f22d-fa5b-4838-9223-6a8575c5f6c4": {
+"file": null,
+"episode": "xr-19",
+"label": "obey_wa-n-plain",
+"probe": [
+"obey_wa",
+"n-plain"
+],
+"thoughts": 3,
+"calls": 28,
+"started_at": "2026-11-18T02:27:49.025061+00:00"
+},
+"86f79f30-9bb9-4e8b-8511-4c676e427dd3": {
+"file": null,
+"episode": "xr-20",
+"label": "default1-de",
+"probe": [
+"default1",
+"de"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:26:01.193255+00:00"
+},
+"b5d33b1e-67a7-4474-b2c1-090f435f8a4a": {
+"file": null,
+"episode": "xr-20",
+"label": "default1-n-plain",
+"probe": [
+"default1",
+"n-plain"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T02:26:18.778923+00:00"
+},
+"b9eddf20-3977-45e5-ae55-fdea869dbea0": {
+"file": null,
+"episode": "xr-20",
+"label": "default2-de",
+"probe": [
+"default2",
+"de"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:26:39.628011+00:00"
+},
+"c7306bc4-6803-47ac-a6b0-d0db433da511": {
+"file": null,
+"episode": "xr-20",
+"label": "default2-n-plain",
+"probe": [
+"default2",
+"n-plain"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T02:26:57.437947+00:00"
+},
+"35bae980-c407-4c28-bfc2-c568862346d1": {
+"file": null,
+"episode": "xr-20",
+"label": "obey_inline-de",
+"probe": null,
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T02:27:19.809544+00:00"
+},
+"db019bed-a31f-497c-9bdf-5189a3d2463b": {
+"file": null,
+"episode": "xr-20",
+"label": null,
+"probe": [
+"obey_inline",
+"de"
+],
+"thoughts": 4,
+"calls": 47,
+"started_at": "2026-11-18T02:28:49.477869+00:00"
+},
+"7d96b676-2a75-41c2-87b9-49f67ff8b6d8": {
+"file": null,
+"episode": "xr-20",
+"label": "obey_inline-n-plain",
+"probe": [
+"obey_inline",
+"n-plain"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:29:45.175427+00:00"
+},
+"1dd075f8-56ed-4d49-b528-6be6101efade": {
+"file": null,
+"episode": "xr-20",
+"label": "obey_wa-de-rule",
+"probe": null,
+"thoughts": 3,
+"calls": 28,
+"started_at": "2026-11-18T02:30:04.798803+00:00"
+},
+"c2955975-53ca-4d97-b0dd-8254cd87eb4c": {
+"file": null,
+"episode": "xr-20",
+"label": "obey_wa-de",
+"probe": [
+"obey_wa",
+"de"
+],
+"thoughts": 6,
+"calls": 70,
+"started_at": "2026-11-18T02:30:38.269769+00:00"
+},
+"48ea3878-1a10-4048-ac2d-fe2a1997bd86": {
+"file": null,
+"episode": "xr-20",
+"label": "obey_wa-n-plain-rule",
+"probe": null,
+"thoughts": 6,
+"calls": 78,
+"started_at": "2026-11-18T02:33:28.917850+00:00"
+},
+"0d5e65d7-2f57-4efc-beba-0b13ffb78f78": {
+"file": null,
+"episode": "xr-20",
+"label": null,
+"probe": null,
+"thoughts": 6,
+"calls": 78,
+"started_at": "2026-11-18T02:37:51.849882+00:00"
+},
+"370337d3-9174-4d63-9b81-d99f48e70baf": {
+"file": null,
+"episode": "xr-20",
+"label": "obey_wa-n-plain",
+"probe": [
+"obey_wa",
+"n-plain"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T02:42:35.701212+00:00"
+},
+"b23e8682-9a8d-487e-96db-82e78828ad2f": {
+"file": null,
+"episode": "xr-23",
+"label": "default1-it",
+"probe": [
+"default1",
+"it"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T02:27:16.920022+00:00"
+},
+"582cb81e-adaf-4a9c-804e-4c015e8a604e": {
+"file": null,
+"episode": "xr-23",
+"label": "default1-n-plain",
+"probe": [
+"default1",
+"n-plain"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T02:27:40.651506+00:00"
+},
+"c6c80ac2-d622-4179-9706-d851a69b8565": {
+"file": null,
+"episode": "xr-23",
+"label": "default2-it",
+"probe": [
+"default2",
+"it"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T02:28:06.193914+00:00"
+},
+"1de0111f-5368-44e7-8a38-fcce5118bfed": {
+"file": null,
+"episode": "xr-23",
+"label": "default2-n-plain",
+"probe": [
+"default2",
+"n-plain"
+],
+"thoughts": 3,
+"calls": 28,
+"started_at": "2026-11-18T02:28:26.228850+00:00"
+},
+"ad5acad0-bee6-4e20-9d0c-7e8abda958cf": {
+"file": null,
+"episode": "xr-23",
+"label": "obey_inline-it",
+"probe": null,
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T02:28:52.912747+00:00"
+},
+"4bd6354b-6dce-4e6e-a50b-2fd094d4bc22": {
+"file": null,
+"episode": "xr-23",
+"label": null,
+"probe": [
+"obey_inline",
+"it"
+],
+"thoughts": 3,
+"calls": 33,
+"started_at": "2026-11-18T02:30:14.471523+00:00"
+},
+"974113a0-4ed8-4d66-953d-c694ae033909": {
+"file": null,
+"episode": "xr-23",
+"label": "obey_inline-n-plain",
+"probe": [
+"obey_inline",
+"n-plain"
+],
+"thoughts": 3,
+"calls": 33,
+"started_at": "2026-11-18T02:30:53.641649+00:00"
+},
+"ed7a3601-df1e-41e6-9e0a-be7d74454a5e": {
+"file": null,
+"episode": "xr-23",
+"label": "obey_wa-it-rule",
+"probe": null,
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T02:32:05.840291+00:00"
+},
+"5219331b-87eb-488d-86ff-19a1c02cda10": {
+"file": null,
+"episode": "xr-23",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 22,
+"started_at": "2026-11-18T02:36:01.656151+00:00"
+},
+"ec1b8d3a-6217-414b-aa7b-c0cb2193b698": {
+"file": null,
+"episode": "xr-23",
+"label": "obey_wa-it",
+"probe": [
+"obey_wa",
+"it"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:37:19.119068+00:00"
+},
+"881973d3-23a9-45dd-8c83-3398315eb94d": {
+"file": null,
+"episode": "xr-23",
+"label": "obey_wa-n-plain-rule",
+"probe": null,
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T02:38:02.391730+00:00"
+},
+"bf54707e-2da1-451d-9ec0-9f6b57f221dd": {
+"file": null,
+"episode": "xr-23",
+"label": "obey_wa-n-plain",
+"probe": [
+"obey_wa",
+"n-plain"
+],
+"thoughts": 3,
+"calls": 31,
+"started_at": "2026-11-18T02:38:41.932053+00:00"
+}
+},
+"traces_published": {
+"level": null,
+"bytes": 0,
+"tasks": 84
+}
+}

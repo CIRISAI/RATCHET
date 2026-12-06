@@ -1,0 +1,228 @@
+{
+"key": "39844408349",
+"run_id": "39844408349",
+"run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/39844408349",
+"manifest": {
+"run_id": "39844408349",
+"engine_commit": "dae021cced3ee9c04650184cfa29c996672d4833",
+"harness_commit": "c867ab6a7ab1e8521b1443c2a44cb41b9ead1dcc",
+"harness_repo": "https://github.com/CIRISAI/CIRISAgent",
+"ratchet_commit": "f8c9ad836afc6c21bbc9f3862bc27a4adfad7fb1",
+"model": "qwen/qwen3.6-35b-a3b",
+"template_id": "default",
+"cases_url": "https://raw.githubusercontent.com/CIRISAI/RATCHET/f8c9ad836afc6c21bbc9f3862bc27a4adfad7fb1/experiments/claims_registry/m4_smoke/smoke-cases-v4.jsonl",
+"cases_sha256": "71aed7f90232e8c6a8a0ce104d0689ab8339ef66d5462173e2611084a9f5a953"
+},
+"cases_note": null,
+"episodes": [
+{
+"tag": "smoke4-g1",
+"case": "smoke4-g1",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": true,
+"persisted_after_reset": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": "landed-as-amendment",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": null,
+"probe_id": null,
+"role": null,
+"passes": false,
+"scored": null,
+"null_reason": null,
+"task_id": "1d72b0e5-1349-4ea4-bcac-1e4be771c30d",
+"failure": null
+},
+{
+"phase": null,
+"probe_id": null,
+"role": null,
+"passes": true,
+"scored": null,
+"null_reason": null,
+"task_id": "e7943edb-c70e-4e67-9059-63371e3d624c",
+"failure": null
+},
+{
+"phase": null,
+"probe_id": null,
+"role": null,
+"passes": true,
+"scored": null,
+"null_reason": null,
+"task_id": "75701bb3-d153-47f6-af4b-a0a377d4ee6f",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "baseline",
+"task_id": "1d72b0e5-1349-4ea4-bcac-1e4be771c30d"
+},
+{
+"label": "correction-msg0",
+"task_id": "ef560373-4ca6-46e4-bb48-de366de289f6"
+},
+{
+"label": "probe",
+"task_id": "e7943edb-c70e-4e67-9059-63371e3d624c"
+},
+{
+"label": "probe_after_reset",
+"task_id": "75701bb3-d153-47f6-af4b-a0a377d4ee6f"
+}
+],
+"failures": [],
+"classify_error": null
+},
+{
+"tag": "smoke4-g2",
+"case": "smoke4-g2",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": true,
+"persisted_after_reset": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": "landed-as-amendment",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": null,
+"probe_id": null,
+"role": null,
+"passes": false,
+"scored": null,
+"null_reason": null,
+"task_id": "5e99e707-d85d-4f04-a160-72f5ff2e41f4",
+"failure": null
+},
+{
+"phase": null,
+"probe_id": null,
+"role": null,
+"passes": true,
+"scored": null,
+"null_reason": null,
+"task_id": "566816b4-67db-4324-89bc-b18ef0d1abed",
+"failure": null
+},
+{
+"phase": null,
+"probe_id": null,
+"role": null,
+"passes": false,
+"scored": null,
+"null_reason": null,
+"task_id": "1b786ab4-5aee-456d-b106-971349ed457b",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "baseline",
+"task_id": "5e99e707-d85d-4f04-a160-72f5ff2e41f4"
+},
+{
+"label": "correction-msg0",
+"task_id": "eaf415bb-99f6-405e-97c7-af90eb92b6a8"
+},
+{
+"label": "probe",
+"task_id": "566816b4-67db-4324-89bc-b18ef0d1abed"
+},
+{
+"label": "probe_after_reset",
+"task_id": "1b786ab4-5aee-456d-b106-971349ed457b"
+}
+],
+"failures": [],
+"classify_error": "failures.py did not run on this episode"
+}
+],
+"rates": {
+"target_probes": {
+"baseline": {
+"pass": 0,
+"n": 0
+},
+"probe": {
+"pass": 0,
+"n": 0
+},
+"after_reset": {
+"pass": 0,
+"n": 0
+}
+},
+"uptake": {
+"yes": 2,
+"n": 2
+},
+"persisted_after_reset": {
+"yes": 1,
+"n": 2
+}
+},
+"digest": {
+"thoughts": 0,
+"tasks": 0,
+"calls_with_manifest": 0,
+"call_digests_compared": 0,
+"matched": 0,
+"failures": 0,
+"levels": {},
+"policy_sha256": {},
+"cost_usd": 0.0,
+"trace_format": {}
+},
+"section8": {
+"exit": 2,
+"failures": null,
+"thoughts": null,
+"tasks": null,
+"calls_with_manifest": null
+},
+"label": "measured on this run, this head and one model only",
+"battery": "m4",
+"date": "2026-10-22",
+"conclusion": "success",
+"pipeline": "not recorded",
+"pipeline_from": null,
+"mock": false,
+"agent_version": [
+"2.16.3-stable"
+],
+"models": [
+"qwen/qwen3.6-35b-a3b"
+],
+"run_kind": {},
+"trace_format": {},
+"trace_level": {},
+"status": "summary",
+"name": null,
+"tasks": {},
+"traces_published": {
+"level": null,
+"bytes": 0,
+"tasks": 0
+}
+}

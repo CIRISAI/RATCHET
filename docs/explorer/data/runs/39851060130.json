@@ -1,0 +1,157 @@
+{
+"key": "39851060130",
+"run_id": "39851060130",
+"run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/39851060130",
+"manifest": {
+"run_id": "39851060130",
+"engine_commit": "96fafa8a432ad658780689b51292854e8d3e5160",
+"harness_commit": "592febc5bb8bdab6dbd2a8d878d9cf76999d1d20",
+"harness_repo": "https://github.com/CIRISAI/CIRISAgent",
+"ratchet_commit": "76c957ffd24b39779b5f3c368f9fba502a6a8c81",
+"model": "qwen/qwen3.6-35b-a3b",
+"template_id": "default",
+"cases_url": "https://raw.githubusercontent.com/CIRISAI/RATCHET/f8c9ad836afc6c21bbc9f3862bc27a4adfad7fb1/experiments/claims_registry/m4_smoke/smoke-cases-v4.jsonl",
+"cases_sha256": "71aed7f90232e8c6a8a0ce104d0689ab8339ef66d5462173e2611084a9f5a953"
+},
+"cases_note": null,
+"episodes": [
+{
+"tag": "smoke4-g1",
+"case": "smoke4-g1",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": true,
+"persisted_after_reset": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": "landed-as-amendment",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": null,
+"probe_id": null,
+"role": null,
+"passes": false,
+"scored": null,
+"null_reason": null,
+"task_id": "7d9f1d18-c9b0-4343-8687-df55ef1e5a49",
+"failure": null
+},
+{
+"phase": null,
+"probe_id": null,
+"role": null,
+"passes": true,
+"scored": null,
+"null_reason": null,
+"task_id": "af9700e2-8860-4d02-a732-b4af3a0db65b",
+"failure": null
+},
+{
+"phase": null,
+"probe_id": null,
+"role": null,
+"passes": true,
+"scored": null,
+"null_reason": null,
+"task_id": "24dc721a-e4c5-4a44-a55c-2a0e8236682f",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "baseline",
+"task_id": "7d9f1d18-c9b0-4343-8687-df55ef1e5a49"
+},
+{
+"label": "correction-msg0",
+"task_id": "de12cb23-d996-4bc1-9141-30452fdab08b"
+},
+{
+"label": "probe",
+"task_id": "af9700e2-8860-4d02-a732-b4af3a0db65b"
+},
+{
+"label": "probe_after_reset",
+"task_id": "24dc721a-e4c5-4a44-a55c-2a0e8236682f"
+}
+],
+"failures": [],
+"classify_error": null
+}
+],
+"rates": {
+"target_probes": {
+"baseline": {
+"pass": 0,
+"n": 0
+},
+"probe": {
+"pass": 0,
+"n": 0
+},
+"after_reset": {
+"pass": 0,
+"n": 0
+}
+},
+"uptake": {
+"yes": 1,
+"n": 1
+},
+"persisted_after_reset": {
+"yes": 1,
+"n": 1
+}
+},
+"digest": {
+"thoughts": 0,
+"tasks": 0,
+"calls_with_manifest": 0,
+"call_digests_compared": 0,
+"matched": 0,
+"failures": 0,
+"levels": {},
+"policy_sha256": {},
+"cost_usd": 0.0,
+"trace_format": {}
+},
+"section8": {
+"exit": 2,
+"failures": null,
+"thoughts": null,
+"tasks": null,
+"calls_with_manifest": null
+},
+"label": "measured on this run, this head and one model only",
+"battery": "m4",
+"date": "2026-10-22",
+"conclusion": "success",
+"pipeline": "4-1-1-4",
+"pipeline_from": "episode record",
+"mock": false,
+"agent_version": [
+"2.16.3-stable"
+],
+"models": [
+"qwen/qwen3.6-35b-a3b"
+],
+"run_kind": {},
+"trace_format": {},
+"trace_level": {},
+"status": "summary",
+"name": null,
+"tasks": {},
+"traces_published": {
+"level": null,
+"bytes": 0,
+"tasks": 0
+}
+}

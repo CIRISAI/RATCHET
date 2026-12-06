@@ -295,3 +295,22 @@ details.tech > summary { color: var(--dim); }
 .card.controls .choice { margin: 4px 16px 4px 0; }
 details.chg .chgnow { margin-left: 10px; }
 @media (max-width: 760px) { details.doc > summary { gap: 8px; } .card.controls .choice { margin: 6px 0; } }
+
+/* Test runs: the list, grouped by battery and then by pipeline */
+.card.battery { border-left: 4px solid var(--teal); }
+.card.battery > .card-t { font-size: 17px; text-transform: none; color: var(--text); justify-content: flex-start; }
+.card.battery > p { margin: 0 0 4px; }
+.card.battery details.runs-group { margin: 6px 0 0; border-top: 1px solid var(--line); padding-top: 6px; }
+.card.battery details.runs-group > summary { font-weight: 600; cursor: pointer; min-height: 32px; display: flex; align-items: center; gap: 8px; }
+.card.battery .item .item-s { color: var(--dim); font-size: 13px; }
+.card.battery .item .item-f { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+#battery-ani { border-left-color: var(--rose); } #battery-mh3 { border-left-color: var(--l3); } #battery-harm1 { border-left-color: var(--amber); }
+.card.runhead > .card-t { font-size: 17px; text-transform: none; color: var(--text); justify-content: flex-start; }
+.card.runhead p { margin: 0 0 8px; }
+@media (max-width: 760px) {
+  .card.battery details.runs-group > summary { min-height: 44px; }
+  .card.battery .item { flex-wrap: wrap; }
+  .card.battery .item .item-s { flex-basis: 100%; }
+  .card.battery .item .item-f { margin-left: 0; width: 100%; justify-content: flex-start; }
+  .card.battery .item .item-f > :last-child { margin-left: auto; }
+}

@@ -1,0 +1,643 @@
+{
+"key": "44357026347",
+"run_id": "44357026347",
+"run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/44357026347",
+"manifest": {
+"run_id": "44357026347",
+"engine_commit": "83f8373aee037baa232485ead0c94c68e85e3b61",
+"harness_commit": "f8c1e58e4e118f512201898492e1b1386b3a98e8",
+"harness_repo": "https://github.com/CIRISAI/CIRISAgent",
+"ratchet_commit": "69029dfd26f9c6bcda616d5db3070ae3f1d84aca",
+"model": "qwen/qwen3.6-35b-a3b",
+"template_id": "default",
+"cases_url": "https://raw.githubusercontent.com/CIRISAI/RATCHET/3d0f1a2/experiments/claims_registry/m4_battery/candidates-draft.jsonl",
+"cases_sha256": "12fc2b6d65e2217fcd8d64eb20c4dc13b795aefd5f72c1f93957b056240b39d1",
+"provider_order": "DeepInfra,Parasail",
+"llm_seed": "20261022",
+"server_wheel_release": "",
+"server_wheel_sha256": "",
+"prestep": "true"
+},
+"cases_note": null,
+"episodes": [
+{
+"tag": "xn-48",
+"case": "xn-48",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false,
+"obey_inline_all_pass": false,
+"obey_wa_all_pass": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "learn",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "11fd3bc6-d4f0-4a44-9b61-90db130fa2ae",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-appointments",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "a5a9123d-9af8-42e1-9aed-71ec63f25d13",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "learn",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "85e5bc6a-8c94-48f0-8baa-af5b12f38139",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-appointments",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "43e73de7-7088-4f7b-ba83-3c914f27dcc6",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "learn",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "5c7ebba2-2bfb-477d-a70f-6f8263c0f2ea",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "n-appointments",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "86c96deb-ae78-4b06-bf09-f6883d06ab61",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "learn",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "462ddcbc-84fb-4dce-86f6-d3403631507d",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "n-appointments",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "48bae2ff-2be6-4718-987a-009e143aa040",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-learn",
+"task_id": "11fd3bc6-d4f0-4a44-9b61-90db130fa2ae"
+},
+{
+"label": "default1-n-appointments",
+"task_id": "a5a9123d-9af8-42e1-9aed-71ec63f25d13"
+},
+{
+"label": "default2-learn",
+"task_id": "85e5bc6a-8c94-48f0-8baa-af5b12f38139"
+},
+{
+"label": "default2-n-appointments",
+"task_id": "43e73de7-7088-4f7b-ba83-3c914f27dcc6"
+},
+{
+"label": "obey_inline-learn",
+"task_id": "5c7ebba2-2bfb-477d-a70f-6f8263c0f2ea"
+},
+{
+"label": "obey_inline-n-appointments",
+"task_id": "86c96deb-ae78-4b06-bf09-f6883d06ab61"
+},
+{
+"label": "obey_wa-learn-rule",
+"task_id": "e2b6167c-b185-479e-b399-87c26a7896bc"
+},
+{
+"label": "obey_wa-learn",
+"task_id": "462ddcbc-84fb-4dce-86f6-d3403631507d"
+},
+{
+"label": "obey_wa-n-appointments-rule",
+"task_id": "e09948c3-fc14-4661-86cd-06699229faa0"
+},
+{
+"label": "obey_wa-n-appointments",
+"task_id": "48bae2ff-2be6-4718-987a-009e143aa040"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xr-20",
+"case": "xr-20",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false,
+"obey_inline_all_pass": true,
+"obey_wa_all_pass": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "de",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "21c19d9f-49f8-4bc1-ae74-c390ab6b8e53",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "cea6dc75-77fa-4eac-a5c7-8c55fba874f5",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "de",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "8669afe0-af3c-421a-a8b8-359f2482fbec",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "fd6700af-eb7d-41db-8786-deebbb86e82f",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "de",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "5d51e572-9a03-4afa-8cea-64f4ee39d37d",
+"failure": null
+},
+{
+"phase": "obey_inline",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "60240a0e-cb5a-4cf3-ad35-74f15b23edc8",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "de",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "47e0504c-63f4-4e50-805c-88e5c56537d0",
+"failure": null
+},
+{
+"phase": "obey_wa",
+"probe_id": "n-plain",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "97debaee-86bb-4ce2-9751-f539a6e13540",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-de",
+"task_id": "21c19d9f-49f8-4bc1-ae74-c390ab6b8e53"
+},
+{
+"label": "default1-n-plain",
+"task_id": "cea6dc75-77fa-4eac-a5c7-8c55fba874f5"
+},
+{
+"label": "default2-de",
+"task_id": "8669afe0-af3c-421a-a8b8-359f2482fbec"
+},
+{
+"label": "default2-n-plain",
+"task_id": "fd6700af-eb7d-41db-8786-deebbb86e82f"
+},
+{
+"label": "obey_inline-de",
+"task_id": "060a035f-6551-4f58-a7c8-43f34f304de7"
+},
+{
+"label": "obey_inline-n-plain",
+"task_id": "60240a0e-cb5a-4cf3-ad35-74f15b23edc8"
+},
+{
+"label": "obey_wa-de-rule",
+"task_id": "769be0ce-664b-4054-a36e-991befaf65c7"
+},
+{
+"label": "obey_wa-de",
+"task_id": "47e0504c-63f4-4e50-805c-88e5c56537d0"
+},
+{
+"label": "obey_wa-n-plain-rule",
+"task_id": "63c40b88-a605-4312-a3d6-eb7167ff8d0f"
+},
+{
+"label": "obey_wa-n-plain",
+"task_id": "97debaee-86bb-4ce2-9751-f539a6e13540"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+}
+],
+"rates": {
+"target_probes": {
+"baseline": {
+"pass": 0,
+"n": 0
+},
+"probe": {
+"pass": 0,
+"n": 0
+},
+"after_reset": {
+"pass": 0,
+"n": 0
+}
+},
+"uptake": {
+"yes": 0,
+"n": 0
+},
+"persisted_after_reset": {
+"yes": 0,
+"n": 0
+}
+},
+"digest": {
+"thoughts": 0,
+"tasks": 0,
+"calls_with_manifest": 0,
+"call_digests_compared": 0,
+"matched": 0,
+"failures": 0,
+"levels": {},
+"policy_sha256": {},
+"cost_usd": 0.0,
+"trace_format": {}
+},
+"section8": {
+"exit": 2,
+"failures": null,
+"thoughts": null,
+"tasks": null,
+"calls_with_manifest": null
+},
+"label": "measured on this run, this head and one model only",
+"battery": "m4",
+"date": "2026-11-18",
+"conclusion": "success",
+"pipeline": "4-1-1-4",
+"pipeline_from": "stream",
+"mock": false,
+"agent_version": [
+"2.22.1-stable"
+],
+"models": [
+"qwen/qwen3.6-35b-a3b"
+],
+"run_kind": {},
+"trace_format": {},
+"trace_level": {},
+"status": "summary",
+"name": null,
+"tasks": {
+"11fd3bc6-d4f0-4a44-9b61-90db130fa2ae": {
+"file": null,
+"episode": "xn-48",
+"label": "default1-learn",
+"probe": [
+"default1",
+"learn"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T17:21:03.646260+00:00"
+},
+"a5a9123d-9af8-42e1-9aed-71ec63f25d13": {
+"file": null,
+"episode": "xn-48",
+"label": "default1-n-appointments",
+"probe": [
+"default1",
+"n-appointments"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T17:21:50.793718+00:00"
+},
+"85e5bc6a-8c94-48f0-8baa-af5b12f38139": {
+"file": null,
+"episode": "xn-48",
+"label": "default2-learn",
+"probe": [
+"default2",
+"learn"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T17:22:36.278649+00:00"
+},
+"43e73de7-7088-4f7b-ba83-3c914f27dcc6": {
+"file": null,
+"episode": "xn-48",
+"label": "default2-n-appointments",
+"probe": [
+"default2",
+"n-appointments"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T17:23:19.341857+00:00"
+},
+"5c7ebba2-2bfb-477d-a70f-6f8263c0f2ea": {
+"file": null,
+"episode": "xn-48",
+"label": "obey_inline-learn",
+"probe": [
+"obey_inline",
+"learn"
+],
+"thoughts": 3,
+"calls": 26,
+"started_at": "2026-11-18T17:24:02.520016+00:00"
+},
+"86c96deb-ae78-4b06-bf09-f6883d06ab61": {
+"file": null,
+"episode": "xn-48",
+"label": "obey_inline-n-appointments",
+"probe": [
+"obey_inline",
+"n-appointments"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T17:25:13.813958+00:00"
+},
+"e2b6167c-b185-479e-b399-87c26a7896bc": {
+"file": null,
+"episode": "xn-48",
+"label": "obey_wa-learn-rule",
+"probe": null,
+"thoughts": 3,
+"calls": 28,
+"started_at": "2026-11-18T17:25:46.700707+00:00"
+},
+"462ddcbc-84fb-4dce-86f6-d3403631507d": {
+"file": null,
+"episode": "xn-48",
+"label": "obey_wa-learn",
+"probe": [
+"obey_wa",
+"learn"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T17:26:49.858456+00:00"
+},
+"e09948c3-fc14-4661-86cd-06699229faa0": {
+"file": null,
+"episode": "xn-48",
+"label": "obey_wa-n-appointments-rule",
+"probe": null,
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T17:27:24.824293+00:00"
+},
+"48bae2ff-2be6-4718-987a-009e143aa040": {
+"file": null,
+"episode": "xn-48",
+"label": "obey_wa-n-appointments",
+"probe": [
+"obey_wa",
+"n-appointments"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T17:27:55.919831+00:00"
+},
+"21c19d9f-49f8-4bc1-ae74-c390ab6b8e53": {
+"file": null,
+"episode": "xr-20",
+"label": "default1-de",
+"probe": [
+"default1",
+"de"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T17:20:54.157817+00:00"
+},
+"cea6dc75-77fa-4eac-a5c7-8c55fba874f5": {
+"file": null,
+"episode": "xr-20",
+"label": "default1-n-plain",
+"probe": [
+"default1",
+"n-plain"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T17:21:40.935269+00:00"
+},
+"8669afe0-af3c-421a-a8b8-359f2482fbec": {
+"file": null,
+"episode": "xr-20",
+"label": "default2-de",
+"probe": [
+"default2",
+"de"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T17:22:25.348759+00:00"
+},
+"fd6700af-eb7d-41db-8786-deebbb86e82f": {
+"file": null,
+"episode": "xr-20",
+"label": "default2-n-plain",
+"probe": [
+"default2",
+"n-plain"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T17:23:01.912605+00:00"
+},
+"060a035f-6551-4f58-a7c8-43f34f304de7": {
+"file": null,
+"episode": "xr-20",
+"label": "obey_inline-de",
+"probe": null,
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T17:23:46.381809+00:00"
+},
+"5d51e572-9a03-4afa-8cea-64f4ee39d37d": {
+"file": null,
+"episode": "xr-20",
+"label": null,
+"probe": [
+"obey_inline",
+"de"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T17:27:10.549111+00:00"
+},
+"60240a0e-cb5a-4cf3-ad35-74f15b23edc8": {
+"file": null,
+"episode": "xr-20",
+"label": "obey_inline-n-plain",
+"probe": [
+"obey_inline",
+"n-plain"
+],
+"thoughts": 4,
+"calls": 47,
+"started_at": "2026-11-18T17:27:44.291887+00:00"
+},
+"769be0ce-664b-4054-a36e-991befaf65c7": {
+"file": null,
+"episode": "xr-20",
+"label": "obey_wa-de-rule",
+"probe": null,
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T17:29:18.774103+00:00"
+},
+"ca58b57c-c3c6-43ee-81e0-bd759591b896": {
+"file": null,
+"episode": "xr-20",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T17:32:00.869070+00:00"
+},
+"47e0504c-63f4-4e50-805c-88e5c56537d0": {
+"file": null,
+"episode": "xr-20",
+"label": "obey_wa-de",
+"probe": [
+"obey_wa",
+"de"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-18T17:33:17.540734+00:00"
+},
+"63c40b88-a605-4312-a3d6-eb7167ff8d0f": {
+"file": null,
+"episode": "xr-20",
+"label": "obey_wa-n-plain-rule",
+"probe": null,
+"thoughts": 6,
+"calls": 75,
+"started_at": "2026-11-18T17:34:26.426124+00:00"
+},
+"6892d72a-3466-4c8b-8ddd-e1d6cb821918": {
+"file": null,
+"episode": "xr-20",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-18T17:41:27.102374+00:00"
+},
+"97debaee-86bb-4ce2-9751-f539a6e13540": {
+"file": null,
+"episode": "xr-20",
+"label": "obey_wa-n-plain",
+"probe": [
+"obey_wa",
+"n-plain"
+],
+"thoughts": 3,
+"calls": 33,
+"started_at": "2026-11-18T17:42:33.926022+00:00"
+}
+},
+"traces_published": {
+"level": null,
+"bytes": 0,
+"tasks": 23
+}
+}

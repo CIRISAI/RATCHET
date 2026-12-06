@@ -30,7 +30,15 @@
   "47566497382": {
    "name": "Comparison, variant on",
    "publish_traces": false
+  },
+  "47003637963": {
+   "name": "Full run, three-judge pipeline, 146 episodes",
+   "publish_traces": "stream"
+  },
+  "46677704204": {
+   "name": "Candidate run, four-judge pipeline, 12 episodes",
+   "publish_traces": "stream"
   }
  },
- "runs_note": "per run: the name the page shows, and publish_traces (full_traces, detailed or false). The A/B arms are summaries only: their full text opens from a reader's own copy of the run's files. A run not listed is a summary only."
+ "runs_note": "per run: the name the page shows, and publish_traces (full_traces, detailed, stream or false). stream is for a run with no signed trace: its reasoning stream per task, without any prompt text. The A/B arms are summaries only: their full text opens from a reader's own copy of the run's files. A run not listed is a summary only."
 }

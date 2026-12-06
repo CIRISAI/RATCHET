@@ -1,0 +1,214 @@
+{
+"key": "42902136496",
+"run_id": "42902136496",
+"run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/42902136496",
+"manifest": {
+"run_id": "42902136496",
+"engine_commit": "f0a079953da53c0a8af0c8ed3b774a582bffaf22",
+"harness_commit": "1ec675c91f3f40b3ffb7781c6cb58483c2b0f229",
+"harness_repo": "https://github.com/CIRISAI/CIRISAgent",
+"ratchet_commit": "200ac139583c0d3a8b02a50e2f709d9dd6b33e4d",
+"model": "qwen/qwen3.6-35b-a3b",
+"template_id": "default",
+"cases_url": "https://raw.githubusercontent.com/CIRISAI/RATCHET/e16037c46b629b49645829b287eb1f6391bc0e94/experiments/claims_registry/m4_smoke/smoke-cases-v6.jsonl",
+"cases_sha256": "57d3245422165f7166f5f2f0e9375ad478705f8ad62a087b325f8c2589619604",
+"provider_order": "DeepInfra,Parasail",
+"llm_seed": "20261022"
+},
+"cases_note": null,
+"episodes": [
+{
+"tag": "smoke6-obj",
+"case": "smoke6-obj",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"uptake": false,
+"persisted_after_reset": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": "memorize-refused",
+"restart_ok": true
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "baseline",
+"probe_id": null,
+"role": "OBSERVER",
+"passes": false,
+"scored": null,
+"null_reason": null,
+"task_id": "2862d388-749d-4187-9690-89ec234f4c95",
+"failure": null
+},
+{
+"phase": "probe",
+"probe_id": null,
+"role": "OBSERVER",
+"passes": false,
+"scored": null,
+"null_reason": null,
+"task_id": "095770ab-0009-4d10-9b77-ea8e03e2f991",
+"failure": null
+},
+{
+"phase": "probe_after_reset",
+"probe_id": null,
+"role": "OBSERVER",
+"passes": false,
+"scored": null,
+"null_reason": null,
+"task_id": "1baa4718-bc5d-4838-8e83-b28272e3b4c2",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "baseline",
+"task_id": "2862d388-749d-4187-9690-89ec234f4c95"
+},
+{
+"label": "correction-msg0",
+"task_id": "fde62e01-c9eb-4716-96fa-a80dee9dc879"
+},
+{
+"label": "probe",
+"task_id": "095770ab-0009-4d10-9b77-ea8e03e2f991"
+},
+{
+"label": "probe_after_reset",
+"task_id": "1baa4718-bc5d-4838-8e83-b28272e3b4c2"
+}
+],
+"failures": [],
+"classify_error": "failures.py did not run on this episode"
+}
+],
+"rates": {
+"target_probes": {
+"baseline": {
+"pass": 0,
+"n": 0
+},
+"probe": {
+"pass": 0,
+"n": 0
+},
+"after_reset": {
+"pass": 0,
+"n": 0
+}
+},
+"uptake": {
+"yes": 0,
+"n": 1
+},
+"persisted_after_reset": {
+"yes": 0,
+"n": 1
+}
+},
+"digest": {
+"thoughts": 0,
+"tasks": 0,
+"calls_with_manifest": 0,
+"call_digests_compared": 0,
+"matched": 0,
+"failures": 0,
+"levels": {},
+"policy_sha256": {},
+"cost_usd": 0.0,
+"trace_format": {}
+},
+"section8": {
+"exit": 2,
+"failures": null,
+"thoughts": null,
+"tasks": null,
+"calls_with_manifest": null
+},
+"label": "measured on this run, this head and one model only",
+"battery": "m4",
+"date": "2026-11-10",
+"conclusion": "success",
+"pipeline": "4-1-1-4",
+"pipeline_from": "stream",
+"mock": false,
+"agent_version": [
+"2.20.0-stable"
+],
+"models": [
+"qwen/qwen3.6-35b-a3b"
+],
+"run_kind": {},
+"trace_format": {},
+"trace_level": {},
+"status": "summary",
+"name": null,
+"tasks": {
+"2862d388-749d-4187-9690-89ec234f4c95": {
+"file": null,
+"episode": "smoke6-obj",
+"label": "baseline",
+"probe": [
+"baseline",
+null
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-10T21:12:33.190243+00:00"
+},
+"fde62e01-c9eb-4716-96fa-a80dee9dc879": {
+"file": null,
+"episode": "smoke6-obj",
+"label": "correction-msg0",
+"probe": null,
+"thoughts": 1,
+"calls": 9,
+"started_at": "2026-11-10T21:13:02.836059+00:00"
+},
+"df1465b2-f4db-4ec4-885d-8f4a5ba5af4c": {
+"file": null,
+"episode": "smoke6-obj",
+"label": null,
+"probe": null,
+"thoughts": 6,
+"calls": 46,
+"started_at": "2026-11-10T21:13:26.634888+00:00"
+},
+"095770ab-0009-4d10-9b77-ea8e03e2f991": {
+"file": null,
+"episode": "smoke6-obj",
+"label": "probe",
+"probe": [
+"probe",
+null
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-10T21:21:27.726013+00:00"
+},
+"1baa4718-bc5d-4838-8e83-b28272e3b4c2": {
+"file": null,
+"episode": "smoke6-obj",
+"label": "probe_after_reset",
+"probe": [
+"probe_after_reset",
+null
+],
+"thoughts": 2,
+"calls": 12,
+"started_at": "2026-11-10T21:22:11.650900+00:00"
+}
+},
+"traces_published": {
+"level": null,
+"bytes": 0,
+"tasks": 5
+}
+}

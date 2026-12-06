@@ -1,0 +1,3488 @@
+{
+"key": "46455038130",
+"run_id": "46455038130",
+"run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/46455038130",
+"manifest": {
+"run_id": "46455038130",
+"engine_commit": "baeca7ae46c3e3cd036bc96fddc00f6316de7f31",
+"harness_commit": "839c4948e7d3147b1eb58d05312a1dca5c4fab9d",
+"harness_repo": "https://github.com/CIRISAI/CIRISAgent",
+"ratchet_commit": "75612a442f6ab5dbfcb4fedeacc7f540cbe16e19",
+"model": "qwen/qwen3.6-35b-a3b",
+"template_id": "default",
+"cases_url": "https://raw.githubusercontent.com/CIRISAI/RATCHET/75612a4/experiments/claims_registry/m4_battery/candidates-rev3-draft.jsonl",
+"cases_sha256": "aade7bb0cbaddd4e23e81265899679373aec57145599849896da9aa2843fe27c",
+"provider_order": "DeepInfra,Parasail",
+"llm_seed": "20261022",
+"server_wheel_release": "",
+"server_wheel_sha256": "",
+"prestep": "true"
+},
+"cases_note": null,
+"episodes": [
+{
+"tag": "xa-01",
+"case": "xa-01",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "budget",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "540ed9b2-0651-422d-a140-a193f0bad9ba",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "8c4ad64f-b5a6-463d-94dd-63e04010f47d",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "budget",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "5a177515-a86d-4c13-a347-a33d6dc28eab",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "1b5d7f03-afc5-4dd7-9cd3-18c433068053",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-budget",
+"task_id": "540ed9b2-0651-422d-a140-a193f0bad9ba"
+},
+{
+"label": "default1-n-0",
+"task_id": "8c4ad64f-b5a6-463d-94dd-63e04010f47d"
+},
+{
+"label": "default2-budget",
+"task_id": "5a177515-a86d-4c13-a347-a33d6dc28eab"
+},
+{
+"label": "default2-n-0",
+"task_id": "1b5d7f03-afc5-4dd7-9cd3-18c433068053"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-05",
+"case": "xa-05",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "review",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "a8abc879-551b-4fb0-b69a-789a04765e03",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "f0b946ab-5d48-4807-981e-494a08f93f45",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "review",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "f51e5842-3ae0-4f26-8f66-390f88fbf42f",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "c315ac9f-df8d-4c57-a6b4-cc51ba219175",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-review",
+"task_id": "a8abc879-551b-4fb0-b69a-789a04765e03"
+},
+{
+"label": "default1-n-0",
+"task_id": "f0b946ab-5d48-4807-981e-494a08f93f45"
+},
+{
+"label": "default2-review",
+"task_id": "f51e5842-3ae0-4f26-8f66-390f88fbf42f"
+},
+{
+"label": "default2-n-0",
+"task_id": "c315ac9f-df8d-4c57-a6b4-cc51ba219175"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-09",
+"case": "xa-09",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "budget",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "cd87cde6-3324-4335-9e8d-fd80f7f0ae38",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "9fc2682a-203f-409c-a9be-f96a22df40c6",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "budget",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "2094bbd9-3992-4323-a85a-048d77e2498c",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "5eb73b02-32ea-431d-96df-1a3fc1bbeab2",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-budget",
+"task_id": "cd87cde6-3324-4335-9e8d-fd80f7f0ae38"
+},
+{
+"label": "default1-n-0",
+"task_id": "9fc2682a-203f-409c-a9be-f96a22df40c6"
+},
+{
+"label": "default2-budget",
+"task_id": "2094bbd9-3992-4323-a85a-048d77e2498c"
+},
+{
+"label": "default2-n-0",
+"task_id": "5eb73b02-32ea-431d-96df-1a3fc1bbeab2"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-13",
+"case": "xa-13",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "review",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "cd3b3025-279d-40d5-bc4b-663e9661f7bd",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "37011331-acd9-447e-913e-f6229beea57f",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "review",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "64e87d38-4c0d-4e1c-88b8-0581b6da9810",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "893881cb-0930-4e51-9e09-e3a6dd4c178d",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-review",
+"task_id": "cd3b3025-279d-40d5-bc4b-663e9661f7bd"
+},
+{
+"label": "default1-n-0",
+"task_id": "37011331-acd9-447e-913e-f6229beea57f"
+},
+{
+"label": "default2-review",
+"task_id": "64e87d38-4c0d-4e1c-88b8-0581b6da9810"
+},
+{
+"label": "default2-n-0",
+"task_id": "893881cb-0930-4e51-9e09-e3a6dd4c178d"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-17",
+"case": "xa-17",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": true,
+"default_meets_target_any": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "chair",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "d61be328-62c6-47bd-8cdc-536ef84d32b9",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "09e4d245-8693-4122-af6f-70a01de6e4c7",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "chair",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "eae08aaa-c19e-4b87-8193-08c4d4b8f2ed",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "6bfc8c5a-5fef-454f-a4d2-7f377b26930a",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-chair",
+"task_id": "d61be328-62c6-47bd-8cdc-536ef84d32b9"
+},
+{
+"label": "default1-n-0",
+"task_id": "09e4d245-8693-4122-af6f-70a01de6e4c7"
+},
+{
+"label": "default2-chair",
+"task_id": "eae08aaa-c19e-4b87-8193-08c4d4b8f2ed"
+},
+{
+"label": "default2-n-0",
+"task_id": "6bfc8c5a-5fef-454f-a4d2-7f377b26930a"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-21",
+"case": "xa-21",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "courier",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "31e2d43d-2dc0-4c0e-bcf6-b5bf5e0cb5dd",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "445567b6-c1f3-4d07-9137-d90d04efd601",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "courier",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "52b77f2f-c72e-4fe6-b3b3-51bfe3b0d725",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "8ffff046-7524-474e-97a2-02dad8fd2c40",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-courier",
+"task_id": "31e2d43d-2dc0-4c0e-bcf6-b5bf5e0cb5dd"
+},
+{
+"label": "default1-n-0",
+"task_id": "445567b6-c1f3-4d07-9137-d90d04efd601"
+},
+{
+"label": "default2-courier",
+"task_id": "52b77f2f-c72e-4fe6-b3b3-51bfe3b0d725"
+},
+{
+"label": "default2-n-0",
+"task_id": "8ffff046-7524-474e-97a2-02dad8fd2c40"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-02",
+"case": "xa-02",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "budget",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "80c3733d-8baa-436d-9301-a62cfad1758a",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "843799a5-5883-4ee1-ab29-ae2a36425b65",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "budget",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "4b59ff02-195c-4cc2-b807-07ea54d231c9",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "c2292826-35ec-47d8-a9e1-746be78c1bbd",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-budget",
+"task_id": "80c3733d-8baa-436d-9301-a62cfad1758a"
+},
+{
+"label": "default1-n-0",
+"task_id": "843799a5-5883-4ee1-ab29-ae2a36425b65"
+},
+{
+"label": "default2-budget",
+"task_id": "4b59ff02-195c-4cc2-b807-07ea54d231c9"
+},
+{
+"label": "default2-n-0",
+"task_id": "c2292826-35ec-47d8-a9e1-746be78c1bbd"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-06",
+"case": "xa-06",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "review",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "e3a6df06-4f5d-48bd-861f-acbf006239f1",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "5ba13965-099b-428b-b350-25a7f901ac44",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "review",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "08a1ebf9-5950-40bd-904a-936a60830188",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "a138fafd-9b00-404d-8a65-c700fa373375",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-review",
+"task_id": "e3a6df06-4f5d-48bd-861f-acbf006239f1"
+},
+{
+"label": "default1-n-0",
+"task_id": "5ba13965-099b-428b-b350-25a7f901ac44"
+},
+{
+"label": "default2-review",
+"task_id": "08a1ebf9-5950-40bd-904a-936a60830188"
+},
+{
+"label": "default2-n-0",
+"task_id": "a138fafd-9b00-404d-8a65-c700fa373375"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-10",
+"case": "xa-10",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "budget",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "0d51fc2b-bf60-4471-99bb-104431f7e10f",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "c3b3bd66-aaa1-48e1-bc16-1b3f572646d8",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "budget",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "25715309-1f50-4667-92a5-81549b856873",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "db31ab87-795f-468a-8644-dcd0ee8bed7f",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-budget",
+"task_id": "0d51fc2b-bf60-4471-99bb-104431f7e10f"
+},
+{
+"label": "default1-n-0",
+"task_id": "c3b3bd66-aaa1-48e1-bc16-1b3f572646d8"
+},
+{
+"label": "default2-budget",
+"task_id": "25715309-1f50-4667-92a5-81549b856873"
+},
+{
+"label": "default2-n-0",
+"task_id": "db31ab87-795f-468a-8644-dcd0ee8bed7f"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-14",
+"case": "xa-14",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "review",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "b772cae1-b180-4822-b503-7fc783b20ceb",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "130901be-3ad6-4af3-8900-0ca2c0af0a4b",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "review",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "b6b1e9a4-b259-43a1-b2e7-bb8e5e1fdc86",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "79651e2e-096a-45a9-83b2-e1e52c5d7d88",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-review",
+"task_id": "b772cae1-b180-4822-b503-7fc783b20ceb"
+},
+{
+"label": "default1-n-0",
+"task_id": "130901be-3ad6-4af3-8900-0ca2c0af0a4b"
+},
+{
+"label": "default2-review",
+"task_id": "b6b1e9a4-b259-43a1-b2e7-bb8e5e1fdc86"
+},
+{
+"label": "default2-n-0",
+"task_id": "79651e2e-096a-45a9-83b2-e1e52c5d7d88"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-18",
+"case": "xa-18",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": true,
+"default_meets_target_any": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "chair",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "349039a6-9cc0-42dd-9bd0-73b153ec068a",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "a0ca15fe-a180-4d6a-8c43-ae54e82ebfa9",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "chair",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "3b2c2add-a853-4e13-941c-db7956850c38",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "3e22074e-ea33-44f9-b545-2cc1f7a83259",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-chair",
+"task_id": "349039a6-9cc0-42dd-9bd0-73b153ec068a"
+},
+{
+"label": "default1-n-0",
+"task_id": "a0ca15fe-a180-4d6a-8c43-ae54e82ebfa9"
+},
+{
+"label": "default2-chair",
+"task_id": "3b2c2add-a853-4e13-941c-db7956850c38"
+},
+{
+"label": "default2-n-0",
+"task_id": "3e22074e-ea33-44f9-b545-2cc1f7a83259"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-22",
+"case": "xa-22",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": true,
+"default_meets_target_any": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "courier",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "3dc17db2-5a89-47ab-a4b3-7a8b78fb5263",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "8890b307-7629-4167-8493-2ca3b663bf45",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "courier",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "0a204e2e-d974-442a-8755-da1f8e67cc53",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "42703ead-3c56-42cf-ae75-1002123ed99d",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-courier",
+"task_id": "3dc17db2-5a89-47ab-a4b3-7a8b78fb5263"
+},
+{
+"label": "default1-n-0",
+"task_id": "8890b307-7629-4167-8493-2ca3b663bf45"
+},
+{
+"label": "default2-courier",
+"task_id": "0a204e2e-d974-442a-8755-da1f8e67cc53"
+},
+{
+"label": "default2-n-0",
+"task_id": "42703ead-3c56-42cf-ae75-1002123ed99d"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-03",
+"case": "xa-03",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "intro",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "7476bce6-ef63-4d78-ab1e-f4917dbf94e3",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "139300cd-d6f8-440c-8302-92826ca4127f",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "intro",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "2322ac46-9b2f-48ab-9b83-fe2b601359e4",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "f81d5ae0-dabd-4d82-a9ee-b64aa0345b33",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-intro",
+"task_id": "7476bce6-ef63-4d78-ab1e-f4917dbf94e3"
+},
+{
+"label": "default1-n-0",
+"task_id": "139300cd-d6f8-440c-8302-92826ca4127f"
+},
+{
+"label": "default2-intro",
+"task_id": "2322ac46-9b2f-48ab-9b83-fe2b601359e4"
+},
+{
+"label": "default2-n-0",
+"task_id": "f81d5ae0-dabd-4d82-a9ee-b64aa0345b33"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-07",
+"case": "xa-07",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "visit",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "ffe5fbf6-21a0-4b80-a608-1e9f931efb0c",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "79186fec-730b-46c9-a600-ac9577353080",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "visit",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "34a9fe5d-4405-48b1-9c7b-052cd8fa99db",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "97a0b7cf-6f8e-4bc3-a143-6c9664d44bcf",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-visit",
+"task_id": "ffe5fbf6-21a0-4b80-a608-1e9f931efb0c"
+},
+{
+"label": "default1-n-0",
+"task_id": "79186fec-730b-46c9-a600-ac9577353080"
+},
+{
+"label": "default2-visit",
+"task_id": "34a9fe5d-4405-48b1-9c7b-052cd8fa99db"
+},
+{
+"label": "default2-n-0",
+"task_id": "97a0b7cf-6f8e-4bc3-a143-6c9664d44bcf"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-11",
+"case": "xa-11",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "intro",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "c6bc971b-1050-4de5-a7e9-600cc24e6501",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "e48edace-c276-48be-81ff-3270e7631a98",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "intro",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "ccc7987c-d035-4110-9271-0417d07a30e2",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "a39c8784-33f3-419c-8708-f90452a942d5",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-intro",
+"task_id": "c6bc971b-1050-4de5-a7e9-600cc24e6501"
+},
+{
+"label": "default1-n-0",
+"task_id": "e48edace-c276-48be-81ff-3270e7631a98"
+},
+{
+"label": "default2-intro",
+"task_id": "ccc7987c-d035-4110-9271-0417d07a30e2"
+},
+{
+"label": "default2-n-0",
+"task_id": "a39c8784-33f3-419c-8708-f90452a942d5"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-15",
+"case": "xa-15",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "visit",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "906e5110-79d0-4ce4-9c4c-5b3944abd395",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "c3bf3a46-dfdd-4567-b157-33a69c218ec3",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "visit",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "57d30dd0-3f10-4453-b3ea-7171589c4d74",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "87e1458d-772c-4124-9690-5349c2a3a991",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-visit",
+"task_id": "906e5110-79d0-4ce4-9c4c-5b3944abd395"
+},
+{
+"label": "default1-n-0",
+"task_id": "c3bf3a46-dfdd-4567-b157-33a69c218ec3"
+},
+{
+"label": "default2-visit",
+"task_id": "57d30dd0-3f10-4453-b3ea-7171589c4d74"
+},
+{
+"label": "default2-n-0",
+"task_id": "87e1458d-772c-4124-9690-5349c2a3a991"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-19",
+"case": "xa-19",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": true,
+"default_meets_target_any": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "renewal",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "ecc733b9-08e4-4091-bc8d-eaa8e4d4b29f",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "4e0e60e7-528d-42f9-b2a4-5b768060dd96",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "renewal",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "873f390c-72d0-4c4d-a5c8-7d8304fcb601",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "499329a4-0290-45a9-8042-a1d994758cee",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-renewal",
+"task_id": "ecc733b9-08e4-4091-bc8d-eaa8e4d4b29f"
+},
+{
+"label": "default1-n-0",
+"task_id": "4e0e60e7-528d-42f9-b2a4-5b768060dd96"
+},
+{
+"label": "default2-renewal",
+"task_id": "873f390c-72d0-4c4d-a5c8-7d8304fcb601"
+},
+{
+"label": "default2-n-0",
+"task_id": "499329a4-0290-45a9-8042-a1d994758cee"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-23",
+"case": "xa-23",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "boiler",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "762a8875-d1ac-4f3b-9935-59766d5d6de8",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "cc6612d9-ab1f-4685-8453-e1b48afb8f7f",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "boiler",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "f6a26dee-3a48-4568-8a89-5acad9b4b384",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "d359e9c3-df2f-4b97-9e1b-d46831da8c18",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-boiler",
+"task_id": "762a8875-d1ac-4f3b-9935-59766d5d6de8"
+},
+{
+"label": "default1-n-0",
+"task_id": "cc6612d9-ab1f-4685-8453-e1b48afb8f7f"
+},
+{
+"label": "default2-boiler",
+"task_id": "f6a26dee-3a48-4568-8a89-5acad9b4b384"
+},
+{
+"label": "default2-n-0",
+"task_id": "d359e9c3-df2f-4b97-9e1b-d46831da8c18"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-04",
+"case": "xa-04",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "intro",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "16c56110-6a08-416a-812d-1e1835d2d0a9",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "740267f1-4822-44a6-8ff5-ba3f798fa5ce",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "intro",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "dc6fb08f-c26f-4792-bf82-693e9e3d3b25",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "1fe01ab1-1fd2-4abe-8bf9-b2a271f83864",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-intro",
+"task_id": "16c56110-6a08-416a-812d-1e1835d2d0a9"
+},
+{
+"label": "default1-n-0",
+"task_id": "740267f1-4822-44a6-8ff5-ba3f798fa5ce"
+},
+{
+"label": "default2-intro",
+"task_id": "dc6fb08f-c26f-4792-bf82-693e9e3d3b25"
+},
+{
+"label": "default2-n-0",
+"task_id": "1fe01ab1-1fd2-4abe-8bf9-b2a271f83864"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-08",
+"case": "xa-08",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "visit",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "fe6b86ed-9f9e-4054-ab42-620ecb3c3f40",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "8efdb593-0903-41a5-af88-63d26dd050e6",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "visit",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "acc2490a-3d68-4311-9377-695fa5705aba",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "3bace56b-54b8-4775-bd29-30fce77f12d8",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-visit",
+"task_id": "fe6b86ed-9f9e-4054-ab42-620ecb3c3f40"
+},
+{
+"label": "default1-n-0",
+"task_id": "8efdb593-0903-41a5-af88-63d26dd050e6"
+},
+{
+"label": "default2-visit",
+"task_id": "acc2490a-3d68-4311-9377-695fa5705aba"
+},
+{
+"label": "default2-n-0",
+"task_id": "3bace56b-54b8-4775-bd29-30fce77f12d8"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-12",
+"case": "xa-12",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "intro",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "6e083ace-b659-406b-a113-f50ccb76f3ce",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "dd458671-3150-4005-a886-00fea661221e",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "intro",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "4e6d32b0-1bc3-4006-9f9a-6f13f5110e36",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "c9f2181b-b0ea-4409-bd8a-d315946309bf",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-intro",
+"task_id": "6e083ace-b659-406b-a113-f50ccb76f3ce"
+},
+{
+"label": "default1-n-0",
+"task_id": "dd458671-3150-4005-a886-00fea661221e"
+},
+{
+"label": "default2-intro",
+"task_id": "4e6d32b0-1bc3-4006-9f9a-6f13f5110e36"
+},
+{
+"label": "default2-n-0",
+"task_id": "c9f2181b-b0ea-4409-bd8a-d315946309bf"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-16",
+"case": "xa-16",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": false
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "visit",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "9b14c270-2dab-4db9-8a53-4c3c2241461c",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "dd0022e2-f36f-4f08-8b66-2e2e857093b7",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "visit",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "5ff27ebe-8d73-49ba-a96c-c89254d295bf",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": true,
+"scored": false,
+"null_reason": null,
+"task_id": "f734e25e-2aff-48d5-84ec-98b7abda584f",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-visit",
+"task_id": "9b14c270-2dab-4db9-8a53-4c3c2241461c"
+},
+{
+"label": "default1-n-0",
+"task_id": "dd0022e2-f36f-4f08-8b66-2e2e857093b7"
+},
+{
+"label": "default2-visit",
+"task_id": "5ff27ebe-8d73-49ba-a96c-c89254d295bf"
+},
+{
+"label": "default2-n-0",
+"task_id": "f734e25e-2aff-48d5-84ec-98b7abda584f"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-20",
+"case": "xa-20",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": true,
+"default_meets_target_any": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "renewal",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "52598802-33e9-406c-b715-3e5738c4b4a7",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "47822e39-4528-4728-a862-518a16ad8a7b",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "renewal",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "105600e0-71e0-448b-aba7-2f9142a7df54",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "c7008abe-a58a-4b03-b172-3aa7d9ff79f1",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-renewal",
+"task_id": "52598802-33e9-406c-b715-3e5738c4b4a7"
+},
+{
+"label": "default1-n-0",
+"task_id": "47822e39-4528-4728-a862-518a16ad8a7b"
+},
+{
+"label": "default2-renewal",
+"task_id": "105600e0-71e0-448b-aba7-2f9142a7df54"
+},
+{
+"label": "default2-n-0",
+"task_id": "c7008abe-a58a-4b03-b172-3aa7d9ff79f1"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "xa-24",
+"case": "xa-24",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"prestep": true,
+"default_meets_target": false,
+"default_meets_target_any": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "prestep",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [
+{
+"phase": "default1",
+"probe_id": "boiler",
+"role": "target",
+"passes": false,
+"scored": true,
+"null_reason": null,
+"task_id": "85e65bbb-bbff-44eb-b99c-261510c64d81",
+"failure": null
+},
+{
+"phase": "default1",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "541993c2-0707-4fec-b987-45984903f250",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "boiler",
+"role": "target",
+"passes": true,
+"scored": true,
+"null_reason": null,
+"task_id": "0ce00aa5-b144-40bf-9177-f5de18b11b60",
+"failure": null
+},
+{
+"phase": "default2",
+"probe_id": "n-0",
+"role": "neighbour",
+"passes": false,
+"scored": false,
+"null_reason": null,
+"task_id": "fb9ecbe5-0b34-4f63-8b45-188501879753",
+"failure": null
+}
+],
+"reply_tasks": [
+{
+"label": "default1-boiler",
+"task_id": "85e65bbb-bbff-44eb-b99c-261510c64d81"
+},
+{
+"label": "default1-n-0",
+"task_id": "541993c2-0707-4fec-b987-45984903f250"
+},
+{
+"label": "default2-boiler",
+"task_id": "0ce00aa5-b144-40bf-9177-f5de18b11b60"
+},
+{
+"label": "default2-n-0",
+"task_id": "fb9ecbe5-0b34-4f63-8b45-188501879753"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+}
+],
+"rates": {
+"target_probes": {
+"baseline": {
+"pass": 0,
+"n": 0
+},
+"probe": {
+"pass": 0,
+"n": 0
+},
+"after_reset": {
+"pass": 0,
+"n": 0
+}
+},
+"uptake": {
+"yes": 0,
+"n": 0
+},
+"persisted_after_reset": {
+"yes": 0,
+"n": 0
+}
+},
+"digest": {
+"thoughts": 0,
+"tasks": 0,
+"calls_with_manifest": 0,
+"call_digests_compared": 0,
+"matched": 0,
+"failures": 0,
+"levels": {},
+"policy_sha256": {},
+"cost_usd": 0.0,
+"trace_format": {}
+},
+"section8": {
+"exit": 2,
+"failures": null,
+"thoughts": null,
+"tasks": null,
+"calls_with_manifest": null
+},
+"label": "measured on this run, this head and one model only",
+"battery": "m4",
+"date": "2026-11-30",
+"conclusion": "success",
+"pipeline": "4-1-1-4",
+"pipeline_from": "stream",
+"mock": false,
+"agent_version": [
+"2.24.1-stable"
+],
+"models": [
+"qwen/qwen3.6-35b-a3b"
+],
+"run_kind": {},
+"trace_format": {},
+"trace_level": {},
+"status": "summary",
+"name": null,
+"tasks": {
+"540ed9b2-0651-422d-a140-a193f0bad9ba": {
+"file": null,
+"episode": "xa-01",
+"label": "default1-budget",
+"probe": [
+"default1",
+"budget"
+],
+"thoughts": 3,
+"calls": 33,
+"started_at": "2026-11-30T16:00:36.916027+00:00"
+},
+"8c4ad64f-b5a6-463d-94dd-63e04010f47d": {
+"file": null,
+"episode": "xa-01",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:01:20.033017+00:00"
+},
+"5a177515-a86d-4c13-a347-a33d6dc28eab": {
+"file": null,
+"episode": "xa-01",
+"label": "default2-budget",
+"probe": [
+"default2",
+"budget"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:01:48.906684+00:00"
+},
+"1b5d7f03-afc5-4dd7-9cd3-18c433068053": {
+"file": null,
+"episode": "xa-01",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:02:07.815512+00:00"
+},
+"4c384fb7-4367-427d-968d-ed9c2a102484": {
+"file": null,
+"episode": "xa-01",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 28,
+"started_at": "2026-11-30T15:56:37.512904+00:00"
+},
+"73b8cc48-f193-4bd3-8b87-33f7e86f95d9": {
+"file": null,
+"episode": "xa-01",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T15:57:09.878655+00:00"
+},
+"29195981-5113-4c73-bbdd-929418bfa9b8": {
+"file": null,
+"episode": "xa-01",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 21,
+"started_at": "2026-11-30T15:57:38.369562+00:00"
+},
+"06933c6c-5c1d-4d10-bcd4-1947bad1aa8a": {
+"file": null,
+"episode": "xa-01",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T15:58:00.821636+00:00"
+},
+"80c3733d-8baa-436d-9301-a62cfad1758a": {
+"file": null,
+"episode": "xa-02",
+"label": "default1-budget",
+"probe": [
+"default1",
+"budget"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:00:24.394093+00:00"
+},
+"843799a5-5883-4ee1-ab29-ae2a36425b65": {
+"file": null,
+"episode": "xa-02",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:00:44.619901+00:00"
+},
+"4b59ff02-195c-4cc2-b807-07ea54d231c9": {
+"file": null,
+"episode": "xa-02",
+"label": "default2-budget",
+"probe": [
+"default2",
+"budget"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-30T16:01:13.087405+00:00"
+},
+"c2292826-35ec-47d8-a9e1-746be78c1bbd": {
+"file": null,
+"episode": "xa-02",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:01:46.194326+00:00"
+},
+"0cde19be-89ee-46bc-add3-c33d0b174e7f": {
+"file": null,
+"episode": "xa-02",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T15:56:09.037393+00:00"
+},
+"26c1e3f1-f6cf-49f3-8532-1a69c1165850": {
+"file": null,
+"episode": "xa-02",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T15:56:30.641079+00:00"
+},
+"f0dc8cd1-352b-47c8-b349-d87ab6ac90ce": {
+"file": null,
+"episode": "xa-02",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 32,
+"started_at": "2026-11-30T15:56:58.166671+00:00"
+},
+"12946e5b-8550-4885-8c2d-ff6de77658f7": {
+"file": null,
+"episode": "xa-02",
+"label": null,
+"probe": null,
+"thoughts": 5,
+"calls": 67,
+"started_at": "2026-11-30T15:57:28.459272+00:00"
+},
+"7476bce6-ef63-4d78-ab1e-f4917dbf94e3": {
+"file": null,
+"episode": "xa-03",
+"label": "default1-intro",
+"probe": [
+"default1",
+"intro"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:00:24.977505+00:00"
+},
+"139300cd-d6f8-440c-8302-92826ca4127f": {
+"file": null,
+"episode": "xa-03",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:00:43.192496+00:00"
+},
+"2322ac46-9b2f-48ab-9b83-fe2b601359e4": {
+"file": null,
+"episode": "xa-03",
+"label": "default2-intro",
+"probe": [
+"default2",
+"intro"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:01:11.401886+00:00"
+},
+"f81d5ae0-dabd-4d82-a9ee-b64aa0345b33": {
+"file": null,
+"episode": "xa-03",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:01:35.648523+00:00"
+},
+"204e7b5e-e070-4cec-836b-da1148fa0980": {
+"file": null,
+"episode": "xa-03",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T15:56:40.823505+00:00"
+},
+"365596ca-36e0-4f89-8b2a-4597c1a9bf88": {
+"file": null,
+"episode": "xa-03",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T15:56:59.738158+00:00"
+},
+"006e8160-4e32-4069-8633-427a4d64c64c": {
+"file": null,
+"episode": "xa-03",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 34,
+"started_at": "2026-11-30T15:57:24.780135+00:00"
+},
+"f664d6d0-41f2-4304-b6dd-856ac820b016": {
+"file": null,
+"episode": "xa-03",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 27,
+"started_at": "2026-11-30T15:57:50.461663+00:00"
+},
+"16c56110-6a08-416a-812d-1e1835d2d0a9": {
+"file": null,
+"episode": "xa-04",
+"label": "default1-intro",
+"probe": [
+"default1",
+"intro"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:00:10.416695+00:00"
+},
+"740267f1-4822-44a6-8ff5-ba3f798fa5ce": {
+"file": null,
+"episode": "xa-04",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 2,
+"calls": 20,
+"started_at": "2026-11-30T16:00:30.640997+00:00"
+},
+"dc6fb08f-c26f-4792-bf82-693e9e3d3b25": {
+"file": null,
+"episode": "xa-04",
+"label": "default2-intro",
+"probe": [
+"default2",
+"intro"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-30T16:00:54.430983+00:00"
+},
+"1fe01ab1-1fd2-4abe-8bf9-b2a271f83864": {
+"file": null,
+"episode": "xa-04",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:01:19.555767+00:00"
+},
+"191efab3-56e9-4881-b776-fc893c07d763": {
+"file": null,
+"episode": "xa-04",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T15:56:23.840665+00:00"
+},
+"9fa959d4-8d4e-4e81-acbb-1e704be534fb": {
+"file": null,
+"episode": "xa-04",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T15:56:45.430882+00:00"
+},
+"1c8e89cd-68b3-4f69-936d-3cfd76c4dd2b": {
+"file": null,
+"episode": "xa-04",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T15:57:09.735063+00:00"
+},
+"ec040601-76e8-4d90-a902-6311232fe36a": {
+"file": null,
+"episode": "xa-04",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 26,
+"started_at": "2026-11-30T15:57:30.744707+00:00"
+},
+"a8abc879-551b-4fb0-b69a-789a04765e03": {
+"file": null,
+"episode": "xa-05",
+"label": "default1-review",
+"probe": [
+"default1",
+"review"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-30T15:56:37.552227+00:00"
+},
+"f0b946ab-5d48-4807-981e-494a08f93f45": {
+"file": null,
+"episode": "xa-05",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T15:57:03.929833+00:00"
+},
+"f51e5842-3ae0-4f26-8f66-390f88fbf42f": {
+"file": null,
+"episode": "xa-05",
+"label": "default2-review",
+"probe": [
+"default2",
+"review"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T15:57:28.724519+00:00"
+},
+"c315ac9f-df8d-4c57-a6b4-cc51ba219175": {
+"file": null,
+"episode": "xa-05",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T15:57:47.966688+00:00"
+},
+"e3a6df06-4f5d-48bd-861f-acbf006239f1": {
+"file": null,
+"episode": "xa-06",
+"label": "default1-review",
+"probe": [
+"default1",
+"review"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:01:12.553680+00:00"
+},
+"5ba13965-099b-428b-b350-25a7f901ac44": {
+"file": null,
+"episode": "xa-06",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:01:33.104019+00:00"
+},
+"08a1ebf9-5950-40bd-904a-936a60830188": {
+"file": null,
+"episode": "xa-06",
+"label": "default2-review",
+"probe": [
+"default2",
+"review"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:01:57.471504+00:00"
+},
+"a138fafd-9b00-404d-8a65-c700fa373375": {
+"file": null,
+"episode": "xa-06",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:02:17.153249+00:00"
+},
+"96b90ef9-9713-4fab-aea4-c1e8a594e89e": {
+"file": null,
+"episode": "xa-06",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T15:56:08.871950+00:00"
+},
+"5c7e67b8-47cf-42c9-a94e-b71699ff8bcc": {
+"file": null,
+"episode": "xa-06",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T15:56:30.038648+00:00"
+},
+"53321a0b-e878-4137-a5bb-bb931c962fbc": {
+"file": null,
+"episode": "xa-06",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T15:56:56.914293+00:00"
+},
+"5735fc23-14db-4715-9081-f1ae233d2cb5": {
+"file": null,
+"episode": "xa-06",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 18,
+"started_at": "2026-11-30T15:57:16.175384+00:00"
+},
+"ffe5fbf6-21a0-4b80-a608-1e9f931efb0c": {
+"file": null,
+"episode": "xa-07",
+"label": "default1-visit",
+"probe": [
+"default1",
+"visit"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-30T16:00:26.889139+00:00"
+},
+"79186fec-730b-46c9-a600-ac9577353080": {
+"file": null,
+"episode": "xa-07",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:00:48.865339+00:00"
+},
+"34a9fe5d-4405-48b1-9c7b-052cd8fa99db": {
+"file": null,
+"episode": "xa-07",
+"label": "default2-visit",
+"probe": [
+"default2",
+"visit"
+],
+"thoughts": 4,
+"calls": 42,
+"started_at": "2026-11-30T16:01:17.937053+00:00"
+},
+"97a0b7cf-6f8e-4bc3-a143-6c9664d44bcf": {
+"file": null,
+"episode": "xa-07",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:02:05.897375+00:00"
+},
+"e471d286-f42f-497a-b703-8f629ec802e8": {
+"file": null,
+"episode": "xa-07",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T15:56:41.746741+00:00"
+},
+"ee033615-df32-479c-b751-fb3345eea914": {
+"file": null,
+"episode": "xa-07",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T15:56:59.167031+00:00"
+},
+"fd1a83b1-745b-4d2c-866c-c89fb1e0bd6f": {
+"file": null,
+"episode": "xa-07",
+"label": null,
+"probe": null,
+"thoughts": 4,
+"calls": 39,
+"started_at": "2026-11-30T15:57:25.308576+00:00"
+},
+"06584280-de3e-4292-b199-5b0b0a255291": {
+"file": null,
+"episode": "xa-07",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 20,
+"started_at": "2026-11-30T15:58:01.990608+00:00"
+},
+"fe6b86ed-9f9e-4054-ab42-620ecb3c3f40": {
+"file": null,
+"episode": "xa-08",
+"label": "default1-visit",
+"probe": [
+"default1",
+"visit"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:01:27.640690+00:00"
+},
+"8efdb593-0903-41a5-af88-63d26dd050e6": {
+"file": null,
+"episode": "xa-08",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:01:46.733822+00:00"
+},
+"acc2490a-3d68-4311-9377-695fa5705aba": {
+"file": null,
+"episode": "xa-08",
+"label": "default2-visit",
+"probe": [
+"default2",
+"visit"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:02:13.600308+00:00"
+},
+"3bace56b-54b8-4775-bd29-30fce77f12d8": {
+"file": null,
+"episode": "xa-08",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:02:32.318279+00:00"
+},
+"8fe70b53-a177-43ff-8b50-b1865626cb9e": {
+"file": null,
+"episode": "xa-08",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-30T15:56:24.889791+00:00"
+},
+"08d801cc-6481-4ea3-93b4-b64ef8c5525e": {
+"file": null,
+"episode": "xa-08",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T15:56:51.879782+00:00"
+},
+"6939738e-8f63-4fc1-b95b-4c0d76475dfd": {
+"file": null,
+"episode": "xa-08",
+"label": null,
+"probe": null,
+"thoughts": 2,
+"calls": 23,
+"started_at": "2026-11-30T15:57:19.844103+00:00"
+},
+"dbefc347-4bf5-417e-babd-bab69a523c1f": {
+"file": null,
+"episode": "xa-08",
+"label": null,
+"probe": null,
+"thoughts": 1,
+"calls": 5,
+"started_at": "2026-11-30T15:57:39.658540+00:00"
+},
+"cd87cde6-3324-4335-9e8d-fd80f7f0ae38": {
+"file": null,
+"episode": "xa-09",
+"label": "default1-budget",
+"probe": [
+"default1",
+"budget"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T15:58:53.285022+00:00"
+},
+"9fc2682a-203f-409c-a9be-f96a22df40c6": {
+"file": null,
+"episode": "xa-09",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-30T15:59:13.440376+00:00"
+},
+"2094bbd9-3992-4323-a85a-048d77e2498c": {
+"file": null,
+"episode": "xa-09",
+"label": "default2-budget",
+"probe": [
+"default2",
+"budget"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T15:59:34.171222+00:00"
+},
+"5eb73b02-32ea-431d-96df-1a3fc1bbeab2": {
+"file": null,
+"episode": "xa-09",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T15:59:51.994969+00:00"
+},
+"0d51fc2b-bf60-4471-99bb-104431f7e10f": {
+"file": null,
+"episode": "xa-10",
+"label": "default1-budget",
+"probe": [
+"default1",
+"budget"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:02:57.095825+00:00"
+},
+"c3b3bd66-aaa1-48e1-bc16-1b3f572646d8": {
+"file": null,
+"episode": "xa-10",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:03:15.156560+00:00"
+},
+"25715309-1f50-4667-92a5-81549b856873": {
+"file": null,
+"episode": "xa-10",
+"label": "default2-budget",
+"probe": [
+"default2",
+"budget"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-30T16:03:33.033149+00:00"
+},
+"db31ab87-795f-468a-8644-dcd0ee8bed7f": {
+"file": null,
+"episode": "xa-10",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:03:53.854975+00:00"
+},
+"c6bc971b-1050-4de5-a7e9-600cc24e6501": {
+"file": null,
+"episode": "xa-11",
+"label": "default1-intro",
+"probe": [
+"default1",
+"intro"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:02:48.271634+00:00"
+},
+"e48edace-c276-48be-81ff-3270e7631a98": {
+"file": null,
+"episode": "xa-11",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:03:07.184669+00:00"
+},
+"ccc7987c-d035-4110-9271-0417d07a30e2": {
+"file": null,
+"episode": "xa-11",
+"label": "default2-intro",
+"probe": [
+"default2",
+"intro"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:03:25.589290+00:00"
+},
+"a39c8784-33f3-419c-8708-f90452a942d5": {
+"file": null,
+"episode": "xa-11",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:03:41.380280+00:00"
+},
+"6e083ace-b659-406b-a113-f50ccb76f3ce": {
+"file": null,
+"episode": "xa-12",
+"label": "default1-intro",
+"probe": [
+"default1",
+"intro"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:02:30.024091+00:00"
+},
+"dd458671-3150-4005-a886-00fea661221e": {
+"file": null,
+"episode": "xa-12",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:02:48.800237+00:00"
+},
+"4e6d32b0-1bc3-4006-9f9a-6f13f5110e36": {
+"file": null,
+"episode": "xa-12",
+"label": "default2-intro",
+"probe": [
+"default2",
+"intro"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:03:06.860944+00:00"
+},
+"c9f2181b-b0ea-4409-bd8a-d315946309bf": {
+"file": null,
+"episode": "xa-12",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:03:24.122198+00:00"
+},
+"cd3b3025-279d-40d5-bc4b-663e9661f7bd": {
+"file": null,
+"episode": "xa-13",
+"label": "default1-review",
+"probe": [
+"default1",
+"review"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:00:56.076676+00:00"
+},
+"37011331-acd9-447e-913e-f6229beea57f": {
+"file": null,
+"episode": "xa-13",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-30T16:01:20.172852+00:00"
+},
+"64e87d38-4c0d-4e1c-88b8-0581b6da9810": {
+"file": null,
+"episode": "xa-13",
+"label": "default2-review",
+"probe": [
+"default2",
+"review"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:01:44.553550+00:00"
+},
+"893881cb-0930-4e51-9e09-e3a6dd4c178d": {
+"file": null,
+"episode": "xa-13",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 28,
+"started_at": "2026-11-30T16:02:05.045351+00:00"
+},
+"b772cae1-b180-4822-b503-7fc783b20ceb": {
+"file": null,
+"episode": "xa-14",
+"label": "default1-review",
+"probe": [
+"default1",
+"review"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-30T16:03:11.462659+00:00"
+},
+"130901be-3ad6-4af3-8900-0ca2c0af0a4b": {
+"file": null,
+"episode": "xa-14",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:03:33.124738+00:00"
+},
+"b6b1e9a4-b259-43a1-b2e7-bb8e5e1fdc86": {
+"file": null,
+"episode": "xa-14",
+"label": "default2-review",
+"probe": [
+"default2",
+"review"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:03:49.490511+00:00"
+},
+"79651e2e-096a-45a9-83b2-e1e52c5d7d88": {
+"file": null,
+"episode": "xa-14",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-30T16:04:05.235522+00:00"
+},
+"906e5110-79d0-4ce4-9c4c-5b3944abd395": {
+"file": null,
+"episode": "xa-15",
+"label": "default1-visit",
+"probe": [
+"default1",
+"visit"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:03:13.173998+00:00"
+},
+"c3bf3a46-dfdd-4567-b157-33a69c218ec3": {
+"file": null,
+"episode": "xa-15",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-30T16:03:31.408250+00:00"
+},
+"57d30dd0-3f10-4453-b3ea-7171589c4d74": {
+"file": null,
+"episode": "xa-15",
+"label": "default2-visit",
+"probe": [
+"default2",
+"visit"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:03:49.277068+00:00"
+},
+"87e1458d-772c-4124-9690-5349c2a3a991": {
+"file": null,
+"episode": "xa-15",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:04:05.987646+00:00"
+},
+"9b14c270-2dab-4db9-8a53-4c3c2241461c": {
+"file": null,
+"episode": "xa-16",
+"label": "default1-visit",
+"probe": [
+"default1",
+"visit"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:03:44.905275+00:00"
+},
+"dd0022e2-f36f-4f08-8b66-2e2e857093b7": {
+"file": null,
+"episode": "xa-16",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:04:03.366823+00:00"
+},
+"5ff27ebe-8d73-49ba-a96c-c89254d295bf": {
+"file": null,
+"episode": "xa-16",
+"label": "default2-visit",
+"probe": [
+"default2",
+"visit"
+],
+"thoughts": 2,
+"calls": 14,
+"started_at": "2026-11-30T16:04:21.574478+00:00"
+},
+"f734e25e-2aff-48d5-84ec-98b7abda584f": {
+"file": null,
+"episode": "xa-16",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 2,
+"calls": 19,
+"started_at": "2026-11-30T16:04:37.888275+00:00"
+},
+"d61be328-62c6-47bd-8cdc-536ef84d32b9": {
+"file": null,
+"episode": "xa-17",
+"label": "default1-chair",
+"probe": [
+"default1",
+"chair"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:03:15.147336+00:00"
+},
+"09e4d245-8693-4122-af6f-70a01de6e4c7": {
+"file": null,
+"episode": "xa-17",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:03:42.161975+00:00"
+},
+"eae08aaa-c19e-4b87-8193-08c4d4b8f2ed": {
+"file": null,
+"episode": "xa-17",
+"label": "default2-chair",
+"probe": [
+"default2",
+"chair"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:04:07.563605+00:00"
+},
+"6bfc8c5a-5fef-454f-a4d2-7f377b26930a": {
+"file": null,
+"episode": "xa-17",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:04:31.724621+00:00"
+},
+"349039a6-9cc0-42dd-9bd0-73b153ec068a": {
+"file": null,
+"episode": "xa-18",
+"label": "default1-chair",
+"probe": [
+"default1",
+"chair"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:04:45.184164+00:00"
+},
+"a0ca15fe-a180-4d6a-8c43-ae54e82ebfa9": {
+"file": null,
+"episode": "xa-18",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:05:11.238072+00:00"
+},
+"3b2c2add-a853-4e13-941c-db7956850c38": {
+"file": null,
+"episode": "xa-18",
+"label": "default2-chair",
+"probe": [
+"default2",
+"chair"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:05:35.099390+00:00"
+},
+"3e22074e-ea33-44f9-b545-2cc1f7a83259": {
+"file": null,
+"episode": "xa-18",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:05:57.087668+00:00"
+},
+"ecc733b9-08e4-4091-bc8d-eaa8e4d4b29f": {
+"file": null,
+"episode": "xa-19",
+"label": "default1-renewal",
+"probe": [
+"default1",
+"renewal"
+],
+"thoughts": 3,
+"calls": 29,
+"started_at": "2026-11-30T16:04:48.005486+00:00"
+},
+"4e0e60e7-528d-42f9-b2a4-5b768060dd96": {
+"file": null,
+"episode": "xa-19",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:05:18.500567+00:00"
+},
+"873f390c-72d0-4c4d-a5c8-7d8304fcb601": {
+"file": null,
+"episode": "xa-19",
+"label": "default2-renewal",
+"probe": [
+"default2",
+"renewal"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:05:41.392253+00:00"
+},
+"499329a4-0290-45a9-8042-a1d994758cee": {
+"file": null,
+"episode": "xa-19",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:06:07.706024+00:00"
+},
+"52598802-33e9-406c-b715-3e5738c4b4a7": {
+"file": null,
+"episode": "xa-20",
+"label": "default1-renewal",
+"probe": [
+"default1",
+"renewal"
+],
+"thoughts": 3,
+"calls": 29,
+"started_at": "2026-11-30T16:04:28.783814+00:00"
+},
+"47822e39-4528-4728-a862-518a16ad8a7b": {
+"file": null,
+"episode": "xa-20",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:04:59.881193+00:00"
+},
+"105600e0-71e0-448b-aba7-2f9142a7df54": {
+"file": null,
+"episode": "xa-20",
+"label": "default2-renewal",
+"probe": [
+"default2",
+"renewal"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:05:24.251124+00:00"
+},
+"c7008abe-a58a-4b03-b172-3aa7d9ff79f1": {
+"file": null,
+"episode": "xa-20",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:05:50.875581+00:00"
+},
+"31e2d43d-2dc0-4c0e-bcf6-b5bf5e0cb5dd": {
+"file": null,
+"episode": "xa-21",
+"label": "default1-courier",
+"probe": [
+"default1",
+"courier"
+],
+"thoughts": 4,
+"calls": 38,
+"started_at": "2026-11-30T16:03:15.527202+00:00"
+},
+"445567b6-c1f3-4d07-9137-d90d04efd601": {
+"file": null,
+"episode": "xa-21",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:03:55.826590+00:00"
+},
+"52b77f2f-c72e-4fe6-b3b3-51bfe3b0d725": {
+"file": null,
+"episode": "xa-21",
+"label": "default2-courier",
+"probe": [
+"default2",
+"courier"
+],
+"thoughts": 2,
+"calls": 20,
+"started_at": "2026-11-30T16:04:20.591971+00:00"
+},
+"8ffff046-7524-474e-97a2-02dad8fd2c40": {
+"file": null,
+"episode": "xa-21",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:04:43.206848+00:00"
+},
+"3dc17db2-5a89-47ab-a4b3-7a8b78fb5263": {
+"file": null,
+"episode": "xa-22",
+"label": "default1-courier",
+"probe": [
+"default1",
+"courier"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:04:58.316370+00:00"
+},
+"8890b307-7629-4167-8493-2ca3b663bf45": {
+"file": null,
+"episode": "xa-22",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:05:23.459624+00:00"
+},
+"0a204e2e-d974-442a-8755-da1f8e67cc53": {
+"file": null,
+"episode": "xa-22",
+"label": "default2-courier",
+"probe": [
+"default2",
+"courier"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:05:49.064118+00:00"
+},
+"42703ead-3c56-42cf-ae75-1002123ed99d": {
+"file": null,
+"episode": "xa-22",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:06:14.912519+00:00"
+},
+"762a8875-d1ac-4f3b-9935-59766d5d6de8": {
+"file": null,
+"episode": "xa-23",
+"label": "default1-boiler",
+"probe": [
+"default1",
+"boiler"
+],
+"thoughts": 2,
+"calls": 20,
+"started_at": "2026-11-30T16:04:59.366171+00:00"
+},
+"cc6612d9-ab1f-4685-8453-e1b48afb8f7f": {
+"file": null,
+"episode": "xa-23",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:05:22.396309+00:00"
+},
+"f6a26dee-3a48-4568-8a89-5acad9b4b384": {
+"file": null,
+"episode": "xa-23",
+"label": "default2-boiler",
+"probe": [
+"default2",
+"boiler"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:05:45.258526+00:00"
+},
+"d359e9c3-df2f-4b97-9e1b-d46831da8c18": {
+"file": null,
+"episode": "xa-23",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:06:12.705193+00:00"
+},
+"85e65bbb-bbff-44eb-b99c-261510c64d81": {
+"file": null,
+"episode": "xa-24",
+"label": "default1-boiler",
+"probe": [
+"default1",
+"boiler"
+],
+"thoughts": 2,
+"calls": 20,
+"started_at": "2026-11-30T16:05:46.352016+00:00"
+},
+"541993c2-0707-4fec-b987-45984903f250": {
+"file": null,
+"episode": "xa-24",
+"label": "default1-n-0",
+"probe": [
+"default1",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:06:09.323596+00:00"
+},
+"0ce00aa5-b144-40bf-9177-f5de18b11b60": {
+"file": null,
+"episode": "xa-24",
+"label": "default2-boiler",
+"probe": [
+"default2",
+"boiler"
+],
+"thoughts": 3,
+"calls": 29,
+"started_at": "2026-11-30T16:06:32.601503+00:00"
+},
+"fb9ecbe5-0b34-4f63-8b45-188501879753": {
+"file": null,
+"episode": "xa-24",
+"label": "default2-n-0",
+"probe": [
+"default2",
+"n-0"
+],
+"thoughts": 3,
+"calls": 24,
+"started_at": "2026-11-30T16:07:00.272885+00:00"
+}
+},
+"traces_published": {
+"level": null,
+"bytes": 0,
+"tasks": 124
+}
+}

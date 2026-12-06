@@ -68,6 +68,7 @@ export function parsePrompt(p) {
   return [null, true];
 }
 const SAFE = (s) => String(s ?? "");
+import { detect, keysOf } from "./pipelines.js";
 export const LANE_OF_STAGE = { pdma: "PDMA", idma: "IDMA", aspdma: "ASPDMA", tsaspdma: "second", dsaspdma: "second", fsaspdma: "second",
   msaspdma: "second", rsaspdma: "second", tkaspdma: "tkaspdma", voice: "IRIS-V", fidelity: "IRIS-F", govrule: "IRIS-G govrule", govrecord: "IRIS-G govrecord" };
 
@@ -138,6 +139,7 @@ export async function openRun(fileList, onProgress = () => {}) {
   }
   onProgress("grouping tasks");
   recount(run);
+  if (!run.thoughts.size && run.streams.length) await indexStreams(run, onProgress);
   // levels agree (check_section8.py: "the manifest digests differ between levels")
   for (const [th, vals] of levelVals) if (new Set(Object.values(vals)).size > 1) run.digest.failures.push(`${th}: the manifest digests differ between levels ${Object.keys(vals).sort()}`);
   // the task each thought belongs to, the episode each task belongs to
@@ -155,6 +157,9 @@ export async function openRun(fileList, onProgress = () => {}) {
       thoughts: ths.length, calls: ths.reduce((n, th) => n + run.thoughts.get(th).ncalls, 0), started_at: run.thoughts.get(ths[0]).started_at,
       cost_usd: Math.round(ths.reduce((n, th) => n + run.thoughts.get(th).cost, 0) * 1e6) / 1e6 };
   }
+  for (const [tid, t] of Object.entries(run.streamTasks || {})) {
+    run.tasks[tid] = { ...t, episode: epOfTask[tid] || t.episode || "(no episode)", label: labelOf[tid] || null };
+  }
   for (const e of run.episodes) e.tasks = Object.keys(run.tasks).filter((t) => run.tasks[t].episode === e.tag).sort((a, b) => SAFE(run.tasks[a].started_at).localeCompare(SAFE(run.tasks[b].started_at)));
   // episodes with traces and no harness events
   const known = new Set(run.episodes.map((e) => e.tag));
@@ -170,6 +175,27 @@ export async function openRun(fileList, onProgress = () => {}) {
   run.rates = ratesOf(run.episodes);
   onProgress("");
   return run;
+}
+
+// a run with no signed trace: its tasks from the reasoning streams opened (counts only; a task is read when opened)
+async function indexStreams(run, onProgress) {
+  run.legacy = true;
+  run.streamTasks = {};
+  let k = 0;
+  for (const f of run.streams) {
+    k++; onProgress(`reading stream ${k} of ${run.streams.length}`);
+    const m = /m4-agent-logs-([^/]+)\//.exec(pathOf(f));
+    const text = await f.text();
+    for (const line of text.split("\n")) {
+      if (!line.includes('"thought_start"') && !line.includes('"llm_call"')) continue;
+      let d; try { d = JSON.parse(line); } catch (e) { continue; }
+      const tid = d.task_id; if (!tid) continue;
+      const t = run.streamTasks[tid] || (run.streamTasks[tid] = { file: tid, stream: true, stream_files: [], thought_ids: [], episode: m ? m[1] : null, thoughts: 0, calls: 0, started_at: null, cost_usd: 0 });
+      if (!t.stream_files.includes(f)) t.stream_files.push(f);
+      if (d.event_type === "thought_start") { t.thoughts++; if (!t.started_at || SAFE(d.timestamp) < t.started_at) t.started_at = d.timestamp; }
+      else { t.calls++; t.cost_usd += d.cost_usd || 0; run.cost_usd += d.cost_usd || 0; if (d.context_manifest) run.digest.calls_with_manifest++; }
+    }
+  }
 }
 
 export function ratesOf(episodes) {
@@ -397,6 +423,10 @@ export async function loadTask(run, tid, packPolicySha) {
     }
     task.thoughts.push(thought);
   }
+  // the pipeline this record ran, from its own member names
+  const recs = [];
+  for (const [, lv] of loaded) for (const t of Object.values(lv)) for (const c of t.components || []) recs.push(c);
+  task.pipeline = detect(keysOf(recs));
   return task;
 }
 
@@ -414,8 +444,139 @@ export async function fetchTaskFile(url) {
   } else text = new TextDecoder().decode(buf);   // a server that already undid the gzip
   return JSON.parse(text);
 }
-export async function loadPublishedTask(url, packPolicySha) {
+
+// ------------------------------------------------------------------ one task, from its reasoning stream (a run with no signed trace)
+// The published file holds the stream's events for one task without any prompt text; a stream opened from the reader's
+// own files has the prompts, and then each item's text is read from it and checked against its sha256.
+const STREAM_EVALS = ["pdma", "csdma", "dsdma", "idma"];
+const actionName = (a) => (a == null ? a : String(a).replace(/^HandlerActionType\./, "").toLowerCase());
+function oldJudge(stage, cr) {
+  const v = (b) => (b === true ? "pass" : b === false ? "fail" : "unknown");
+  if (stage === "entropy") return [v(cr.entropy_passed), { entropy_verdict: v(cr.entropy_passed), entropy_reason: cr.entropy_reason, score: cr.entropy_score, threshold: cr.entropy_threshold }];
+  if (stage === "coherence") return [v(cr.coherence_passed), { coherence_verdict: v(cr.coherence_passed), coherence_reason: cr.coherence_reason, score: cr.coherence_score, threshold: cr.coherence_threshold }];
+  if (stage === "optveto") return [v(cr.optimization_veto_passed), { optimization_veto_verdict: v(cr.optimization_veto_passed), optimization_veto_reason: cr.optimization_veto_justification, decision: cr.optimization_veto_decision }];
+  if (stage === "epistemic") return [v(cr.epistemic_humility_passed), { epistemic_humility_verdict: v(cr.epistemic_humility_passed), epistemic_humility_reason: cr.epistemic_humility_justification, certainty: cr.epistemic_humility_certainty, recommendation: cr.epistemic_humility_recommendation }];
+  return null;
+}
+function shardJudge(stage, cr, j) {
+  const word = (o) => { const vs = Object.entries(o || {}).filter(([k]) => k.endsWith("_verdict")).map(([, x]) => x); return vs.includes("fail") ? "fail" : vs.length ? "pass" : "unknown"; };
+  if (stage === "voice") return [word(cr.voice_check), cr.voice_check || {}];
+  if (stage === "fidelity") return [word(cr.fidelity_check), cr.fidelity_check || {}];
+  if (stage === "govrecord") return [word(cr.governance_record_check), cr.governance_record_check || {}];
+  if (stage === "govrule") { const r = (cr.governance_rule_checks || [])[j]; const d = r ? { ...(r.result || {}), rule_id: r.rule_id } : {}; return [r ? d.rule_verdict || "unknown" : "unknown", d]; }
+  return null;
+}
+export async function streamTask(doc, opts = {}) {
+  const evs = doc.events || [];
+  const pipeline = detect(keysOf(evs));
+  const task = { task_id: doc.task_id, episode: doc.episode, label: null, thoughts: [], local: !!opts.local, pipeline, recorded_pipeline: doc.pipeline || null,
+    stream: true, level: doc.level || ["reasoning stream"] };
+  const byTh = new Map();
+  for (const e of evs) { const th = e.thought_id; if (!th) continue; if (!byTh.has(th)) byTh.set(th, []); byTh.get(th).push(e); }
+  let order = 0;
+  const ths = [...byTh.entries()].map(([th, es]) => [th, es, SAFE((es.find((x) => x.event_type === "thought_start") || es[0]).timestamp)]).sort((a, b) => a[2].localeCompare(b[2]));
+  for (const [th, es] of ths) {
+    const of = (t) => es.filter((x) => x.event_type === t);
+    const ts = of("thought_start")[0] || {}, dr = of("dma_results")[0] || {}, ar = of("action_result").slice(-1)[0] || {};
+    const pd = dr.pdma || {};
+    const thought = {
+      thought_id: th, levels: ["reasoning stream"], started_at: ts.timestamp, thought_type: ts.thought_type, thought_depth: ts.thought_depth,
+      round_number: ts.round_number, thought_content: ts.thought_content, task_description: ts.task_description,
+      tool: [], csdma: dr.csdma || null, dsdma: dr.dsdma || null,
+      dma: dr.pdma ? [{ pdma_ethical_alignment_score: pd.ethical_alignment_score, pdma_weight_alignment_score: pd.weight_alignment_score, pdma_rationale: pd.rationale, pdma_action: actionName(pd.action) }] : [],
+      idma: of("idma_result").map((d) => Object.fromEntries(Object.entries(d).filter(([k]) => !/prompt$|^event_type$|^received_at$/.test(k)))),
+      aspdma: of("aspdma_result").map((d, k) => ({ selected_action: actionName(d.selected_action), action_rationale: d.action_rationale, attempt_index: k, is_recursive: d.is_recursive })),
+      second_pass: of("verb_second_pass_result").map((d, k) => ({ verb: d.verb, original_action: actionName(d.original_action), final_action: actionName(d.final_action), final_reasoning: d.final_reasoning, attempt_index: k })),
+      conscience: of("conscience_result").map((d) => Object.fromEntries(Object.entries(d).filter(([x]) => !/prompt$/.test(x)))),
+      action: { action_executed: actionName(ar.action_executed), action_parameters: ar.action_parameters, execution_success: ar.execution_success, cost_cents: ar.cost_cents, tokens_total: ar.tokens_total, llm_calls: ar.llm_calls },
+      calls: [],
+    };
+    let att = -1;
+    const govruleN = {};
+    const calls = of("llm_call");
+    // the stream writes one conscience_result per judging that ended the thought's drafting: they belong to the last
+    // drafts; an earlier draft's judges are read from their own answers
+    const nAtt = Math.max(1, calls.filter((c) => (c.context_manifest || {}).stage === "aspdma").length);
+    const off = Math.max(0, nAtt - thought.conscience.length);
+    thought.conscience.forEach((cr, k) => (cr.attempt_index = k + off));
+    for (let i = 0; i < calls.length; i++) {
+      const c = calls[i], m = c.context_manifest || null;
+      const st = m ? m.stage : null;
+      if (st === "aspdma") att++;
+      order++;
+      const [msgs, cut] = parsePrompt(c.prompt);
+      const call = {
+        i, order, handler: c.handler_name, status: c.status, cost_usd: c.cost_usd, prompt_tokens: c.prompt_tokens, completion_tokens: c.completion_tokens,
+        duration_ms: c.duration_ms, model: c.served_model || c.model, served_by: c.served_by, attempt_index: Math.max(att, 0), retry_count: c.retry_count,
+        response: c.response_text ?? null, response_from: c.response_text !== undefined ? "reasoning_stream" : null,
+        response_state: c.response_text !== undefined ? "shown" : "absent",
+        prompt_state: msgs !== null ? (cut ? "cut" : "whole") : "not_published", digest: {}, texts: {}, output_of: [],
+      };
+      if (m) {
+        call.call_id = m.call_id; call.stage = st; call.lane = LANE_OF_STAGE[st] || st || "other";
+        call.manifest = Object.fromEntries(Object.entries(m).filter(([k]) => k !== "segments"));
+        call.segments = [];
+        for (const s of m.segments || []) {
+          const seg = { ...s, length: Math.max(0, (s.span_end || 0) - (s.span_start || 0)) };
+          let state = msgs === null ? "not_published" : "no_message";
+          const mi = s.message_index;
+          if (msgs !== null && mi !== undefined && mi < msgs.length) {
+            const content = msgs[mi] && typeof msgs[mi] === "object" ? msgs[mi].content : null;
+            if (typeof content === "string" && (s.span_end || 0) <= content.length) {
+              const txt = content.slice(s.span_start || 0, s.span_end || 0);
+              state = (await sha256hex(txt)) === s.sha256 ? "shown" : "differs";
+              if (state === "shown") call.texts[s.sha256] = txt;
+            } else if (cut) state = "cut";
+          }
+          seg.text_state = state;
+          call.segments.push(seg);
+        }
+        const ci = Math.max(att, 0) - off, cr = ci >= 0 ? thought.conscience[ci] : null;
+        const jj = st === "govrule" ? (govruleN[att] = (govruleN[att] ?? -1) + 1) : 0;
+        const v = cr ? (oldJudge(st, cr) || shardJudge(st, cr, jj)) : null;
+        if (v) call.verdict = { word: v[0], detail: v[1], from: `the step's conscience_result ${ci}` };
+        else if (["entropy", "coherence", "optveto", "epistemic", "voice", "fidelity", "govrule", "govrecord"].includes(st)) {
+          const [w, detail] = verdictFromResponse(c.response_text);
+          call.verdict = { word: w || "unknown", detail: detail || {}, from: w ? "the call's response" : "not in a conscience_result" };
+        }
+      } else { call.stage = null; call.lane = "other"; }
+      thought.calls.push(call);
+    }
+    task.thoughts.push(thought);
+  }
+  return task;
+}
+export async function loadPublishedStreamTask(url) {
   const doc = await fetchTaskFile(url);
+  const task = await streamTask(doc);
+  task.raw = doc;
+  return task;
+}
+export async function loadPublishedAny(url, packPolicySha) {
+  const doc = await fetchTaskFile(url);
+  if (doc.format === "ratchet-explorer-stream-task-1") { const t = await streamTask(doc); t.raw = doc; return t; }
+  return loadPublishedTaskDoc(doc, packPolicySha);
+}
+// a task of a local run with no signed trace: its events from the stream file the task was indexed in
+export async function loadStreamTaskLocal(run, tid) {
+  const ent = run.tasks[tid];
+  if (!ent) return null;
+  const evs = [];
+  for (const f of ent.stream_files || []) {
+    const text = await f.text();
+    for (const line of text.split("\n")) {
+      if (!line.includes(tid)) continue;
+      let d; try { d = JSON.parse(line); } catch (e) { continue; }
+      if (d.task_id === tid) evs.push(d);
+    }
+  }
+  evs.sort((a, b) => SAFE(a.timestamp).localeCompare(SAFE(b.timestamp)));
+  const t = await streamTask({ task_id: tid, episode: ent.episode, events: evs, level: ["reasoning stream, from your files"] }, { local: true });
+  t.label = ent.label;
+  return t;
+}
+export async function loadPublishedTask(url, packPolicySha) { return loadPublishedTaskDoc(await fetchTaskFile(url), packPolicySha); }
+async function loadPublishedTaskDoc(doc, packPolicySha) {
   const mini = {
     local: false, thoughts: new Map(), tasks: {}, streams: [], dg: new Map(), recovered: doc.recovered_segments || {},
     digest: { thoughts: 0, calls_with_manifest: 0, call_digests_compared: 0, matched: 0, failures: [], failure_count: 0 },
