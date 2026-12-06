@@ -317,20 +317,28 @@ details.chg .chgnow { margin-left: 10px; }
   .card.battery .item .item-f > :last-child { margin-left: auto; }
 }
 
-/* the lines between steps (trace format 4.0.0): a narrow track between the columns on a wide screen, a row on a phone */
-.card.board.with-conn { grid-template-columns: minmax(150px, 1fr) 30px minmax(150px, 1fr) 30px minmax(150px, 1fr) 30px minmax(150px, 1fr); gap: 0; }
+/* the lines between steps (trace format 4.0.0): a line across the gap between the columns, labelled "what crossed",
+   on a wide screen; a row of at least 44 px on a phone */
+.card.board.with-conn { grid-template-columns: minmax(150px, 1fr) 40px minmax(150px, 1fr) 40px minmax(150px, 1fr) 40px minmax(150px, 1fr); gap: 0; }
 .card.conn { background: transparent; border: 0; padding: 0; margin: 0; box-shadow: none; display: flex; align-items: center; justify-content: center; position: relative; }
-.card.conn::before { content: ""; position: absolute; top: 24px; bottom: 24px; left: 50%; border-left: 2px dotted var(--line2); }
-.card.conn-in { background: transparent; border: 0; padding: 0; margin: -4px 0; box-shadow: none; display: flex; justify-content: center; }
-.action.conn-d { position: relative; z-index: 1; min-width: 26px; padding: 4px 6px; margin: 0; border-radius: 13px; font-size: 14px; line-height: 1; background: var(--panel); }
+.card.conn::before { content: ""; position: absolute; top: 34px; bottom: 16px; left: 50%; margin-left: -1px; border-left: 2px solid var(--teal); opacity: 0.55; }
+.card.conn-in { background: transparent; border: 0; padding: 0; margin: -2px 0; box-shadow: none; display: flex; justify-content: center; position: relative; }
+.card.conn-in::before { content: ""; position: absolute; top: -12px; bottom: -12px; left: 50%; margin-left: -1px; border-left: 2px solid var(--teal); opacity: 0.55; }
+.action.conn-d { position: relative; z-index: 1; margin: 0; padding: 10px 5px; border: 1.5px solid var(--teal); border-radius: 14px; background: var(--panel); color: var(--teal);
+  font-size: 12.5px; font-weight: 600; line-height: 1.1; white-space: nowrap; cursor: pointer; }
+.card.conn .action.conn-d { writing-mode: vertical-rl; }
+.card.conn .action.conn-d .ar { writing-mode: horizontal-tb; display: inline-block; margin-top: 4px; font-size: 13px; }
+.card.conn-in .action.conn-d { padding: 4px 12px; }
+.action.conn-d:hover, .action.conn-d:focus-visible { background: var(--sel); }
 .action.conn-d.on { background: var(--teal); border-color: var(--teal); color: #fff; }
 details.conn-m { display: none; }
 @media (max-width: 760px) {
-  .card.conn, .action.conn-d { display: none; }
+  .card.conn, .action.conn-d, .card.conn-in::before { display: none; }
   .card.conn-in { margin: 0; display: block; }
   details.conn-m { display: block; margin: 4px 0 0; }
   details.conn-m > summary { min-height: 44px; display: flex; align-items: center; }
 }
+
 /* the three pillars of the Overview */
 .card.pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; background: transparent; border: 0; padding: 0; box-shadow: none; }
 .card.pillar { border-top: 4px solid var(--teal); display: flex; flex-direction: column; }

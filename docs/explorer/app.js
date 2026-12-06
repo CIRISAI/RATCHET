@@ -1269,7 +1269,7 @@ function connBody(cm) {
 }
 const connWord = (cm) => `What went on to ${cm.to}`;
 function connDesk(cm, down) {
-  return card("", `<button data-b="Action" class="action conn-d${S.sel.conn === cm.id ? " on" : ""}" data-conn="${cm.id}" aria-label="${esc(connWord(cm))}">${down ? "↓" : "→"}</button>`, { cls: down ? "conn-in" : "conn" });
+  return card("", `<button data-b="Action" class="action conn-d${S.sel.conn === cm.id ? " on" : ""}" data-conn="${cm.id}" aria-label="${esc(connWord(cm))}">${down ? "↓ what crossed" : `what crossed <span class="ar">→</span>`}</button>`, { cls: down ? "conn-in" : "conn" });
 }
 const connPhone = (cm) => doc(esc(connWord(cm)), connBody(cm), { cls: "conn-m" });
 function panelConn(id) {

@@ -226,8 +226,9 @@ The header has five tabs: Overview, Engine, Test runs, Markets, More.
    step through the steps, then the messages. On a phone: one stage column at a time, a strip of the four stages
    above it (tap one, or swipe the board), and the four pickers folded into one "Change message" row. **The lines between steps** (trace format 4.0.0 only, detected per
    trace; the older pipelines keep their boards): evaluators → drafter, drafter → second look, drafter → judges,
-   judges → result. On a wide screen each is a small control in the gap between the columns (the drafter → second
-   look one between the two boxes) that opens the sheet; on a phone each is a row of at least 44 px under its column
+   judges → result. On a wide screen each is a teal line across the gap between the columns carrying a pill that
+   reads "what crossed" (the drafter → second look one is a "↓ what crossed" pill between the two boxes); it opens the
+   sheet; on a phone each is a row of at least 44 px under its column
    that opens in place. A line says, for each receiving step, read from that call's own context manifest (crc-v1e
    section 8): the earlier answers it was shown (segments of kind `dma_output`, `draft`, `conscience_feedback`, each
    `output_of` entry resolved through `call_id` to the step that wrote it, or "the engine's own text" / "a call the
