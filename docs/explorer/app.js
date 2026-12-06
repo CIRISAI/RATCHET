@@ -426,7 +426,13 @@ function batteryCard(b) {
   const live = done.filter((r) => r.mock === false).length, mock = done.filter((r) => r.mock === true).length;
   // Market 4 by the pipeline each run ran; the other batteries kept no step-by-step record, so one group
   const groups = b !== "m4" ? [["Runs", done]] : PIPE_ORDER.map((p) => [pipeWord(p), done.filter((r) => (PIPE_ORDER.includes(r.pipeline) ? r.pipeline : "unrecognised") === p)]);
-  const lists = groups.filter(([, rs]) => rs.length).map(([w, rs]) => doc(`${esc(w)} <span class="dim">${rs.length}</span>`, rs.map(runRow).join(""), { cls: "runs-group" })).join("");
+  // runs with a model first; the mock runs (no model) in one closed Document under them
+  const listOf = (rs) => {
+    const mk = rs.filter((r) => r.mock === true);
+    return rs.filter((r) => r.mock !== true).map(runRow).join("") +
+      (mk.length ? doc(`Mock runs (no model) <span class="dim">${mk.length}</span>`, mk.map(runRow).join(""), { cls: "runs-group mock" }) : "");
+  };
+  const lists = groups.filter(([, rs]) => rs.length).map(([w, rs]) => doc(`${esc(w)} <span class="dim">${rs.length}</span>`, listOf(rs), { cls: "runs-group" })).join("");
   const unfinished = notDone.length ? doc(`Runs that did not finish <span class="dim">${notDone.length}</span>`,
     notDone.map((r) => item(`<span class="data">${esc(r.date)}, ${esc(r.conclusion)}</span>`, { sub: `<span class="data">${esc(r.reason || "")}</span>`, flag: action("CI run", { href: r.run_url }) })).join(""), { cls: "runs-group" }) : "";
   const meas = ((S.batteries || {})[b] || {}).measures || "";

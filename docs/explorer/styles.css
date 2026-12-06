@@ -302,6 +302,7 @@ details.chg .chgnow { margin-left: 10px; }
 .card.battery > p { margin: 0 0 4px; }
 .card.battery details.runs-group { margin: 6px 0 0; border-top: 1px solid var(--line); padding-top: 6px; }
 .card.battery details.runs-group > summary { font-weight: 600; cursor: pointer; min-height: 32px; display: flex; align-items: center; gap: 8px; }
+.card.battery details.runs-group.mock { margin-left: 10px; } .card.battery details.runs-group.mock > summary { font-weight: 500; color: var(--dim); }
 .card.battery .item .item-s { color: var(--dim); font-size: 13px; }
 .card.battery .item .item-f { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
 #battery-ani { border-left-color: var(--rose); } #battery-mh3 { border-left-color: var(--l3); } #battery-harm1 { border-left-color: var(--amber); }
