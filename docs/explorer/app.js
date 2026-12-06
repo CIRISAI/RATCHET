@@ -267,12 +267,35 @@ const CHECKED = [
   { id: "markets", name: "The markets", text: "Public questions about AI safety, on ai-safety-claims.com.", go: ["Open the markets", "markets"] },
   { id: "map", name: "The map", text: "A map of who sees what, in each part and each market.", eco: ["eco.hsl"], go: ["Open the map", "hsl"], site: io("CIRISHolon"), siteWord: "The map's compiler" },
 ];
+const ghRepo = (r) => `https://github.com/CIRISAI/${r}`;
+// The three things CIRIS is built around (Eric, 2026-12-06): security, privacy, safety. Every link out answered 200 when
+// this was written (2026-12-06 probe); the security words claim nothing beyond the product sentence and its links.
+const DT = (d) => `https://datatracker.ietf.org/doc/${d}/`;
+const PILLARS = [
+  { id: "security", name: "Security", text: "Everything your node does is signed with your own key. Each part checks keys and signatures, and that its code is what was signed. The signature scheme can be replaced as cryptography moves on.",
+    out: [["Crypto agility", "https://ciris.ai/crypto-agility"], ["The record format", DT("draft-moore-scitt-ciris-trace")]],
+    go: [["See one step's signed record", "task"]],
+    tech: [["Verify", "keys, signatures and code integrity, for every part", ghRepo("CIRISVerify")], ["Its plan for changing algorithms", "docs/CRYPTO_AGILITY.md", "https://github.com/CIRISAI/CIRISVerify/blob/main/docs/CRYPTO_AGILITY.md"],
+      ["What each step was shown", "each step's record seals a fingerprint of what it was shown (call_manifest_digests); this site recomputes them", DT("draft-moore-scitt-ciris-trace")]] },
+  { id: "privacy", name: "Privacy", text: "What you share moves only within the context you shared it in. Everything is a signed row from one key about another; every device works out what it holds with the same function; and your node's own store, not the network, decides who may receive each row.",
+    out: [["Contextual integrity", "https://ciris.ai/contextual-integrity"], ["CEWP", "https://ciris.ai/cewp"], ["The grammar (CEG)", DT("draft-moore-scitt-ciris-ceg")]],
+    go: [["What each step may see", "policy"]],
+    tech: [["CEG", "the CIRIS Epistemic Grammar: the wire grammar of signed rows", DT("draft-moore-scitt-ciris-ceg")],
+      ["CEWP", "the CIRIS Epistemic Web Platform: the network of nodes that exchange CEG envelopes, with no central service", "https://ciris.ai/cewp"],
+      ["Kernel", "the causal fold: everyone holding the same signed rows reaches the same answer, in any order", io("CIRISKernel")],
+      ["Edge", "carries the rows over the Reticulum mesh, HTTPS or packet radio; a phone behind a home router (NAT) is reached by a public node passing packets back down the link the phone opened", io("CIRISEdge")],
+      ["What a stage is shown", "the context policy and each call's context manifest", DT("draft-moore-scitt-ciris-trace-context")]] },
+  { id: "safety", name: "Safety", text: "Before the agent acts, two evaluators read the request, a drafter proposes one action, and judges can stop it. Named humans can always pause the agent. This site replays its test runs from its own records.",
+    out: [["The agent's code", ghRepo("CIRISAgent")]],
+    go: [["Engine", "engine"], ["Test runs", "runs"], ["Markets", "markets"]],
+    tech: [["The pipeline", "2-1-1-3: PDMA and IDMA, ASPDMA, the second pass, the IRIS shards at voice, fidelity, govrule and govrecord", null],
+      ["RATCHET", "this site: tests the agent and publishes the results", "https://github.com/CIRISAI/RATCHET"]] },
+];
 const GO = [
   ["engine", "Engine", "Follow one test message through the agent, step by step."],
   ["runs", "Test runs", "Every test case and question, and whether it passed."],
   ["markets", "Markets", "Public AI-safety questions, and what CIRIS predicts."],
 ];
-const ghRepo = (r) => `https://github.com/CIRISAI/${r}`;
 function viewOverview() {
   const lead = `<p class="eyebrow">CIRIS</p>
     <p class="lead">CIRIS is a <a href="${LINKS.secure}" target="_blank" rel="noopener">secure</a> and <a class="rose" href="${LINKS.private}" target="_blank" rel="noopener">private</a> coordination platform for humans and the AIs they are responsible for.</p>
@@ -280,12 +303,14 @@ function viewOverview() {
     <p class="links-row">${action("ciris.ai", { href: LINKS.site, cls: "primary" })}${action("Read the Web4 paper", { href: LINKS.web4 })}</p>`;
   const shots = card("", media(SHOTS + "Interact.png", "The CIRIS app: the Just me circle, with a chat with the agent open.", "Talking to your agent, in the app's Just me circle.", "Screenshot of the app", { w: 1200, h: 800 }) +
     media(SHOTS + "LayerFamily.png", "The CIRIS app: the Family circle's rules: delegation, identities, trust and trust policies.", "The Family circle: who shares and trusts what.", "Screenshot of the app", { w: 1200, h: 800 }), { cls: "plain shots" });
-  const hero = card("", card("", lead, { cls: "plain" }) + shots, { cls: "hero" });
-  const fits = `<h2 class="sec-h">How it fits together</h2>` + card("", `<ul><li>You install the app.</li><li>It runs your own node.</li><li>Your agent, if you want one, runs on top of it.</li><li>Everything it does is signed and can be checked.</li><li>This site is where the checking is shown.</li></ul>`, { cls: "steps" }) +
-    card("", GO.map(([v, n, t]) => card(esc(n), `<p>${esc(t)}</p><p class="open">Open ${esc(n)} →</p>`, { cls: "go", pick: { t: "goto", v } })).join(""), { cls: "go-row" });
+  const hero = card("", card("", lead, { cls: "plain" }), { cls: "hero" });
+  const pillars = `<h2 class="sec-h">Built around three things</h2>` + card("", PILLARS.map((p) => card(esc(p.name), `<p>${esc(p.text)}</p>
+    <p class="links-row">${p.out.map(([w, u]) => action(w, { href: u })).join("")}</p><p class="links-row in">${p.go.map(([w, v]) => action(`${w} →`, { data: { goto: v } })).join("")}</p>
+    ${TECH(fields(p.tech.map(([k, v, u]) => [k, `${esc(v)}${u ? ` ${ext(u, u.replace("https://", "").replace(/\/$/, ""))}` : ""}`])))}`, { cls: `pillar p-${p.id}`, id: `pillar-${p.id}` })).join(""), { cls: "plain pillars" });
+  const fits = `<h2 class="sec-h">How it fits together</h2>` + card("", `<ul><li>You install the app, live on the app stores.</li><li>It runs your own node.</li><li>Your agent, if you want one, runs on top of it.</li><li>Everything it does is signed and can be checked.</li><li>This site is where the checking is shown.</li></ul>`, { cls: "steps" });
   // the exact "built on" links show only for the picked part: the parts it is built on are marked
   const picked = STACK.find((x) => x.id === S.sel.eco), base = new Set(picked ? BUILT_ON.filter(([x]) => x === picked.id).map(([, y]) => y) : []);
-  const part = (s) => card(`${mark(s.id)}<span>${esc(s.name)}</span>`, `<p class="role">${esc(s.line)}</p><p class="ctx">${esc(s.ctx)}</p>
+  const part = (s) => card(`${mark(s.id)}<span>${esc(s.name)}</span>`, `<p class="role">${esc(s.line)}</p>
     <p class="links-row">${action("Code", { href: ghRepo(s.repo) })}${s.site ? action("Website", { href: s.site }) : ""}</p>`,
     { cls: `part${S.sel.eco === s.id ? " sel" : ""}${base.has(s.id) ? " base" : ""}`, pick: { t: "stack", id: s.id }, chip: base.has(s.id) ? chip(`${picked.name} is built on it`, "eval") : "" });
   const layers = [0, 1, 2, 3, 4].map((L) => card(`<span class="ln">${L + 1}</span><span class="lw">${esc(LAYER_WORDS[L])}</span>`,
@@ -294,7 +319,13 @@ function viewOverview() {
   const eco = decls().filter((d) => d.statement === "thing" && d.decl.id.startsWith("eco."));
   const detail = doc("The detailed map", hint("What this site's map says about each part. Pick one to read it.") +
     eco.map((d) => item(data(d.decl.name), { pick: { t: "hsl", id: d.decl.id } })).join("") + action("Open the map", { data: { goto: "hsl" } }), { id: "d-detail" });
-  return `${hero}${fits}<h2 class="sec-h">The five layers</h2>${hint("Each layer is built on the layers below it. Pick a part to see what it is built on.")}${layers}${checked}${detail}`;
+  // Together the layers are CEWP (Eric, 2026-12-06): the frame around Eric's five layers, not a sixth layer
+  const cewp = card("Together these layers are CEWP, the CIRIS Epistemic Web Platform", `<p>Each layer is built on the ones below, on people's own devices, with no owner in the middle. Pick a part to see more.</p>
+    <p class="links-row">${action("CEWP", { href: "https://ciris.ai/cewp" })}${action("How it works", { href: "https://cirisai.github.io/CEWP/how-it-works.html" })}${action("The mesh", { href: "https://cirisai.github.io/CEWP/mesh.html" })}${action("Code", { href: ghRepo("CEWP") })}</p>
+    ${layers}${TECH(fields([["CEWP", `the platform the layers make up; its repository holds the platform identity and a simulation engine (the people and device counts on its pages are a simulation, not a deployed network) ${ext(ghRepo("CEWP"), "github.com/CIRISAI/CEWP")} ${ext("https://cirisai.github.io/CEWP/", "cirisai.github.io/CEWP")}`],
+      ["CEWPOS", `the operating-system layer over the substrate ${ext(ghRepo("CEWPOS"), "github.com/CIRISAI/CEWPOS")}`],
+      ["In the Constitution", "part 8, the glossary: the decentralized network formed when nodes exchange CEG envelopes over Edge"]]))}`, { cls: "cewp-frame", id: "cewp" });
+  return `${hero}${pillars}${card("", shots, { cls: "hero shots-row" })}${fits}<h2 class="sec-h">The five layers</h2>${cewp}${checked}${detail}`;
 }
 function panelStack(id) {
   const ecoDetail = (ids) => (ids || []).map((e) => { const it = declById(e); if (!it) return ""; const d = it.decl;
@@ -302,7 +333,7 @@ function panelStack(id) {
   const s = STACK.find((x) => x.id === id), c = CHECKED.find((x) => x.id === id);
   if (s) {
     const on = BUILT_ON.filter(([a]) => a === id).map(([, b]) => STACK.find((x) => x.id === b).name), by = BUILT_ON.filter(([, b]) => b === id).map(([a]) => STACK.find((x) => x.id === a).name);
-    side(`<h2>${esc(s.name)}${s.role ? ` <span class="dim">${esc(s.role)}</span>` : ""}</h2>${s.more.map((p) => `<p>${esc(p)}</p>`).join("")}
+    side(`<h2>${esc(s.name)}${s.role ? ` <span class="dim">${esc(s.role)}</span>` : ""}</h2>${s.more.map((p) => `<p>${esc(p)}</p>`).join("")}<p>${esc(s.ctx)}</p>
     ${fields([["Layer", esc(`${s.layer + 1}: ${LAYER_WORDS[s.layer]}`)], ["Built on", esc(on.join(", ") || (id === "constitution" ? "nothing: it is the base" : "no other CIRIS part"))], by.length ? ["Built on by", esc(by.join(", "))] : null])}
     ${action(`Code: github.com/CIRISAI/${s.repo}`, { href: ghRepo(s.repo) })}${s.site ? action(`Website: ${s.site.replace("https://", "").replace(/\/$/, "")}`, { href: s.site }) : ""}${s.go ? action(s.go[0], { data: { goto: s.go[1] } }) : ""}
     ${s.eco || id === "agent" ? TECH(`${ecoDetail(s.eco)}${id === "agent" ? "<p>The agent's requirements also pin the ciris-client package, because the agent ships the app; that link is left out of the layers.</p>" : ""}`) : ""}`);
@@ -1166,6 +1197,88 @@ function engineEdges(task, ti, M) {
   }
   return out;
 }
+// ------------------------------------------------------------------ the lines between steps (trace format 4.0.0)
+// Each line opens to what crossed it, read from the receiving call's own context manifest (crc-v1e section 8): the
+// earlier outputs it was shown (segments of kind dma_output, draft and conscience_feedback, whose output_of names the
+// calls that wrote them), the kinds of source text it was shown with their provenance, the stand-ins (segments of
+// form "stub": the step's untrusted kinds withheld, the step still runs), and, into the result, the judges' verdicts
+// the decision read (CONSCIENCE_RESULT verdict_read_stages and verdict_read_calls, kept at every level). Nothing is
+// inferred: a record kept without manifests says so.
+const CONN = [
+  { id: "c1", from: "the evaluators", to: "the drafter", keys: ["aspdma"], after: 0 },
+  { id: "c2", from: "the drafter", to: "the second look", keys: ["second"], inside: "aspdma" },
+  { id: "c3", from: "the drafter", to: "the judges", keys: ["fidelity", "govrule", "govrecord", "voice"], after: 1 },
+  { id: "c4", from: "the judges", to: "the result", keys: [], verdicts: true, after: 2 },
+];
+const OUT_KINDS = new Set(["dma_output", "draft", "conscience_feedback"]);
+const ENGINE_KINDS = new Set(["stage_instruction", "schema_instruction", "pipeline_position"]);
+const PROV_WORDS = { amendment: "a signed change", signed_guidance: "signed by the authoriser", user_chat: "said in the chat", wa_chat: "said by the authoriser in the chat" };
+const hasConnectors = (task, th) => !!(task && th && task.pipeline === "2-1-1-3" && th.format === "4.0.0" && !th.incomplete);
+function connModel(task, ti, M, c) {
+  const th = task.thoughts[ti], P = M.P, pol = S.pack.policy;
+  const byId = {};
+  task.thoughts.forEach((t) => t.calls.forEach((x) => { if (x.call_id) byId[x.call_id] = x.stage; }));
+  const manifests = th.calls.some((x) => Array.isArray(x.segments));
+  const fromOf = (id) => id === "engine" ? { id, stage: null, word: "the engine's own text" } : id === "unknown" ? { id, stage: null, word: "a call the record does not name" }
+    : byId[id] ? { id, stage: byId[id], word: stageName(P, byId[id]) } : { id, stage: null, word: manifests ? "a call not in this record" : "a call this level does not name" };
+  const boxes = [];
+  for (const key of c.keys) {
+    const b = M.boxes[key];
+    if (!b || !b.ran) continue;
+    const earlier = [], src = new Map(), stubs = new Set();
+    for (const call of b.calls) for (const sg of call.segments || []) {
+      const chars = Math.max(0, (sg.span_end || 0) - (sg.span_start || 0));
+      if (OUT_KINDS.has(sg.kind)) earlier.push({ call: call.call_id, kind: sg.kind, segment_id: sg.segment_id, chars, output_of: sg.output_of || [], from: (sg.output_of || []).map(fromOf) });
+      else if (!ENGINE_KINDS.has(sg.kind)) {
+        const k = `${segKey(sg)}|${sg.provenance || ""}|${sg.form === "stub" ? "stub" : ""}`;
+        const e = src.get(k) || { kind: sg.kind, key: segKey(sg), provenance: sg.provenance || null, stub: sg.form === "stub", n: 0, chars: 0 };
+        e.n++; e.chars += chars; src.set(k, e);
+      }
+      if (sg.form === "stub") stubs.add(sg.kind);
+    }
+    const policyMatch = b.calls.some((x) => x.policy_match);
+    boxes.push({ key, stage: b.stage, name: P.boxes[key].name, calls: b.calls.map((x) => x.call_id || null), earlier, sources: [...src.values()], stubs: [...stubs],
+      ablated: policyMatch && (pol.ablated_stages || []).includes(b.stage), manifests: b.calls.some((x) => Array.isArray(x.segments)) });
+  }
+  let verdict = null;
+  if (c.verdicts) {
+    const mine = new Set(M.at.calls.map((ci) => th.calls[ci].call_id).filter(Boolean));
+    const crs = (th.conscience || []).filter((cr) => (cr.verdict_read_stages || []).length);
+    const cr = crs.find((x) => (x.verdict_read_calls || []).some((id) => mine.has(id))) || (crs.length === M.atts.length ? crs[M.k] : null);
+    verdict = cr ? { stages: cr.verdict_read_stages, calls: cr.verdict_read_calls || [], resolved: (cr.verdict_read_calls || []).map(fromOf) } : null;
+  }
+  return { id: c.id, from: c.from, to: c.to, level: th.level, manifests, boxes, verdict, verdicts: !!c.verdicts };
+}
+function connBody(cm) {
+  if (cm.verdicts) {
+    if (!cm.verdict) return `<p>No judge's verdict was read for this draft.</p>`;
+    const names = cm.verdict.stages.map((st) => stageShort(st));
+    return `<p>The result read the judges' verdicts together, in this order: ${esc(names.join(", "))}.</p>` +
+      TECH(fields([["verdict_read_stages", `<span class="data">${esc(cm.verdict.stages.join(", "))}</span>`],
+        ["verdict_read_calls", cm.verdict.resolved.map((r) => `<span class="mono">${esc(short(r.id, 12))}</span> ${esc(r.word)}`).join("<br>") || "none"]]));
+  }
+  if (!cm.manifests) return state("empty", `<p>This record is kept at the ${esc(cm.level || "generic")} level, which does not hold what each step was shown, so this line is not drawn from it. Nothing is guessed.</p>`);
+  return cm.boxes.map((bx) => card(esc(bx.name),
+    `<h3>Earlier answers it was shown</h3>${bx.earlier.length ? bx.earlier.map((e) => item(esc(e.from.map((f) => f.word).join(", then ") || "not named"), { sub: esc(`${kindPlain(e.kind)}, ${e.chars} characters`) })).join("") : `<p class="dim">None.</p>`}
+    <h3>Text it was shown</h3>${bx.sources.length ? bx.sources.map((x) => item(esc(kindPlain(x.key)), { sub: esc([x.provenance ? PROV_WORDS[x.provenance] || x.provenance.replaceAll("_", " ") : "", `${x.n} ${x.n === 1 ? "item" : "items"}, ${x.chars} characters`, x.stub ? "a stand-in, not the text" : ""].filter(Boolean).join("; ")) })).join("") : `<p class="dim">None besides its instructions.</p>`}
+    ${bx.stubs.length ? `<p class="note">For ${esc(bx.stubs.map(kindPlain).join(", "))} this step was shown a stand-in, not the text. It still ran.${bx.ablated ? " The pinned rules for what each step may see list it as ablated: its untrusted kinds are replaced this way." : ""}</p>` : ""}
+    ${TECH(fields([["calls", bx.calls.map((x) => `<span class="mono">${esc(short(x || "none", 12))}</span>`).join(" ")],
+      ["output_of", bx.earlier.map((e) => `<span class="mono">${esc(e.segment_id)}</span> (${esc(e.kind)}): ${e.output_of.map((x) => esc(short(x, 12))).join(", ")}`).join("<br>") || "none"],
+      ["kinds and provenance", esc(bx.sources.map((x) => `${x.kind}${x.provenance ? ` (${x.provenance})` : ""}${x.stub ? " form stub" : ""}`).join(", ") || "none")],
+      ["ablated_stages", esc(bx.ablated ? `${bx.stage} is listed in the pinned policy` : "not listed for this stage")]]))}`, { cls: "seg" })).join("");
+}
+const connWord = (cm) => `What went on to ${cm.to}`;
+function connDesk(cm, down) {
+  return card("", `<button data-b="Action" class="action conn-d${S.sel.conn === cm.id ? " on" : ""}" data-conn="${cm.id}" aria-label="${esc(connWord(cm))}">${down ? "↓" : "→"}</button>`, { cls: down ? "conn-in" : "conn" });
+}
+const connPhone = (cm) => doc(esc(connWord(cm)), connBody(cm), { cls: "conn-m" });
+function panelConn(id) {
+  const E = S._eng, cm = E && E.conns && E.conns.find((x) => x.id === id);
+  if (!cm) return;
+  S.sel.conn = id; S.sel.stage = null;
+  side(`<h2>${esc(`What crossed from ${cm.from} to ${cm.to}`)}</h2>${connBody(cm)}`);
+  request();
+}
 function viewEngine() {
   const run = S.runs[S.runA];
   let h = `<h2>Engine</h2>`;
@@ -1221,16 +1334,25 @@ function viewEngine() {
   const rq = requestText(task);
   const head = card("", `<p class="sentence">${esc(thoughtSentence(task, ti, run, false))}</p><p class="trail">${trail}</p>
     ${rq ? doc("The message", `<pre class="data">${esc(rq)}</pre>`, { id: "d-message" }) : ""}`, { cls: "head" });
-  const boxes = M.P.columns.map(([title, , keys]) => card(title, keys.filter((k) => k === "outcome" || k !== "tkaspdma" || M.boxes.tkaspdma.ran).map((key) => {
-    const b = M.boxes[key], sm = boxSummary(key, b, M), name = key === "outcome" ? "Result" : M.P.boxes[key].name;
-    const line = typeof sm.line === "string" ? `<p class="line">${esc(sm.line)}</p>` : `<p class="line data">${esc(sm.line.t)}</p>`;
-    return card(esc(name), line, { cls: `box t-${sm.tone}${S.sel.stage === key ? " sel" : ""}${key !== "outcome" && !b.ran ? " off" : ""}`, chip: chip(sm.word, sm.tone), pick: { t: "stagebox", key }, key });
-  }).join(""), { cls: "col" })).join("");
+  const conns = hasConnectors(task, M.th) ? CONN.map((c) => connModel(task, ti, M, c)) : [];
+  S._eng.conns = conns; S._eng.at = { task: S.task.id, ti };
+  const cOf = (pred) => conns.find((cm) => pred(CONN.find((c) => c.id === cm.id)));
+  const boxes = M.P.columns.map(([title, , keys], i) => {
+    const out = cOf((c) => c.after === i);
+    const col = card(title, keys.filter((k) => k === "outcome" || k !== "tkaspdma" || M.boxes.tkaspdma.ran).map((key) => {
+      const b = M.boxes[key], sm = boxSummary(key, b, M), name = key === "outcome" ? "Result" : M.P.boxes[key].name;
+      const line = typeof sm.line === "string" ? `<p class="line">${esc(sm.line)}</p>` : `<p class="line data">${esc(sm.line.t)}</p>`;
+      const inside = cOf((c) => c.inside === key);
+      return card(esc(name), line, { cls: `box t-${sm.tone}${S.sel.stage === key ? " sel" : ""}${key !== "outcome" && !b.ran ? " off" : ""}`, chip: chip(sm.word, sm.tone), pick: { t: "stagebox", key }, key }) +
+        (inside ? connDesk(inside, true) + connPhone(inside) : "");
+    }).join("") + (out ? connPhone(out) : ""), { cls: "col" });
+    return col + (out ? connDesk(out, false) : "");
+  }).join("");
   const col = S.eng.col || 0;
   const strip = card("", M.P.columns.map(([, word], i) => action(word, { data: { ecol: i }, cls: i === col ? "on" : "" })).join(""), { cls: "estrip", id: "estrip" });
   return h + controls + head +
     hint(`${M.P.name.split(":")[0]}. In order: the evaluators, the drafter, the judges, the result. Pick a box to see what it was shown and answered.`) + strip +
-    card("", `${boxes}<svg data-b="GraphView" id="arrows" class="arrows" aria-hidden="true"></svg>`, { cls: "board", id: "board" });
+    card("", `${boxes}<svg data-b="GraphView" id="arrows" class="arrows" aria-hidden="true"></svg>`, { cls: `board${conns.length ? " with-conn" : ""}`, id: "board" });
 }
 // the arrows of the picked box only: whose answer it read, and who read its answer
 function drawArrows() {
@@ -1330,6 +1452,7 @@ const HINT = {
   hsl: "Pick a statement to read it and its check.", policy: "Pick a cell for the file's own words.", pack: "Pick a row to fetch the file from GitHub.", task: "Pick a call for everything recorded about it.",
 };
 function sheetIdle(v) {
+  S.sel.conn = null;
   side(hint(HINT[v] || "") + (v === "engine" ? doc("How the engine works", INTRO.engine()) : INTRO[v] ? doc("About this view", INTRO[v]()) : ""), true);
 }
 function segTextHtml(c, s, legacy) {
@@ -1632,7 +1755,7 @@ async function openTask(key, id, view = "engine", ti = 0) {
 async function onHit(h) {
   switch (h.t) {
     case "probe": S.sel.probe = { run: h.run, ep: h.ep, i: h.i }; request(); await panelProbe(h.run, h.ep, h.i); break;
-    case "stagebox": S.sel.stage = h.key; request(); await panelStage(h.key); break;
+    case "stagebox": S.sel.stage = h.key; S.sel.conn = null; request(); await panelStage(h.key); break;
     case "attempt": S.eng.att = h.k; S.sel.stage = null; sheetIdle("engine"); break;
     case "episode": S.sel.probe = { run: h.run, ep: h.ep, i: -1 }; panelEpisode(h.run, h.ep); break;
     case "call": S.sel.call = { ti: h.ti, ci: h.ci }; S.sel.thought = null; await panelCall(h.ti, h.ci); break;
@@ -1703,7 +1826,7 @@ document.addEventListener("click", async (ev) => {
   if (ev.target.closest("#sheetclose") || ev.target.closest("#scrim")) { sheetOpen(false); return; }
   const sc = ev.target.closest("[data-ecol]");
   if (sc) { const i = +sc.dataset.ecol, b = $("board"); S.eng.col = i; markStrip(); if (b) b.scrollTo({ left: i * b.clientWidth, behavior: "smooth" }); return; }
-  const a = ev.target.closest("[data-task],[data-call],[data-callview],[data-goto],[data-string],[data-hsl],[data-runlink],[data-pstage],[data-estep],[data-ownrun],[data-runlist]");
+  const a = ev.target.closest("[data-task],[data-call],[data-callview],[data-goto],[data-string],[data-hsl],[data-runlink],[data-pstage],[data-estep],[data-ownrun],[data-runlist],[data-conn]");
   if (!a) return;
   const d = a.dataset;
   if (d.runlist !== undefined) { S.runPicked = false; S.sel.probe = null; sheetIdle("runs"); request(); return; }
@@ -1720,6 +1843,7 @@ document.addEventListener("click", async (ev) => {
     else if (d.runlink) await gotoRun(d.runlink);
     else if (d.pstage) { setView("policy"); panelPolicyCell(d.pstage, "stage_instruction"); }
     else if (d.estep) await engineStep(+d.estep);
+    else if (d.conn) panelConn(d.conn);
     else if (d.ownrun) openOwnRun();
   } catch (e) { console.warn(e); S.errors.push(String(e)); }
   request();
@@ -1870,6 +1994,13 @@ window.__explorer = {
       digest: S.task.data.digest || null, pipeline: S.task.data.pipeline, recorded_pipeline: S.task.data.recorded_pipeline || null,
       board: [...document.querySelectorAll("#board [data-key]")].map((e) => e.dataset.key), descriptor: E.M.P.columns.flatMap((c) => c[2]) };
   },
+  connectors: () => { const E = S._eng; if (!E || !S.task || !S.task.data) return null;
+    if (E.incomplete) return { incomplete: true, conns: [], buttons: 0, rows: 0 };
+    if (!E.at || E.at.task !== S.task.id || E.at.ti !== S.eng.ti) return null;     // the board drawn is not yet this step's
+    const th = S.task.data.thoughts[S.eng.ti] || {};
+    return { thought: th.thought_id, format: th.format, level: th.level, conns: E.conns ? JSON.parse(JSON.stringify(E.conns)) : [],
+      buttons: document.querySelectorAll("#board [data-conn]").length, rows: document.querySelectorAll("#board details.conn-m").length }; },
+  openConn: (id) => panelConn(id),
   pipelines: () => Object.fromEntries(Object.entries(PIPELINES).map(([id, P]) => [id, { boxes: Object.keys(P.boxes), columns: P.columns.flatMap((c) => c[2]),
     judges: Object.keys(P.boxes).filter((k) => P.boxes[k].judge), policy: P.policy }])),
   pickRun: async (key) => { S.runA = key; S.runPicked = true; S.task = null; S.sel.probe = null; await loadRun(key); setView("runs"); sheetIdle("runs"); request(); },

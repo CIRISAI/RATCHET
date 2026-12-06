@@ -99,6 +99,22 @@ P14, P15 added the same day for the side panel, the phone layout and the Overvie
       the folder picker: the page's incomplete records are exactly the rule's, trace by trace and level by level; its
       digest failures equal the build's digest walk's; every marked step shows the "incomplete" StateBlock and no
       board. For run 47494211685 the expected result is written in: 0 digest failures and 1 incomplete record per level.
+  P19 (added 2026-12-06) the lines between steps, for a trace in format 4.0.0 only: for every published 2-1-1-3 run,
+      the steps of up to six messages spread over its episodes. Each such step draws four lines (evaluators to drafter,
+      drafter to second look, drafter to judges, judges to result) and, for a phone, four rows. What each line says
+      crossed it is recomputed here from the published trace: for every receiving call, its earlier outputs (segments
+      of kind dma_output, draft and conscience_feedback: call, kind, segment_id, length, output_of, and the stage each
+      output_of entry resolves to in the task's traces) and its source kinds (kind, provenance, stand-in or not, count,
+      length) must be exactly the manifest's; a step's verdict read must be one of its CONSCIENCE_RESULTs'
+      verdict_read_stages and verdict_read_calls; a stage marked ablated must be in the pinned policy's ablated_stages.
+      A step of an older pipeline, or of another format, draws no line. With --generic-run (real traces kept at
+      generic), every line but the last opens to a StateBlock saying the level does not hold it and lists nothing,
+      and the last carries the trace's own verdict read. On a phone at 390x844 the lines are rows of at least 44 px
+      that open in place.
+  P20 (added 2026-12-06) the Overview is built around three pillars, in order Security, Privacy, Safety: each has a
+      plain text, at least one link out, every link out in the set that answered 200 on 2026-12-06, and at least one
+      link into the explorer that opens its view. The five layer bands sit inside one frame naming CEWP, the CIRIS
+      Epistemic Web Platform (not a sixth layer), whose links out all answered 200 on 2026-12-06.
 """
 import argparse, contextlib, glob, gzip, json, os, re, socket, subprocess, sys, time
 
@@ -132,6 +148,59 @@ REPOS = {"client": "CIRISClient", "agent": "CIRISAgent", "server": "CIRISServer"
          "persist": "CIRISPersist", "constitution": "CIRISConstitution", "verify": "CIRISVerify"}
 PRODUCT = "CIRIS is a secure and private coordination platform for humans and the AIs they are responsible for."
 PHONES = [(390, 844), (360, 780)]
+# P20: the links out of the three pillars, each answered 200 on 2026-12-06
+PILLAR_200 = {"https://ciris.ai/crypto-agility", "https://ciris.ai/contextual-integrity", "https://ciris.ai/cewp",
+              "https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-trace/", "https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-ceg/",
+              "https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-trace-context/", "https://github.com/CIRISAI/CIRISVerify",
+              "https://github.com/CIRISAI/CIRISVerify/blob/main/docs/CRYPTO_AGILITY.md", "https://cirisai.github.io/CIRISKernel/",
+              "https://cirisai.github.io/CIRISEdge/", "https://github.com/CIRISAI/CIRISAgent", "https://github.com/CIRISAI/RATCHET"}
+# P20: the CEWP frame's links, each answered 200 on 2026-12-06
+CEWP_200 = {"https://ciris.ai/cewp", "https://cirisai.github.io/CEWP/how-it-works.html", "https://cirisai.github.io/CEWP/mesh.html",
+            "https://github.com/CIRISAI/CEWP", "https://cirisai.github.io/CEWP/", "https://github.com/CIRISAI/CEWPOS"}
+OUT19, ENG19 = {"dma_output", "draft", "conscience_feedback"}, {"stage_instruction", "schema_instruction", "pipeline_position"}
+
+
+def expect19(traces, thought_id, cm, ablated):
+    """What a line must say crossed it, recomputed from the trace; the differences from what the page says."""
+    byid, mine, crs, bad = {}, {}, [], []
+    for tr in traces:
+        for c in tr.get("components") or []:
+            d = c.get("data") or {}
+            if c.get("event_type") == "LLM_CALL" and d.get("context_manifest"):
+                m = d["context_manifest"]
+                byid[m.get("call_id")] = m.get("stage")
+                if tr.get("thought_id") == thought_id:
+                    mine[m.get("call_id")] = m
+            if c.get("event_type") == "CONSCIENCE_RESULT" and tr.get("thought_id") == thought_id and d.get("verdict_read_stages"):
+                crs.append((list(d["verdict_read_stages"]), list(d.get("verdict_read_calls") or [])))
+    res = lambda i: byid.get(i) or (i if i in ("engine", "unknown") else "absent")
+    for bx in cm["boxes"]:
+        ee, ss = [], {}
+        for cid in bx["calls"]:
+            m = mine.get(cid)
+            if m is None:
+                bad.append(f"{bx['key']}: call {cid} is not in the trace")
+                continue
+            for sg in m.get("segments") or []:
+                ch = max(0, (sg.get("span_end") or 0) - (sg.get("span_start") or 0))
+                if sg.get("kind") in OUT19:
+                    ee.append((cid, sg["kind"], sg.get("segment_id"), ch, tuple(sg.get("output_of") or []), tuple(res(i) for i in sg.get("output_of") or [])))
+                elif sg.get("kind") not in ENG19:
+                    k = (f"rule.{sg['provenance']}" if sg.get("kind") == "rule" and sg.get("provenance") else sg.get("kind"), sg.get("provenance"), sg.get("form") == "stub")
+                    n, c2 = ss.get(k, (0, 0))
+                    ss[k] = (n + 1, c2 + ch)
+        pe = sorted((e["call"], e["kind"], e["segment_id"], e["chars"], tuple(e["output_of"]),
+                     tuple(f["stage"] or (f["id"] if f["id"] in ("engine", "unknown") else "absent") for f in e["from"])) for e in bx["earlier"])
+        ps = {(x["key"], x["provenance"], x["stub"]): (x["n"], x["chars"]) for x in bx["sources"]}
+        if pe != sorted(ee):
+            bad.append(f"{bx['key']}: earlier outputs {pe[:2]} vs the trace's {sorted(ee)[:2]}")
+        if ps != ss:
+            bad.append(f"{bx['key']}: source kinds {sorted(ps.items())[:3]} vs the trace's {sorted(ss.items())[:3]}")
+        if bx["ablated"] and bx["stage"] not in ablated:
+            bad.append(f"{bx['key']}: marked ablated, not in the pinned policy")
+    if cm.get("verdicts") and cm.get("verdict") and (cm["verdict"]["stages"], cm["verdict"]["calls"]) not in crs:
+        bad.append("verdict read is not one of the step's CONSCIENCE_RESULTs'")
+    return bad
 # P13 on a phone: one tab's first screen
 PHONE_JS = r"""() => {
   const vh = innerHeight, small = [];
@@ -413,6 +482,7 @@ def main():
     ap.add_argument("--open-run", default=None, help="a downloaded run directory, opened through the page's picker")
     ap.add_argument("--shots", required=True)
     ap.add_argument("--channel", default="", help="a Playwright browser channel (e.g. chrome); default: bundled Chromium")
+    ap.add_argument("--generic-run", default=None, help="a folder of real traces kept at generic: P19 checks their lines say the level does not hold them")
     ap.add_argument("--incomplete-run", default=None, help="a downloaded run with traces: P18 opens it and checks every incomplete trace")
     ap.add_argument("--battery-text", default=None, help="a folder of downloaded ANI runs: P17 also checks none of their text is published")
     a = ap.parse_args()
@@ -524,7 +594,7 @@ def main():
             need = {"https://ciris.ai/crypto-agility", "https://ciris.ai/contextual-integrity", "https://ciris.ai/",
                     "https://github.com/CIRISAI/CIRISConstitution/blob/main/web4/CIRIS_Web4.md"}
             gh_ok = all(f"https://github.com/CIRISAI/{r}" in vh for r in REPOS.values())
-            sites = {h for h in vh if h.startswith("https://cirisai.github.io/") and "/shots/" not in h}
+            sites = {h for h in vh if h.startswith("https://cirisai.github.io/") and "/shots/" not in h and not h.startswith("https://cirisai.github.io/CEWP/")}
             sites_ok = sites == {f"https://cirisai.github.io/{r}/" for r in PAGES_200.values()}
             pics = page.evaluate("""[...document.querySelectorAll('#view [data-b=Media] img')].map(i => ({ src: i.src, ok: i.complete && i.naturalWidth > 0 }))""")
             if pics and not all(x["ok"] for x in pics):
@@ -818,6 +888,144 @@ def main():
             else:
                 skipped.append("P18 with --incomplete-run: a run with an incomplete trace opened from disk")
             cond.append(("P18 every trace that began late is shown as incomplete, not as a digest failure", ok18, d18 + (f"; {p18[:3]}" if p18 else "")))
+
+            # P19: the lines between steps (trace format 4.0.0), recomputed from the published traces
+            ablated = set(json.load(open(os.path.join(a.site, "explorer", "data", "pack", "pack.json")))["policy"].get("ablated_stages") or [])
+            p19, n19, legacy19, shot19 = [], 0, 0, None
+            for r in runs_idx:
+                key = r["key"]
+                if key not in published:
+                    continue
+                page.evaluate(f"window.__explorer.loadRun('{key}')")
+                tl = page.evaluate(f"window.__explorer.engineTasks('{key}')")
+                eps = sorted({t["ep"] for t in tl})
+                spread = [next(t for t in tl if t["ep"] == ep) for ep in eps[:: max(1, len(eps) // 6)]][:6]
+                for t in spread:
+                    tf = os.path.join(a.site, "explorer", "data", "runs", key, f"{t['id']}.json.gz")
+                    traces = (json.load(gzip.open(tf)).get("traces") or []) if r.get("pipeline") == "2-1-1-3" and os.path.exists(tf) else []
+                    for ti in range(t["thoughts"]):
+                        page.evaluate(f"window.__explorer.openEngine('{key}', '{t['id']}', {ti})")
+                        page.wait_for_function(f"(() => {{ const e = window.__explorer.engine(); return e && e.task === '{t['id']}' && e.ti === {ti}; }})()", timeout=120000, polling=250)
+                        if page.evaluate("window.__explorer.engine()").get("incomplete"):
+                            continue
+                        page.wait_for_function("window.__explorer.connectors() !== null", timeout=60000, polling=100)
+                        c = page.evaluate("window.__explorer.connectors()")
+                        if r.get("pipeline") != "2-1-1-3" or c.get("format") != "4.0.0":
+                            legacy19 += 1
+                            if c["buttons"] or c["rows"] or c["conns"]:
+                                p19.append(f"{key}/{t['id']}/{ti}: a {r.get('pipeline')} step in format {c.get('format')!r} draws lines")
+                            continue
+                        n19 += 1
+                        if c["buttons"] != 4 or c["rows"] != 4 or len(c["conns"]) != 4:
+                            p19.append(f"{key}/{t['id']}/{ti}: {c['buttons']} lines, {c['rows']} phone rows, {len(c['conns'])} models")
+                        for cm in c["conns"]:
+                            p19 += [f"{key}/{t['id']}/{ti} {cm['id']}: {b}" for b in expect19(traces, c["thought"], cm, ablated)]
+                        if shot19 is None and any(cm["boxes"] and any(b["earlier"] for b in cm["boxes"]) for cm in c["conns"]):
+                            shot19 = (key, t["id"], ti)
+            ok19s = True
+            if shot19:
+                page.evaluate(f"window.__explorer.openEngine('{shot19[0]}', '{shot19[1]}', {shot19[2]})")
+                page.wait_for_function(f"(() => {{ const e = window.__explorer.engine(); return e && e.task === '{shot19[1]}' && e.ti === {shot19[2]}; }})()", timeout=120000, polling=250)
+                settle(300)
+                page.locator("#board [data-conn=c3]").click(); settle(400)
+                ok19s = "WHAT CROSSED FROM THE DRAFTER TO THE JUDGES" in side().upper() and page.locator("#board [data-conn=c3].on").count() == 1
+                take("a line between steps"); shot("engine-lines", "2e-engine-lines.png")
+            d19 = f"{n19} steps in format 4.0.0 checked line by line against their traces, {len(p19)} differences {p19[:3]}; {legacy19} steps of other pipelines or formats draw none; the opened line's sheet {ok19s}"
+            ok19 = n19 > 0 and not p19 and ok19s and shot19 is not None
+            if a.generic_run:
+                gtr = {}
+                for f in sorted(glob.glob(os.path.join(a.generic_run, "**", "*.json"), recursive=True)):
+                    o = json.load(open(f))
+                    ts = [e.get("trace") for e in o["events"] if isinstance(e, dict)] if isinstance(o, dict) and isinstance(o.get("events"), list) else [o] if isinstance(o, dict) and "components" in o else []
+                    for tr in ts:
+                        if isinstance(tr, dict):
+                            gtr[tr.get("thought_id")] = tr
+                tab("runs")
+                if not page.locator("#owndoc[open]").count():
+                    page.locator("#owndoc > summary").click(); settle(200)
+                before = (page.evaluate("window.__explorer.localRun()") or {}).get("key")
+                page.set_input_files("#pickdir", a.generic_run)
+                page.wait_for_function(f"(() => {{ const r = window.__explorer.localRun(); return r && r.key && r.key !== {json.dumps(before)}; }})()", timeout=300000, polling=500)
+                gk = page.evaluate("window.__explorer.localRun()")["key"]
+                g_bad, g_n, g_v = [], 0, 0
+                for t in page.evaluate(f"window.__explorer.engineTasks('{gk}')"):
+                    for ti in range(t["thoughts"]):
+                        page.evaluate(f"window.__explorer.openEngine('{gk}', '{t['id']}', {ti})")
+                        page.wait_for_function(f"(() => {{ const e = window.__explorer.engine(); return e && e.task === '{t['id']}' && e.ti === {ti}; }})()", timeout=120000, polling=250)
+                        page.wait_for_function("window.__explorer.connectors() !== null", timeout=60000, polling=100)
+                        c = page.evaluate("window.__explorer.connectors()")
+                        g_n += 1
+                        if c["level"] != "generic" or c["format"] != "4.0.0" or len(c["conns"]) != 4:
+                            g_bad.append(f"{t['id']}/{ti}: level {c['level']}, format {c['format']}, {len(c['conns'])} lines")
+                            continue
+                        tr = gtr.get(c["thought"]) or {}
+                        crs = [(list(x["data"]["verdict_read_stages"]), list(x["data"].get("verdict_read_calls") or [])) for x in tr.get("components", [])
+                               if x.get("event_type") == "CONSCIENCE_RESULT" and (x.get("data") or {}).get("verdict_read_stages")]
+                        for cm in c["conns"]:
+                            if cm["verdicts"]:
+                                got = (cm["verdict"]["stages"], cm["verdict"]["calls"]) if cm["verdict"] else None
+                                if (got is None and crs) or (got is not None and got not in crs):
+                                    g_bad.append(f"{t['id']}/{ti}: verdict read {got} vs the trace's {crs}")
+                                g_v += bool(got)
+                                continue
+                            if cm["manifests"] or cm["boxes"]:
+                                g_bad.append(f"{t['id']}/{ti} {cm['id']}: lists what the level does not hold")
+                            page.evaluate(f"window.__explorer.openConn('{cm['id']}')"); page.wait_for_timeout(150)
+                            if not page.locator("#sidebody [data-b=StateBlock][data-state=empty]").count():
+                                g_bad.append(f"{t['id']}/{ti} {cm['id']}: no StateBlock")
+                        if g_n == 1:
+                            page.evaluate("window.__explorer.openConn('c1')"); settle(300)
+                            take("a line on a generic trace"); shot("engine-generic", "2f-engine-generic-line.png")
+                ok19 = ok19 and g_n > 0 and not g_bad
+                d19 += f"; generic: {g_n} steps, {g_v} verdict reads equal to the trace's, {len(g_bad)} problems {g_bad[:3]}"
+            else:
+                skipped.append("P19 with --generic-run: real traces kept at generic, opened from disk")
+            # the phone: the lines are rows that open in place
+            if shot19:
+                ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True)
+                mp = ctx.new_page()
+                mp.on("pageerror", lambda e: errors.append(str(e)))
+                mp.goto(url + "?view=engine", wait_until="load")
+                mp.wait_for_function("window.__explorer && window.__explorer.ready", timeout=60000, polling=250)
+                mp.evaluate(f"window.__explorer.openEngine('{shot19[0]}', '{shot19[1]}', {shot19[2]})")
+                mp.wait_for_function(f"(() => {{ const e = window.__explorer.engine(); return e && e.task === '{shot19[1]}'; }})()", timeout=120000, polling=250)
+                mp.wait_for_timeout(600)
+                rows = mp.evaluate("""[...document.querySelectorAll('#board details.conn-m')].filter(d => d.checkVisibility()).map(d => { const s = d.querySelector(':scope > summary').getBoundingClientRect(); return { h: s.height, w: s.width, t: d.querySelector(':scope > summary').innerText }; })""")
+                first_row = mp.locator("#board details.conn-m").first
+                first_row.scroll_into_view_if_needed(); first_row.locator(":scope > summary").click(); mp.wait_for_timeout(400)
+                opened = mp.evaluate("(() => { const d = document.querySelector('#board details.conn-m'); return d.open && d.innerText.length > 40; })()")
+                mp.screenshot(path=os.path.join(a.shots, "m390-engine-lines.png"))
+                ctx.close()
+                okp = bool(rows) and all(x["h"] >= 44 for x in rows) and opened
+                ok19 = ok19 and okp
+                d19 += f"; phone 390x844: {len(rows)} line rows visible on the first column, heights {[round(x['h']) for x in rows]}, opens in place {opened}"
+            cond.append(("P19 the lines between steps (format 4.0.0) say what crossed them, read from the trace; a generic record says it does not hold it", ok19, d19))
+
+            # P20: the Overview is built around Security, Privacy and Safety
+            tab("eco")
+            pil = page.evaluate("""[...document.querySelectorAll('#view .pillar')].map(p => ({ id: p.id, h: p.querySelector('.card-t').innerText.trim(), text: (p.querySelector(':scope > p') || {}).innerText || '',
+              out: [...p.querySelectorAll('a[href]')].map(x => x.href), go: [...p.querySelectorAll('[data-goto]')].map(b => b.dataset.goto) }))""")
+            p20 = []
+            if [x["h"].lower() for x in pil] != ["security", "privacy", "safety"]:
+                p20.append(f"pillars {[x['h'] for x in pil]}")
+            for x in pil:
+                if not x["out"] or not set(x["out"]) <= PILLAR_200:
+                    p20.append(f"{x['h']}: links out {sorted(set(x['out']) - PILLAR_200) or 'none'}")
+                if not x["go"] or len(x["text"].split()) < 12:
+                    p20.append(f"{x['h']}: {len(x['go'])} links in, {len(x['text'].split())} words")
+                for v in x["go"]:
+                    tab("eco")
+                    page.locator(f"#{x['id']} [data-goto={v}]").first.click(); settle(400)
+                    if page.evaluate("window.__explorer.view") != v:
+                        p20.append(f"{x['h']}: the link to {v} opened {page.evaluate('window.__explorer.view')}")
+            tab("eco")
+            fr = page.evaluate("""(() => { const f = document.getElementById('cewp'); if (!f) return null;
+              return { title: f.querySelector(':scope > .card-t').innerText, layers: f.querySelectorAll('.layer').length,
+                out: [...f.querySelectorAll('a[href]')].map(x => x.href).filter(h => !f.querySelector('.layer') || ![...f.querySelectorAll('.layer a[href]')].some(y => y.href === h)) }; })()""")
+            if not fr or "CEWP" not in fr["title"] or fr["layers"] != 5 or not fr["out"] or not set(fr["out"]) <= CEWP_200:
+                p20.append(f"CEWP frame {fr}")
+            cond.append(("P20 the Overview is built around Security, Privacy and Safety, each linking out (200) and into the explorer; CEWP frames the five layers", not p20 and len(pil) == 3,
+                         f"{len(pil)} pillars, {sum(len(x['out']) for x in pil)} links out, {sum(len(x['go']) for x in pil)} links in; CEWP frame {fr and (fr['layers'], len(fr['out']))}; problems {p20}"))
 
             # P13, the phone: its own layout, at two sizes; P15 on the first
             ph_extra = {}

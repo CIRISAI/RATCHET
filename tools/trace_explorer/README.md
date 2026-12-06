@@ -189,7 +189,22 @@ Documents inside it. Stage labels follow Eric's terms (evaluators, judges) and t
 
 The header has five tabs: Overview, Engine, Test runs, Markets, More.
 
-1. **Overview**, a landing page that explains itself without a pick. The hero: the product sentence, verbatim
+1. **Overview**, a landing page that explains itself without a pick, built around **three pillars** (Eric, 2026-12-06):
+   **Security** (signing with your own key, every part checking keys, signatures and code; crypto agility),
+   **Privacy** (contextual integrity; everything a signed row from one key about another; every device folding what it
+   holds with the same function, the kernel's causal fold; opt-in onion routing in messages the same size as any other;
+   in its technical terms CEG, CEWP, and Edge reaching a phone behind NAT through a public node that passes packets back
+   down the link the phone opened), **Safety** (the
+   evaluators, the drafter, the judges, the test runs). Each pillar is a short plain text, links out (each answered 200
+   on 2026-12-06: ciris.ai/crypto-agility, /contextual-integrity, /cewp; the IETF drafts on datatracker; the Verify,
+   Kernel, Edge, Agent and RATCHET pages), links into the explorer (Call detail, the policy grid, Engine, Test runs,
+   Markets), and an "In technical terms" Document. CEWP is the CIRIS Epistemic Web Platform (CIRISConstitution part 8,
+   the glossary; Eric: "see CEWP/CEWPOS repos"). The security words claim nothing beyond the product sentence and its links.
+   **CEWP frames the five layers** (Eric: "Probably should be part of the overview"): the layer bands sit inside one
+   frame, "Together these layers are CEWP, the CIRIS Epistemic Web Platform", with links to ciris.ai/cewp, the CEWP
+   site's how-it-works and mesh pages and its code; CEWPOS (the operating-system layer over the substrate) is in the
+   frame's "In technical terms" only. CEWP is not a sixth layer; Eric's layer order is unchanged. The simulation's people
+   and device counts are not quoted. Below them: The hero: the product sentence, verbatim
    ("secure" links to ciris.ai/crypto-agility, "private" to ciris.ai/contextual-integrity), one line on what this
    site shows, ciris.ai and the Web4 paper, and two of the client's own screenshots with captions. "How it fits
    together": five steps (you install the app; it runs your node; your agent runs on top of it; everything it does is
@@ -209,7 +224,19 @@ The header has five tabs: Overview, Engine, Test runs, Markets, More.
    its length); what it was not shown (from `context_policy.yaml` at the pin); its instructions; the model's full
    answer; Call detail. Arrows (the manifests' `output_of`) are drawn for the picked box only. ◀ ▶ and the arrow keys
    step through the steps, then the messages. On a phone: one stage column at a time, a strip of the four stages
-   above it (tap one, or swipe the board), and the four pickers folded into one "Change message" row. For a summary-only run the Engine says the full text is not published
+   above it (tap one, or swipe the board), and the four pickers folded into one "Change message" row. **The lines between steps** (trace format 4.0.0 only, detected per
+   trace; the older pipelines keep their boards): evaluators → drafter, drafter → second look, drafter → judges,
+   judges → result. On a wide screen each is a small control in the gap between the columns (the drafter → second
+   look one between the two boxes) that opens the sheet; on a phone each is a row of at least 44 px under its column
+   that opens in place. A line says, for each receiving step, read from that call's own context manifest (crc-v1e
+   section 8): the earlier answers it was shown (segments of kind `dma_output`, `draft`, `conscience_feedback`, each
+   `output_of` entry resolved through `call_id` to the step that wrote it, or "the engine's own text" / "a call the
+   record does not name"), the kinds of source text it was shown with their provenance, count and length, and the
+   stand-ins (segments of form `stub`: "this step was shown a stand-in, not the text; it still ran", with the pinned
+   policy's `ablated_stages` when the manifest's `policy_sha256` is the pinned one). The judges → result line gives
+   `verdict_read_stages` and `verdict_read_calls`, which are kept at every level. A record kept at `generic` holds no
+   manifest: its other lines open to a StateBlock saying so, and nothing is inferred. No text is published by the lines:
+   kinds, lengths, ids and field names only. For a summary-only run the Engine says the full text is not published
    here and offers "Open your own run"; for a run with no step-by-step record (ANI, MH-3, HARM-1, and Market 4 runs
    from before the stream was kept) it says no step-by-step record was kept; for a run whose results expired or could
    not be read, it says that.
@@ -230,7 +257,7 @@ The header has five tabs: Overview, Engine, Test runs, Markets, More.
 
 ## The check
 
-`check_explorer.py` states its pass conditions P1 to P18 in its header. P1 to P8: no console error or failed request;
+`check_explorer.py` states its pass conditions P1 to P20 in its header. P1 to P8: no console error or failed request;
 every view non-blank; the Overview lists the nine parts and three checks, opens the Server with its repo link, and
 shows no "3.0", "0.6" or "candidate", holds the product sentence with its links, a GitHub link per part, a website link
 exactly for the six sites that answered 200, and at least two app screenshots that loaded; every contract listed with its ai-safety-claims.com link; the published data
@@ -257,7 +284,16 @@ failure: every published trace is read with the rule and each one it marks must 
 `--incomplete-run <run dir>` the run is opened through the folder picker, the page's incomplete records must be the
 build's trace by trace and level by level, its digest failures the build's, and each marked step must show the
 StateBlock and no board; for 47494211685 the expected 0 failures and 1 incomplete record per level are written in.
-Without `--open-run`, P6 and P7 are reported SKIPPED, not passed; without `--incomplete-run`, that half of P18 is.
+P19: the lines between steps; for every published 2-1-1-3 run, the steps of up to six messages: each
+4.0.0 step draws four lines and four phone rows, and what each line says crossed it is recomputed from the published
+trace (earlier outputs with their `output_of` and the stage each resolves to, source kinds with provenance, stand-ins,
+count and length, the verdict read, the ablated mark against the pinned policy) and must be equal; a step of another
+pipeline or format draws none; with `--generic-run <dir>` (real traces kept at `generic`; the agent session's e2e set
+on server `ebed33ab`, five traces, read-only copy) every line but the last opens to the StateBlock and lists nothing,
+and the last equals the trace's verdict read; at 390x844 the rows are at least 44 px and open in place. P20: the
+Overview's pillars are Security, Privacy, Safety in that order, each with a plain text, links out all in the set that
+answered 200 on 2026-12-06, and links in that open their views. Without `--open-run`, P6 and P7 are reported SKIPPED,
+not passed; without `--incomplete-run`, that half of P18 is; without `--generic-run`, that half of P19 is.
 
 **Words.** The page uses plain terms; the glossary (a Document in "About this page") lists each with the
 project's own term: evaluators (DMA), ethics evaluator (PDMA), rules evaluator (IDMA), drafter (ASPDMA), second look

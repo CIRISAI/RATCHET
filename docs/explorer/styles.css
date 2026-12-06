@@ -316,3 +316,32 @@ details.chg .chgnow { margin-left: 10px; }
   .card.battery .item .item-f { margin-left: 0; width: 100%; justify-content: flex-start; }
   .card.battery .item .item-f > :last-child { margin-left: auto; }
 }
+
+/* the lines between steps (trace format 4.0.0): a narrow track between the columns on a wide screen, a row on a phone */
+.card.board.with-conn { grid-template-columns: minmax(150px, 1fr) 30px minmax(150px, 1fr) 30px minmax(150px, 1fr) 30px minmax(150px, 1fr); gap: 0; }
+.card.conn { background: transparent; border: 0; padding: 0; margin: 0; box-shadow: none; display: flex; align-items: center; justify-content: center; position: relative; }
+.card.conn::before { content: ""; position: absolute; top: 24px; bottom: 24px; left: 50%; border-left: 2px dotted var(--line2); }
+.card.conn-in { background: transparent; border: 0; padding: 0; margin: -4px 0; box-shadow: none; display: flex; justify-content: center; }
+.action.conn-d { position: relative; z-index: 1; min-width: 26px; padding: 4px 6px; margin: 0; border-radius: 13px; font-size: 14px; line-height: 1; background: var(--panel); }
+.action.conn-d.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+details.conn-m { display: none; }
+@media (max-width: 760px) {
+  .card.conn, .action.conn-d { display: none; }
+  .card.conn-in { margin: 0; display: block; }
+  details.conn-m { display: block; margin: 4px 0 0; }
+  details.conn-m > summary { min-height: 44px; display: flex; align-items: center; }
+}
+/* the three pillars of the Overview */
+.card.pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; background: transparent; border: 0; padding: 0; box-shadow: none; }
+.card.pillar { border-top: 4px solid var(--teal); display: flex; flex-direction: column; }
+.card.pillar > .card-t { font-size: 17px; text-transform: none; color: var(--text); }
+.card.pillar.p-privacy { border-top-color: var(--rose); } .card.pillar.p-safety { border-top-color: var(--amber); }
+.card.pillar p { margin: 0 0 10px; }
+.card.pillar .links-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.card.pillar .links-row.in .action { background: var(--sel); border-color: transparent; }
+@media (max-width: 760px) { .card.pillars { grid-template-columns: 1fr; } }
+
+/* CEWP: the frame around the five layers */
+.card.cewp-frame { border: 2px solid var(--teal); border-radius: 14px; background: transparent; box-shadow: none; }
+.card.cewp-frame > .card-t { font-size: 17px; text-transform: none; color: var(--text); }
+.card.cewp-frame > .links-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }

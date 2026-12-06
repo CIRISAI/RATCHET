@@ -353,6 +353,7 @@ export async function loadTask(run, tid, packPolicySha) {
     const pick = (o, ks) => Object.fromEntries(ks.map((k) => [k, o[k]]));
     const thought = {
       thought_id: th, levels: Object.keys(lv).sort(), started_at: src.started_at, completed_at: src.completed_at, incomplete,
+      format: String(src.trace_schema_version || ""), level: full ? "full_traces" : t.best,
       thought_type: ts.thought_type, thought_depth: ts.thought_depth, round_number: ts.round_number, thought_content: ts.thought_content,
       task_description: ts.task_description,
       tool: comp(src, "TSASPDMA_RESULT").map((d) => pick(d, ["final_tool_name", "final_parameters", "original_tool_name", "attempt_index"])),
