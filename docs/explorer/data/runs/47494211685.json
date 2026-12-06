@@ -1909,7 +1909,7 @@
 "calls_with_manifest": 1509,
 "call_digests_compared": 3004,
 "matched": 3004,
-"failures": 2,
+"failures": 0,
 "levels": {
 "detailed": 224,
 "full_traces": 224
@@ -1920,6 +1920,29 @@
 "cost_usd": 2.5107,
 "trace_format": {
 "3.0.0": 224
+},
+"incomplete": {
+"detailed": 1,
+"full_traces": 1
+},
+"incomplete_records": [
+{
+"thought": "th_followup_4d76d3f7_1575b5b6-c76",
+"task": "4d76d3f7-ac6a-45ea-85e3-22b046593181",
+"level": "detailed",
+"reason": "its first component is LLM_CALL, not THOUGHT_START"
+},
+{
+"thought": "th_followup_4d76d3f7_1575b5b6-c76",
+"task": "4d76d3f7-ac6a-45ea-85e3-22b046593181",
+"level": "full_traces",
+"reason": "its first component is LLM_CALL, not THOUGHT_START"
+}
+],
+"coverage": {
+"stream_files": 15,
+"cut_off": 15,
+"no_record": 75
 }
 },
 "section8": {

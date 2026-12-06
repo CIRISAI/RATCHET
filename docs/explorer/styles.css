@@ -209,6 +209,7 @@ button.chip { cursor: pointer; }
 .state-loading, .state-empty, .state-error, .state-not_published_here { margin: 10px 0; }
 .state-error { color: var(--fail); }
 .state-not_published_here { border: 1px dashed var(--line2); border-radius: 10px; padding: 12px 16px; background: var(--warm); }
+.state-incomplete { margin: 10px 0; border: 1px dashed var(--amber); border-radius: 10px; padding: 12px 16px; background: var(--amber-soft); }
 
 /* Document */
 details.doc { margin: 8px 0; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; background: var(--card); }

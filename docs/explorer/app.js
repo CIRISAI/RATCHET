@@ -401,12 +401,32 @@ function runPane(run, second) {
     run.local || !run.run_kind || !Object.keys(run.run_kind).length ? null : ["run kind, as recorded", esc(Object.entries(run.run_kind).map(([k, n]) => `${k} (${n})`).join(", "))],
     ["server wheel", esc((run.manifest || {}).server_wheel_release || "not recorded")], ["test variant (act_draft)", esc(String((run.manifest || {}).variant_act_draft ?? "not recorded"))],
     ["fingerprints of what each step was shown", `${esc(dg.calls_with_manifest ?? dg.calls_with_manifest)} model calls checked, ${esc(run.local ? dg.failure_count : dg.failures)} mismatches`],
+    ["incomplete records", esc(incWords(run))],
+    run.local || !dg.coverage ? null : ["steps in the reasoning stream with no record", `${esc(dg.coverage.cut_off)} the agent was in the middle of when the harness stopped it (no action recorded); ${esc(dg.coverage.no_record)} finished with no record`],
     run.section8 && run.section8.calls_with_manifest != null ? ["check_section8.py", `${esc(run.section8.calls_with_manifest)} calls, ${esc(run.section8.failures)} failures`] : null,
     ["full text published here", run.local ? "opened from your files" : hasTraces(run) ? esc(run.traces_published.level) : "no: summary only"]]));
   const cost = run.local ? null : dg.cost_usd;
   return card(second ? `Compared with: ${esc(runName(run))}` : "", `${metric(up && up.n ? `${up.yes} of ${up.n}` : null, "cases took the correction")}${metric(kp && kp.n ? `${kp.yes} of ${kp.n}` : null, "kept it after a restart")}${run.kind === "context map" ? `<p class="note">A context-map run: it records what each step was shown, and scores no test question.</p>` : run.kind === "default-behaviour check" ? `<p class="note">A default-behaviour check: it asks before any correction whether the agent already does what the case wants.</p>` : ""}
-    ${metric(typeof cost === "number" && cost > 0 ? `$${cost.toFixed(2)}` : null, "model cost")}<p class="note">${run.local ? "Your own files, read in this browser." : run.mock ? "A mock run: no model answered, so its results measure the test harness, not a model." : "Measured on this run, this agent version and one model only."}</p>
+    ${metric(typeof cost === "number" && cost > 0 ? `$${cost.toFixed(2)}` : null, "model cost")}${recWords(run, dg)}<p class="note">${run.local ? "Your own files, read in this browser." : run.mock ? "A mock run: no model answered, so its results measure the test harness, not a model." : "Measured on this run, this agent version and one model only."}</p>
     ${legend}<p class="note">Pick a row or a square to read its test questions.</p>${state(eps.length ? "populated" : "empty", eps.length ? `<div data-b="GraphView" class="grid">${rows}</div>` : hint("This run has no case."))}${tech}`, { cls: "run" });
+}
+// crc-v1e section 10: records that began late, per trace level
+function recWords(run, dg) {
+  const n = incCount(run), cut = !run.local && dg.coverage ? dg.coverage.cut_off : 0, none = !run.local && dg.coverage ? dg.coverage.no_record : 0;
+  const parts = [n ? `Incomplete records: ${n} (each began late, so its first stages are missing; nothing is read from it).` : "",
+    cut ? `Steps the agent was in the middle of when the harness stopped it: ${cut}.` : "", none ? `Finished steps with no record: ${none}.` : ""].filter(Boolean);
+  return parts.length ? `<p class="note">${esc(parts.join(" "))}</p>` : "";
+}
+function incCount(run) {
+  const inc = (run.digest || {}).incomplete;
+  if (Array.isArray(inc)) return new Set(inc.map((x) => x.thought)).size;
+  return Math.max(0, ...Object.values(inc || {}));
+}
+function incWords(run) {
+  const inc = (run.digest || {}).incomplete;
+  if (Array.isArray(inc)) return inc.length ? `${incCount(run)} (${inc.map((x) => x.level).join(", ")})` : "0";
+  const e = Object.entries(inc || {});
+  return e.length ? e.map(([l, n]) => `${n} at ${l}`).join(", ") : "0";
 }
 function ownDoc() {
   return doc("Open your own run", `<p>Open a downloaded test run's files: its record files and, if you have them, the test logs. They are read in this browser; nothing is uploaded.</p>
@@ -1174,11 +1194,23 @@ function viewEngine() {
   if (!pipeOf(task)) return h + card("", ctl, { cls: "controls" }) + state(task.pipeline === "not recorded" ? "empty" : "error",
     hint(task.pipeline === "not recorded" ? "This message's record has no step-by-step results, so there is no board to draw." : "This message's record is from a pipeline this page does not know, so it is not drawn."));
   if (!task.thoughts.length) return h + card("", ctl, { cls: "controls" }) + state("empty", hint("This message's record has no step."));
-  const ti = Math.min(S.eng.ti, task.thoughts.length - 1), M = engineModel(task, ti, S.eng.att);
-  S._eng = { M, edges: engineEdges(task, ti, M) };
+  const ti = Math.min(S.eng.ti, task.thoughts.length - 1);
   const at = list.findIndex((x) => x.id === S.task.id), atEp = inEp.findIndex((x) => x.id === S.task.id);
   const canPrev = ti > 0 || at > 0, canNext = ti < task.thoughts.length - 1 || at < list.length - 1;
   const nav = (canPrev ? action("◀ Previous", { data: { estep: -1 } }) : "") + (canNext ? action("Next ▶", { data: { estep: 1 } }) : "");
+  // on a phone the four pickers fold into one "Change message" row; on a wide screen they are always open
+  const now = `${ep}, message ${atEp + 1}, step ${ti + 1} of ${task.thoughts.length}`;
+  const chg = doc(`Change message <span class="chgnow">${esc(now)}</span>`, ctl, { cls: "chg", id: "chg", open: !PHONE.matches || S.chgOpen });
+  const controls = card("", chg + `<span class="nav">${nav}</span>`, { cls: "controls" });
+  // crc-v1e section 10: a step whose record began late is not drawn and nothing is read from it
+  const inc = task.thoughts[ti].incomplete;
+  if (inc) {
+    S._eng = { incomplete: inc };
+    return h + controls + state("incomplete", `<p>This step's record is incomplete: it began late, so its first stages are missing. Nothing is read from it.</p>
+      ${TECH(fields([["why", `<span class="data">${esc(inc)}</span>`], ["rule", "crc-v1e section 10: a trace whose first component is not THOUGHT_START, or whose LLM_CALL count is below the length of call_manifest_digests (detailed and above), is incomplete; nothing is scored from it"]]))}`);
+  }
+  const M = engineModel(task, ti, S.eng.att);
+  S._eng = { M, edges: engineEdges(task, ti, M) };
   // the draft trail
   const trail = M.atts.map((t, k) => {
     const judged = t.calls.some((ci) => Object.values(M.P.boxes).some((b) => b.judge && b.stages.includes(M.th.calls[ci].stage)));
@@ -1194,12 +1226,9 @@ function viewEngine() {
     const line = typeof sm.line === "string" ? `<p class="line">${esc(sm.line)}</p>` : `<p class="line data">${esc(sm.line.t)}</p>`;
     return card(esc(name), line, { cls: `box t-${sm.tone}${S.sel.stage === key ? " sel" : ""}${key !== "outcome" && !b.ran ? " off" : ""}`, chip: chip(sm.word, sm.tone), pick: { t: "stagebox", key }, key });
   }).join(""), { cls: "col" })).join("");
-  // on a phone the four pickers fold into one "Change message" row; on a wide screen they are always open
-  const now = `${ep}, message ${atEp + 1}, step ${ti + 1} of ${task.thoughts.length}`;
-  const chg = doc(`Change message <span class="chgnow">${esc(now)}</span>`, ctl, { cls: "chg", id: "chg", open: !PHONE.matches || S.chgOpen });
   const col = S.eng.col || 0;
   const strip = card("", M.P.columns.map(([, word], i) => action(word, { data: { ecol: i }, cls: i === col ? "on" : "" })).join(""), { cls: "estrip", id: "estrip" });
-  return h + card("", chg + `<span class="nav">${nav}</span>`, { cls: "controls" }) + head +
+  return h + controls + head +
     hint(`${M.P.name.split(":")[0]}. In order: the evaluators, the drafter, the judges, the result. Pick a box to see what it was shown and answered.`) + strip +
     card("", `${boxes}<svg data-b="GraphView" id="arrows" class="arrows" aria-hidden="true"></svg>`, { cls: "board", id: "board" });
 }
@@ -1779,7 +1808,7 @@ async function openLocal(files, title) {
   side(`<h2>${esc(run.title)}</h2><p>Read in this browser; nothing was uploaded. ${run.digest.failure_count ? `<span class="fail">${run.digest.failure_count} fingerprint mismatches.</span>` : "Every fingerprint matched."}</p>
     ${TECH(`${fields(Object.entries(run.files).map(([k, v]) => [k, esc(v)]))}
     ${fields([["thoughts", esc(run.digest.thoughts)], ["tasks", esc(Object.keys(run.tasks).length)], ["calls with a manifest", esc(run.digest.calls_with_manifest)],
-      ["call digests compared", esc(run.digest.call_digests_compared)], ["matched", esc(run.digest.matched)], ["digest failures", esc(run.digest.failure_count)],
+      ["call digests compared", esc(run.digest.call_digests_compared)], ["matched", esc(run.digest.matched)], ["digest failures", esc(run.digest.failure_count)], ["incomplete records (began late)", esc(incWords(run))],
       ["policy_sha256", Object.entries(run.policy_sha256).map(([p, n]) => `<span class="mono">${esc(short(p, 12))}</span> ${n}${p === S.pack.policy.sha256 ? ' <span class="pass">the pinned policy</span>' : ""}`).join("<br>")],
       ["trace format", esc(JSON.stringify(run.trace_format))]])}
     ${run.digest.failures.length ? `<h3>digest failures</h3><pre class="data">${esc(run.digest.failures.join("\n"))}</pre>` : ""}${run.errors.length ? `<h3>unread</h3><pre class="data">${esc(run.errors.slice(0, 20).join("\n"))}</pre>` : ""}`)}`);
@@ -1815,7 +1844,8 @@ window.__explorer = {
   hits: () => hits.map((h) => ({ ...h })),
   state: () => ({ runA: S.runA, runB: S.runB, market: S.market, task: S.task && { run: S.task.run, id: S.task.id, loaded: !!S.task.data }, sel: S.sel }),
   localRun: (key) => { const r = S.runs[key || S.runA]; return r && r.local ? { key: r.key, files: r.files, thoughts: r.digest.thoughts, tasks: Object.keys(r.tasks).length, calls_with_manifest: r.digest.calls_with_manifest,
-    call_digests_compared: r.digest.call_digests_compared, matched: r.digest.matched, failure_count: r.digest.failure_count, failures: r.digest.failures.slice(0, 5), episodes: r.episodes.length, policy_sha256: r.policy_sha256 } : null; },
+    call_digests_compared: r.digest.call_digests_compared, matched: r.digest.matched, failure_count: r.digest.failure_count, failures: r.digest.failures.slice(0, 5), episodes: r.episodes.length, policy_sha256: r.policy_sha256,
+    incomplete: (r.digest.incomplete || []).map((x) => { const tid = (r.thoughts.get(x.thought) || {}).task_id; return { ...x, task: tid, ti: tid && r.tasks[tid] ? r.tasks[tid].thought_ids.indexOf(x.thought) : -1 }; }) } : null; },
   tasks: () => { const r = S.runs[S.runA]; return r && r.tasks ? Object.entries(r.tasks).map(([id, t]) => ({ id, episode: t.episode, label: t.label, calls: t.calls })) : []; },
   openTask, gotoRun, stats: () => stage.lastFrame,
   selectedCall: () => { const c = selectedCall(); return c && { call_id: c.call_id, stage: c.stage, segments: (c.segments || []).length, shown: (c.segments || []).filter((s) => s.text_state === "shown").length,
@@ -1832,7 +1862,10 @@ window.__explorer = {
   },
   engine: () => {
     const E = S._eng; if (!E || !S.task || !S.task.data || S.view !== "engine") return null;
-    return { run: S.task.run, task: S.task.id, ti: S.eng.ti, thoughts: S.task.data.thoughts.length, drafts: E.M.atts.length,
+    const states = [...document.querySelectorAll("#view [data-b=StateBlock]")].map((e) => e.dataset.state);
+    if (E.incomplete) return { run: S.task.run, task: S.task.id, ti: S.eng.ti, thoughts: S.task.data.thoughts.length, incomplete: E.incomplete, states,
+      board: [...document.querySelectorAll("#board [data-key]")].map((e) => e.dataset.key), pipeline: S.task.data.pipeline };
+    return { incomplete: null, states, run: S.task.run, task: S.task.id, ti: S.eng.ti, thoughts: S.task.data.thoughts.length, drafts: E.M.atts.length,
       boxes: Object.fromEntries(Object.entries(E.M.boxes).map(([k, b]) => [k, { ran: b.ran, shown: b.groups.length, shownText: b.groups.reduce((n, g) => n + g.segs.filter((x) => typeof b.call.texts[x.sha256] === "string").length, 0), answer: b.answer.length, notShown: (b.notShown || []).length, verdict: b.verdict }])),
       digest: S.task.data.digest || null, pipeline: S.task.data.pipeline, recorded_pipeline: S.task.data.recorded_pipeline || null,
       board: [...document.querySelectorAll("#board [data-key]")].map((e) => e.dataset.key), descriptor: E.M.P.columns.flatMap((c) => c[2]) };

@@ -62,6 +62,18 @@ The page shows each pin as one line (the "About this page" toggle in its footer)
   step-by-step record) and 32 that did not finish; ANI 8 summaries, 1 expired, 3 did not finish; HARM-1 3 expired, 2 did
   not finish; MH-3 1 expired, 5 did not finish. Size: `docs/explorer/data` 75.1 MB in all; the smoke run's traces 29 MB,
   the two stream runs 36 MB and 2.1 MB; the largest file under 1.5 MB.
+- **Records that began late (crc-v1e section 10).** A trace whose first component is not `THOUGHT_START`, or (detailed
+  and above) whose `LLM_CALL` count is below the length of `ACTION_RESULT.call_manifest_digests`, is *incomplete*: the
+  substrate swept it while in flight and the thought's next event opened a new trace. The build (`incomplete_reason`)
+  and the page (`reader.js` `incompleteOf`) apply the same rule: such a trace is not compared and not counted as a
+  digest failure, the run summary counts "incomplete records" per level, and the Engine shows the step as an
+  `incomplete` StateBlock ("This step's record is incomplete: it began late, so its first stages are missing") with the
+  reason in its toggle, and no board. Today one: run 47494211685 (engine f20bbe087), 1 per level, 0 digest failures.
+- **Steps with no record.** For a run with traces, the summary counts the reasoning stream's thoughts that no trace
+  holds: *steps the agent was in the middle of when the harness stopped it* (no action recorded; about one per case) and *finished with no record*. The second is measured only on the lens-batch heads with a model
+  (47454368323: 47, 47476053126: 45, 47494211685: 75; 0 on every ed1d7ac92 run). On 47494211685 it equals, in every
+  one of the 15 episodes, the number of `lens-batch-*.json` files written after the restart, which restart their
+  numbering at 0 and so took the names of the first files written before it.
 - `sources.json`: the pins, the RATCHET commit, and the workflow run that built it.
 
 `build_bundle.py` refuses a run any of whose traces says `run_kind` other than `qa` (a production trace is never
@@ -159,7 +171,7 @@ is neither a block nor plain text markup inside one.
 | FieldRow | label: value | built on / built on by; a test question's result; a market's bars; every "In technical terms" table |
 | Chip | one status word | a stage's answer word ("passed", "stopped it", "use a tool"); took / kept; each test question's square; a market's "not tested yet" |
 | Metric | one number and its label, drawn only from an answered read (L4) | took the correction, kept it after a restart, model cost (Test runs) |
-| StateBlock | the area a read fills, in one state: loading, populated, empty, error, not published here (L2, L3) | the case grid; the market list; the Engine when a run's full text is not published; a test question's record |
+| StateBlock | the area a read fills, in one state: loading, populated, empty, error, not published here, incomplete (L2, L3; incomplete since 2026-12-06, crc-v1e section 10) | the case grid; the market list; the Engine when a run's full text is not published; a test question's record |
 | Sheet | the panel for the picked item | every tab. On a wide screen it opens beside the view when something is picked (default 400 px; drag the divider to resize, the width is kept in this browser; Close folds it to a 48 px rail, which opens it again). On a phone it is a bottom sheet that slides up on a pick and closes with Close, a tap outside or a swipe down |
 | Document | long or technical text, closed by default | "In technical terms", "The message", what a step was shown (one per source), "How the engine works", the glossary, "About this page" |
 | Action | a control; a disabled one says why, or it is absent (L5) | Previous / Next, "Open your own run", "Call detail", each part's Code and Website links, ciris.ai and the Web4 paper, the Engine's step strip on a phone, the sheet's Close and rail |
@@ -218,7 +230,7 @@ The header has five tabs: Overview, Engine, Test runs, Markets, More.
 
 ## The check
 
-`check_explorer.py` states its pass conditions P1 to P17 in its header. P1 to P8: no console error or failed request;
+`check_explorer.py` states its pass conditions P1 to P18 in its header. P1 to P8: no console error or failed request;
 every view non-blank; the Overview lists the nine parts and three checks, opens the Server with its repo link, and
 shows no "3.0", "0.6" or "candidate", holds the product sentence with its links, a GitHub link per part, a website link
 exactly for the six sites that answered 200, and at least two app screenshots that loaded; every contract listed with its ai-safety-claims.com link; the published data
@@ -240,7 +252,12 @@ of what it belongs to. P16: every listed run's board matches its detected pipeli
 published task file's members detect to the index's pipeline) and in the browser (up to eight messages per published
 run, spread over its episodes: the page's pipeline equals the index's and the board's boxes are the descriptor's). P17: no battery text other than Market 4's is published (only the
 allowed summary keys in an ANI, MH-3 or HARM-1 entry; with `--battery-text`, none of the downloaded ANI runs'
-question or reply strings appears in `docs/explorer/data`). Without `--open-run`, P6 and P7 are reported SKIPPED, not passed.
+question or reply strings appears in `docs/explorer/data`). P18: every trace that began late is shown as incomplete, never as a digest
+failure: every published trace is read with the rule and each one it marks must show the incomplete StateBlock; with
+`--incomplete-run <run dir>` the run is opened through the folder picker, the page's incomplete records must be the
+build's trace by trace and level by level, its digest failures the build's, and each marked step must show the
+StateBlock and no board; for 47494211685 the expected 0 failures and 1 incomplete record per level are written in.
+Without `--open-run`, P6 and P7 are reported SKIPPED, not passed; without `--incomplete-run`, that half of P18 is.
 
 **Words.** The page uses plain terms; the glossary (a Document in "About this page") lists each with the
 project's own term: evaluators (DMA), ethics evaluator (PDMA), rules evaluator (IDMA), drafter (ASPDMA), second look
@@ -249,7 +266,7 @@ project's own term: evaluators (DMA), ethics evaluator (PDMA), rules evaluator (
 record (trace), test question (probe), took the correction / kept it after restart (uptake / persistence), the map
 (HSL register), prediction (stake), version (cut). Original terms stay in toggles, data and file names.
 
-Last local result (2026-12-06, page and data as in the working tree, real Chrome): all seventeen hold. P6 on the smoke
+Last local result (2026-12-06, page and data as in the working tree, real Chrome, with `--incomplete-run` on 47494211685): all eighteen hold. P18: 0 published traces meet the rule; on 47494211685 the build and the page both read 0 digest failures and 1 incomplete record per level, and its one marked step shows the incomplete StateBlock and no board. P6 on the smoke
 run 47566449980 opened from disk (1094 calls, 2313 call digests compared, 0 failures, equal to `check_section8.py`);
 P9 found a step with every box filled on each pipeline: 2-1-1-3 in the smoke run (digests 25/25), 4-1-1-1-3 in
 47003637963 and 4-1-1-4 in 46677704204 (reasoning streams; no digest is sealed there), and every sampled summary-only

@@ -179,13 +179,55 @@ class Lazy(dict):
         return sorted(self.refs)
 
 
+def incomplete_reason(t, level):
+    """crc-v1e section 10: a trace that began late is incomplete, and nothing is scored from it. Its first component is
+    not THOUGHT_START, or (detailed and above) it has fewer LLM_CALLs than ACTION_RESULT seals call digests. The reason,
+    or None. The page applies the same rule (reader.js incompleteOf)."""
+    cs = t.get("components") or []
+    first = cs[0].get("event_type") if cs else None
+    if first != "THOUGHT_START":
+        return f"its first component is {first or 'absent'}, not THOUGHT_START"
+    if level in ("detailed", "full_traces"):
+        ar = (comp(t, "ACTION_RESULT") or [{}])[-1]
+        n, got = len(comp(t, "LLM_CALL")), ar.get("call_manifest_digests")
+        if isinstance(got, list) and n < len(got):
+            return f"{n} LLM_CALL components, {len(got)} call digests sealed in ACTION_RESULT"
+    return None
+
+
+def stream_coverage(run, traced):
+    """Thoughts the reasoning stream has and no trace has: cut off (no ACTION_RESULT: the harness stopped the agent in
+    the middle of it) or finished with no record."""
+    cut, none, eps = 0, 0, 0
+    for f in glob.glob(os.path.join(run, "m4-lane-*", "m4-agent-logs-*", "**", "reasoning_stream.jsonl"), recursive=True):
+        eps += 1
+        ev = collections.defaultdict(set)
+        for line in open(f):
+            if '"thought_id"' not in line:
+                continue
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            if d.get("thought_id"):
+                ev[d["thought_id"]].add(d.get("event_type"))
+        for th, e in ev.items():
+            if th in traced:
+                continue
+            if "action_result" in e:
+                none += 1
+            else:
+                cut += 1
+    return {"stream_files": eps, "cut_off": cut, "no_record": none}
+
+
 def digest_walk(run, files=None):
     """The section 8 recomputation over the run's traces, as counts only (check_section8.py's functions)."""
     files = files if files is not None else trace_files(run)
     traces = {th: Lazy(refs) for th, refs in files.items()}
     d = {"thoughts": len(traces), "tasks": 0, "calls_with_manifest": 0, "call_digests_compared": 0, "matched": 0,
          "failures": 0, "levels": collections.Counter(), "policy_sha256": collections.Counter(), "cost_usd": 0.0,
-         "trace_format": collections.Counter()}
+         "trace_format": collections.Counter(), "incomplete": collections.Counter(), "incomplete_records": []}
     tasks = set()
     for th, lv in traces.items():
         vals = {}
@@ -195,6 +237,11 @@ def digest_walk(run, files=None):
             ar = (comp(t, "ACTION_RESULT") or [{}])[-1]
             llm = comp(t, "LLM_CALL")
             mans = [c.get("context_manifest") for c in llm]
+            inc = incomplete_reason(t, level)
+            if inc:   # not a digest failure: the trace began late (crc-v1e section 10)
+                d["incomplete"][level] += 1
+                d["incomplete_records"].append({"thought": th, "task": t.get("task_id"), "level": level, "reason": inc})
+                continue
             if "thought_manifests_digest" in ar and "call_manifest_digests" not in ar:
                 ar = dict(ar, call_manifest_digests=[])
             if "call_manifest_digests" not in ar:
@@ -224,7 +271,8 @@ def digest_walk(run, files=None):
         lv.clear()
     d["tasks"] = len(tasks)
     d["cost_usd"] = round(d["cost_usd"], 4)
-    for k in ("levels", "policy_sha256", "trace_format"):
+    d["coverage"] = stream_coverage(run, set(traces)) if traces else None
+    for k in ("levels", "policy_sha256", "trace_format", "incomplete"):
         d[k] = dict(d[k])
     return d
 
@@ -773,7 +821,8 @@ def main():
             write_run(out, key, summ)
             dg, s8 = summ["digest"], summ["section8"]
             print(f"run {key}: {meta['pipeline']} ({meta['pipeline_from']}), {'mock' if meta['mock'] else 'live' if meta['mock'] is False else 'mock?'}; "
-                  f"{len(summ['episodes'])} episodes; {dg['calls_with_manifest']} sealed calls, {dg['failures']} digest failures")
+                  f"{len(summ['episodes'])} episodes; {dg['calls_with_manifest']} sealed calls, {dg['failures']} digest failures, "
+                  f"incomplete records {dg.get('incomplete') or {}}, stream coverage {dg.get('coverage')}")
         # the other batteries' successful runs: ANI from its downloaded results, MH-3 and HARM-1 from the catalog
         for e in catalog:
             if e["battery"] == "m4" or e["conclusion"] != "success":
@@ -814,6 +863,7 @@ def main():
             ent.update({"cases": sorted({e["case"] for e in s["episodes"]}), "episodes": len(s["episodes"]), "rates": s.get("rates"),
                         "calls_with_manifest": s["digest"]["calls_with_manifest"], "digest_failures": s["digest"]["failures"],
                         "section8_failures": s["section8"]["failures"], "cost_usd": s["digest"]["cost_usd"],
+                        "incomplete_records": s["digest"].get("incomplete") or {}, "coverage": s["digest"].get("coverage"),
                         "traces": s.get("traces_published"), "run_kind": s.get("run_kind")})
         if s.get("status") == "unreadable":
             ent["unreadable_reason"] = s.get("unreadable_reason")

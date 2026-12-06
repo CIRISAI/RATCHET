@@ -20,7 +20,7 @@
 
 export const BLOCKS = ["CardShell", "ItemRow", "FieldRow", "Chip", "Metric", "StateBlock", "Sheet", "Document", "Action", "Choice", "GraphView", "Media"];
 // the states a StateBlock may be in (a subset of CSD/5's seventeen, plus this page's "not published here")
-export const STATES = ["loading", "populated", "empty", "error", "not_published_here"];
+export const STATES = ["loading", "populated", "empty", "error", "not_published_here", "incomplete"];
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const pickAttr = (p) => (p ? ` data-pick="${esc(JSON.stringify(p))}"` : "");

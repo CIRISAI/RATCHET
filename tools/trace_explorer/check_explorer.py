@@ -92,11 +92,19 @@ P14, P15 added the same day for the side panel, the phone layout and the Overvie
       file in docs/explorer/data has a member named user, reply, question_text, agent_response or turns; and, with
       --battery-text, no string of 30 or more characters from the downloaded ANI runs' questions and replies is in
       any published file (gzipped files read).
+  P18 (added 2026-12-06, crc-v1e section 10) every trace that began late is shown as incomplete: a trace whose first
+      component is not THOUGHT_START, or (detailed and above) whose LLM_CALL count is below the length of
+      ACTION_RESULT.call_manifest_digests. Every published trace is read with that rule (build_bundle.incomplete_reason)
+      and each one it marks is opened in the Engine. With --incomplete-run (a downloaded run), the run is opened through
+      the folder picker: the page's incomplete records are exactly the rule's, trace by trace and level by level; its
+      digest failures equal the build's digest walk's; every marked step shows the "incomplete" StateBlock and no
+      board. For run 47494211685 the expected result is written in: 0 digest failures and 1 incomplete record per level.
 """
 import argparse, contextlib, glob, gzip, json, os, re, socket, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import runs_meta  # noqa: E402
+import build_bundle  # noqa: E402
 
 import numpy as np
 from PIL import Image
@@ -167,7 +175,7 @@ TITLE_SHEET_JS = r"""(i) => {
 # the page's blocks, and what it checks: P12 (elements), P13 (first screen)
 BLOCK_JS = """(roots) => {
   const B = new Set(window.__explorer.BLOCKS), TXT = new Set(["P","SPAN","B","I","EM","STRONG","A","CODE","PRE","BR","SUMMARY","SMALL","H2","H3","UL","LI"]);
-  const STATES = new Set(["loading","populated","empty","error","not_published_here"]);
+  const STATES = new Set(["loading","populated","empty","error","not_published_here","incomplete"]);
   const bad = [];
   for (const id of roots) {
     const root = document.getElementById(id);
@@ -405,6 +413,7 @@ def main():
     ap.add_argument("--open-run", default=None, help="a downloaded run directory, opened through the page's picker")
     ap.add_argument("--shots", required=True)
     ap.add_argument("--channel", default="", help="a Playwright browser channel (e.g. chrome); default: bundled Chromium")
+    ap.add_argument("--incomplete-run", default=None, help="a downloaded run with traces: P18 opens it and checks every incomplete trace")
     ap.add_argument("--battery-text", default=None, help="a folder of downloaded ANI runs: P17 also checks none of their text is published")
     a = ap.parse_args()
     os.makedirs(a.shots, exist_ok=True)
@@ -487,7 +496,7 @@ def main():
                     views[v] = {"kind": "drawn", "nonblank": nonblank(cpath), "records": st["records"], "hits": len(page.evaluate("window.__explorer.hits()")), "shot": path}
                     os.remove(cpath)
                 else:
-                    views[v] = {"kind": "blocks", "chars": len(page.inner_text("#view")), "picks": page.locator("#view [data-pick], #view [data-runlist], #view a[href]").count(), "shot": path}
+                    views[v] = {"kind": "blocks", "chars": len(page.inner_text("#view")), "picks": page.locator("#view [data-pick], #view [data-runlist], #view [data-estep], #view a[href]").count(), "shot": path}
 
             # P13: the first screen of each tab, by a real click on the tab
             names = {"eco": "1-overview.png", "engine": "2-engine.png", "runs": "3-runs.png", "markets": "4-markets.png", "more": "5-more.png"}
@@ -630,6 +639,8 @@ def main():
                     page.wait_for_function(f"(() => {{ const e = window.__explorer.engine(); return e && e.task === '{t['id']}'; }})()", timeout=120000, polling=250)
                     settle(100)
                     e = page.evaluate("window.__explorer.engine()")
+                    if e.get("incomplete"):
+                        continue   # P18 checks these
                     p16_n += 1
                     want = set((P or {}).get("columns", [])) - ({"tkaspdma"} if not e["boxes"].get("tkaspdma", {}).get("ran") else set())
                     if e["pipeline"] != r.get("pipeline") or set(e["board"]) != want:
@@ -643,7 +654,7 @@ def main():
                         tried += 1
                         page.evaluate(f"window.__explorer.setStep({ti})"); page.wait_for_timeout(60)
                         e = page.evaluate("window.__explorer.engine()")
-                        if not e:
+                        if not e or e.get("incomplete"):
                             continue
                         full = all(e["boxes"][k]["ran"] and e["boxes"][k]["shown"] > 0 and (legacy or e["boxes"][k]["shownText"] > 0) and e["boxes"][k]["answer"] > 0 for k in core)
                         dig = e.get("digest") or {}
@@ -752,6 +763,61 @@ def main():
             cond.append(("P8 policy overlay, map statement and shipped text (fetched from GitHub) open", ok8a and ok8b and ok8c,
                          f"policy {ok8a}, map {ok8b}, shipped text {ok8c}"))
             page_errors = page.evaluate("window.__explorer.errors")
+
+            # P18: traces that began late (crc-v1e section 10) are shown as incomplete, never as digest failures
+            p18, p18_n = [], 0
+            for f in sorted(glob.glob(os.path.join(a.site, "explorer", "data", "runs", "*", "*.json.gz"))):
+                doc18 = json.load(gzip.open(f))
+                if "traces" not in doc18:
+                    continue
+                key18 = os.path.basename(os.path.dirname(f))
+                marked = {tr.get("thought_id") for tr in doc18["traces"] if build_bundle.incomplete_reason(tr, tr.get("trace_level"))}
+                if not marked:
+                    continue
+                p18_n += len(marked)
+                page.evaluate(f"window.__explorer.loadRun('{key18}')")
+                tid18 = doc18["task_id"]
+                n_inc, n_th = 0, None
+                ti = 0
+                while n_th is None or ti < n_th:
+                    page.evaluate(f"window.__explorer.openEngine('{key18}', '{tid18}', {ti})")
+                    page.wait_for_function(f"(() => {{ const e = window.__explorer.engine(); return e && e.task === '{tid18}' && e.ti === {ti}; }})()", timeout=120000, polling=250)
+                    e18 = page.evaluate("window.__explorer.engine()")
+                    n_th = e18["thoughts"]
+                    n_inc += bool(e18.get("incomplete")) and "incomplete" in e18["states"] and not e18["board"]
+                    ti += 1
+                if n_inc != len(marked):
+                    p18.append(f"{key18}/{tid18}: {len(marked)} incomplete by the rule, {n_inc} shown so")
+            d18 = f"{p18_n} published traces meet the rule"
+            ok18 = not p18
+            if a.incomplete_run:
+                walk = build_bundle.digest_walk(a.incomplete_run)
+                want = {(r["thought"], r["level"]) for r in walk["incomplete_records"]}
+                tab("runs")
+                if not page.locator("#owndoc[open]").count():
+                    page.locator("#owndoc > summary").click(); settle(200)
+                before = (page.evaluate("window.__explorer.localRun()") or {}).get("key")
+                page.set_input_files("#pickdir", a.incomplete_run)
+                page.wait_for_function(f"(() => {{ const r = window.__explorer.localRun(); return r && r.key && r.key !== {json.dumps(before)}; }})()", timeout=900000, polling=1000)
+                lr18 = page.evaluate("window.__explorer.localRun()")
+                got = {(r["thought"], r["level"]) for r in lr18["incomplete"]}
+                shown = []
+                for r in {x["thought"]: x for x in lr18["incomplete"]}.values():
+                    page.evaluate(f"window.__explorer.openEngine('{lr18['key']}', '{r['task']}', {r['ti']})")
+                    page.wait_for_function(f"(() => {{ const e = window.__explorer.engine(); return e && e.task === '{r['task']}' && e.ti === {r['ti']}; }})()", timeout=120000, polling=250)
+                    settle(200)
+                    e18 = page.evaluate("window.__explorer.engine()")
+                    shown.append(bool(e18.get("incomplete")) and "incomplete" in e18["states"] and not e18["board"])
+                    if len(shown) == 1:
+                        take("an incomplete step"); shot("engine-incomplete", "2d-engine-incomplete.png")
+                rid = os.path.basename(os.path.normpath(a.incomplete_run))
+                fixed = rid != "47494211685" or (walk["failures"] == 0 and dict(walk["incomplete"]) == {"detailed": 1, "full_traces": 1})
+                ok18 = ok18 and got == want and lr18["failure_count"] == walk["failures"] and all(shown) and len(shown) == len({t for t, _ in want}) and fixed
+                d18 += (f"; {rid}: build {walk['failures']} digest failures, incomplete {dict(walk['incomplete'])}; page {lr18['failure_count']} failures, "
+                        f"{len(got)} incomplete (equal to the rule's: {got == want}); {sum(shown)} of {len(shown)} steps show the incomplete StateBlock and no board")
+            else:
+                skipped.append("P18 with --incomplete-run: a run with an incomplete trace opened from disk")
+            cond.append(("P18 every trace that began late is shown as incomplete, not as a digest failure", ok18, d18 + (f"; {p18[:3]}" if p18 else "")))
 
             # P13, the phone: its own layout, at two sizes; P15 on the first
             ph_extra = {}

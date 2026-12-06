@@ -48,6 +48,20 @@ export function manifestDigest(m) {
 
 // ------------------------------------------------------------------ helpers
 const comp = (t, kind) => (t.components || []).filter((c) => c.event_type === kind).map((c) => c.data || {});
+// crc-v1e section 10: a trace that began late is incomplete, and nothing is scored from it. Its first component is not
+// THOUGHT_START, or (detailed and above) it has fewer LLM_CALLs than ACTION_RESULT seals call digests. Returns the
+// reason, or null. The same rule is build_bundle.py's incomplete_reason.
+export function incompleteOf(t, level) {
+  const cs = t.components || [];
+  const first = cs.length ? cs[0].event_type : null;
+  if (first !== "THOUGHT_START") return `its first component is ${first || "absent"}, not THOUGHT_START`;
+  if (level === "detailed" || level === "full_traces") {
+    const ar = comp(t, "ACTION_RESULT").slice(-1)[0] || {}, n = comp(t, "LLM_CALL").length;
+    if (Array.isArray(ar.call_manifest_digests) && n < ar.call_manifest_digests.length)
+      return `${n} LLM_CALL components, ${ar.call_manifest_digests.length} call digests sealed in ACTION_RESULT`;
+  }
+  return null;
+}
 const pathOf = (f) => f.webkitRelativePath || f._path || f.name;
 function tracesIn(o) {
   if (Array.isArray(o)) return o.flatMap(tracesIn);
@@ -106,7 +120,7 @@ export async function openRun(fileList, onProgress = () => {}) {
     local: true, key: null, title: null, files: { trace: 0, batch: 0, episode: 0, stream: 0, skipped: 0, unreadable: 0 },
     thoughts: new Map(),       // thought_id -> {levels: {level: {file, idx}}, task_id, started_at, best, ncalls}
     episodes: [], tasks: {}, streams: [], errors: [],
-    digest: { thoughts: 0, calls_with_manifest: 0, call_digests_compared: 0, matched: 0, failures: [], failure_count: 0, task_digests: 0, task_digests_ok: 0 },
+    digest: { thoughts: 0, calls_with_manifest: 0, call_digests_compared: 0, matched: 0, failures: [], failure_count: 0, incomplete: [], task_digests: 0, task_digests_ok: 0 },
     policy_sha256: {}, trace_format: {}, cost_usd: 0, dg: new Map(),
   };
   const hasRawDirs = files.some((f) => /\/m4-raw-/.test(pathOf(f)));
@@ -227,7 +241,9 @@ async function indexTrace(run, levelVals, t, file, idx) {
   let ar = comp(t, "ACTION_RESULT").slice(-1)[0] || {};
   if ("thought_manifests_digest" in ar && !("call_manifest_digests" in ar)) ar = { ...ar, call_manifest_digests: [] };
   const D = run.digest;
-  if ("call_manifest_digests" in ar) {
+  const inc = incompleteOf(t, level);
+  if (inc) D.incomplete.push({ thought: th, level, reason: inc });   // not a digest failure: the trace began late
+  else if ("call_manifest_digests" in ar) {
     const got = ar.call_manifest_digests;
     if (ar.manifest_digest_alg !== "sha-256") D.failures.push(`${th} ${level}: manifest_digest_alg is ${JSON.stringify(ar.manifest_digest_alg)}`);
     if (got.length !== llm.length) D.failures.push(`${th} ${level}: ${got.length} call digests, ${llm.length} LLM_CALL components`);
@@ -330,12 +346,13 @@ export async function loadTask(run, tid, packPolicySha) {
   for (const [th, lv, t] of loaded) {
     const full = lv.full_traces, best = lv[t.best], src = full || best;
     const ts = comp(src, "THOUGHT_START")[0] || {};
+    const incomplete = incompleteOf(src, full ? "full_traces" : t.best);
     const dma = comp(src, "DMA_RESULTS"), idma = comp(src, "IDMA_RESULT"), asp = comp(src, "ASPDMA_RESULT");
     const vsp = comp(src, "VERB_SECOND_PASS_RESULT"), crs = comp(src, "CONSCIENCE_RESULT"), ars = comp(src, "ACTION_RESULT");
     const ar = ars.slice(-1)[0] || {};
     const pick = (o, ks) => Object.fromEntries(ks.map((k) => [k, o[k]]));
     const thought = {
-      thought_id: th, levels: Object.keys(lv).sort(), started_at: src.started_at, completed_at: src.completed_at,
+      thought_id: th, levels: Object.keys(lv).sort(), started_at: src.started_at, completed_at: src.completed_at, incomplete,
       thought_type: ts.thought_type, thought_depth: ts.thought_depth, round_number: ts.round_number, thought_content: ts.thought_content,
       task_description: ts.task_description,
       tool: comp(src, "TSASPDMA_RESULT").map((d) => pick(d, ["final_tool_name", "final_parameters", "original_tool_name", "attempt_index"])),
@@ -579,7 +596,7 @@ export async function loadPublishedTask(url, packPolicySha) { return loadPublish
 async function loadPublishedTaskDoc(doc, packPolicySha) {
   const mini = {
     local: false, thoughts: new Map(), tasks: {}, streams: [], dg: new Map(), recovered: doc.recovered_segments || {},
-    digest: { thoughts: 0, calls_with_manifest: 0, call_digests_compared: 0, matched: 0, failures: [], failure_count: 0 },
+    digest: { thoughts: 0, calls_with_manifest: 0, call_digests_compared: 0, matched: 0, failures: [], failure_count: 0, incomplete: [] },
   };
   const levelVals = new Map();
   for (const t of doc.traces || []) await indexTrace(mini, levelVals, stripEmpty(t), { published: true, trace: stripEmpty(t) }, 0);
@@ -588,7 +605,7 @@ async function loadPublishedTaskDoc(doc, packPolicySha) {
   const task = await loadTask(mini, doc.task_id, packPolicySha);
   task.local = false;
   task.level = doc.level;
-  task.digest = { compared: mini.digest.call_digests_compared, matched: mini.digest.matched, failures: mini.digest.failures.slice(0, 20) };
+  task.digest = { compared: mini.digest.call_digests_compared, matched: mini.digest.matched, failures: mini.digest.failures.slice(0, 20), incomplete: mini.digest.incomplete };
   task.raw = doc;
   return task;
 }
