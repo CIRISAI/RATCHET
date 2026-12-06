@@ -17,6 +17,8 @@ engine from before section 8: that is a statement about the engine, not a pass).
        members: its own thought is last, every listed thought's digest is the one that thought's trace carries,
        task_policy_digests are the distinct policy_sha256 values in first-seen order, and task_manifests_digest
        recomputes.
+  A trace whose first component is not THOUGHT_START, or (above generic) that holds fewer LLM_CALLs than the
+  call digests its ACTION_RESULT seals, began late (crc-v1e section 10). It is incomplete: counted, not checked.
   8.3  verdict_read_stages are judging stages, and verdict_read_calls are calls of this thought at those stages, in
        the same order.
 
@@ -100,6 +102,22 @@ def main():
     def comp(t, kind):
         return [c["data"] or {} for c in t["components"] if c["event_type"] == kind]
 
+    def incomplete(t, ar, llm):
+        """crc-v1e section 10: a trace that began late (the substrate swept its start) is incomplete."""
+        first = t["components"][0]["event_type"] if t["components"] else None
+        if first != "THOUGHT_START":
+            return f"first component is {first}, not THOUGHT_START"
+        if t.get("trace_level") != "generic" and len(llm) < len(ar.get("call_manifest_digests") or []):
+            return f"{len(llm)} LLM_CALL components, {len(ar['call_manifest_digests'])} call digests sealed"
+        return None
+
+    incomplete_n = collections.Counter()
+    kept_calls = set()                              # every call a complete kept trace holds
+    for lv in traces.values():
+        for t in lv.values():
+            llm = comp(t, "LLM_CALL")
+            if not incomplete(t, (comp(t, "ACTION_RESULT") or [{}])[-1], llm):
+                kept_calls |= {(c.get("context_manifest") or {}).get("call_id") for c in llm} - {None}
     seen_member = collections.Counter()
     words = collections.Counter()                   # output_of entries that are a word, not a call
     tasks = collections.defaultdict(list)           # task_id -> thoughts in order
@@ -108,9 +126,16 @@ def main():
     order = 0
     for th, lv in sorted(traces.items(), key=lambda kv: min(t["started_at"] for t in kv[1].values())):
         vals = {}
+        skipped = 0
         for level, t in sorted(lv.items()):
             ar = (comp(t, "ACTION_RESULT") or [{}])[-1]
             llm = comp(t, "LLM_CALL")
+            why = incomplete(t, ar, llm)
+            if why:                                     # crc-v1e section 10: read nothing from it
+                note.append(f"{th} {level}: incomplete record ({why}); not checked")
+                incomplete_n[level] += 1
+                skipped += 1
+                continue
             mans = [c.get("context_manifest") for c in llm]
             for k in ("manifest_digest_alg", "call_manifest_digests", "thought_manifests_digest") + TASK_MEMBERS:
                 if k in ar:
@@ -146,6 +171,8 @@ def main():
         t = lv[max(lv, key=lambda l: sum(1 for c in comp(lv[l], "LLM_CALL") if c.get("context_manifest")))]
         tid = t.get("task_id")
         tasks[tid].append(th)
+        if skipped == len(lv):                          # every level of this thought is incomplete: nothing read
+            continue
         if vals:
             per_thought[th] = next(iter(vals.values()))[1]
         earlier = {c for _, c in calls[tid]}
@@ -166,6 +193,8 @@ def main():
                         for x in oo:
                             if x in ("engine", "unknown"):
                                 words[x] += 1
+                            elif x not in kept_calls:
+                                note.append(f"{th} {m['stage']}: output_of {x[:12]} names a call no complete record of this run holds")
                             elif x not in earlier and x not in here:
                                 bad.append(f"{th} {m['stage']}: output_of {x[:12]} is no earlier call of the task")
                 elif oo is not None:
@@ -204,6 +233,7 @@ def main():
     print("members seen: " + (", ".join(f"{k} {v}" for k, v in sorted(seen_member.items())) or "none"))
     print(f"tasks carrying a task digest: {sealed} of {len(tasks)}")
     print(f"output_of entries that name no call: engine {words['engine']}, unknown {words['unknown']}")
+    print("incomplete records (not checked): " + (", ".join(f"{k} {v}" for k, v in sorted(incomplete_n.items())) or "none"))
     for x in note[:20]:
         print("note:", x)
     if not seen_member:
