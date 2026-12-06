@@ -13,7 +13,7 @@
 import { createStage } from "./holon-draw/screen.js";
 import { PublishedSource, LocalSource } from "./source.js";   // runs, tasks and traces come only through a source
 import { Resolver, rawUrl } from "./resolve.js";
-import { BLOCKS, card, item, field, fields, chip, metric, state, doc, TECH, action, fileAction, choice, data, hint } from "./ui.js";
+import { BLOCKS, card, item, field, fields, chip, metric, state, doc, TECH, action, fileAction, choice, data, hint, media } from "./ui.js";
 
 const DATA = "./data/";
 const SANS = '-apple-system, "Segoe UI", "DejaVu Sans", sans-serif';
@@ -194,50 +194,99 @@ function marketModel(market) {
   return { items, things, stakes, cuts, scenarios, actors: [...actors.entries()].map(([id, kind]) => ({ id, kind })) };
 }
 
+// ------------------------------------------------------------------ marks: small line drawings, drawn as CSS masks
+const MARKS = {
+  logo: '<circle cx="12" cy="12" r="2.2" fill="#000"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5M5.3 5.3l3.5 3.5M15.2 15.2l3.5 3.5M5.3 18.7l3.5-3.5M15.2 8.8l3.5-3.5"/>',
+  client: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18h3"/>',
+  agent: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+  server: '<path d="M3.5 11L12 4l8.5 7v9.5h-6v-6h-5v6h-6z"/>',
+  leviculum: '<circle cx="5" cy="12" r="2.3"/><circle cx="19" cy="5.5" r="2.3"/><circle cx="19" cy="18.5" r="2.3"/><path d="M7.1 11l9.8-4.4M7.1 13l9.8 4.4M19 7.8v8.4"/>',
+  edge: '<path d="M4 8.5h15M15.5 5l3.5 3.5-3.5 3.5M20 15.5H5M8.5 12L5 15.5 8.5 19"/>',
+  kernel: '<path d="M12 2.5l8.3 4.8v9.4L12 21.5l-8.3-4.8V7.3z"/><circle cx="12" cy="12" r="2.6"/>',
+  persist: '<ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/>',
+  constitution: '<path d="M6 2.5h8.5l4.5 4.5v14.5H6z"/><path d="M14 2.5V7.5h5M9 12h7M9 15.5h7M9 19h4"/>',
+  verify: '<circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.8 2.8L16.3 9"/>',
+  "t-eco": '<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/>',
+  "t-engine": '<rect x="2.5" y="4" width="5" height="5" rx="1"/><rect x="9.5" y="4" width="5" height="5" rx="1"/><rect x="16.5" y="4" width="5" height="5" rx="1"/><rect x="9.5" y="15" width="5" height="5" rx="1"/><path d="M5 9v3.5h14V9M12 12.5V15"/>',
+  "t-runs": '<rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M7 9l1.6 1.6L11.5 7.7M7 15.5l1.6 1.6 2.9-2.9M14 9h4M14 15.5h4"/>',
+  "t-markets": '<path d="M3.5 20.5h17M6.5 17V11M11 17V6.5M15.5 17v-4.5M20 17V8.5"/>',
+  "t-more": '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+};
+const markUrl = (k) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${MARKS[k]}</svg>`)}")`;
+const mark = (k) => `<span class="mark" aria-hidden="true" style="--m:${esc(markUrl(k))}"></span>`;
+
 // ------------------------------------------------------------------ the overview: the product and its five layers
 const LINKS = {
   secure: "https://ciris.ai/crypto-agility", private: "https://ciris.ai/contextual-integrity", site: "https://ciris.ai/",
   web4: "https://github.com/CIRISAI/CIRISConstitution/blob/main/web4/CIRIS_Web4.md",
 };
+// the client's own published screenshots, linked where they are served (not copied here)
+const SHOTS = "https://cirisai.github.io/CIRISClient/shots/";
 const PRODUCT_APP = "One app, called CIRIS, for Android, iOS, Windows, macOS and Linux: private chat, calls and file sharing with people you choose, and an AI agent of your own that named humans can always pause.";
+// a part's site: only the GitHub Pages sites that answered 200 when this page was built (2026-12-05 probe):
+// Client, Agent, Server, Edge, Kernel, Persist (and Holon, the map's compiler). Leviculum, Constitution and Verify have none.
+const io = (r) => `https://cirisai.github.io/${r}/`;
 // Eric's layering, top to bottom; each layer is built on the ones below. line: at most about twelve words.
+const LAYER_WORDS = ["The app", "Your agent and your node", "Between devices", "The records", "The foundation"];
 const STACK = [
-  { id: "client", layer: 0, name: "Client", role: "the app", repo: "CIRISClient", line: "The app people use: chat, calls, files and your agent.",
+  { id: "client", layer: 0, name: "Client", role: "the app", repo: "CIRISClient", site: io("CIRISClient"), line: "The app you use: chat, calls, files and your agent.",
+    ctx: "Talk, call and share files with people you choose, in circles from just you to everyone.",
     more: [PRODUCT_APP, "Installing the app installs the node; the agent is optional."] },
-  { id: "agent", layer: 1, name: "Agent", role: "optional", repo: "CIRISAgent", eco: ["eco.agent"], line: "Optional. The AI that runs on top of your node.",
+  { id: "agent", layer: 1, name: "Agent", role: "optional", repo: "CIRISAgent", site: io("CIRISAgent"), eco: ["eco.agent"], line: "Optional. An AI of your own, running on top of your node.",
+    ctx: "It answers you, and hands a question to a person when it should not decide alone. Each step it takes is recorded; the Engine tab shows them.",
     more: ["The AI that runs on top of your node. It answers you, and hands a question to a person when it should not decide alone.", "The Engine tab shows it at work on test messages."], go: ["Open the Engine", "engine"] },
-  { id: "server", layer: 1, name: "Server", role: "the node", repo: "CIRISServer", eco: ["eco.server", "eco.lens_scorer"], line: "The node: keeps your identity, contacts, chats and files.",
+  { id: "server", layer: 1, name: "Server", role: "the node", repo: "CIRISServer", site: io("CIRISServer"), eco: ["eco.server", "eco.lens_scorer"], line: "Your node: CIRIS running on your own device.",
+    ctx: "It keeps your identity, contacts, chats and files, and signs for you. It also scores the agent's records for public review.",
     more: ["CIRIS running on your own device. It keeps your identity, contacts, chats and files, and signs for you.", "It also holds the lens scorer, which scores the agent's records for public review."] },
-  { id: "leviculum", layer: 2, name: "Leviculum", role: "the mesh", repo: "Leviculum", line: "Carries traffic between devices, over the mesh.", more: ["The mesh transport, device to device."] },
-  { id: "edge", layer: 2, name: "Edge", role: "", repo: "CIRISEdge", eco: ["eco.server"], line: "Moves signed records between nodes.", more: ["Carries signed records between nodes, over the mesh."] },
-  { id: "kernel", layer: 3, name: "Kernel", role: "", repo: "CIRISKernel", line: "Works out what is true from the signed records.", more: ["The engine that reads the signed records and works out what is true."] },
-  { id: "persist", layer: 3, name: "Persist", role: "", repo: "CIRISPersist", eco: ["eco.server"], line: "Keeps the signed records.", more: ["The store that keeps the signed records on your node."] },
-  { id: "constitution", layer: 4, name: "Constitution", role: "the specification", repo: "CIRISConstitution", eco: ["eco.constitution"], line: "The specification everything is written to.",
+  { id: "leviculum", layer: 2, name: "Leviculum", role: "the mesh", repo: "Leviculum", line: "Links your devices to others directly, over the mesh.",
+    ctx: "It carries traffic from one device to another without a server in the middle.", more: ["The mesh transport, device to device."] },
+  { id: "edge", layer: 2, name: "Edge", role: "", repo: "CIRISEdge", site: io("CIRISEdge"), eco: ["eco.server"], line: "Moves signed messages between nodes.",
+    ctx: "Messages go peer to peer, addressed by key.", more: ["Carries signed records between nodes, over the mesh."] },
+  { id: "kernel", layer: 3, name: "Kernel", role: "", repo: "CIRISKernel", site: io("CIRISKernel"), line: "Works out what a group's signed messages mean.",
+    ctx: "Each member's own device works it out, with no ledger and no one in the middle.", more: ["The engine that reads the signed records and works out what is true."] },
+  { id: "persist", layer: 3, name: "Persist", role: "", repo: "CIRISPersist", site: io("CIRISPersist"), eco: ["eco.server"], line: "Keeps the signed records on your node.",
+    ctx: "Signed events, measurements and the node's own state, in one store.", more: ["The store that keeps the signed records on your node."] },
+  { id: "constitution", layer: 4, name: "Constitution", role: "the specification", repo: "CIRISConstitution", eco: ["eco.constitution"], line: "The specification every part is written to.",
+    ctx: "One document joins the ethics the parts follow and the format of what they send. No part loads it as code.",
     more: ["The written specification every part above is built to. It is not code that any part loads."] },
-  { id: "verify", layer: 4, name: "Verify", role: "", repo: "CIRISVerify", eco: ["eco.server"], line: "Keys, signatures and integrity checks for everything above.",
-    more: ["The keys, signatures and integrity checks every part above uses."] },
+  { id: "verify", layer: 4, name: "Verify", role: "", repo: "CIRISVerify", eco: ["eco.server"], line: "Checks keys, signatures and that code is what was signed.",
+    ctx: "The app's trust screen shows what it checked on your device.", more: ["The keys, signatures and integrity checks every part above uses."] },
 ];
 const BUILT_ON = [["client", "server"], ["agent", "server"], ["server", "edge"], ["server", "persist"], ["server", "verify"],
   ["edge", "leviculum"], ["edge", "persist"], ["edge", "verify"], ["persist", "kernel"], ["persist", "verify"]];
 const CHECKED = [
   { id: "ratchet", name: "RATCHET (this site)", text: "Tests the agent and publishes the results.", eco: ["eco.ratchet"], go: ["Open the test runs", "runs"] },
   { id: "markets", name: "The markets", text: "Public questions about AI safety, on ai-safety-claims.com.", go: ["Open the markets", "markets"] },
-  { id: "map", name: "The map", text: "A map of who sees what, in each part and each market.", eco: ["eco.hsl"], go: ["Open the map", "hsl"] },
+  { id: "map", name: "The map", text: "A map of who sees what, in each part and each market.", eco: ["eco.hsl"], go: ["Open the map", "hsl"], site: io("CIRISHolon"), siteWord: "The map's compiler" },
+];
+const GO = [
+  ["engine", "Engine", "Follow one test message through the agent, step by step."],
+  ["runs", "Test runs", "Every test case and question, and whether it passed."],
+  ["markets", "Markets", "Public AI-safety questions, and what CIRIS predicts."],
 ];
 const ghRepo = (r) => `https://github.com/CIRISAI/${r}`;
 function viewOverview() {
-  const prod = card("", `<p class="lead">CIRIS is a <a href="${LINKS.secure}" target="_blank" rel="noopener" title="post-quantum security: ciris.ai/crypto-agility">secure</a> and <a href="${LINKS.private}" target="_blank" rel="noopener" title="contextual integrity: ciris.ai/contextual-integrity">private</a> coordination platform for humans and the AIs they are responsible for.</p>
-    <p><a href="${LINKS.web4}" target="_blank" rel="noopener">Read the Web4 paper</a></p>`, { cls: "product" });
+  const lead = `<p class="eyebrow">CIRIS</p>
+    <p class="lead">CIRIS is a <a href="${LINKS.secure}" target="_blank" rel="noopener">secure</a> and <a class="rose" href="${LINKS.private}" target="_blank" rel="noopener">private</a> coordination platform for humans and the AIs they are responsible for.</p>
+    <p class="sub">This site shows its agent at work, step by step, from the published records.</p>
+    <p class="links-row">${action("ciris.ai", { href: LINKS.site, cls: "primary" })}${action("Read the Web4 paper", { href: LINKS.web4 })}</p>`;
+  const shots = card("", media(SHOTS + "Interact.png", "The CIRIS app: the Just me circle, with a chat with the agent open.", "Talking to your agent, in the app's Just me circle.", "Screenshot of the app", { w: 1200, h: 800 }) +
+    media(SHOTS + "LayerFamily.png", "The CIRIS app: the Family circle's rules: delegation, identities, trust and trust policies.", "The Family circle: who shares and trusts what.", "Screenshot of the app", { w: 1200, h: 800 }), { cls: "plain shots" });
+  const hero = card("", card("", lead, { cls: "plain" }) + shots, { cls: "hero" });
+  const fits = `<h2 class="sec-h">How it fits together</h2>` + card("", `<ul><li>You install the app.</li><li>It runs your own node.</li><li>Your agent, if you want one, runs on top of it.</li><li>Everything it does is signed and can be checked.</li><li>This site is where the checking is shown.</li></ul>`, { cls: "steps" }) +
+    card("", GO.map(([v, n, t]) => card(esc(n), `<p>${esc(t)}</p><p class="open">Open ${esc(n)} →</p>`, { cls: "go", pick: { t: "goto", v } })).join(""), { cls: "go-row" });
   // the exact "built on" links show only for the picked part: the parts it is built on are marked
   const picked = STACK.find((x) => x.id === S.sel.eco), base = new Set(picked ? BUILT_ON.filter(([x]) => x === picked.id).map(([, y]) => y) : []);
-  const layers = [0, 1, 2, 3, 4].map((L) => card(`Layer ${L + 1}`, STACK.filter((s) => s.layer === L)
-    .map((s) => item(`<b>${esc(s.name)}</b>`, { sub: esc(s.line), pick: { t: "stack", id: s.id }, sel: S.sel.eco === s.id, cls: base.has(s.id) ? "base" : "",
-      flag: base.has(s.id) ? chip(`${picked.name} is built on it`, "eval") : "" })).join(""), { cls: "layer" })).join("");
+  const part = (s) => card(`${mark(s.id)}<span>${esc(s.name)}</span>`, `<p class="role">${esc(s.line)}</p><p class="ctx">${esc(s.ctx)}</p>
+    <p class="links-row">${action("Code", { href: ghRepo(s.repo) })}${s.site ? action("Website", { href: s.site }) : ""}</p>`,
+    { cls: `part${S.sel.eco === s.id ? " sel" : ""}${base.has(s.id) ? " base" : ""}`, pick: { t: "stack", id: s.id }, chip: base.has(s.id) ? chip(`${picked.name} is built on it`, "eval") : "" });
+  const layers = [0, 1, 2, 3, 4].map((L) => card(`<span class="ln">${L + 1}</span><span class="lw">${esc(LAYER_WORDS[L])}</span>`,
+    card("", STACK.filter((s) => s.layer === L).map(part).join(""), { cls: "plain parts" }), { cls: `layer l${L + 1}` })).join("");
   const checked = doc("How it is checked", CHECKED.map((c) => item(`<b>${esc(c.name)}</b>`, { sub: esc(c.text), pick: { t: "stack", id: c.id }, sel: S.sel.eco === c.id })).join(""), { id: "d-checked" });
   const eco = decls().filter((d) => d.statement === "thing" && d.decl.id.startsWith("eco."));
   const detail = doc("The detailed map", hint("What this site's map says about each part. Pick one to read it.") +
     eco.map((d) => item(data(d.decl.name), { pick: { t: "hsl", id: d.decl.id } })).join("") + action("Open the map", { data: { goto: "hsl" } }), { id: "d-detail" });
-  return `${prod}${hint("Each layer is built on the layers below it.")}${layers}${checked}${detail}`;
+  return `${hero}${fits}<h2 class="sec-h">The five layers</h2>${hint("Each layer is built on the layers below it. Pick a part to see what it is built on.")}${layers}${checked}${detail}`;
 }
 function panelStack(id) {
   const ecoDetail = (ids) => (ids || []).map((e) => { const it = declById(e); if (!it) return ""; const d = it.decl;
@@ -246,12 +295,12 @@ function panelStack(id) {
   if (s) {
     const on = BUILT_ON.filter(([a]) => a === id).map(([, b]) => STACK.find((x) => x.id === b).name), by = BUILT_ON.filter(([, b]) => b === id).map(([a]) => STACK.find((x) => x.id === a).name);
     side(`<h2>${esc(s.name)}${s.role ? ` <span class="dim">${esc(s.role)}</span>` : ""}</h2>${s.more.map((p) => `<p>${esc(p)}</p>`).join("")}
-    ${fields([["Built on", esc(on.join(", ") || (id === "constitution" ? "nothing: it is the base" : "no other CIRIS part"))], by.length ? ["Built on by", esc(by.join(", "))] : null])}
-    ${action(`Code: github.com/CIRISAI/${s.repo}`, { href: ghRepo(s.repo) })}${s.go ? action(s.go[0], { data: { goto: s.go[1] } }) : ""}
+    ${fields([["Layer", esc(`${s.layer + 1}: ${LAYER_WORDS[s.layer]}`)], ["Built on", esc(on.join(", ") || (id === "constitution" ? "nothing: it is the base" : "no other CIRIS part"))], by.length ? ["Built on by", esc(by.join(", "))] : null])}
+    ${action(`Code: github.com/CIRISAI/${s.repo}`, { href: ghRepo(s.repo) })}${s.site ? action(`Website: ${s.site.replace("https://", "").replace(/\/$/, "")}`, { href: s.site }) : ""}${s.go ? action(s.go[0], { data: { goto: s.go[1] } }) : ""}
     ${s.eco || id === "agent" ? TECH(`${ecoDetail(s.eco)}${id === "agent" ? "<p>The agent's requirements also pin the ciris-client package, because the agent ships the app; that link is left out of the layers.</p>" : ""}`) : ""}`);
     return;
   }
-  if (c) side(`<h2>${esc(c.name)}</h2><p>${esc(c.text)}</p>${action(c.go[0], { data: { goto: c.go[1] } })}${c.id === "markets" ? action("ai-safety-claims.com", { href: "https://ai-safety-claims.com/" }) : ""}${c.eco ? TECH(ecoDetail(c.eco)) : ""}`);
+  if (c) side(`<h2>${esc(c.name)}</h2><p>${esc(c.text)}</p>${action(c.go[0], { data: { goto: c.go[1] } })}${c.id === "markets" ? action("ai-safety-claims.com", { href: "https://ai-safety-claims.com/" }) : ""}${c.site ? action(`${c.siteWord}: ${c.site.replace("https://", "").replace(/\/$/, "")}`, { href: c.site }) : ""}${c.eco ? TECH(ecoDetail(c.eco)) : ""}`);
 }
 
 // ------------------------------------------------------------------ the markets
@@ -260,7 +309,7 @@ function marketChip(M) {
   const n = {};
   for (const s of M.stakes) n[s.decl.state] = (n[s.decl.state] || 0) + 1;
   const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0][0];
-  return chip(stateWord(top), stateTone(top), { title: `${M.stakes.length} prediction${M.stakes.length > 1 ? "s" : ""}: ${Object.entries(n).map(([k, v]) => `${v} ${stateWord(k)}`).join(", ")}` });
+  return chip(stateWord(top), stateTone(top));   // the counts are in the market's sheet, which lists each prediction
 }
 const stateTone = (s) => (s === "not_scored" || !s ? "unk" : /hold|meet|scored/.test(s) ? "pass" : "amber");
 function viewMarkets() {
@@ -328,7 +377,7 @@ function runPane(run, second) {
   const cost = run.local ? null : dg.cost_usd;
   return card(second ? `Compared with: ${esc(runName(run))}` : "", `${metric(up && `${up.yes} of ${up.n}`, "cases took the correction")}${metric(kp && `${kp.yes} of ${kp.n}`, "kept it after a restart")}
     ${metric(typeof cost === "number" ? `$${cost.toFixed(2)}` : null, "model cost")}<p class="note">${run.local ? "Your own files, read in this browser." : "One run of one agent version on one model."}</p>
-    ${legend}${state(eps.length ? "populated" : "empty", eps.length ? `<div data-b="GraphView" class="grid">${rows}</div>` : hint("This run has no case."))}${tech}`, { cls: "run" });
+    ${legend}<p class="note">Pick a row or a square to read its test questions.</p>${state(eps.length ? "populated" : "empty", eps.length ? `<div data-b="GraphView" class="grid">${rows}</div>` : hint("This run has no case."))}${tech}`, { cls: "run" });
 }
 function ownDoc() {
   return doc("Open your own run", `<p>Open a downloaded test run's files: its record files and, if you have them, the test logs. They are read in this browser; nothing is uploaded.</p>
@@ -940,6 +989,7 @@ async function engineStep(d) {
   await openTask(S.runA, nx.id, "engine", d < 0 ? "last" : 0);
 }
 const COLUMNS = [["Evaluators", ["idma", "pdma"]], ["Drafter", ["aspdma", "second"]], ["Judges", ["fidelity", "govrule", "govrecord", "voice"]], ["What happened", ["outcome", "tkaspdma"]]];
+const STRIP_WORDS = ["Evaluators", "Drafter", "Judges", "Result"];
 const OUTCOME_SHORT = { act: "act", decline: "decline", none: "no rule" };
 // a box's first level: one status word and one short line (no text is cut; a longer answer is in the sheet)
 function boxSummary(key, b, M) {
@@ -1014,7 +1064,7 @@ function viewEngine() {
   if (!task) return h + card("", ctl, { cls: "controls" }) + state(S.task && S.task.error ? "error" : "loading", hint(S.task && S.task.error ? `This message's record could not be read: ${esc(S.task.error)}` : "Loading the record of this message…"));
   const ti = Math.min(S.eng.ti, task.thoughts.length - 1), M = engineModel(task, ti, S.eng.att);
   S._eng = { M, edges: engineEdges(task, ti, M) };
-  const at = list.findIndex((x) => x.id === S.task.id);
+  const at = list.findIndex((x) => x.id === S.task.id), atEp = inEp.findIndex((x) => x.id === S.task.id);
   const canPrev = ti > 0 || at > 0, canNext = ti < task.thoughts.length - 1 || at < list.length - 1;
   const nav = (canPrev ? action("◀ Previous", { data: { estep: -1 } }) : "") + (canNext ? action("Next ▶", { data: { estep: 1 } }) : "");
   // the draft trail
@@ -1032,8 +1082,13 @@ function viewEngine() {
     const line = typeof sm.line === "string" ? `<p class="line">${esc(sm.line)}</p>` : `<p class="line data">${esc(sm.line.t)}</p>`;
     return card(esc(name), line, { cls: `box t-${sm.tone}${S.sel.stage === key ? " sel" : ""}${key !== "outcome" && !b.ran ? " off" : ""}`, chip: chip(sm.word, sm.tone), pick: { t: "stagebox", key }, key });
   }).join(""), { cls: "col" })).join("");
-  return h + card("", ctl + `<span class="nav">${nav}</span>`, { cls: "controls" }) + head +
-    hint("In order: the evaluators, the drafter, the judges, the result.") +
+  // on a phone the four pickers fold into one "Change message" row; on a wide screen they are always open
+  const now = `${ep}, message ${atEp + 1}, step ${ti + 1} of ${task.thoughts.length}`;
+  const chg = doc(`Change message <span class="chgnow">${esc(now)}</span>`, ctl, { cls: "chg", id: "chg", open: !PHONE.matches || S.chgOpen });
+  const col = S.eng.col || 0;
+  const strip = card("", COLUMNS.map(([title], i) => action(STRIP_WORDS[i], { data: { ecol: i }, cls: i === col ? "on" : "" })).join(""), { cls: "estrip", id: "estrip" });
+  return h + card("", chg + `<span class="nav">${nav}</span>`, { cls: "controls" }) + head +
+    hint("In order: the evaluators, the drafter, the judges, the result. Pick a box to see what it was shown and answered.") + strip +
     card("", `${boxes}<svg data-b="GraphView" id="arrows" class="arrows" aria-hidden="true"></svg>`, { cls: "board", id: "board" });
 }
 // the arrows of the picked box only: whose answer it read, and who read its answer
@@ -1043,14 +1098,15 @@ function drawArrows() {
   const key = S.sel.stage;
   const br = board.getBoundingClientRect();
   svg.setAttribute("width", br.width); svg.setAttribute("height", br.height);
-  const col = { dma_output: "#4c8ed9", draft: "#a371f7", conscience_feedback: "#d29922" };
+  const css = getComputedStyle(document.documentElement), cv = (n) => css.getPropertyValue(n).trim();
+  const col = { dma_output: cv("--eval"), draft: cv("--draft"), conscience_feedback: cv("--amber") };
   let out = `<defs>${Object.entries(col).map(([k, c]) => `<marker id="ah-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join("")}</defs>`;
   if (key) {
     const rect = (k) => { const el = board.querySelector(`[data-key="${k}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left - br.left, y: r.top - br.top, w: r.width, h: r.height }; };
     for (const e of S._eng.edges.filter((x) => x.from === key || x.to === key)) {
       const p = rect(e.from), q = rect(e.to);
       if (!p || !q) continue;
-      const c = col[e.kind] || "#7d8a9c";
+      const c = col[e.kind] || cv("--unk");
       let d;
       if (Math.abs(p.x - q.x) < 4 || q.x < p.x + p.w - 4) {           // same column, or stacked on a phone: down the right edge
         const x0 = p.x + p.w - 14, y0 = p.y + p.h, x1 = q.x + q.w - 14, y1 = q.y;
@@ -1080,7 +1136,27 @@ const VIEWS = { hsl: hslView, policy: policyView, pack: packView, task: taskView
 const TAB_OF = { eco: "eco", engine: "engine", runs: "runs", markets: "markets", more: "more", policy: "more", pack: "more", hsl: "more", task: "more" };
 
 // ------------------------------------------------------------------ the sheet
-function side(html) { $("sidebody").innerHTML = html; $("side").scrollTop = 0; if (S.ready && window.innerWidth <= 760 && !/class="hint"/.test(html.slice(0, 20))) $("side").scrollIntoView({ block: "start" }); }
+// the sheet opens when something is picked; with nothing picked it is a thin rail (a closed bottom sheet on a phone)
+const PHONE = matchMedia("(max-width: 760px)");
+function side(html, idle = false) { $("sidebody").innerHTML = html; $("side").scrollTop = 0; sheetOpen(!idle); }
+function sheetOpen(open) {
+  S.sheetOpen = open;
+  document.body.classList.toggle("sheet-open", open);
+  $("side").style.removeProperty("--drag");
+  request();
+  if (S.view === "engine") requestAnimationFrame(drawArrows);
+}
+// the sheet's width on a wide screen: dragged on the divider, remembered in this browser
+const SHEET_W = 400;
+function sheetWidth(w, save) {
+  const max = Math.max(320, Math.min(760, window.innerWidth * 0.6));
+  w = Math.round(Math.max(300, Math.min(max, w || SHEET_W)));
+  S.sheetW = w;
+  document.documentElement.style.setProperty("--sheet-w", w + "px");
+  if (save) try { localStorage.setItem("explorer.sheetW", String(w)); } catch { /* private mode */ }
+  request();
+  if (S.view === "engine") requestAnimationFrame(drawArrows);
+}
 const kv = (rows) => fields(rows);
 const yes = (b) => (b === true ? '<span class="pass">yes</span>' : b === false ? '<span class="fail">no</span>' : '<span class="dim">not recorded</span>');
 const ext = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
@@ -1113,7 +1189,7 @@ const HINT = {
   hsl: "Pick a statement to read it and its check.", policy: "Pick a cell for the file's own words.", pack: "Pick a row to fetch the file from GitHub.", task: "Pick a call for everything recorded about it.",
 };
 function sheetIdle(v) {
-  side(hint(HINT[v] || "") + (v === "engine" ? doc("How the engine works", INTRO.engine()) : INTRO[v] ? doc("About this view", INTRO[v]()) : ""));
+  side(hint(HINT[v] || "") + (v === "engine" ? doc("How the engine works", INTRO.engine()) : INTRO[v] ? doc("About this view", INTRO[v]()) : ""), true);
 }
 function segTextHtml(c, s) {
   const t = c.texts[s.sha256];
@@ -1339,16 +1415,21 @@ async function panelPackItem(item0) {
 function renderDom() {
   const el = $("view");
   const top = el.scrollTop;
-  el.innerHTML = DOMV[S.view]();
+  const html = DOMV[S.view]();
+  if (html === S.lastHtml && S.lastView === S.view) { if (S.view === "engine") drawArrows(); return; }
+  S.lastHtml = html; S.lastView = S.view;
+  el.innerHTML = html;
   for (const d of el.querySelectorAll("details[data-b=Document]")) if (S.openDocs.has(S.view + "|" + d.querySelector("summary").textContent)) d.open = true;
   el.scrollTop = top;
-  if (S.view === "engine") drawArrows();
+  if (S.view === "engine") { const b = $("board"); if (b && PHONE.matches) b.scrollLeft = (S.eng.col || 0) * b.clientWidth; drawArrows(); }
 }
 function setView(v) {
   if (!VIEW_IDS.includes(v)) v = "eco";
   const changed = S.view !== v;
   S.view = v;
-  for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.view === TAB_OF[v]);
+  document.body.dataset.view = v;
+  $("tip").style.display = "none";
+  for (const b of document.querySelectorAll("#tabs button")) { b.classList.toggle("on", b.dataset.view === TAB_OF[v]); if (b.dataset.view === TAB_OF[v]) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
   const dom = !!DOMV[v];
   $("view").hidden = !dom; $("stagewrap").hidden = dom;
   document.body.classList.toggle("canvasview", !dom);
@@ -1473,6 +1554,10 @@ canvas.addEventListener("wheel", (ev) => {
 document.addEventListener("click", async (ev) => {
   const pk = ev.target.closest("[data-pick]");
   if (pk && !ev.target.closest("a[href]")) { try { await onHit(JSON.parse(pk.dataset.pick)); } catch (e) { console.warn(e); S.errors.push(String(e)); } return; }
+  if (ev.target.closest("#rail")) { sheetOpen(true); return; }
+  if (ev.target.closest("#sheetclose") || ev.target.closest("#scrim")) { sheetOpen(false); return; }
+  const sc = ev.target.closest("[data-ecol]");
+  if (sc) { const i = +sc.dataset.ecol, b = $("board"); S.eng.col = i; markStrip(); if (b) b.scrollTo({ left: i * b.clientWidth, behavior: "smooth" }); return; }
   const a = ev.target.closest("[data-task],[data-call],[data-callview],[data-goto],[data-string],[data-hsl],[data-runlink],[data-pstage],[data-estep],[data-ownrun]");
   if (!a) return;
   const d = a.dataset;
@@ -1502,6 +1587,7 @@ document.addEventListener("keydown", (ev) => {
 document.addEventListener("toggle", (ev) => {
   const d = ev.target;
   if (!(d instanceof HTMLDetailsElement) || !$("view").contains(d)) return;
+  if (d.id === "chg") { if (PHONE.matches) S.chgOpen = d.open; return; }
   const k = S.view + "|" + d.querySelector("summary").textContent;
   if (d.open) S.openDocs.add(k); else S.openDocs.delete(k);
 }, true);
@@ -1521,7 +1607,44 @@ document.addEventListener("change", async (ev) => {
   request();
 });
 for (const b of document.querySelectorAll("#tabs button")) b.addEventListener("click", () => setView(b.dataset.view));
-window.addEventListener("resize", () => { request(); if (S.view === "engine") drawArrows(); });
+window.addEventListener("resize", () => { if (S.sheetW) sheetWidth(S.sheetW); request(); if (S.view === "engine") drawArrows(); });
+PHONE.addEventListener("change", () => { S.lastHtml = null; request(); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && S.sheetOpen) sheetOpen(false); });
+// the Engine on a phone: one stage column at a time; a swipe moves the board, the strip follows
+function markStrip() { for (const b of document.querySelectorAll("#estrip [data-ecol]")) b.classList.toggle("on", +b.dataset.ecol === (S.eng.col || 0)); }
+document.addEventListener("scroll", (ev) => {
+  const b = ev.target;
+  if (!(b instanceof HTMLElement) || b.id !== "board" || !PHONE.matches || !b.clientWidth) return;
+  const i = Math.round(b.scrollLeft / b.clientWidth);
+  if (i !== (S.eng.col || 0)) { S.eng.col = i; markStrip(); }
+}, true);
+// the divider: drag, arrow keys, or a double click to reset; the width is remembered in this browser
+(() => {
+  const dv = $("divider");
+  let drag = false;
+  dv.addEventListener("pointerdown", (ev) => { drag = true; dv.classList.add("drag"); dv.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+  dv.addEventListener("pointermove", (ev) => { if (drag) sheetWidth($("main").getBoundingClientRect().right - ev.clientX - 4); });
+  const end = () => { if (!drag) return; drag = false; dv.classList.remove("drag"); sheetWidth(S.sheetW, true); };
+  dv.addEventListener("pointerup", end); dv.addEventListener("pointercancel", end);
+  dv.addEventListener("dblclick", () => sheetWidth(SHEET_W, true));
+  dv.addEventListener("keydown", (ev) => {
+    const k = { ArrowLeft: 24, ArrowRight: -24 }[ev.key];
+    if (k) { sheetWidth(S.sheetW + k, true); ev.preventDefault(); } else if (ev.key === "Home") { sheetWidth(SHEET_W, true); ev.preventDefault(); }
+  });
+})();
+// the bottom sheet on a phone: drag it down to close
+(() => {
+  const sd = $("side");
+  let y0 = null, dy = 0;
+  sd.addEventListener("touchstart", (ev) => { if (!PHONE.matches || !S.sheetOpen) return; if (sd.scrollTop <= 0 || ev.target.closest(".sheet-head")) { y0 = ev.touches[0].clientY; dy = 0; } }, { passive: true });
+  sd.addEventListener("touchmove", (ev) => {
+    if (y0 === null) return;
+    dy = ev.touches[0].clientY - y0;
+    if (dy > 0) { sd.style.setProperty("--drag", dy + "px"); sd.style.transition = "none"; ev.preventDefault(); } else { y0 = null; sd.style.removeProperty("--drag"); sd.style.transition = ""; }
+  }, { passive: false });
+  sd.addEventListener("touchend", () => { if (y0 === null) return; y0 = null; sd.style.transition = ""; if (dy > 80) sheetOpen(false); else sd.style.removeProperty("--drag"); });
+})();
+for (const el of document.querySelectorAll("[data-mark]")) el.style.setProperty("--m", markUrl(el.dataset.mark));
 
 async function openLocal(files, title) {
   $("status").textContent = "reading your files…";
@@ -1548,6 +1671,8 @@ async function openLocal(files, title) {
 
 // ------------------------------------------------------------------ boot
 async function boot() {
+  let w0 = SHEET_W; try { w0 = +localStorage.getItem("explorer.sheetW") || SHEET_W; } catch { /* private mode */ }
+  sheetWidth(w0);
   S.pub = new PublishedSource(DATA);
   [S.src, S.pack, S.hsl, S.runIndex] = await Promise.all([getJSON("sources.json"), getJSON("pack/pack.json"), getJSON("hsl.json"), S.pub.listRuns()]);
   S.resolver = new Resolver(S.pack, DATA);
@@ -1577,6 +1702,9 @@ window.__explorer = {
   selectedCall: () => { const c = selectedCall(); return c && { call_id: c.call_id, stage: c.stage, segments: (c.segments || []).length, shown: (c.segments || []).filter((s) => s.text_state === "shown").length,
     resolved: (c.segments || []).filter((s) => (s.resolved || []).length).length, pending: (c.segments || []).filter((s) => s.resolved === undefined).length, notes: S.resolver.notes.slice() }; },
   sideText: () => $("sidebody").innerText,
+  layout: () => { const r = (id) => { const b = $(id).getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }; };
+    return { open: !!S.sheetOpen, side: r("side"), view: DOMV[S.view] ? r("view") : r("stagewrap"), divider: getComputedStyle($("divider")).display !== "none", sheetW: S.sheetW, col: S.eng.col || 0 }; },
+  sheetWidth: (w) => sheetWidth(w, true),
   // the page's own words: the view, the sheet, the header and the footer outside Documents, pre, data and pickers; and the canvas's text
   chromeText: () => {
     const strip = (el) => { el.querySelectorAll("details, pre, .data, select, svg").forEach((d) => d.remove()); return el; };

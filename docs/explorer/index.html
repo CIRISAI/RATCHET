@@ -10,20 +10,26 @@
 </head>
 <body>
 <header id="bar">
-  <span class="brand"><a class="title" href="../">RATCHET</a> <span class="sub">explorer</span></span>
-  <nav id="tabs">
-    <button data-view="eco" title="the CIRIS product and the parts it is built on">Overview</button>
-    <button data-view="engine" title="how the agent handled one message, step by step">Engine</button>
-    <button data-view="runs" title="test runs: every case and test question, passed or failed">Test runs</button>
-    <button data-view="markets" title="the public AI-safety questions CIRIS is tested against">Markets</button>
-    <button data-view="more" title="what each step may see (the context policy), shipped texts, the map (HSL register), call detail">More</button>
+  <span class="brand"><span class="logo" data-mark="logo" aria-hidden="true"></span><a class="title" href="../">RATCHET</a> <span class="sub">explorer</span></span>
+  <nav id="tabs" aria-label="Views">
+    <button data-view="eco"><span class="ti" data-mark="t-eco" aria-hidden="true"></span>Overview</button>
+    <button data-view="engine"><span class="ti" data-mark="t-engine" aria-hidden="true"></span>Engine</button>
+    <button data-view="runs"><span class="ti" data-mark="t-runs" aria-hidden="true"></span>Test runs</button>
+    <button data-view="markets"><span class="ti" data-mark="t-markets" aria-hidden="true"></span>Markets</button>
+    <button data-view="more"><span class="ti" data-mark="t-more" aria-hidden="true"></span>More</button>
   </nav>
   <span id="status"></span>
 </header>
 <main id="main">
   <section id="view"></section>
   <div id="stagewrap" data-b="GraphView" hidden><canvas id="stage"></canvas><div id="tip"></div></div>
-  <aside id="side" data-b="Sheet"><div id="sidebody"><p class="hint">Loading…</p></div></aside>
+  <div id="divider" role="separator" aria-orientation="vertical" aria-label="Drag to resize the panel" tabindex="0"></div>
+  <div id="scrim"></div>
+  <aside id="side" data-b="Sheet" aria-label="Details">
+    <button id="rail" data-b="Action" class="action" aria-label="Open the panel"><span aria-hidden="true">‹</span><span class="rl">Details</span></button>
+    <div class="sheet-head"><span class="grab" aria-hidden="true"></span><button id="sheetclose" data-b="Action" class="action icon" aria-label="Close the panel">Close</button></div>
+    <div id="sidebody"><p class="hint">Loading…</p></div>
+  </aside>
 </main>
 <footer id="foot"><details data-b="Document"><summary>About this page</summary><div id="about" data-b="CardShell" class="card plain"></div></details></footer>
 <script type="module" src="app.js"></script>

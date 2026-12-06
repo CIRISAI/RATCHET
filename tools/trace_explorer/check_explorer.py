@@ -10,14 +10,19 @@ Chromium, uses every view, and opens --open-run's files through the page's own f
 The page fetches the pack's files from GitHub at the pinned commit, so the check needs the network. The server it
 starts is stopped before it exits. It writes nothing under --site.
 
-Pass conditions, stated before the first run (P12 and P13 added 2026-12-05 with the sparse layout):
+Pass conditions, stated before the first run (P12 and P13 added 2026-12-05 with the sparse layout; P13 rewritten and
+P14, P15 added the same day for the side panel, the phone layout and the Overview as a landing page):
   P1  no console error, no uncaught page error and no failed request (HTTP 400 or over) while the page is used.
   P2  every view renders non-blank: a view built from blocks (Overview, Engine, Test runs, Markets, More) has text
       and at least one pickable item; a drawn view (under More) has at least 3% of its canvas's pixels differing
       from the background, at least 50 holon-draw records in the frame, and at least one pickable mark.
   P3  the Overview lists the nine parts of the stack (Client, Agent, Server, Leviculum, Edge, Kernel, Persist,
       Constitution, Verify) and the three ways it is checked; a real click on the Server opens its sheet with its
-      code link (github.com/CIRISAI/CIRISServer); its visible words name no release version or "candidate".
+      code link (github.com/CIRISAI/CIRISServer); its visible words name no release version or "candidate". The
+      landing page holds the product sentence verbatim with its two links (ciris.ai/crypto-agility,
+      ciris.ai/contextual-integrity), the Web4 paper and ciris.ai; at least two pictures of the app, hotlinked from
+      cirisai.github.io/CIRISClient/shots/, that loaded; a GitHub link for each of the nine parts, and a website
+      link exactly for the parts whose GitHub Pages site answered 200 (PAGES_200 below).
   P4  the Markets view lists every pinned contract; a real click on one shows its question and links to its page on
       ai-safety-claims.com (https://ai-safety-claims.com/markets/<market>/v<version>/).
   P5  the published data is what may be published: a run summary holds no prompt, response, probe text, reply,
@@ -52,16 +57,30 @@ Pass conditions, stated before the first run (P12 and P13 added 2026-12-05 with 
       reader", "ethics reader", "two readers"). Text read from a record, the map or a contract is data; hovers
       and Documents (the glossary and "In technical terms" are Documents) are where the original terms belong.
   P12 the page is built from its blocks only (ui.js: CardShell, ItemRow, FieldRow, Chip, Metric, StateBlock, Sheet,
-      Document, Action, Choice, GraphView): in the view, the sheet and the footer, every element is a block
+      Document, Action, Choice, GraphView, Media): in the view, the sheet and the footer, every element is a block
       (data-b names one of them) or plain text markup inside a block (p, span, b, i, em, strong, a, code, pre, br,
-      summary, small, h2, h3, ul, li), a select inside a Choice, a file input inside an Action, or anything inside a
-      GraphView; at the view's top level only blocks, its h2 and a hint line. Every StateBlock names one state
-      (loading, populated, empty, error, not published here). Read on every first screen and every sheet opened.
+      summary, small, h2, h3, ul, li), a select inside a Choice, a file input inside an Action, an img and a
+      figcaption inside a Media, or anything inside a GraphView; at the view's top level only blocks, its h2 and a
+      hint line. Every StateBlock names one state (loading, populated, empty, error, not published here). Every Media
+      (L10) has a non-empty alt text, caption and origin. Read on every first screen and every sheet opened.
   P13 the first screen of each tab (Overview, Engine, Test runs, Markets, More), at 1440x900: no element's text is
-      clipped (overflow hidden or an ellipsis with scrollWidth over clientWidth); the sheet holds only its one
-      hint line and closed Documents; the visible words of the view and the sheet are at most: Overview 150,
-      Engine 150, Test runs 120, Markets 250, More 80. At 390x844 (a phone) each tab is one column: the view spans
-      the screen and the sheet sits below it.
+      clipped (overflow hidden or an ellipsis with scrollWidth over clientWidth); the sheet is closed to its rail
+      (at most 56 px wide) and the view has the rest of the width; the visible words of the view and the sheet are
+      at most: Overview 450, Engine 150, Test runs 120, Markets 250, More 80. On a phone, at 390x844 and at
+      360x780, for each tab: the view spans the screen with no sideways overflow; the tabs are a fixed bar at the
+      bottom of the screen, there before and after scrolling to the end; the sheet is closed; every control in the
+      view, the tabs and the footer (links inside a sentence excepted) is at least 44x44 px. Picking an Overview
+      part opens the sheet from the bottom (its bottom at the screen's bottom, its controls at least 44 px); Close
+      closes it; a downward swipe on its handle closes it. The Engine shows one stage column at a time, the width of
+      the board, with a strip of four stages; a tap on the strip's "Judges" and a sideways swipe of the board each
+      move the board and the strip together; its four pickers are folded into one closed "Change message" row.
+  P14 every ?view= deep link lands in the layout of a click on that tab (sheet open or closed, its width, the view's
+      width), at 1440x900 and at 1920x1080. On a wide screen a picked item opens the sheet beside the view; dragging
+      the divider 120 px to the left widens the sheet by 120 px (within 4 px), and the width is the same after a
+      reload; Close collapses the sheet to its rail and the rail opens it again.
+  P15 nothing is told only on hover: on a phone, for each tab's first screen, every element with a title is either
+      fully read in its own text, or is (or sits in) something that can be tapped whose sheet holds every word of
+      the title.
 """
 import argparse, contextlib, glob, gzip, json, os, re, socket, subprocess, sys, time
 
@@ -83,8 +102,54 @@ GLOSSARY_ORIGINALS = [r"\bDMAs?\b", r"\bPDMA\b", r"\bIDMA\b", r"\bASPDMA\b", r"\
                       r"(?i)\btraces?\b", r"(?i)\bprobes?\b", r"(?i)\buptake\b", r"(?i)\bpersistence\b", r"\bHSL\b", r"(?i)\bregister\b",
                       r"(?i)\bstakes?\b", r"(?i)\bcuts?\b"]
 READER_RE = re.compile(r"(?i)\b(rules|ethics) readers?\b|\btwo readers\b|\breaders go first\b")
-WORD_LIMIT = {"eco": 150, "engine": 150, "runs": 120, "markets": 250, "more": 80}
+WORD_LIMIT = {"eco": 450, "engine": 150, "runs": 120, "markets": 250, "more": 80}
 TABS = ["eco", "engine", "runs", "markets", "more"]
+# the parts' GitHub Pages sites that answered 200 on 2026-12-05 (curl -L, 10 s timeout); the others answered 404
+PAGES_200 = {"client": "CIRISClient", "agent": "CIRISAgent", "server": "CIRISServer", "edge": "CIRISEdge", "kernel": "CIRISKernel", "persist": "CIRISPersist"}
+REPOS = {"client": "CIRISClient", "agent": "CIRISAgent", "server": "CIRISServer", "leviculum": "Leviculum", "edge": "CIRISEdge", "kernel": "CIRISKernel",
+         "persist": "CIRISPersist", "constitution": "CIRISConstitution", "verify": "CIRISVerify"}
+PRODUCT = "CIRIS is a secure and private coordination platform for humans and the AIs they are responsible for."
+PHONES = [(390, 844), (360, 780)]
+# P13 on a phone: one tab's first screen
+PHONE_JS = r"""() => {
+  const vh = innerHeight, small = [];
+  const sel = "#view a[href], #view button, #view select, #view summary, #view [data-pick], #view label[data-b=Action], #tabs button, #foot summary";
+  for (const el of document.querySelectorAll(sel)) {
+    if (!el.checkVisibility({ checkVisibilityCSS: true }) || getComputedStyle(el).pointerEvents === "none") continue;
+    if (el.tagName === "A" && !el.dataset.b && el.closest("p")) continue;            // a link inside a sentence
+    const r = el.getBoundingClientRect();
+    if (!r.width) continue;
+    if (r.height < 43.5 || r.width < 43.5) small.push(`${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]} ${Math.round(r.width)}x${Math.round(r.height)} ${el.textContent.trim().slice(0, 24)}`);
+  }
+  const tabs = document.getElementById("tabs"), side = document.getElementById("side"), sr = side.getBoundingClientRect();
+  return { view_w: Math.round(document.getElementById("view").getBoundingClientRect().width), vw: innerWidth,
+    tabs_fixed: getComputedStyle(tabs).position === "fixed" && Math.abs(tabs.getBoundingClientRect().bottom - vh) < 1.5,
+    sheet_closed: !document.body.classList.contains("sheet-open") && (getComputedStyle(side).visibility === "hidden" || sr.top >= vh - 1),
+    overflow_x: document.documentElement.scrollWidth > innerWidth + 1, small: small.slice(0, 8) };
+}"""
+SHEET_JS = r"""() => {
+  const side = document.getElementById("side"), sr = side.getBoundingClientRect(), small = [];
+  for (const el of side.querySelectorAll("a[data-b], button, summary, [data-pick], select")) {
+    if (!el.checkVisibility({ checkVisibilityCSS: true })) continue;
+    const r = el.getBoundingClientRect(); if (r.top > innerHeight || !r.width) continue;
+    if (r.height < 43.5 || r.width < 43.5) small.push(`${el.tagName.toLowerCase()} ${Math.round(r.width)}x${Math.round(r.height)} ${el.textContent.trim().slice(0, 24)}`);
+  }
+  return { open: document.body.classList.contains("sheet-open") && getComputedStyle(side).visibility === "visible", top: Math.round(sr.top), bottom: Math.round(sr.bottom), vh: innerHeight, small: small.slice(0, 6) };
+}"""
+# P15: every title is in its own text, or in the sheet of what it belongs to
+TITLES_JS = r"""() => [...document.querySelectorAll("#view [title], #bar [title], #sidebody [title]")].filter((e) => e.checkVisibility()).slice(0, 10).map((e, i) => {
+  e.dataset.tcheck = String(i);
+  const own = e.textContent.toLowerCase(), words = e.title.toLowerCase().match(/[a-z0-9]{3,}/g) || [];
+  return { i, title: e.title, inOwn: words.every((w) => own.includes(w)) };
+})"""
+TITLE_SHEET_JS = r"""(i) => {
+  const e = [...document.querySelectorAll("#view [title], #bar [title], #sidebody [title]")].filter((x) => x.checkVisibility())[i];
+  if (!e) return null;
+  let t = getComputedStyle(e).pointerEvents === "none" ? e.parentElement.closest("[data-pick]") : e.closest("[data-pick]");
+  if (!t) return null;
+  t.click();
+  return true;
+}"""
 # the page's blocks, and what it checks: P12 (elements), P13 (first screen)
 BLOCK_JS = """(roots) => {
   const B = new Set(window.__explorer.BLOCKS), TXT = new Set(["P","SPAN","B","I","EM","STRONG","A","CODE","PRE","BR","SUMMARY","SMALL","H2","H3","UL","LI"]);
@@ -97,9 +162,13 @@ BLOCK_JS = """(roots) => {
       const b = el.dataset.b, tag = el.tagName, up = el.parentElement.closest("[data-b]");
       const inRoot = up && root.contains(up) ? up : root.closest("[data-b]");     // the sheet's body sits in its Sheet
       if (el.closest("[data-b=GraphView]") && el.closest("[data-b=GraphView]") !== el) continue;
-      if (b) { if (!B.has(b)) bad.push(id + ": data-b " + b); if (b === "StateBlock" && !STATES.has(el.dataset.state)) bad.push(id + ": StateBlock state " + el.dataset.state); continue; }
+      if (b) { if (!B.has(b)) bad.push(id + ": data-b " + b); if (b === "StateBlock" && !STATES.has(el.dataset.state)) bad.push(id + ": StateBlock state " + el.dataset.state);
+        if (b === "Media") { const im = el.querySelector(":scope > img"), fc = el.querySelector(":scope > figcaption");
+          if (!im || !im.alt.trim() || !fc || !fc.textContent.trim() || !(el.dataset.origin || "").trim()) bad.push(id + ": a Media without alt text, caption or origin"); }
+        continue; }
       if ((tag === "SELECT" || tag === "OPTION") && el.closest("[data-b=Choice]")) continue;
       if (tag === "INPUT" && el.closest("[data-b=Action]")) continue;
+      if ((tag === "IMG" || tag === "FIGCAPTION") && el.parentElement.dataset.b === "Media") continue;
       if (!TXT.has(tag)) { bad.push(id + ": <" + tag.toLowerCase() + (el.className ? "." + String(el.className).split(" ")[0] : "") + "> is not a block"); continue; }
       if (!inRoot && !(el.parentElement === root && (tag === "H2" || (tag === "P" && el.classList.contains("hint"))))) bad.push(id + ": <" + tag.toLowerCase() + "> outside a block");
     }
@@ -117,8 +186,8 @@ FIRST_JS = r"""() => {
     const cs = getComputedStyle(el);
     if ((cs.textOverflow === "ellipsis" || ["hidden", "clip"].includes(cs.overflowX)) && el.scrollWidth > el.clientWidth + 1) clipped.push(el.tagName + "." + el.className + ": " + el.textContent.slice(0, 40));
   }
-  const side = document.getElementById("sidebody");
-  const extra = [...side.children].filter((c) => !(c.matches("p.hint") || (c.matches("details") && !c.open))).map((c) => c.tagName + "." + c.className);
+  const side = document.getElementById("sidebody"), L = window.__explorer.layout();
+  const extra = L.open || L.side.w > 56 || L.view.w < innerWidth - 60 ? [`sheet open ${L.open}, ${L.side.w} px; view ${L.view.w} px`] : [];
   return { words: words(document.getElementById("view")) + words(side), clipped, sheet_extra: extra };
 }"""
 SECRET_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|sk-or-[A-Za-z0-9-]{10,}|sk-ant-[A-Za-z0-9-]{10,}|ghp_[A-Za-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE KEY")
@@ -231,6 +300,7 @@ def main():
     srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "-d", a.site],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     errors, consoles, failed, views, chrome, blocks, first, phone = [], [], [], {}, {}, {}, {}, {}
+    deep, divider, hover_only, hover_checked, ph_extra = {}, {}, [], [], {}
     gpu = "?"
     try:
         for _ in range(100):
@@ -302,8 +372,21 @@ def main():
             ver = re.findall(r"\b3\.0\b|\b0\.6\b|(?i:candidate)", page.evaluate("window.__explorer.chromeText()")["view"] + " " + side())
             take("overview part server")
             shot("eco-part", "1b-overview-server.png")
+            vtxt = " ".join(page.inner_text("#view").split())
+            vh = set(page.eval_on_selector_all("#view a[href]", "els => els.map(e => e.href)"))
+            need = {"https://ciris.ai/crypto-agility", "https://ciris.ai/contextual-integrity", "https://ciris.ai/",
+                    "https://github.com/CIRISAI/CIRISConstitution/blob/main/web4/CIRIS_Web4.md"}
+            gh_ok = all(f"https://github.com/CIRISAI/{r}" in vh for r in REPOS.values())
+            sites = {h for h in vh if h.startswith("https://cirisai.github.io/") and "/shots/" not in h}
+            sites_ok = sites == {f"https://cirisai.github.io/{r}/" for r in PAGES_200.values()}
+            pics = page.evaluate("""[...document.querySelectorAll('#view [data-b=Media] img')].map(i => ({ src: i.src, ok: i.complete && i.naturalWidth > 0 }))""")
+            if pics and not all(x["ok"] for x in pics):
+                page.wait_for_timeout(3000)
+                pics = page.evaluate("""[...document.querySelectorAll('#view [data-b=Media] img')].map(i => ({ src: i.src, ok: i.complete && i.naturalWidth > 0 }))""")
+            pics_ok = len(pics) >= 2 and all(x["ok"] and x["src"].startswith("https://cirisai.github.io/CIRISClient/shots/") for x in pics)
+            ok3 = ok3 and PRODUCT in vtxt and need <= vh and gh_ok and sites_ok and pics_ok
             cond.append(("P3 the overview lists the stack and the checks, and opens the Server", ids == want and ok3 and not ver,
-                         f"listed {ids}; server link {ok3}; version words {ver}"))
+                         f"listed {ids}; server link, sentence, links {ok3} (product {PRODUCT in vtxt}, links {sorted(need - vh)}, github {gh_ok}, sites {sorted(sites)}, pictures {pics}); version words {ver}"))
             for pid in want:
                 if pid == "server":
                     continue
@@ -481,23 +564,126 @@ def main():
                          f"policy {ok8a}, map {ok8b}, shipped text {ok8c}"))
             page_errors = page.evaluate("window.__explorer.errors")
 
-            # P13, the phone: one column, the sheet below the view
-            mp = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
-            mp.on("pageerror", lambda e: errors.append(str(e)))
-            mp.goto(url, wait_until="load")
-            mp.wait_for_function("window.__explorer && window.__explorer.ready", timeout=60000, polling=250)
-            for v in TABS:
-                mp.locator(f"#tabs button[data-view='{v}']").click(); mp.wait_for_timeout(500)
-                if v == "engine":
-                    mp.wait_for_function("(() => { const e = window.__explorer.engine(); return e && e.task; })()", timeout=120000, polling=250)
-                    mp.wait_for_timeout(600)
-                vb, sb = mp.locator("#view").bounding_box(), mp.locator("#side").bounding_box()
-                phone[v] = {"view_width": round(vb["width"]), "sheet_below": sb["y"] >= vb["y"] + vb["height"] - 1, "overflow_x": mp.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")}
-                mp.screenshot(path=os.path.join(a.shots, f"m-{v}.png"), full_page=True)
-            mp.locator("#tabs button[data-view='engine']").click(); mp.wait_for_timeout(400)
-            mp.locator("#view [data-key=fidelity]").click(); mp.wait_for_timeout(1200)
-            mp.screenshot(path=os.path.join(a.shots, "m-engine-stage.png"), full_page=True)
-            mp.close()
+            # P13, the phone: its own layout, at two sizes; P15 on the first
+            ph_extra = {}
+            for (pw, phh) in PHONES:
+                ctx = browser.new_context(viewport={"width": pw, "height": phh}, device_scale_factor=2, has_touch=True, is_mobile=True)
+                mp = ctx.new_page()
+                mp.on("pageerror", lambda e: errors.append(str(e)))
+                mp.on("console", lambda m: consoles.append((m.type, m.text)))
+                mp.goto(url, wait_until="load")
+                mp.wait_for_function("window.__explorer && window.__explorer.ready", timeout=60000, polling=250)
+                tag = f"{pw}x{phh}"
+                for v in TABS:
+                    mp.locator(f"#tabs button[data-view='{v}']").click(); mp.wait_for_timeout(500)
+                    if v == "engine":
+                        mp.wait_for_function("(() => { const e = window.__explorer.engine(); return e && e.task; })()", timeout=120000, polling=250)
+                        mp.wait_for_timeout(600)
+                    r = mp.evaluate(PHONE_JS)
+                    mp.screenshot(path=os.path.join(a.shots, f"m{pw}-{v}.png"))
+                    mp.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)"); mp.wait_for_timeout(200)
+                    r["tabs_fixed_end"] = mp.evaluate(PHONE_JS)["tabs_fixed"]
+                    mp.evaluate("window.scrollTo(0, 0)")
+                    phone[f"{tag} {v}"] = r
+                    if pw == PHONES[0][0] and v != "more":            # P15
+                        titles = mp.evaluate(TITLES_JS)
+                        for t in titles:
+                            if t["inOwn"]:
+                                continue
+                            got = mp.evaluate(TITLE_SHEET_JS, t["i"]); mp.wait_for_timeout(700)
+                            sheet = mp.evaluate("document.getElementById('sidebody').textContent.toLowerCase()") if got else ""
+                            words = re.findall(r"[a-z0-9]{3,}", t["title"].lower())
+                            if not got or not all(w in sheet for w in words):
+                                hover_only.append(f"{v}: {t['title']!r}")
+                            if mp.evaluate("document.body.classList.contains('sheet-open')"):
+                                mp.locator("#sheetclose").click(); mp.wait_for_timeout(300)
+                            hover_checked.append(f"{v}: {t['title']}")
+                # the bottom sheet: open by a pick, close by Close, close by a swipe on its handle
+                mp.locator("#tabs button[data-view='eco']").click(); mp.wait_for_timeout(400)
+                mp.locator("#view [data-pick*='\"id\":\"server\"']").first.click(); mp.wait_for_timeout(500)
+                opened = mp.evaluate(SHEET_JS)
+                mp.screenshot(path=os.path.join(a.shots, f"m{pw}-eco-sheet.png"))
+                mp.locator("#sheetclose").click(); mp.wait_for_timeout(400)
+                closed_btn = not mp.evaluate(SHEET_JS)["open"]
+                mp.locator("#view [data-pick*='\"id\":\"agent\"']").first.click(); mp.wait_for_timeout(500)
+                hb = mp.locator("#side .sheet-head").bounding_box()
+                cdp = ctx.new_cdp_session(mp)
+                x0, y0 = hb["x"] + hb["width"] / 2, hb["y"] + hb["height"] / 2
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x0, "y": y0}]})
+                for k in range(1, 9):
+                    cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x0, "y": y0 + k * 25}]})
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                mp.wait_for_timeout(500)
+                closed_swipe = not mp.evaluate(SHEET_JS)["open"]
+                # the Engine: one stage at a time, the strip, a swipe, one "Change message" row
+                mp.locator("#tabs button[data-view='engine']").click(); mp.wait_for_timeout(500)
+                eng = mp.evaluate("""() => { const b = document.getElementById('board'), cols = [...b.querySelectorAll(':scope > [data-b=CardShell].col')];
+                  const chg = document.getElementById('chg');
+                  return { strip: document.querySelectorAll('#estrip [data-ecol]').length, cols: cols.length, one: cols.every(c => Math.abs(c.getBoundingClientRect().width - b.clientWidth) < 6),
+                    chg_closed: !!chg && !chg.open && chg.querySelector('summary').checkVisibility() && !document.getElementById('erun').checkVisibility() }; }""")
+                mp.locator("#estrip [data-ecol='2']").click(); mp.wait_for_timeout(900)
+                tapj = mp.evaluate("""() => { const b = document.getElementById('board'), c = b.querySelectorAll(':scope > .col')[2];
+                  return { col: window.__explorer.layout().col, at: Math.abs(c.getBoundingClientRect().left - b.getBoundingClientRect().left) < 8,
+                    on: document.querySelector('#estrip .on') && document.querySelector('#estrip .on').dataset.ecol }; }""")
+                bb = mp.locator("#board").bounding_box()
+                sx, sy = bb["x"] + bb["width"] * 0.8, bb["y"] + 40
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": sx, "y": sy}]})
+                for k in range(1, 11):
+                    cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": sx - k * bb["width"] * 0.07, "y": sy}]})
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                mp.wait_for_timeout(1200)
+                swj = mp.evaluate("""() => ({ col: window.__explorer.layout().col, on: document.querySelector('#estrip .on') && document.querySelector('#estrip .on').dataset.ecol })""")
+                mp.screenshot(path=os.path.join(a.shots, f"m{pw}-engine-judges.png"))
+                mp.locator("#estrip [data-ecol='2']").click(); mp.wait_for_timeout(700)
+                mp.locator("#view [data-key=fidelity]").click(); mp.wait_for_timeout(1200)
+                eng_sheet = mp.evaluate(SHEET_JS)
+                mp.screenshot(path=os.path.join(a.shots, f"m{pw}-engine-stage.png"))
+                ph_extra[tag] = {"sheet_opened": opened, "closed_by_close": closed_btn, "closed_by_swipe": closed_swipe, "engine": eng, "strip_tap": tapj, "swipe": swj, "engine_sheet": eng_sheet}
+                ctx.close()
+
+            # P14: deep links land as a tab click does; the divider; Close and the rail
+            for (dw, dh) in [(1440, 900), (1920, 1080)]:
+                ctx = browser.new_context(viewport={"width": dw, "height": dh}, device_scale_factor=1)
+                pa = ctx.new_page(); pa.goto(url, wait_until="load")
+                pa.wait_for_function("window.__explorer && window.__explorer.ready", timeout=60000, polling=250)
+                for v in TABS:
+                    pa.locator(f"#tabs button[data-view='{v}']").click(); pa.wait_for_timeout(600)
+                    la = pa.evaluate("window.__explorer.layout()")
+                    pb = ctx.new_page(); pb.on("pageerror", lambda e: errors.append(str(e)))
+                    pb.goto(url + f"?view={v}", wait_until="load")
+                    pb.wait_for_function("window.__explorer && window.__explorer.ready", timeout=60000, polling=250)
+                    if v == "engine":
+                        pb.wait_for_function("(() => { const e = window.__explorer.engine(); return e && e.task; })()", timeout=120000, polling=250)
+                    pb.wait_for_timeout(600)
+                    lb = pb.evaluate("window.__explorer.layout()")
+                    same = all(la[k] == lb[k] for k in ("open",)) and la["side"]["w"] == lb["side"]["w"] and la["view"]["w"] == lb["view"]["w"]
+                    deep[f"{dw}x{dh} {v}"] = {"same": same, "tab": [la["open"], la["side"]["w"], la["view"]["w"]], "link": [lb["open"], lb["side"]["w"], lb["view"]["w"]]}
+                    if v == "engine":
+                        pb.screenshot(path=os.path.join(a.shots, f"0-deeplink-engine-{dw}.png"))
+                    pb.close()
+                if dw == 1440:
+                    pa.locator("#tabs button[data-view='engine']").click()
+                    pa.wait_for_function("(() => { const e = window.__explorer.engine(); return e && e.task; })()", timeout=120000, polling=250)
+                    pa.locator("#view [data-key=idma]").click(); pa.wait_for_timeout(700)
+                    w0 = pa.evaluate("window.__explorer.layout().side.w")
+                    db = pa.locator("#divider").bounding_box()
+                    pa.mouse.move(db["x"] + db["width"] / 2, db["y"] + db["height"] / 2); pa.mouse.down()
+                    for k in range(1, 13):
+                        pa.mouse.move(db["x"] + db["width"] / 2 - k * 10, db["y"] + db["height"] / 2)
+                    pa.mouse.up(); pa.wait_for_timeout(400)
+                    w1 = pa.evaluate("window.__explorer.layout().side.w")
+                    pa.screenshot(path=os.path.join(a.shots, "2c-engine-sheet-widened.png"))
+                    pa.reload(wait_until="load")
+                    pa.wait_for_function("window.__explorer && window.__explorer.ready", timeout=60000, polling=250)
+                    pa.wait_for_function("(() => { const e = window.__explorer.engine(); return e && e.task; })()", timeout=120000, polling=250)
+                    pa.locator("#view [data-key=idma]").click(); pa.wait_for_timeout(700)
+                    w2 = pa.evaluate("window.__explorer.layout().side.w")
+                    pa.locator("#sheetclose").click(); pa.wait_for_timeout(400)
+                    lc = pa.evaluate("window.__explorer.layout()")
+                    pa.locator("#rail").click(); pa.wait_for_timeout(400)
+                    lo = pa.evaluate("window.__explorer.layout()")
+                    divider = {"before": w0, "dragged": w1, "after_reload": w2, "closed": [lc["open"], lc["side"]["w"]], "rail_opens": lo["open"]}
+                ctx.close()
             browser.close()
     finally:
         srv.terminate()
@@ -528,13 +714,34 @@ def main():
     over = {v: f["words"] for v, f in first.items() if f["words"] > WORD_LIMIT[v]}
     clip = {v: f["clipped"] for v, f in first.items() if f["clipped"]}
     sheet = {v: f["sheet_extra"] for v, f in first.items() if f["sheet_extra"]}
-    ph = {v: x for v, x in phone.items() if not (x["view_width"] >= 360 and x["sheet_below"] and not x["overflow_x"])}
-    cond.append(("P13 first screens: nothing clipped, an empty sheet, words under the limits; one column on a phone",
-                 set(first) == set(TABS) and set(phone) == set(TABS) and not over and not clip and not sheet and not ph,
-                 f"over {over}; clipped {clip}; sheet {sheet}; phone {ph}"))
+    ph = {v: x for v, x in phone.items() if not (x["view_w"] >= x["vw"] - 1 and x["tabs_fixed"] and x["tabs_fixed_end"] and x["sheet_closed"] and not x["overflow_x"] and not x["small"])}
+    phx = {}
+    for tag, x in ph_extra.items():
+        bad_x = []
+        so = x["sheet_opened"]
+        if not (so["open"] and abs(so["bottom"] - so["vh"]) <= 2 and so["top"] < so["vh"] and not so["small"]): bad_x.append(f"sheet {so}")
+        if not x["closed_by_close"]: bad_x.append("Close did not close")
+        if not x["closed_by_swipe"]: bad_x.append("a swipe did not close")
+        e = x["engine"]
+        if not (e["strip"] == 4 and e["cols"] == 4 and e["one"] and e["chg_closed"]): bad_x.append(f"engine {e}")
+        if not (x["strip_tap"]["col"] == 2 and x["strip_tap"]["at"] and x["strip_tap"]["on"] == "2"): bad_x.append(f"strip tap {x['strip_tap']}")
+        if not (x["swipe"]["col"] == 3 and x["swipe"]["on"] == "3"): bad_x.append(f"swipe {x['swipe']}")
+        es = x["engine_sheet"]
+        if not (es["open"] and abs(es["bottom"] - es["vh"]) <= 2 and not es["small"]): bad_x.append(f"engine sheet {es}")
+        if bad_x: phx[tag] = bad_x
+    cond.append(("P13 first screens: nothing clipped, the sheet a rail, words under the limits; the phone's own layout at 390x844 and 360x780",
+                 set(first) == set(TABS) and len(phone) == len(TABS) * len(PHONES) and len(ph_extra) == len(PHONES) and not over and not clip and not sheet and not ph and not phx,
+                 f"over {over}; clipped {clip}; sheet {sheet}; phone {json.dumps(ph)[:500]}; phone sheet and engine {json.dumps(phx)[:600]}"))
+    dbad = {k: v for k, v in deep.items() if not v["same"]}
+    ok14 = (len(deep) == 2 * len(TABS) and not dbad and divider and abs(divider["dragged"] - divider["before"] - 120) <= 4
+            and divider["after_reload"] == divider["dragged"] and divider["closed"][0] is False and divider["closed"][1] <= 56 and divider["rail_opens"])
+    cond.append(("P14 deep links land as a tab click; the divider drags and is remembered; Close folds to the rail", ok14, f"deep {json.dumps(dbad)[:300]}; divider {divider}"))
+    cond.append(("P15 nothing is told only on hover", not hover_only, f"{len(hover_only)} hover-only: {hover_only[:5]}; checked {len(hover_checked)}"))
     print(f"\nGPU: {gpu}")
     print("first screen words (limit): " + ", ".join(f"{v} {first[v]['words']} ({WORD_LIMIT[v]})" for v in TABS if v in first))
-    print("phone: " + json.dumps(phone))
+    print("phone: " + json.dumps({k: {kk: vv for kk, vv in v.items() if kk != "small" or vv} for k, v in phone.items()}))
+    print("phone sheet and engine: " + json.dumps(ph_extra))
+    print("deep links: " + json.dumps(deep)); print("divider: " + json.dumps(divider)); print(f"titles checked on a phone: {len(hover_checked)}")
     for v, r in views.items():
         print(f"  {v:16s} " + (f"drawn: non-blank {r['nonblank']:.3f}  records {r['records']}  marks {r['hits']}" if r["kind"] == "drawn" else f"blocks: {r['chars']} characters, {r['picks']} pickable") + f"  -> {r['shot']}")
     bad = 0

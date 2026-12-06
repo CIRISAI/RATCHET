@@ -13,10 +13,12 @@
 //   Action      a control; a disabled one says why     <button|a|label data-b="Action"> (L5)
 //   Choice      one question with set answers          <label data-b="Choice"> holding a <select>
 //   GraphView   a drawn graph (holon-draw), or arrows  <div|svg data-b="GraphView">
+//   Media       a picture with its alt text, caption   <figure data-b="Media" data-origin=...> (L10: never bare; the origin
+//               and where it came from                 says what it is, e.g. a screenshot of the app, not a generated image)
 //
 // Depth is by picking, as in the app: a list of ItemRows, then the picked item's Sheet, then closed Documents in it.
 
-export const BLOCKS = ["CardShell", "ItemRow", "FieldRow", "Chip", "Metric", "StateBlock", "Sheet", "Document", "Action", "Choice", "GraphView"];
+export const BLOCKS = ["CardShell", "ItemRow", "FieldRow", "Chip", "Metric", "StateBlock", "Sheet", "Document", "Action", "Choice", "GraphView", "Media"];
 // the states a StateBlock may be in (a subset of CSD/5's seventeen, plus this page's "not published here")
 export const STATES = ["loading", "populated", "empty", "error", "not_published_here"];
 
@@ -51,10 +53,10 @@ export const doc = (summary, body, o = {}) => `<details data-b="Document" class=
 export const TECH = (html) => doc("In technical terms", html, { cls: "tech" });
 // an Action: a button (data-act), a link (href), or disabled with its reason drawn beside it (L5)
 export function action(label, o = {}) {
-  if (o.href) return `<a data-b="Action" class="action" href="${esc(o.href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+  if (o.href) return `<a data-b="Action" class="action${o.cls ? " " + o.cls : ""}" href="${esc(o.href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
   const attrs = Object.entries(o.data || {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("");
   if (o.reason) return `<button data-b="Action" class="action" disabled${attrs}>${esc(label)}</button><span class="reason">${esc(o.reason)}</span>`;
-  return `<button data-b="Action" class="action"${attrs}${o.id ? ` id="${o.id}"` : ""}>${esc(label)}</button>`;
+  return `<button data-b="Action" class="action${o.cls ? " " + o.cls : ""}"${attrs}${o.id ? ` id="${o.id}"` : ""}>${esc(label)}</button>`;
 }
 export function fileAction(label, id, o = {}) {
   return `<label data-b="Action" class="action">${esc(label)}<input id="${id}" type="file" ${o.dir ? "webkitdirectory " : ""}multiple${o.accept ? ` accept="${o.accept}"` : ""} hidden></label>`;
@@ -66,3 +68,10 @@ export function choice(label, id, options, value, o = {}) {
 // text read from a record, the map or a contract: data, not the page's own words
 export const data = (s, tag = "span") => `<${tag} class="data">${esc(s)}</${tag}>`;
 export const hint = (s) => `<p class="hint">${s}</p>`;
+
+// L10: a picture is drawn only with its alt text, a caption and its origin (what it is and where it is served from)
+export function media(src, alt, caption, origin, o = {}) {
+  if (!src || !alt || !caption || !origin) throw new Error("Media needs src, alt, caption and origin: " + src);
+  return `<figure data-b="Media" class="media${o.cls ? " " + o.cls : ""}" data-origin="${esc(origin)}"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async"${o.w ? ` width="${o.w}" height="${o.h}"` : ""}>` +
+    `<figcaption>${esc(caption)} <span class="credit">${esc(origin)}</span></figcaption></figure>`;
+}

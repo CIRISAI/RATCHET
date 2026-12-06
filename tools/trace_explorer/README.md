@@ -115,17 +115,21 @@ is neither a block nor plain text markup inside one.
 
 | block | what it is | used in |
 |---|---|---|
-| CardShell | a titled card | the product card and the five layers (Overview); the header card, the four columns and each stage box (Engine); a run's pane (Test runs); a segment row (Call detail sheet) |
-| ItemRow | one line of a list; picking it opens its sheet | the nine parts and the three checks (Overview); a case (Test runs); a market and a prediction (Markets); the four views (More) |
+| CardShell | a titled card | the hero, the five steps of "How it fits together", the three cards that open Engine, Test runs and Markets, each layer and each part (Overview); the header card, the four columns and each stage box (Engine); a run's pane (Test runs); a segment row (Call detail sheet) |
+| ItemRow | one line of a list; picking it opens its sheet | the three checks and the map's statements (Overview); a case (Test runs); a market and a prediction (Markets); the four views (More) |
 | FieldRow | label: value | built on / built on by; a test question's result; a market's bars; every "In technical terms" table |
 | Chip | one status word | a stage's answer word ("passed", "stopped it", "use a tool"); took / kept; each test question's square; a market's "not tested yet" |
 | Metric | one number and its label, drawn only from an answered read (L4) | took the correction, kept it after a restart, model cost (Test runs) |
 | StateBlock | the area a read fills, in one state: loading, populated, empty, error, not published here (L2, L3) | the case grid; the market list; the Engine when a run's full text is not published; a test question's record |
-| Sheet | the panel for the picked item; beside the view, below it on a phone | every tab; empty but for one hint line until something is picked |
+| Sheet | the panel for the picked item | every tab. On a wide screen it opens beside the view when something is picked (default 400 px; drag the divider to resize, the width is kept in this browser; Close folds it to a 48 px rail, which opens it again). On a phone it is a bottom sheet that slides up on a pick and closes with Close, a tap outside or a swipe down |
 | Document | long or technical text, closed by default | "In technical terms", "The message", what a step was shown (one per source), "How the engine works", the glossary, "About this page" |
-| Action | a control; a disabled one says why, or it is absent (L5) | Previous / Next, "Open your own run", "Call detail", repo links |
+| Action | a control; a disabled one says why, or it is absent (L5) | Previous / Next, "Open your own run", "Call detail", each part's Code and Website links, ciris.ai and the Web4 paper, the Engine's step strip on a phone, the sheet's Close and rail |
 | Choice | one question with set answers | run, case, message, step (Engine); run and "compare with" (Test runs) |
 | GraphView | a drawn graph | the case grid, the Engine's arrows (the picked box only), and the four views under More (holon-draw) |
+| Media | a picture, never bare (L10): alt text, a caption and its origin are required, or it is not drawn | the two app screenshots in the Overview's hero (Interact.png, LayerFamily.png), hotlinked from cirisai.github.io/CIRISClient/shots/, not copied here |
+
+The look is the client's (its site and app screens): warm off-white, teal, rose and ochre, system type, quiet borders;
+dark follows the reader's system setting. The four drawn views under More keep their dark canvas.
 
 Three depths, the same way everywhere: (1) the screen's one-line answers, (2) the picked item's sheet, (3) closed
 Documents inside it. Stage labels follow Eric's terms (evaluators, judges) and the app's short pipeline labels.
@@ -134,21 +138,27 @@ Documents inside it. Stage labels follow Eric's terms (evaluators, judges) and t
 
 The header has five tabs: Overview, Engine, Test runs, Markets, More.
 
-1. **Overview.** The product sentence, verbatim ("secure" links to ciris.ai/crypto-agility with "post-quantum" in its
-   hover, "private" to ciris.ai/contextual-integrity), the Web4 paper link, then the five layers: Client; Agent (on top
-   of the node) and Server (the node); Leviculum and Edge; Kernel and Persist; Constitution (the specification, not
-   code) and Verify. One line per part. A part's sheet: two or three sentences, what it is built on and by (as each
-   repo's build files declare: Client→Server, Agent→Server, Server→Edge/Persist/Verify, Edge→Leviculum/Persist/Verify,
-   Persist→Kernel/Verify), its code link (repos that answer 200 unauthenticated), and the map's `eco.*` statement in
-   "In technical terms". "How it is checked" (RATCHET, the markets, the map) and "The detailed map" are closed
-   Documents. No release version or date outside a Document.
+1. **Overview**, a landing page that explains itself without a pick. The hero: the product sentence, verbatim
+   ("secure" links to ciris.ai/crypto-agility, "private" to ciris.ai/contextual-integrity), one line on what this
+   site shows, ciris.ai and the Web4 paper, and two of the client's own screenshots with captions. "How it fits
+   together": five steps (you install the app; it runs your node; your agent runs on top of it; everything it does is
+   signed and can be checked; this site shows the checking) and three cards that open Engine, Test runs and Markets.
+   "The five layers": Client; Agent on top of Server; Leviculum and Edge; Kernel and Persist; Constitution (the
+   specification, not code) and Verify, each layer a band with its colour, each part a card with a mark, its one-line
+   role, one or two sentences of context, its GitHub link and its website where one answered 200 on 2026-12-05
+   (Client, Agent, Server, Edge, Kernel, Persist; Leviculum, Constitution and Verify have none; Holon's site is linked
+   from the map). A part's sheet: what it is built on and by (as each repo's build files declare:
+   Client→Server, Agent→Server, Server→Edge/Persist/Verify, Edge→Leviculum/Persist/Verify, Persist→Kernel/Verify),
+   and the map's `eco.*` statement in "In technical terms"; the parts it is built on are marked in place. "How it is
+   checked" and "The detailed map" are closed Documents. No release version or date outside a Document.
 2. **Engine.** Run, case, message and step pickers; one sentence of what happened and the draft trail ("Draft 1
    stopped by the faithfulness judge → Draft 2 passed"); then four columns: evaluators (rules, ethics), drafter
    (drafter, second look), judges (faithfulness, rule, record, voice), what happened (result, task review). A box is
    a name, one Chip and one line. Its sheet: what it answered; what it was shown (one closed Document per source, with
    its length); what it was not shown (from `context_policy.yaml` at the pin); its instructions; the model's full
    answer; Call detail. Arrows (the manifests' `output_of`) are drawn for the picked box only. ◀ ▶ and the arrow keys
-   step through the steps, then the messages. For a summary-only run the Engine says the full text is not published
+   step through the steps, then the messages. On a phone: one stage column at a time, a strip of the four stages
+   above it (tap one, or swipe the board), and the four pickers folded into one "Change message" row. For a summary-only run the Engine says the full text is not published
    here and offers "Open your own run".
 3. **Test runs.** Took the correction, kept it after a restart and model cost as Metrics, "one run of one agent version
    on one model", the legend, then one row per case: took / kept and a square per test question in three groups
@@ -164,9 +174,10 @@ The header has five tabs: Overview, Engine, Test runs, Markets, More.
 
 ## The check
 
-`check_explorer.py` states its pass conditions P1 to P13 in its header. P1 to P8: no console error or failed request;
+`check_explorer.py` states its pass conditions P1 to P15 in its header. P1 to P8: no console error or failed request;
 every view non-blank; the Overview lists the nine parts and three checks, opens the Server with its repo link, and
-shows no "3.0", "0.6" or "candidate"; every contract listed with its ai-safety-claims.com link; the published data
+shows no "3.0", "0.6" or "candidate", holds the product sentence with its links, a GitHub link per part, a website link
+exactly for the six sites that answered 200, and at least two app screenshots that loaded; every contract listed with its ai-safety-claims.com link; the published data
 public only, and traces only for the runs `sources.json` publishes; the browser's digest recomputation on an opened run
 equal to `check_section8.py`'s; a test question, message and judging call of the opened run open with a segment
 resolved to a shipped string fetched from GitHub; the policy overlay, a map statement and a shipped text (fetched from
@@ -174,20 +185,26 @@ GitHub, sha256 checked) open. P9: the Engine fills every stage box for at least 
 traces, with that message's digests recomputing; each summary-only run draws its cases and says "not published here"
 in the Engine and in a test question's sheet. P10: a published test question shows its text and reply. P11: the page's
 own words hold no raw trace member name, no glossary original and no "reader" as a stage name. P12: the page is built
-from its blocks only. P13: on each tab's first screen at 1440x900 nothing is clipped, the sheet is empty but for its
-hint, and the visible words are within Overview 150, Engine 150, Test runs 120, Markets 250, More 80; at 390x844 each
-tab is one column with the sheet below. Without `--open-run`, P6 and P7 are reported SKIPPED, not passed.
+from its blocks only. P13: on each tab's first screen at 1440x900 nothing is clipped, the sheet is folded to its rail,
+and the visible words are within Overview 450, Engine 150, Test runs 120, Markets 250, More 80; at 390x844 and 360x780
+the tabs are a fixed bottom bar, the view spans the screen, the sheet is closed, every control is at least 44x44 px, the
+bottom sheet opens on a pick and closes by Close and by a swipe, and the Engine shows one stage at a time with its
+strip and swipe and a closed "Change message" row. P14: every `?view=` deep link lands in the layout of a tab click at
+1440x900 and 1920x1080; the divider drags (120 px) and the width survives a reload; Close folds to the rail and the
+rail opens it. P15: on a phone nothing is told only on hover: every title is in its element's own text or in the sheet
+of what it belongs to. Without `--open-run`, P6 and P7 are reported SKIPPED, not passed.
 
 **Words.** The page uses plain terms; the glossary (a Document in "About this page") lists each with the
 project's own term: evaluators (DMA), ethics evaluator (PDMA), rules evaluator (IDMA), drafter (ASPDMA), second look
 (second pass), task review (tkaspdma), judges (conscience shards: voice, faithfulness, rule, record judge), authoriser
 (WA), signed change (amendment), ethics text (accord), what a step was shown / item (context manifest / segment),
 record (trace), test question (probe), took the correction / kept it after restart (uptake / persistence), the map
-(HSL register), prediction (stake), version (cut). Original terms stay in hovers, toggles, data and file names.
+(HSL register), prediction (stake), version (cut). Original terms stay in toggles, data and file names.
 
-Last local result (2026-12-05, page and data as in the working tree, agent ed1d7ac92, real GPU Chrome): all thirteen
+Last local result (2026-12-05, page and data as in the working tree, agent ed1d7ac92, real GPU Chrome): all fifteen
 hold. P6 on the smoke run 47566449980 opened from disk (1094 calls, 2313 call digests compared, 0 failures, equal to
 `check_section8.py`); P9 found a step with all eight boxes filled in the smoke run (ac-04, digests 25/25), and both
-summary-only arms say "not published here" in the Test runs sheet and the Engine; P13 first-screen words: Overview 137
-(limit 150), Engine 131 (150), Test runs 97 (120), Markets 160 (250), More 64 (80), one column at 390x844. Data 33.2 MB
-(the smoke run's traces 29.5 MB; the arms are summaries). Build peak memory 423 MB.
+summary-only arms say "not published here"; P13 first-screen words: Overview 436 (limit 450), Engine 124 (150), Test
+runs 97 (120), Markets 149 (250), More 61 (80); the phone checks hold at 390x844 and 360x780; P14: ten deep links
+equal to tab clicks, the divider 400 → 520 px and 520 after a reload; P15: 21 titles checked. Data 33.2 MB (the smoke
+run's traces 29.5 MB; the arms are summaries). Build peak memory 423 MB.
