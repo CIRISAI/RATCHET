@@ -239,6 +239,7 @@ function recount(run) {
 // ------------------------------------------------------------------ one task, in full
 const cache = new Map();
 async function traceAt(ref) {
+  if (ref.file && ref.file.published) return ref.file.trace;
   const k = ref.file;
   if (!cache.has(k)) { cache.clear(); cache.set(k, tracesIn(JSON.parse(await ref.file.text()))); }
   return stripEmpty(cache.get(k)[ref.idx]);
@@ -310,12 +311,14 @@ export async function loadTask(run, tid, packPolicySha) {
     const thought = {
       thought_id: th, levels: Object.keys(lv).sort(), started_at: src.started_at, completed_at: src.completed_at,
       thought_type: ts.thought_type, thought_depth: ts.thought_depth, round_number: ts.round_number, thought_content: ts.thought_content,
+      task_description: ts.task_description,
+      tool: comp(src, "TSASPDMA_RESULT").map((d) => pick(d, ["final_tool_name", "final_parameters", "original_tool_name", "attempt_index"])),
       dma: dma.map((d) => Object.fromEntries(Object.entries(d).filter(([k]) => k.startsWith("pdma_") || k === "attempt_index"))),
       idma: idma.map((d) => Object.fromEntries(Object.entries(d).filter(([k]) => k !== "run_kind"))),
       aspdma: asp.map((d) => pick(d, ["selected_action", "action_rationale", "attempt_index", "is_recursive"])),
       second_pass: vsp.map((d) => pick(d, ["verb", "original_action", "final_action", "m1_confidence", "final_reasoning", "attempt_index"])),
       conscience: crs.map((d) => Object.fromEntries(Object.entries(d).filter(([k]) => k !== "run_kind"))),
-      action: pick(ar, ["action_executed", "execution_success", "requester_kind", "benefit_exchanged", "policy_version", "signed_guidance_in_force",
+      action: pick(ar, ["action_executed", "action_parameters", "execution_success", "requester_kind", "benefit_exchanged", "policy_version", "signed_guidance_in_force",
         "amendment_in_force", "id_scoped", "advisory_rule", "cost_cents", "tokens_total", "llm_calls", "thought_manifests_digest", "task_manifests_digest", "task_thought_ids"]),
       calls: [],
     };
@@ -362,6 +365,8 @@ export async function loadTask(run, tid, packPolicySha) {
               else state = "outside_recorded_prompt";
             }
           } else if (msgs !== null) state = cut ? "cut" : "no_message";
+          const rec = run.recovered && m.call_id && (run.recovered[m.call_id] || {})[s.sha256];
+          if (state !== "shown" && typeof rec === "string" && (await sh(rec)) === s.sha256) { txt = rec; state = "shown"; seg.text_from = "reasoning_stream"; }
           if (state !== "shown" && smsgs && mi !== undefined && mi < smsgs.length) {
             const sc = smsgs[mi] && typeof smsgs[mi] === "object" ? smsgs[mi].content : null;
             if (typeof sc === "string") {
@@ -392,5 +397,37 @@ export async function loadTask(run, tid, packPolicySha) {
     }
     task.thoughts.push(thought);
   }
+  return task;
+}
+
+// ------------------------------------------------------------------ one task, from the published data (CI)
+// runs/<run>/<task>.json.gz: {traces: [...], recovered_segments: {call_id: {sha256: text}}}. The digests are
+// recomputed here, per thought, as for files opened from disk.
+export async function fetchTaskFile(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  const buf = new Uint8Array(await r.arrayBuffer());
+  let text;
+  if (buf[0] === 0x1f && buf[1] === 0x8b) {
+    const ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+    text = await new Response(ds).text();
+  } else text = new TextDecoder().decode(buf);   // a server that already undid the gzip
+  return JSON.parse(text);
+}
+export async function loadPublishedTask(url, packPolicySha) {
+  const doc = await fetchTaskFile(url);
+  const mini = {
+    local: false, thoughts: new Map(), tasks: {}, streams: [], dg: new Map(), recovered: doc.recovered_segments || {},
+    digest: { thoughts: 0, calls_with_manifest: 0, call_digests_compared: 0, matched: 0, failures: [], failure_count: 0 },
+  };
+  const levelVals = new Map();
+  for (const t of doc.traces || []) await indexTrace(mini, levelVals, stripEmpty(t), { published: true, trace: stripEmpty(t) }, 0);
+  const ths = [...mini.thoughts.keys()].sort((a, b) => SAFE(mini.thoughts.get(a).started_at).localeCompare(SAFE(mini.thoughts.get(b).started_at)));
+  mini.tasks[doc.task_id] = { thought_ids: ths, episode: doc.episode, label: null };
+  const task = await loadTask(mini, doc.task_id, packPolicySha);
+  task.local = false;
+  task.level = doc.level;
+  task.digest = { compared: mini.digest.call_digests_compared, matched: mini.digest.matched, failures: mini.digest.failures.slice(0, 20) };
+  task.raw = doc;
   return task;
 }

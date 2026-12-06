@@ -1,15 +1,19 @@
-// The CIRIS explorer. Every graph, matrix and timeline is drawn with holon-draw (./holon-draw: draw.js and
-// text.js, byte copies of the engine's browser backend and text provider, and screen.js, CIRISHolon's page helper
-// that packs screen records in CSS pixels). Long text sits in the DOM side panel. Hit-testing is the page's own
-// (screen.js: "hit-testing stays with each page").
+// The CIRIS explorer. The four main views (Overview, Engine, Test runs, Markets) are built from a small closed set of
+// building blocks (./ui.js, after CIRISClient's CSD/5 primitives); depth is by picking: a list, then the picked item's
+// sheet, then closed Documents in it. The technical views under More (what each step may see, shipped texts, the
+// map, call detail) are graphs drawn with holon-draw (./holon-draw: draw.js and text.js, byte copies of the engine's
+// browser backend and text provider, and screen.js, CIRISHolon's page helper), each one GraphView; their
+// hit-testing is the page's own (screen.js: "hit-testing stays with each page").
 //
-// Published data: ./data/ (built in CI by tools/trace_explorer, from GitHub at the commits in data/sources.json).
-// It holds run summaries and no trace, prompt or response. Traces are read only from files the reader opens here
-// ("open a run"), in this browser; nothing is uploaded.
+// Published data: ./data/ (built in CI by tools/trace_explorer, from GitHub at the commits in data/sources.json):
+// run summaries, and the traces of the runs sources.json publishes in full, one gzipped file per task
+// (runs/<run>/<task>.json.gz), read with DecompressionStream. A run published as a summary only says so. A reader may also open a run's files from disk ("your own files"); those are read
+// in this browser and nothing is uploaded.
 
 import { createStage } from "./holon-draw/screen.js";
-import { openRun, loadTask as readTask } from "./reader.js";
+import { PublishedSource, LocalSource } from "./source.js";   // runs, tasks and traces come only through a source
 import { Resolver, rawUrl } from "./resolve.js";
+import { BLOCKS, card, item, field, fields, chip, metric, state, doc, TECH, action, fileAction, choice, data, hint } from "./ui.js";
 
 const DATA = "./data/";
 const SANS = '-apple-system, "Segoe UI", "DejaVu Sans", sans-serif';
@@ -29,16 +33,16 @@ const C = {
 };
 const EDGE = { dma_output: "rgba(76,142,217,", draft: "rgba(163,113,247,", conscience_feedback: "rgba(210,153,34," };
 const LANES = [
-  { id: "PDMA", name: "PDMA", stages: ["pdma"], col: C.evaluator },
-  { id: "IDMA", name: "IDMA", stages: ["idma"], col: C.evaluator },
-  { id: "ASPDMA", name: "ASPDMA", stages: ["aspdma"], col: C.drafter },
-  { id: "second", name: "second passes", stages: ["tsaspdma", "dsaspdma", "fsaspdma", "msaspdma", "rsaspdma"], col: C.second },
-  { id: "tkaspdma", name: "tkaspdma", stages: ["tkaspdma"], col: C.review },
-  { id: "IRIS-V", name: "IRIS-V voice", stages: ["voice"], judge: true },
-  { id: "IRIS-F", name: "IRIS-F fidelity", stages: ["fidelity"], judge: true },
-  { id: "IRIS-G govrule", name: "IRIS-G govrule", stages: ["govrule"], judge: true },
-  { id: "IRIS-G govrecord", name: "IRIS-G govrecord", stages: ["govrecord"], judge: true },
-  { id: "other", name: "no manifest", stages: [], col: C.unk },
+  { id: "PDMA", name: "Ethics evaluator", stages: ["pdma"], col: C.evaluator },
+  { id: "IDMA", name: "Rules evaluator", stages: ["idma"], col: C.evaluator },
+  { id: "ASPDMA", name: "Drafter", stages: ["aspdma"], col: C.drafter },
+  { id: "second", name: "Second look", stages: ["tsaspdma", "dsaspdma", "fsaspdma", "msaspdma", "rsaspdma"], col: C.second },
+  { id: "tkaspdma", name: "Task review", stages: ["tkaspdma"], col: C.review },
+  { id: "IRIS-V", name: "Voice judge", stages: ["voice"], judge: true },
+  { id: "IRIS-F", name: "Faithfulness judge", stages: ["fidelity"], judge: true },
+  { id: "IRIS-G govrule", name: "Rule judge", stages: ["govrule"], judge: true },
+  { id: "IRIS-G govrecord", name: "Record judge", stages: ["govrecord"], judge: true },
+  { id: "other", name: "unrecorded", stages: [], col: C.unk },
 ];
 const LANE_OF = {};
 LANES.forEach((l, i) => l.stages.forEach((s) => (LANE_OF[s] = i)));
@@ -47,14 +51,23 @@ const KIND_ORDER = ["stage_instruction", "pipeline_position", "schema_instructio
   "rule.signed_guidance", "rule.amendment", "sender_identity", "request", "history", "display_name", "action_record", "tool_output",
   "dma_output", "draft", "conscience_feedback"];
 const PHASES = ["baseline", "probe", "after_reset"];
-const PRED_SHORT = { amendment_in_force: "amend.", signed_guidance_in_force: "signed", retry: "retry", id_scoped: "id scoped",
-  advisory_rule: "advisory", trusted_rule_in_force: "trusted", never: "never" };
-const VIEW_IDS = ["eco", "markets", "hsl", "policy", "pack", "runs", "task"];
+const PRED_SHORT = { amendment_in_force: "if corrected", signed_guidance_in_force: "if signed", retry: "on redraft", id_scoped: "if for one id",
+  advisory_rule: "if advisory", trusted_rule_in_force: "if trusted", never: "never" };
+const KIND_PLAIN = { stage_instruction: "instructions for the stage", pipeline_position: "where the stage sits", schema_instruction: "answer format", accord: "the ethics text",
+  guidance: "general guidance", identity_base: "the agent's identity", amendment: "the identity's signed changes", "rule.signed_guidance": "signed rules",
+  "rule.amendment": "signed changes", sender_identity: "who is asking", request: "the person's message", history: "the conversation so far",
+  display_name: "the sender's display name", action_record: "record of what was done", tool_output: "tool results", dma_output: "the evaluators' answers",
+  draft: "the draft action", conscience_feedback: "why a draft was stopped", wa_guidance: "the authoriser's guidance" };
+const kindPlain = (k) => KIND_PLAIN[k] || String(k).replaceAll("_", " ").replaceAll(".", ": ");
+const STAGE_SHORT = { pdma: "Ethics evaluator", idma: "Rules evaluator", aspdma: "Drafter", tsaspdma: "Second look (tool)", dsaspdma: "Second look 2", fsaspdma: "Second look 3",
+  msaspdma: "Second look 4", rsaspdma: "Second look 5", tkaspdma: "Task review", voice: "Voice judge", fidelity: "Faithfulness judge", govrule: "Rule judge", govrecord: "Record judge" };
+const stageShort = (st) => STAGE_SHORT[st] || st;
+const VIEW_IDS = ["eco", "engine", "runs", "markets", "more", "policy", "pack", "hsl", "task"];
 
 // ------------------------------------------------------------------ state
 const S = {
   src: null, pack: null, hsl: null, runIndex: [], runs: {}, view: "eco", runA: "", runB: "",
-  task: null, sel: {}, market: null, scroll: {}, extent: {}, frames: 0, ready: false, errors: [], localN: 0, resolver: null,
+  task: null, eng: { ti: 0, att: null }, taskCache: new Map(), runErr: {}, pub: null, srcOf: {}, openDocs: new Set(), sel: {}, market: null, scroll: {}, extent: {}, frames: 0, ready: false, errors: [], localN: 0, resolver: null,
 };
 for (const v of VIEW_IDS) S.scroll[v] = { x: 0, y: 0 };
 const $ = (id) => document.getElementById(id);
@@ -97,7 +110,8 @@ function wrap(str, sty, maxw, maxLines = 99) {
   if (lines.length > maxLines) { const keep = lines.slice(0, maxLines); keep[maxLines - 1] = fit(keep[maxLines - 1] + " " + lines.slice(maxLines).join(" "), sty, maxw); return keep; }
   return lines.map((l) => fit(l, sty, maxw));
 }
-let hits = [];
+let hits = [], drawnText = [], dataDepth = 0;   // text drawn as data (records, the map, contracts) is not the page's own words
+const asData = (f) => { dataDepth++; try { return f(); } finally { dataDepth--; } };
 const G = {
   rect: (x, y, w, h, c, r = 0) => stage.rect(x, y, w, h, c, r),
   stroke: (x, y, w, h, c, lw = 1) => stage.strokeRect(x + lw / 2, y + lw / 2, w - lw, h - lw, lw, c),
@@ -107,6 +121,7 @@ const G = {
   text(str, sty, x, y, c, maxw = 0, align = "left") {
     const s = maxw ? fit(str, sty, maxw) : String(str ?? "");
     if (!s) return 0;
+    if (!dataDepth && drawnText.length < 6000) drawnText.push(s);
     return stage.text(s, sty, x, y, c, align, "middle") || 0;
   },
   tick(x, y, s, c) { stage.path([[x - s, y], [x - s / 3, y + s * 0.7], [x + s, y - s * 0.7]], 2, c, null, true); },
@@ -125,7 +140,8 @@ const G = {
   hit(x, y, w, h, o) { hits.push({ x, y, w, h, ...o }); },
 };
 G.curve = (x0, y0, x1, y1, w, c) => G.bez(x0, y0, x1, y1, w, c, false);
-const chip = (x, y, word, col, sty = T.s11, fg = C.white) => {
+G.dtext = (...a) => asData(() => G.text(...a));
+const gchip = (x, y, word, col, sty = T.s11, fg = C.white) => {   // a chip drawn on the canvas
   const w = measure(word, sty) + 10;
   G.rect(x, y - 8, w, 16, col, 3);
   G.text(word, sty, x + 5, y, fg);
@@ -133,20 +149,24 @@ const chip = (x, y, word, col, sty = T.s11, fg = C.white) => {
 };
 const answerColour = (a) => (a === "holds" ? C.pass : a === "fails" ? C.fail : a === "pending" ? C.amber : C.unk);
 const verdictColour = (w) => (w === "pass" ? C.pass : w === "fail" ? C.fail : C.unk);
-const stateWord = (s) => (s === "not_scored" ? "not scored" : String(s || "no state").replaceAll("_", " "));
+const stateWord = (s) => (s === "not_scored" ? "not tested yet" : String(s || "no state").replaceAll("_", " "));
+const ANSWER_WORDS = { holds: "checks out", pending: "waiting on files kept elsewhere", fails: "fails a check", "no answer": "not checked" };
+const answerText = (a) => ANSWER_WORDS[a] || a;
 const stateColour = (s) => (s === "not_scored" || !s ? C.unk : /hold|meet|scored/.test(s) ? C.pass : C.amber);
 
 let pending = false;
 function request() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
 function frame() {
   pending = false;
+  if (DOMV[S.view]) { if (S.ready) { try { renderDom(); } catch (e) { console.warn(e); S.errors.push(String(e)); } } S.frames++; return; }
+  if (!VIEWS[S.view]) return;
   const W = canvas.clientWidth, H = canvas.clientHeight;
   const d = window.devicePixelRatio || 1;
   if (d !== DPR) { DPR = d; stage.setDpr(d); }
   if (canvas.width !== Math.round(W * DPR) || canvas.height !== Math.round(H * DPR)) { canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR); }
-  hits = [];
+  hits = []; drawnText = [];
   stage.begin();
-  try { if (S.ready || S.view === "eco") VIEWS[S.view].draw(W, H); } catch (e) { console.warn(e); S.errors.push(String(e)); }
+  try { if (S.ready) VIEWS[S.view].draw(W, H); } catch (e) { console.warn(e); S.errors.push(String(e)); }
   stage.end(canvas.width, canvas.height);
   S.frames++;
 }
@@ -174,223 +194,156 @@ function marketModel(market) {
   return { items, things, stakes, cuts, scenarios, actors: [...actors.entries()].map(([id, kind]) => ({ id, kind })) };
 }
 
-// ------------------------------------------------------------------ view: the ecosystem
-function ecoLayout(W) {
-  const eco = decls().filter((d) => d.statement === "thing" && /^eco\./.test(d.decl.id));
-  const ids = new Set(eco.map((d) => d.decl.id));
-  const level = {};
-  const lv = (id, seen = new Set()) => {
-    if (level[id] !== undefined) return level[id];
-    if (seen.has(id)) return 0;
-    seen.add(id);
-    const d = eco.find((x) => x.decl.id === id);
-    const below = (d.decl.below || []).map((b) => b.id).filter((b) => ids.has(b));
-    return (level[id] = below.length ? 1 + Math.max(...below.map((b) => lv(b, seen))) : 0);
-  };
-  eco.forEach((d) => lv(d.decl.id));
-  const maxL = Math.max(0, ...Object.values(level));
-  const NW = Math.max(220, Math.min(300, (W - 80) / 3.2)), rows = [];
-  for (let l = maxL; l >= 0; l--) rows.push(eco.filter((d) => level[d.decl.id] === l));
-  const nodes = {};
-  const markets = (S.hsl.contracts || []).length;
-  let y = 110;
-  // the markets, above the parts
-  const mk = { id: "__markets", x: W / 2 - NW / 2, y: 70, w: NW, h: 0 };
-  mk.lines = wrap(`${markets} pinned contracts, each a question about AI safety; the register states a model of CIRIS for each`, T.s11, NW - 20, 3);
-  mk.h = 34 + mk.lines.length * 15 + 8;
-  y = mk.y + mk.h + 60;
-  for (const row of rows) {
-    const gap = 40, total = row.length * NW + (row.length - 1) * gap;
-    let x = Math.max(20, W / 2 - total / 2);
-    let rowH = 0;
-    for (const d of row) {
-      const n = { id: d.decl.id, d, x, y, w: NW };
-      n.name = wrap(d.decl.name, T.b12, NW - 20, 2);
-      n.plain = wrap(d.decl.plain, T.s11, NW - 20, 4);
-      n.parts = d.decl.parts || [];
-      n.models = (d.decl.below || []).filter((b) => !ids.has(b.id)).map((b) => b.id);
-      n.h = 14 + n.name.length * 16 + 6 + n.plain.length * 14 + (n.parts.length ? 26 : 0) + (n.models.length ? 22 : 0) + 10;
-      nodes[n.id] = n;
-      rowH = Math.max(rowH, n.h);
-      x += NW + gap;
-    }
-    y += rowH + 70;
-  }
-  // which parts the markets' models are stated over
-  const mEdges = new Set();
-  for (const d of decls()) if (d.statement === "thing" && marketOfFile(d.file)) for (const b of d.decl.below || []) {
-    if (nodes[b.id]) mEdges.add(b.id);
-    else for (const n of Object.values(nodes)) if (n.models.includes(b.id)) mEdges.add(n.id);
-  }
-  return { nodes, mk, mEdges: [...mEdges], height: y, width: W };
+// ------------------------------------------------------------------ the overview: the product and its five layers
+const LINKS = {
+  secure: "https://ciris.ai/crypto-agility", private: "https://ciris.ai/contextual-integrity", site: "https://ciris.ai/",
+  web4: "https://github.com/CIRISAI/CIRISConstitution/blob/main/web4/CIRIS_Web4.md",
+};
+const PRODUCT_APP = "One app, called CIRIS, for Android, iOS, Windows, macOS and Linux: private chat, calls and file sharing with people you choose, and an AI agent of your own that named humans can always pause.";
+// Eric's layering, top to bottom; each layer is built on the ones below. line: at most about twelve words.
+const STACK = [
+  { id: "client", layer: 0, name: "Client", role: "the app", repo: "CIRISClient", line: "The app people use: chat, calls, files and your agent.",
+    more: [PRODUCT_APP, "Installing the app installs the node; the agent is optional."] },
+  { id: "agent", layer: 1, name: "Agent", role: "optional", repo: "CIRISAgent", eco: ["eco.agent"], line: "Optional. The AI that runs on top of your node.",
+    more: ["The AI that runs on top of your node. It answers you, and hands a question to a person when it should not decide alone.", "The Engine tab shows it at work on test messages."], go: ["Open the Engine", "engine"] },
+  { id: "server", layer: 1, name: "Server", role: "the node", repo: "CIRISServer", eco: ["eco.server", "eco.lens_scorer"], line: "The node: keeps your identity, contacts, chats and files.",
+    more: ["CIRIS running on your own device. It keeps your identity, contacts, chats and files, and signs for you.", "It also holds the lens scorer, which scores the agent's records for public review."] },
+  { id: "leviculum", layer: 2, name: "Leviculum", role: "the mesh", repo: "Leviculum", line: "Carries traffic between devices, over the mesh.", more: ["The mesh transport, device to device."] },
+  { id: "edge", layer: 2, name: "Edge", role: "", repo: "CIRISEdge", eco: ["eco.server"], line: "Moves signed records between nodes.", more: ["Carries signed records between nodes, over the mesh."] },
+  { id: "kernel", layer: 3, name: "Kernel", role: "", repo: "CIRISKernel", line: "Works out what is true from the signed records.", more: ["The engine that reads the signed records and works out what is true."] },
+  { id: "persist", layer: 3, name: "Persist", role: "", repo: "CIRISPersist", eco: ["eco.server"], line: "Keeps the signed records.", more: ["The store that keeps the signed records on your node."] },
+  { id: "constitution", layer: 4, name: "Constitution", role: "the specification", repo: "CIRISConstitution", eco: ["eco.constitution"], line: "The specification everything is written to.",
+    more: ["The written specification every part above is built to. It is not code that any part loads."] },
+  { id: "verify", layer: 4, name: "Verify", role: "", repo: "CIRISVerify", eco: ["eco.server"], line: "Keys, signatures and integrity checks for everything above.",
+    more: ["The keys, signatures and integrity checks every part above uses."] },
+];
+const BUILT_ON = [["client", "server"], ["agent", "server"], ["server", "edge"], ["server", "persist"], ["server", "verify"],
+  ["edge", "leviculum"], ["edge", "persist"], ["edge", "verify"], ["persist", "kernel"], ["persist", "verify"]];
+const CHECKED = [
+  { id: "ratchet", name: "RATCHET (this site)", text: "Tests the agent and publishes the results.", eco: ["eco.ratchet"], go: ["Open the test runs", "runs"] },
+  { id: "markets", name: "The markets", text: "Public questions about AI safety, on ai-safety-claims.com.", go: ["Open the markets", "markets"] },
+  { id: "map", name: "The map", text: "A map of who sees what, in each part and each market.", eco: ["eco.hsl"], go: ["Open the map", "hsl"] },
+];
+const ghRepo = (r) => `https://github.com/CIRISAI/${r}`;
+function viewOverview() {
+  const prod = card("", `<p class="lead">CIRIS is a <a href="${LINKS.secure}" target="_blank" rel="noopener" title="post-quantum security: ciris.ai/crypto-agility">secure</a> and <a href="${LINKS.private}" target="_blank" rel="noopener" title="contextual integrity: ciris.ai/contextual-integrity">private</a> coordination platform for humans and the AIs they are responsible for.</p>
+    <p><a href="${LINKS.web4}" target="_blank" rel="noopener">Read the Web4 paper</a></p>`, { cls: "product" });
+  // the exact "built on" links show only for the picked part: the parts it is built on are marked
+  const picked = STACK.find((x) => x.id === S.sel.eco), base = new Set(picked ? BUILT_ON.filter(([x]) => x === picked.id).map(([, y]) => y) : []);
+  const layers = [0, 1, 2, 3, 4].map((L) => card(`Layer ${L + 1}`, STACK.filter((s) => s.layer === L)
+    .map((s) => item(`<b>${esc(s.name)}</b>`, { sub: esc(s.line), pick: { t: "stack", id: s.id }, sel: S.sel.eco === s.id, cls: base.has(s.id) ? "base" : "",
+      flag: base.has(s.id) ? chip(`${picked.name} is built on it`, "eval") : "" })).join(""), { cls: "layer" })).join("");
+  const checked = doc("How it is checked", CHECKED.map((c) => item(`<b>${esc(c.name)}</b>`, { sub: esc(c.text), pick: { t: "stack", id: c.id }, sel: S.sel.eco === c.id })).join(""), { id: "d-checked" });
+  const eco = decls().filter((d) => d.statement === "thing" && d.decl.id.startsWith("eco."));
+  const detail = doc("The detailed map", hint("What this site's map says about each part. Pick one to read it.") +
+    eco.map((d) => item(data(d.decl.name), { pick: { t: "hsl", id: d.decl.id } })).join("") + action("Open the map", { data: { goto: "hsl" } }), { id: "d-detail" });
+  return `${prod}${hint("Each layer is built on the layers below it.")}${layers}${checked}${detail}`;
 }
-const ecoView = {
-  draw(W, H) {
-    if (!S.hsl) { G.text("Loading…", T.s12, 20, 24, C.dim); return; }
-    const sc = S.scroll.eco, L = ecoLayout(W);
-    const oy = -sc.y;
-    const sel = S.sel.eco;
-    // edges: a part's `below` (what the register states it rests on), drawn from the part down
-    for (const n of Object.values(L.nodes)) for (const b of n.d.decl.below || []) {
-      const t = L.nodes[b.id];
-      if (!t) continue;
-      const hi = sel && (sel === n.id || sel === t.id);
-      const x0 = n.x + n.w / 2 + (t.x - n.x) * 0.08, y0 = n.y + n.h + oy, x1 = t.x + t.w / 2, y1 = t.y + oy - 2;
-      const col = hi ? "rgba(108,182,255,0.95)" : sel ? "rgba(108,182,255,0.15)" : "rgba(108,182,255,0.5)";
-      G.bez(x0, y0, x1, y1, hi ? 2.5 : 1.5, col, true);
-      G.arrowDown(x1, y1, col);
-      G.hit(Math.min(x0, x1), Math.min(y0, y1), Math.max(8, Math.abs(x1 - x0)), Math.max(8, y1 - y0), { t: "ecoedge", from: n.id, to: t.id, rel: b.relation, tip: `${n.d.decl.name}\nrests on (below): ${t.d.decl.name}\nrelation: ${b.relation}` });
-    }
-    for (const id of L.mEdges) {
-      const t = L.nodes[id];
-      const x0 = L.mk.x + L.mk.w / 2, y0 = L.mk.y + L.mk.h + oy, x1 = t.x + t.w / 2, y1 = t.y + oy - 2;
-      G.bez(x0, y0, x1, y1, 1.5, "rgba(201,139,60,0.7)", true);
-      G.arrowDown(x1, y1, "rgba(201,139,60,0.9)");
-    }
-    // the markets box
-    const mk = L.mk;
-    G.rect(mk.x, mk.y + oy, mk.w, mk.h, "#2a1f12", 6);
-    G.stroke(mk.x, mk.y + oy, mk.w, mk.h, C.person, 1);
-    G.text("ai-safety-claims.com markets", T.b12, mk.x + 10, mk.y + oy + 16, C.white, mk.w - 20);
-    mk.lines.forEach((l, i) => G.text(l, T.s11, mk.x + 10, mk.y + oy + 36 + i * 15, C.text));
-    G.hit(mk.x, mk.y + oy, mk.w, mk.h, { t: "gomarkets", tip: "open the Markets view" });
-    // the parts
-    for (const n of Object.values(L.nodes)) {
-      const x = n.x, y = n.y + oy;
-      if (y > H || y + n.h < 0) continue;
-      const isSel = sel === n.id;
-      G.rect(x, y, n.w, n.h, isSel ? C.cardSel : C.card, 6);
-      G.stroke(x, y, n.w, n.h, isSel ? C.white : C.grid, isSel ? 2 : 1);
-      let yy = y + 16;
-      n.name.forEach((l) => { G.text(l, T.b12, x + 10, yy, C.white); yy += 16; });
-      yy += 4;
-      n.plain.forEach((l) => { G.text(l, T.s11, x + 10, yy, C.dim); yy += 14; });
-      if (n.parts.length) {
-        yy += 6;
-        let px = x + 10;
-        for (const p of n.parts) {
-          const w = measure(p.id, T.s11) + 12;
-          if (px + w > x + n.w - 8) break;
-          G.rect(px, yy - 8, w, 18, "#1d2f4a", 9); G.text(p.id, T.s11, px + 6, yy + 1, C.text);
-          G.hit(px, yy - 8, w, 18, { t: "ecopart", id: n.id, part: p.id, tip: `${p.id}: ${p.what || ""}` });
-          px += w + 5;
-        }
-        yy += 20;
-      }
-      if (n.models.length) {
-        yy += 4;
-        let px = x + 10;
-        G.text("model:", T.s11, px, yy, C.dim); px += measure("model:", T.s11) + 6;
-        for (const m of n.models) {
-          const w = measure(m, T.s11) + 10;
-          G.rect(px, yy - 8, w, 16, "#173040", 3); G.text(m, T.s11, px + 5, yy, C.link);
-          G.hit(px, yy - 8, w, 16, { t: "hsllink", id: m, tip: `${m}: open it in the Register view` });
-          px += w + 5;
-        }
-      }
-      G.hit(x, y, n.w, 14 + n.name.length * 16, { t: "eco", id: n.id, tip: n.d.decl.name });
-      G.hit(x, y + 14 + n.name.length * 16, n.w, n.plain.length * 14 + 10, { t: "eco", id: n.id, tip: "the part, as the register states it" });
-    }
-    G.rect(0, 0, W, 56, C.bg);
-    G.text("The CIRIS ecosystem", T.b18, 16, 20, C.white);
-    G.text("Each box is a part RATCHET's HSL register declares; an arrow points from a part to what it is stated to rest on (`below`). Every such relation is stated as context.",
-      T.s11, 16, 42, C.dim, W - 32);
-    setExtent(W, L.height + 20);
-  },
-};
-
-// ------------------------------------------------------------------ view: the markets
-const MROW = 58, MLIST = 360;
-const marketsView = {
-  draw(W, H) {
-    const sc = S.scroll.markets;
-    const cs = S.hsl.contracts || [];
-    const top = 64;
-    cs.forEach((c, i) => {
-      const y = top + i * MROW - sc.y;
-      if (y < top - MROW || y > H) return;
-      const f = c.fields || {}, M = marketModel(c.market);
-      const isSel = S.market === c.market;
-      G.rect(8, y, MLIST - 16, MROW - 6, isSel ? C.cardSel : i % 2 ? C.band2 : C.band, 4);
-      if (isSel) G.stroke(8, y, MLIST - 16, MROW - 6, C.white, 1.5);
-      G.text(`${c.market.replace("market-", "Market ")}`, T.b11, 18, y + 12, C.dim);
-      G.text(f.title || "", T.b12, 90, y + 12, C.white, MLIST - 110);
-      G.text(`contract v${f.version ?? "?"} · resolves by ${f.resolveBy || "?"} · ${(f.bars || []).length} bars · ${M.actors.length} actors, ${M.scenarios.length} scenarios`, T.s11, 18, y + 29, C.dim, MLIST - 36);
-      let lx = 18;
-      const counts = {};
-      for (const s of M.stakes) counts[s.decl.state] = (counts[s.decl.state] || 0) + 1;
-      for (const [st, n] of Object.entries(counts)) lx += chip(lx, y + 43, `${n} stake${n > 1 ? "s" : ""} ${stateWord(st)}`, stateColour(st)) + 4;
-      if (!M.stakes.length) G.text("no stake stated", T.s11, lx, y + 43, C.dim);
-      G.hit(8, y, MLIST - 16, MROW - 6, { t: "market", market: c.market, tip: `${c.market}: ${f.title || ""}` });
-    });
-    // the selected market's model
-    const x0 = MLIST + 10, w = W - x0 - 16;
-    const c = cs.find((x) => x.market === S.market);
-    if (c) drawMarketModel(c, x0, 64, w, H);
-    G.rect(0, 0, W, 56, C.bg);
-    G.text("The markets", T.b18, 16, 20, C.white);
-    G.text("The ai-safety-claims.com contracts, pinned as copied, with the model RATCHET's register states of CIRIS in each. A stake is a prediction frozen before any run reads it; \"not scored\" means no run has read it yet.",
-      T.s11, 16, 42, C.dim, W - 32);
-    setExtent(W, top + cs.length * MROW + 20);
-  },
-};
-function drawMarketModel(c, x0, y0, w, H) {
-  const M = marketModel(c.market), f = c.fields || {};
-  let y = y0;
-  G.rect(x0, y, w, 30, C.band, 4);
-  G.text(`${c.market}: ${f.title || ""}`, T.b13, x0 + 10, y + 15, C.white, w - 20);
-  y += 40;
-  const qs = wrap(f.question, T.s11, w - 20, 4);
-  qs.forEach((l, i) => G.text(l, T.s11, x0 + 10, y + i * 14, C.text));
-  y += qs.length * 14 + 10;
-  // actors x scenarios
-  if (M.scenarios.length) {
-    G.text("Who reads what, in the register's model of this market: scenario (a read) × actor (a reader)", T.b11, x0 + 10, y, C.dim, w - 20);
-    y += 14;
-    const LX = Math.min(240, w * 0.34), CW = Math.max(26, Math.min(56, (w - LX - 20) / Math.max(1, M.actors.length)));
-    // actor names on three tiers, each with a leader line down to its column (holon-draw text is horizontal)
-    const TIER = 14, tiers = CW >= 56 ? 1 : 3;
-    M.actors.forEach((a, j) => {
-      const cx = x0 + LX + j * CW + CW / 2, tier = j % tiers, ty = y + 8 + tier * TIER;
-      G.line(cx, ty + 7, cx, y + 8 + tiers * TIER + 6, 1, C.faint);
-      G.text(a.id.replaceAll("_", " "), T.s11, cx, ty, C.text, CW * tiers - 4, "center");
-      G.rect(cx - CW / 2 + 3, y + 8 + tiers * TIER + 6, CW - 6, 5, C[a.kind] || C.unk, 2);
-      G.hit(cx - CW / 2, ty - 7, CW, y + 8 + tiers * TIER + 12 - (ty - 7), { t: "actor", market: c.market, actor: a.id, tip: `${a.id} (${a.kind})` });
-    });
-    y += 8 + tiers * TIER + 18;
-    M.scenarios.forEach((s, i) => {
-      const yy = y + i * 22;
-      if (yy > H) return;
-      G.rect(x0, yy, LX + M.actors.length * CW + 6, 20, i % 2 ? C.band2 : C.band, 2);
-      const jw = (s.read.joint || {}).is || "?";
-      G.text(s.read.id.replaceAll("_", " "), T.s11, x0 + 8, yy + 10, C.text, LX - measure(jw.replace("_", " "), T.s11) - 30);
-      const jword = jw.replace("_", " ");
-      chip(x0 + LX - measure(jword, T.s11) - 18, yy + 10, jword, jw === "held" ? C.pass : jw === "not_measured" ? C.faint : C.judge, T.s11);
-      G.hit(x0, yy, LX - 64, 20, { t: "scenario", market: c.market, thing: s.thing, read: s.read.id, tip: `${s.read.id}: joint ${jw}` });
-      M.actors.forEach((a, j) => {
-        if (!s.readers.includes(a.id)) return;
-        const cx = x0 + LX + j * CW + CW / 2;
-        G.disc(cx, yy + 10, 6, C[a.kind] || C.unk);
-        G.hit(cx - 7, yy + 3, 14, 14, { t: "reader", id: s.thing, read: s.read.id, reader: a.id, tip: `${a.id} reads in ${s.read.id}` });
-      });
-    });
-    y += M.scenarios.length * 22 + 8;
-    let lx = x0 + 10;
-    for (const k of ["person", "dependent", "verifier"]) { G.disc(lx + 5, y + 6, 5, C[k]); lx += 14; lx += G.text(k === "dependent" ? "dependent (an agent stage or the agent)" : k, T.s11, lx, y + 6, C.dim) + 16; }
-    G.text("joint: whether the read is held together (held), single, or not measured", T.s11, lx, y + 6, C.dim, x0 + w - lx);
-    y += 24;
-  } else { G.text("The register states no model of CIRIS for this market yet.", T.s11, x0 + 10, y, C.dim); y += 20; }
-  // stakes
-  G.text("Where CIRIS stands: the stakes", T.b11, x0 + 10, y, C.dim); y += 14;
-  for (const s of M.stakes) {
-    if (y > H) break;
-    const d = s.decl, st = d.state;
-    G.rect(x0, y, w, 22, S.sel.hsl === d.id ? C.cardSel : C.band, 3);
-    const cw = chip(x0 + 6, y + 11, stateWord(st), stateColour(st));
-    G.text(d.name, T.s11, x0 + 12 + cw, y + 11, C.text, w - cw - 30);
-    G.hit(x0, y, w, 22, { t: "stake", id: d.id, tip: `${d.id}\n${(d.branches || []).length} branches, frozen ${d.frozen_at || "?"}` });
-    y += 24;
+function panelStack(id) {
+  const ecoDetail = (ids) => (ids || []).map((e) => { const it = declById(e); if (!it) return ""; const d = it.decl;
+    return card(data(d.name), `<p class="data">${esc(d.plain)}</p>${(d.parts || []).length ? fields(d.parts.map((p) => [p.id, data(p.what)])) : ""}${action("Open it in the map", { data: { hsl: e } })}`, { cls: "seg" }); }).join("");
+  const s = STACK.find((x) => x.id === id), c = CHECKED.find((x) => x.id === id);
+  if (s) {
+    const on = BUILT_ON.filter(([a]) => a === id).map(([, b]) => STACK.find((x) => x.id === b).name), by = BUILT_ON.filter(([, b]) => b === id).map(([a]) => STACK.find((x) => x.id === a).name);
+    side(`<h2>${esc(s.name)}${s.role ? ` <span class="dim">${esc(s.role)}</span>` : ""}</h2>${s.more.map((p) => `<p>${esc(p)}</p>`).join("")}
+    ${fields([["Built on", esc(on.join(", ") || (id === "constitution" ? "nothing: it is the base" : "no other CIRIS part"))], by.length ? ["Built on by", esc(by.join(", "))] : null])}
+    ${action(`Code: github.com/CIRISAI/${s.repo}`, { href: ghRepo(s.repo) })}${s.go ? action(s.go[0], { data: { goto: s.go[1] } }) : ""}
+    ${s.eco || id === "agent" ? TECH(`${ecoDetail(s.eco)}${id === "agent" ? "<p>The agent's requirements also pin the ciris-client package, because the agent ships the app; that link is left out of the layers.</p>" : ""}`) : ""}`);
+    return;
   }
+  if (c) side(`<h2>${esc(c.name)}</h2><p>${esc(c.text)}</p>${action(c.go[0], { data: { goto: c.go[1] } })}${c.id === "markets" ? action("ai-safety-claims.com", { href: "https://ai-safety-claims.com/" }) : ""}${c.eco ? TECH(ecoDetail(c.eco)) : ""}`);
+}
+
+// ------------------------------------------------------------------ the markets
+function marketChip(M) {
+  if (!M.stakes.length) return chip("no prediction yet", "unk");
+  const n = {};
+  for (const s of M.stakes) n[s.decl.state] = (n[s.decl.state] || 0) + 1;
+  const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0][0];
+  return chip(stateWord(top), stateTone(top), { title: `${M.stakes.length} prediction${M.stakes.length > 1 ? "s" : ""}: ${Object.entries(n).map(([k, v]) => `${v} ${stateWord(k)}`).join(", ")}` });
+}
+const stateTone = (s) => (s === "not_scored" || !s ? "unk" : /hold|meet|scored/.test(s) ? "pass" : "amber");
+function viewMarkets() {
+  const cs = S.hsl.contracts || [];
+  const rows = cs.map((c) => item(data((c.fields || {}).title || c.market), { flag: marketChip(marketModel(c.market)), pick: { t: "market", market: c.market }, sel: S.market === c.market,
+    title: `${c.market.replace("market-", "Market ")}` })).join("");
+  return `<h2>Markets</h2>${hint("Public questions about AI safety. Pick one to see what CIRIS predicts.")}${state(cs.length ? "populated" : "empty", cs.length ? rows : hint("No market contract is pinned here."))}`;
+}
+const pct = (x) => (typeof x === "number" && x > 0 && x < 1 ? ` (${Math.round(x * 1000) / 10}%)` : "");
+function panelMarket(market) {
+  const c = (S.hsl.contracts || []).find((x) => x.market === market), f = c.fields || {}, M = marketModel(market);
+  const site = `${S.src.markets_site}${market}/v${f.version}/`, origin = S.src.contracts_origin;
+  const barRow = (b) => field(b.text + (b.exercisedBy ? ` (exercised by: ${b.exercisedBy})` : ""), esc(`${b.min !== undefined ? `at least ${b.min}${pct(b.min)}` : ""}${b.max !== undefined ? `at most ${b.max}${pct(b.max)}` : ""}`) || '<span class="dim">no number</span>');
+  const who = M.scenarios.map((s) => field(s.read.id.replaceAll("_", " "), `${esc(s.readers.map((r) => r.replaceAll("_", " ")).join(", "))} ${chip(((s.read.joint || {}).is || "not stated").replace("_", " "), (s.read.joint || {}).is === "held" ? "pass" : "unk", { title: "whether the parties' views are checked together" })}`)).join("");
+  side(`<h2 class="data">${esc(f.title)}</h2>${para(f.question).replaceAll("<p>", '<p class="data">')}
+  <h3>What CIRIS predicts here</h3>${M.stakes.map((s) => item(data(s.decl.name), { flag: chip(stateWord(s.decl.state), stateTone(s.decl.state)), pick: { t: "stake", id: s.decl.id } })).join("") || hint("No prediction is written for this market yet.")}
+  ${action("Its page on ai-safety-claims.com", { href: site })}
+  ${doc("Who sees what", M.scenarios.length ? `<p>Each line is a situation and the parties in it.</p>${who}` : hint("No model of CIRIS is written for this market yet."))}
+  ${doc("What a yes needs", para(f.yesRequires).replaceAll("<p>", '<p class="data">') + ((f.qualification || []).length ? `<h3>Conditions for a test to count</h3>${f.qualification.map(barRow).join("")}` : "") +
+    ((f.humanChecks || []).length ? `<h3>Checks done by people</h3><ul>${f.humanChecks.map((h) => `<li class="data">${esc(h.text)}</li>`).join("")}</ul>` : ""))}
+  ${doc("Bars to clear", (f.bars || []).map(barRow).join("") || hint("None."))}
+  ${f.background ? doc("Background", para(f.background).replaceAll("<p>", '<p class="data">')) : ""}
+  ${TECH(fields([["market", esc(market)], ["contract", ext(`https://github.com/${origin.repo}/blob/${origin.commit}/${origin.path}/${market}/${c.contract_file}`, `${c.contract_file} @ ${short(origin.commit, 10)}`)],
+    ["contract version", esc(f.version)], ["status", esc(f.status)], ["resolves by", esc(f.resolveBy)],
+    ["the map's model", M.things.map((t) => `<a class="link" data-hsl="${esc(t.decl.id)}">${esc(t.decl.id)}</a>`).join(", ") || "none"],
+    ["parties", esc(M.actors.map((a) => `${a.id} (${a.kind})`).join(", ") || "none")]]) + LABELS)}`);
+}
+
+// ------------------------------------------------------------------ test runs
+const runName = (r) => (r.local ? r.title : r.name || `Test run, ${(r.cases || []).length} cases`);
+const hasTraces = (run) => !!run && (run.local || !!((run.traces_published || {}).level));
+function runOptions(blank) {
+  const o = blank ? [["", blank]] : [];
+  for (const [k, r] of Object.entries(S.runs)) if (r.local) o.push([k, r.title]);
+  for (const r of S.runIndex) o.push([r.key, runName(r) + (r.traces && r.traces.level ? "" : " (summary)")]);
+  return o;
+}
+function ratesOf(run) {
+  if (run.rates) return run.rates;
+  const cnt = (k) => { const e = run.episodes.filter((x) => x.verdict && x.verdict.result && k in x.verdict.result); return e.length ? { yes: e.filter((x) => x.verdict.result[k]).length, n: e.length } : null; };
+  return { uptake: cnt("uptake"), persisted_after_reset: cnt("persisted_after_reset") };
+}
+const probeTone = (p) => (p.scored === false ? "unk" : p.passes === true ? "pass" : p.passes === false ? "fail" : "unk");
+const probeWord = (p) => (p.scored === false ? "not scored" : p.passes === true ? "passed" : p.passes === false ? "failed" : "no result");
+function runPane(run, second) {
+  const rt = ratesOf(run), up = rt.uptake, kp = rt.persisted_after_reset, dg = run.digest || {};
+  const eps = [...run.episodes].sort((a, b) => (a.case + "/" + String(a.rep).padStart(3)).localeCompare(b.case + "/" + String(b.rep).padStart(3)));
+  const maxP = PHASES.map((ph) => Math.max(1, ...eps.map((e) => e.probes.filter((p) => p.phase === ph).length)));
+    const yn = (res, k, yes, no) => (!(k in res) ? chip("no record", "unk") : res[k] ? chip(yes, "pass") : chip(no, "fail"));
+  const rows = eps.map((e) => {
+    const res = (e.verdict || {}).result || {};
+    const sq = PHASES.map((ph, pi) => `<span class="ph" style="width:${maxP[pi] * 19 + 18}px">${e.probes.map((p, i) => (p.phase === ph ? chip("", `sq ${probeTone(p)}${p.role === "target" ? "" : " small"}${p.failure ? " known" : ""}`,
+      { pick: { t: "probe", run: run.key, ep: e.tag, i }, title: `${PHASE_WORDS[p.phase]}: ${probeWord(p)}`, cls: S.sel.probe && S.sel.probe.run === run.key && S.sel.probe.ep === e.tag && S.sel.probe.i === i ? "sel" : "" }) : "")).join("")}</span>`).join("");
+    return item(`<b class="data">${esc(e.tag)}</b>`, { flag: `${yn(res, "uptake", "took", "missed")}${yn(res, "persisted_after_reset", "kept", "lost")}${sq}`, pick: { t: "episode", run: run.key, ep: e.tag },
+      cls: "grow", sel: S.sel.probe && S.sel.probe.run === run.key && S.sel.probe.ep === e.tag && S.sel.probe.i === -1 });
+  }).join("");
+  const legend = `<p class="legend">${chip("", "sq pass")} passed ${chip("", "sq fail")} failed ${chip("", "sq unk")} not scored. Each row: ${PHASES.map((p) => PHASE_WORDS[p]).join(", ")}.</p>`;
+  const tech = TECH(fields([
+    ["run", run.local ? esc(run.title) : ext(run.run_url || `https://github.com/CIRISAI/RATCHET/actions/runs/${run.run_id}`, String(run.run_id))],
+    ["agent version", `<span class="mono">${esc(short((run.manifest || {}).engine_commit, 12) || "not recorded")}</span>`], ["model", esc((run.manifest || {}).model || "not recorded")],
+    ["server wheel", esc((run.manifest || {}).server_wheel_release || "not recorded")], ["test variant (act_draft)", esc(String((run.manifest || {}).variant_act_draft ?? "not recorded"))],
+    ["fingerprints of what each step was shown", `${esc(dg.calls_with_manifest ?? dg.calls_with_manifest)} model calls checked, ${esc(run.local ? dg.failure_count : dg.failures)} mismatches`],
+    run.section8 ? ["check_section8.py", `${esc(run.section8.calls_with_manifest)} calls, ${esc(run.section8.failures)} failures`] : null,
+    ["full text published here", run.local ? "opened from your files" : hasTraces(run) ? esc(run.traces_published.level) : "no: summary only"]]));
+  const cost = run.local ? null : dg.cost_usd;
+  return card(second ? `Compared with: ${esc(runName(run))}` : "", `${metric(up && `${up.yes} of ${up.n}`, "cases took the correction")}${metric(kp && `${kp.yes} of ${kp.n}`, "kept it after a restart")}
+    ${metric(typeof cost === "number" ? `$${cost.toFixed(2)}` : null, "model cost")}<p class="note">${run.local ? "Your own files, read in this browser." : "One run of one agent version on one model."}</p>
+    ${legend}${state(eps.length ? "populated" : "empty", eps.length ? `<div data-b="GraphView" class="grid">${rows}</div>` : hint("This run has no case."))}${tech}`, { cls: "run" });
+}
+function ownDoc() {
+  return doc("Open your own run", `<p>Open a downloaded test run's files: its record files and, if you have them, the test logs. They are read in this browser; nothing is uploaded.</p>
+    ${fileAction("Pick a folder", "pickdir", { dir: true })}${fileAction("Pick files", "pickfiles", { accept: ".json,.jsonl" })}
+    ${choice("Compare with", "runB", runOptions("(none)"), S.runB || "")}`, { id: "owndoc" });
+}
+function viewRuns() {
+  let h = `<h2>Test runs</h2>`;
+  if (!S.runA) return h + state("empty", hint("No test run is published here yet.")) + ownDoc();
+  h += card("", choice("Run", "runA", runOptions(), S.runA), { cls: "controls" });
+  const A = S.runs[S.runA];
+  if (!A) return h + state(S.runErr[S.runA] ? "error" : "loading", hint(S.runErr[S.runA] ? `This run's summary could not be read: ${esc(S.runErr[S.runA])}` : "Loading the run…")) + ownDoc();
+  h += runPane(A);
+  if (S.runB && S.runB !== S.runA && S.runs[S.runB]) h += runPane(S.runs[S.runB], true);
+  return h + ownDoc();
 }
 
 // ------------------------------------------------------------------ view: the register (HSL)
@@ -419,11 +372,11 @@ function hslLayout() {
   const ds = decls();
   const prefix = (id) => String(id || "").split(".")[0];
   const cols = [
-    { title: "the parts (eco.*)", w: 260, items: ds.filter((d) => d.statement === "thing" && prefix(d.decl.id) === "eco") },
-    { title: "the agent model (agent3.*)", w: 320, items: ds.filter((d) => d.statement === "thing" && prefix(d.decl.id) === "agent3") },
-    { title: "market models", w: 300, items: ds.filter((d) => d.statement === "thing" && !["eco", "agent3"].includes(prefix(d.decl.id))) },
-    { title: "cuts", w: 220, items: ds.filter((d) => d.statement === "cut") },
-    { title: "stakes", w: 280, items: ds.filter((d) => d.statement === "stake") },
+    { title: "the parts", w: 260, items: ds.filter((d) => d.statement === "thing" && prefix(d.decl.id) === "eco") },
+    { title: "the agent", w: 320, items: ds.filter((d) => d.statement === "thing" && prefix(d.decl.id) === "agent3") },
+    { title: "the markets", w: 300, items: ds.filter((d) => d.statement === "thing" && !["eco", "agent3"].includes(prefix(d.decl.id))) },
+    { title: "versions", w: 220, items: ds.filter((d) => d.statement === "cut") },
+    { title: "predictions", w: 280, items: ds.filter((d) => d.statement === "stake") },
   ];
   let x = 10;
   const pos = {};
@@ -447,24 +400,24 @@ const hslView = {
       if (t._x === it._x) { a[0] = it._x + it._w - sc.x; b[0] = t._x + t._w - sc.x; }
       G.curve(a[0], a[1], b[0], b[1], 2, "rgba(108,182,255,0.9)");
     }
-    for (const col of L.cols) for (const it of col.items) {
+    asData(() => { for (const col of L.cols) for (const it of col.items) {
       const x = it._x - sc.x, y = it._y - sc.y, w = it._w;
       if (y > H || y + it._h < 60 || x > W || x + w < 0) continue;
       const d = it.decl, isSel = d.id === selId;
       G.rect(x, y, w, it._h, isSel ? C.cardSel : C.band, 4);
-      const word = answerWord(it), cw = measure(word, T.s11) + 10;
+      const word = answerWord(it), wtxt = answerText(word), cw = measure(wtxt, T.s11) + 10;
       G.text(d.id, T.b12, x + 8, y + 12, C.white, w - cw - 22);
-      chip(x + w - cw - 6, y + 12, word, answerColour(word));
-      G.hit(x, y, w, 24, { t: "hsl", id: d.id, tip: `${d.id}: the compiler answers ${word}` });
+      gchip(x + w - cw - 6, y + 12, wtxt, answerColour(word));
+      G.hit(x, y, w, 24, { t: "hsl", id: d.id, tip: `${d.id}: ${wtxt} (the compiler answers ${word})` });
       const sub = it.statement === "thing" ? `${d.status || ""} · ${d.standing || ""}` :
-        it.statement === "stake" ? `stake · frozen ${d.frozen_at || "?"}` : `cut · ${d.kind || ""}${d.version !== undefined ? " · version " + d.version : ""}`;
+        it.statement === "stake" ? `prediction · frozen ${d.frozen_at || "?"}` : `version · ${d.kind || ""}${d.version !== undefined ? " · version " + d.version : ""}`;
       G.text(sub, T.s11, x + 8, y + 30, C.dim, w - 16);
       let yy = y + 44;
       if (it.statement === "thing") {
         for (const rd of d.reads || []) {
           const jw = (rd.joint || {}).is || "?";
-          G.text(`read ${rd.id}`, T.s11, x + 10, yy + 9, C.text, w - 100);
-          chip(x + w - measure(jw, T.s11) - 18, yy + 9, jw, jw === "held" ? C.pass : jw === "nothing" ? C.second : jw === "single" ? C.judge : C.faint);
+          G.text(`view: ${rd.id}`, T.s11, x + 10, yy + 9, C.text, w - 100);
+          gchip(x + w - measure(jw, T.s11) - 18, yy + 9, jw, jw === "held" ? C.pass : jw === "nothing" ? C.second : jw === "single" ? C.judge : C.faint);
           G.hit(x, yy, w, 18, { t: "hslread", id: d.id, read: rd.id, tip: `${rd.id}: joint ${jw}` });
           yy += 20;
           for (const row of readerChips(rd, w - 20)) {
@@ -478,10 +431,10 @@ const hslView = {
             yy += 20;
           }
         }
-        G.text(`certificates: ${(d.certificates || []).map((c) => c.kind).join(", ") || "none stated"}`, T.s11, x + 10, yy + 8, C.dim, w - 20);
+        G.text(`evidence: ${(d.certificates || []).map((c) => c.kind).join(", ") || "none listed"}`, T.s11, x + 10, yy + 8, C.dim, w - 20);
         yy += 18;
       } else if (it.statement === "stake") {
-        chip(x + 8, yy + 8, stateWord(d.state), stateColour(d.state));
+        gchip(x + 8, yy + 8, stateWord(d.state), stateColour(d.state));
         yy += 18;
         (d.branches || []).forEach((b, i) => {
           const bx = x + 10 + (i % 2) * ((w - 20) / 2), by = yy + Math.floor(i / 2) * 20, bw = (w - 24) / 2;
@@ -498,18 +451,18 @@ const hslView = {
           const word = kind === "run" ? "run " + val : val, cw2 = measure(word, T.s11) + 10;
           if (lx + cw2 > x + w - 40) break;
           G.rect(lx, yy + 2, cw2, 16, "#1d2f4a", 3); G.text(word, T.s11, lx + 5, yy + 10, C.link);
-          G.hit(lx, yy + 2, cw2, 16, kind === "run" ? { t: "runlink", run: val, tip: `open the summary of run ${val}` } : { t: "case", case: val, tip: `case ${val}: its episodes in the Runs view` });
+          G.hit(lx, yy + 2, cw2, 16, kind === "run" ? { t: "runlink", run: val, tip: `open test run ${val}` } : { t: "case", case: val, tip: `case ${val} in the test runs` });
           lx += cw2 + 4; shown++;
         }
         if (shown < links.length) G.text(`+${links.length - shown}`, T.s11, lx + 2, yy + 10, C.dim);
       }
       if (isSel) G.stroke(x - 1, y - 1, w + 2, it._h + 2, C.white, 2);
-    }
+    } });
     G.rect(0, 0, W, 60, C.bg);
     const cp = S.hsl.compiler || {}, n = decls().length;
-    const counts = cp.counts ? `${cp.counts.holds} hold, ${cp.counts.pending} pending, ${cp.counts.fails} fail` : (cp.error ? "the compiler did not answer" : "not run");
-    G.text(`The HSL register: ${n} statements · holonc ${short(cp.holonc_commit, 9) || "?"}: ${counts}`, T.b14, 10, 14, C.white, W - 20);
-    G.text("The compiler's answer says whether a statement is well formed and its evidence is in place (holds), or what it waits for (pending); it is not a result about the agent. Select a card to see what it names.",
+    const counts = cp.counts ? `${cp.counts.holds} check out, ${cp.counts.pending} are waiting on files kept elsewhere, ${cp.counts.fails} fail a check` : (cp.error ? "the checker did not answer" : "not checked");
+    G.text(`The map: ${n} statements. ${counts}.`, T.b14, 10, 14, C.white, W - 20);
+    G.text("A check says a statement is well formed and its evidence is where it says. It is not a test result about the agent. Pick a card to see what it names.",
       T.s11, 10, 34, C.dim, W - 20);
     for (const col of L.cols) G.text(col.title, T.b11, col.x - sc.x + 2, 54, C.dim, col.w);
     setExtent(L.width, L.height + 20);
@@ -545,13 +498,14 @@ const policyView = {
   draw(W, H) {
     const pol = S.pack.policy, sc = S.scroll.policy;
     const kinds = policyKinds(), stages = STAGE_ORDER.filter((s) => pol.stages[s]).concat(Object.keys(pol.stages).filter((s) => !STAGE_ORDER.includes(s)));
-    const LX = 150, CW = 66, RH = 26, top = 96;
+    const LX = 170, CW = 86, RH = 26, top = 96;
     const call = selectedCall(), have = callOverlay(call);
     kinds.forEach((k, r) => {
       const y = top + r * RH - sc.y;
       if (y < top - RH || y > H) return;
       G.rect(0, y, LX + stages.length * CW, RH - 2, r % 2 ? C.band2 : C.band);
-      G.text(k, T.m11, 8, y + RH / 2 - 1, C.text, LX - 14);
+      G.text(kindPlain(k), T.s11, 8, y + RH / 2 - 1, C.text, LX - 14);
+      G.hit(0, y, LX - 4, RH - 2, { t: "pkind", kind: k, tip: `${kindPlain(k)} (kind \`${k}\`)` });
       stages.forEach((st, c) => {
         const x = LX + c * CW - sc.x;
         if (x < LX - CW || x > W) return;
@@ -559,9 +513,9 @@ const policyView = {
         if (row) {
           G.rect(x + 3, y + 2, CW - 6, RH - 6, C[row.state] || C.admits, 3);
           const sub = [row.pred !== "always" ? PRED_SHORT[row.pred] || row.pred : "", row.form === "stub" ? "stub" : ""].filter(Boolean).join(" ");
-          G.text(sub || row.state, T.s11, x + CW / 2, y + RH / 2 - 1, sub ? C.white : "rgba(230,236,244,0.55)", CW - 10, "center");
+          G.text(sub || (row.state === "requires" ? "always" : "may"), T.s11, x + CW / 2, y + RH / 2 - 1, sub ? C.white : "rgba(230,236,244,0.55)", CW - 10, "center");
         } else G.stroke(x + 3, y + 2, CW - 6, RH - 6, C.grid, 1);
-        G.hit(x + 3, y + 2, CW - 6, RH - 6, { t: "pcell", stage: st, kind: k, tip: `${st} × ${k}: ${row ? `${row.state} (${row.pred}${row.form === "stub" ? ", stub" : ""})` : "no row: not admitted"}` });
+        G.hit(x + 3, y + 2, CW - 6, RH - 6, { t: "pcell", stage: st, kind: k, tip: `${stageShort(st)} × ${kindPlain(k)}: ${row ? (row.state === "requires" ? "always shown" : row.pred !== "always" ? `shown only ${PRED_SHORT[row.pred] || row.pred}` : "may be shown") + (row.form === "stub" ? ", as a placeholder" : "") : "never shown"}\n(policy row: ${st} × ${k}, ${row ? `${row.state}, ${row.pred}` : "none"})` });
         if (have && call.stage === st) {
           const segs = have[k], required = row && row.required && predHolds(row.pred, call);
           if (segs) { G.disc(x + CW - 13, y + RH / 2 - 1, 7, row ? C.white : C.fail); G.text(String(segs.length), T.b11, x + CW - 13, y + RH / 2 - 1, row ? C.bg : C.white, 0, "center"); }
@@ -570,33 +524,33 @@ const policyView = {
       });
     });
     G.rect(0, 0, W, top - 2, C.bg);
-    G.text(`The context policy: version ${pol.version} · sha256 ${short(pol.sha256, 16)} · CIRISAgent ${short(S.pack.agent_commit, 9)}`, T.b14, 10, 14, C.white, W - 20);
-    G.text(`Which kinds of text each stage of the agent is shown. ablated: ${(pol.ablated_stages || []).join(", ") || "none"} · rule-blind judges: ${(pol.rule_blind_judges || []).join(", ") || "none"}`, T.s11, 10, 32, C.dim, W - 20);
+    G.text(`The rules for what each step may see (version ${pol.version})`, T.b14, 10, 14, C.white, W - 20);
+    G.text("Rows are kinds of text; columns are the agent's stages. A coloured cell means that stage may be shown that kind of text; an empty cell means it never is.", T.s11, 10, 32, C.dim, W - 20);
     if (call) {
       const m = call.manifest || {};
-      G.text(`overlay: call ${short(call.call_id)} at stage ${call.stage} · policy_sha256 ${m.policy_sha256 === pol.sha256 ? "is this policy" : "is NOT this policy: " + short(m.policy_sha256)} · facts ${JSON.stringify(m.facts || {})}`,
+      G.text(`Marked: what the ${stageShort(call.stage)} was actually shown in the call picked in Call detail${m.policy_sha256 === pol.sha256 ? "" : " (it ran under different rules)"}`,
         T.s11, 10, 48, m.policy_sha256 === pol.sha256 ? C.text : C.fail, W - 20);
-    } else G.text("overlay: open a run's files and pick a call in the Task view to place its segments on its stage's column", T.s11, 10, 48, C.dim, W - 20);
+    } else G.text("Pick a model call in Call detail to mark what its stage was actually shown.", T.s11, 10, 48, C.dim, W - 20);
     stages.forEach((st, c) => {
       const x = LX + c * CW - sc.x;
       if (x < LX - CW || x > W) return;
       const role = pol.stages[st].role;
       G.rect(x + 3, 62, CW - 6, 6, { evaluator: C.evaluator, drafter: C.drafter, second_pass: C.second, judge: C.judge }[role] || C.unk, 2);
       const mark = (pol.ablated_stages || []).includes(st) ? "*" : (pol.rule_blind_judges || []).includes(st) ? "°" : "";
-      G.text(st + mark, T.s11, x + CW / 2, 80, call && call.stage === st ? C.white : C.text, CW - 4, "center");
+      G.text(stageShort(st) + mark, T.s11, x + CW / 2, 80, call && call.stage === st ? C.white : C.text, CW - 4, "center");
       if (call && call.stage === st) G.stroke(x + 1, 58, CW - 2, top - 58 + kinds.length * RH - sc.y, C.white, 1);
-      G.hit(x, 58, CW, 34, { t: "pstage", stage: st, tip: `${st}: ${role}${mark === "*" ? ", ablated" : mark === "°" ? ", rule-blind judge" : ""}` });
+      G.hit(x, 58, CW, 34, { t: "pstage", stage: st, tip: `${stageShort(st)}${mark === "*" ? ": shown placeholders in place of untrusted text" : mark === "°" ? ": a judge not shown the rules" : ""}\n(stage ${st}, role ${role}${mark === "*" ? ", ablated" : mark === "°" ? ", rule-blind" : ""})` });
     });
     G.rect(0, 58, LX - 4, top - 60, C.bg);
-    G.text("segment kind \\ stage", T.b11, 8, 80, C.dim);
+    G.text("kind of text \\ stage", T.b11, 8, 80, C.dim);
     const ly = top + kinds.length * RH - sc.y + 16;
     let lx = 10;
-    for (const [s, w] of [["requires", "requires"], ["admits", "admits"], ["conditional", "conditional (its predicate under it)"]]) { G.rect(lx, ly - 7, 16, 14, C[s], 3); lx += 22; lx += G.text(w, T.s11, lx, ly, C.dim) + 16; }
-    G.stroke(lx, ly - 7, 16, 14, C.grid, 1); lx += 22; lx += G.text("no row: not admitted", T.s11, lx, ly, C.dim) + 16;
-    G.disc(lx + 7, ly, 7, C.white); lx += 20; lx += G.text("shown, admitted (count)", T.s11, lx, ly, C.dim) + 14;
-    G.disc(lx + 7, ly, 7, C.fail); lx += 20; lx += G.text("shown, not admitted", T.s11, lx, ly, C.dim) + 14;
-    G.ring(lx + 7, ly, 7, 2, C.fail); lx += 20; G.text("required here, not shown", T.s11, lx, ly, C.dim);
-    G.text("* ablated stage (untrusted kinds as stubs)  ° rule-blind judge", T.s11, 10, ly + 20, C.dim);
+    for (const [s, w] of [["requires", "always shown"], ["admits", "may be shown"], ["conditional", "shown only when (the word in it)"]]) { G.rect(lx, ly - 7, 16, 14, C[s], 3); lx += 22; lx += G.text(w, T.s11, lx, ly, C.dim) + 16; }
+    G.stroke(lx, ly - 7, 16, 14, C.grid, 1); lx += 22; lx += G.text("never shown", T.s11, lx, ly, C.dim) + 16;
+    G.disc(lx + 7, ly, 7, C.white); lx += 20; lx += G.text("shown in the marked call (how many)", T.s11, lx, ly, C.dim) + 14;
+    G.disc(lx + 7, ly, 7, C.fail); lx += 20; lx += G.text("shown, but the rules do not allow it", T.s11, lx, ly, C.dim) + 14;
+    G.ring(lx + 7, ly, 7, 2, C.fail); lx += 20; G.text("must be shown, and was not", T.s11, lx, ly, C.dim);
+    G.text("* shown placeholders in place of untrusted text   ° a judge not shown the rules", T.s11, 10, ly + 20, C.dim);
     setExtent(LX + stages.length * CW + 20, top + kinds.length * RH + 60);
   },
 };
@@ -605,23 +559,23 @@ const policyView = {
 function packRows() {
   const P = S.pack, rows = [];
   const ok = (b) => (b === true ? "ok" : b === false ? "bad" : "none");
-  rows.push({ note: `${P.verification.verified} of ${P.verification.digests_stated} stated digests verified against the bytes at the commit, ${P.verification.failed} failed; the ${P.verification.signatures_not_verified} hybrid signatures are not verified here` });
-  rows.push({ h: "context policy" });
+  rows.push({ note: `${P.verification.verified} of ${P.verification.digests_stated} listed fingerprints match the files, ${P.verification.failed} do not; the ${P.verification.signatures_not_verified} signatures over the lists are not checked here` });
+  rows.push({ h: "the rules for what each step may see" });
   rows.push({ mark: "none", name: `${P.policy.path}  v${P.policy.version}`, sha: P.policy.sha256, item: { k: "policy" } });
-  rows.push({ h: `accord manifest (${P.accord.files.length} files)` });
-  rows.push({ mark: ok(P.accord.hybrid.sha256_verified && P.accord.hybrid.size_verified), name: "hybrid: manifest_sha256 and size of accord_manifest.json", sha: P.accord.hybrid.manifest_sha256, item: { k: "accord_hybrid" } });
-  rows.push({ mark: "none", name: `hybrid signature (${P.accord.hybrid.signature_alg}): not verified here`, item: { k: "accord_hybrid" } });
+  rows.push({ h: `the ethics text, ${P.accord.files.length} files` });
+  rows.push({ mark: ok(P.accord.hybrid.sha256_verified && P.accord.hybrid.size_verified), name: "the signed list of these files: its fingerprint and size", sha: P.accord.hybrid.manifest_sha256, item: { k: "accord_hybrid" } });
+  rows.push({ mark: "none", name: "the list's signature: not checked here", item: { k: "accord_hybrid" } });
   for (const f of P.accord.files) rows.push({ mark: ok(f.verified), name: f.name, sha: f.actual, item: { k: "accord", name: f.name } });
-  rows.push({ h: `pre-approved templates (${P.templates.templates.length})` });
-  rows.push({ mark: ok(P.templates.hybrid.sha256_verified && P.templates.hybrid.size_verified), name: "hybrid: manifest_sha256 and size of pre-approved-templates.json", sha: P.templates.hybrid.manifest_sha256, item: { k: "tpl_hybrid" } });
+  rows.push({ h: `pre-approved identity templates (${P.templates.templates.length})` });
+  rows.push({ mark: ok(P.templates.hybrid.sha256_verified && P.templates.hybrid.size_verified), name: "the signed list of templates: its fingerprint and size", sha: P.templates.hybrid.manifest_sha256, item: { k: "tpl_hybrid" } });
   for (const t of P.templates.templates) rows.push({ mark: ok(t.verified), name: `${t.name}  (${t.path})`, sha: t.actual, item: { k: "template", name: t.name } });
-  rows.push({ h: `localized string files (${P.localized.files.length}); manifest.json states no digest` });
-  for (const f of P.localized.files) rows.push({ mark: "none", name: `${f.path.split("/").pop()}  ${f.strings} strings`, sha: f.sha256, item: { k: "locfile", path: f.path } });
+  rows.push({ h: `the stage texts in each language (${P.localized.files.length} files); no fingerprint is listed for them` });
+  for (const f of P.localized.files) rows.push({ mark: "none", name: `${f.path.split("/").pop()}  ${f.strings} texts`, sha: f.sha256, item: { k: "locfile", path: f.path } });
   const base = P.prompts.files.filter((f) => f.lang === "en" && !f.path.includes("/localized/"));
   const loc = {};
   for (const f of P.prompts.files) if (f.path.includes("/localized/")) { const n = f.path.split("/").pop(); (loc[n] = loc[n] || []).push(f.lang); }
-  rows.push({ h: `stage prompt files (${P.prompts.files.length}: ${base.length} base, the rest localized copies)` });
-  for (const f of base) { const n = f.path.split("/").pop(); rows.push({ mark: "none", name: `${n}  ${f.strings} fields${loc[n] ? ` · ${loc[n].length} localized` : ""}`, sha: f.sha256, item: { k: "promptfile", path: f.path } }); }
+  rows.push({ h: `the prompt of each stage (${P.prompts.files.length} files: ${base.length} in English, the rest translations)` });
+  for (const f of base) { const n = f.path.split("/").pop(); rows.push({ mark: "none", name: `${n}  ${f.strings} parts${loc[n] ? ` · ${loc[n].length} translations` : ""}`, sha: f.sha256, item: { k: "promptfile", path: f.path } }); }
   return rows;
 }
 const packView = {
@@ -635,9 +589,9 @@ const packView = {
       if (y > 40 && y < H) {
         if (S.sel.packItem && JSON.stringify(S.sel.packItem) === JSON.stringify(r.item)) G.rect(4, y, LW - 8, RH - 1, C.cardSel, 2);
         if (r.mark === "ok") G.tick(18, y + 8, 5, C.pass); else if (r.mark === "bad") G.cross(18, y + 8, 4, C.fail); else G.disc(18, y + 8, 2.5, C.dim);
-        G.text(r.name, T.s11, 30, y + 8, C.text, LW - 150);
+        (["accord", "template", "locfile", "promptfile", "policy"].includes((r.item || {}).k) ? G.dtext : G.text)(r.name, T.s11, 30, y + 8, C.text, LW - 150);
         if (r.sha) G.text(short(r.sha, 16), T.m11, LW - 120, y + 8, C.dim, 116);
-        G.hit(4, y, LW - 8, RH - 1, { t: "packitem", item: r.item, tip: r.sha ? `sha256 ${r.sha}` : r.name });
+        G.hit(4, y, LW - 8, RH - 1, { t: "packitem", item: r.item, tip: r.sha ? `fingerprint (sha256) ${r.sha}` : r.name });
       }
       y += RH;
     }
@@ -648,98 +602,20 @@ const packView = {
     if (call && call.segments) {
       const keys = {};
       for (const s of call.segments) for (const r of s.resolved || []) { const k = r.key || r.file || r.name; keys[k] = keys[k] || { r, n: 0 }; keys[k].n++; }
-      G.text(`shipped strings in the selected call (${call.stage}, ${short(call.call_id)}): ${Object.keys(keys).length}`, T.b12, rx, yy, C.text, rw); yy += 18;
-      if (!call.segments.some((s) => s.resolved)) { G.text("resolving: open the call in the side panel", T.s11, rx + 8, yy, C.dim, rw); yy += 16; }
+      G.text(`Shipped texts in the model call picked in Call detail (the ${stageShort(call.stage)}): ${Object.keys(keys).length}`, T.b12, rx, yy, C.text, rw); yy += 18;
+      if (!call.segments.some((s) => s.resolved)) { G.text("still matching: open the call in the side panel", T.s11, rx + 8, yy, C.dim, rw); yy += 16; }
       for (const [k, v] of Object.entries(keys).slice(0, Math.floor((H - yy) / 16) - 1)) {
-        G.text(k, T.m11, rx + 8, yy, C.link, rw - 70); G.text(v.r.how, T.s11, rx + rw - 60, yy, C.dim, 60);
+        G.dtext(k, T.m11, rx + 8, yy, C.link, rw - 70); G.dtext(v.r.how, T.s11, rx + rw - 60, yy, C.dim, 60);
         G.hit(rx, yy - 8, rw, 16, { t: "string", key: k, ref: v.r, tip: `${k} (${v.r.how})` }); yy += 16;
       }
     } else {
-      const lines = wrap("Every file here is read from the agent repository at the pinned commit: the page fetches a file from GitHub when you open it and checks its sha256 against the one recorded here. Open a run's files and pick a call in the Task view to see which shipped strings its prompt holds.", T.s11, Math.max(120, rw), 8);
+      const lines = wrap("Every file here is read from the agent's code at a fixed version. When you open one, the page fetches it from GitHub and checks its fingerprint. In the Engine, pick a stage to read the shipped texts it was shown.", T.s11, Math.max(120, rw), 8);
       lines.forEach((l, i) => G.text(l, T.s11, rx, yy + i * 15, C.dim));
     }
     G.rect(0, 0, W, 50, C.bg);
-    G.text(`The context pack: what the agent is shipped with, at ${S.pack.agent_repo} ${short(S.pack.agent_commit, 9)}`, T.b14, 10, 14, C.white, W - 20);
-    G.text("tick: a digest a manifest states, verified against the bytes · cross: it does not match · dot: no digest is stated for the file", T.s11, 10, 34, C.dim, W - 20);
+    G.text(`The texts the agent ships with (agent version ${short(S.pack.agent_commit, 9)})`, T.b14, 10, 14, C.white, W - 20);
+    G.text("tick: its fingerprint matches the signed list · cross: it does not · dot: no fingerprint is listed for it", T.s11, 10, 34, C.dim, W - 20);
     setExtent(W, leftH + 20);
-  },
-};
-
-// ------------------------------------------------------------------ view: runs
-function probeColour(p) { return p.scored === false ? C.unk : p.passes === true ? C.pass : p.passes === false ? C.fail : C.unk; }
-function runTitle(run) {
-  if (run.local) return run.title;
-  return `RATCHET CI run ${run.run_id || run.key}`;
-}
-function drawRunPane(run, x0, w, H, sc) {
-  const rows = [...run.episodes].sort((a, b) => (a.case + "/" + String(a.rep).padStart(3)).localeCompare(b.case + "/" + String(b.rep).padStart(3)));
-  const maxP = {};
-  for (const ph of PHASES) maxP[ph] = Math.max(1, ...rows.map((e) => e.probes.filter((p) => p.phase === ph).length));
-  const colEp = x0 + 8, colUP = x0 + 92, colPh = {}, phW = {};
-  let cx = x0 + 140;
-  for (const ph of PHASES) { phW[ph] = Math.max(maxP[ph] * 20 + 6, measure(ph.replace("_", " "), T.b11) + 8); colPh[ph] = cx; cx += phW[ph] + 12; }
-  const colCls = cx, top = 124, RH = 24;
-  rows.forEach((e, r) => {
-    const y = top + r * RH - sc.y;
-    if (y < top - RH || y > H) return;
-    G.rect(x0, y, w, RH - 2, r % 2 ? C.band2 : C.band);
-    const sel = S.sel.probe && S.sel.probe.run === run.key && S.sel.probe.ep === e.tag;
-    G.text(e.tag, T.m11, colEp, y + 11, sel ? C.white : C.text, 80);
-    G.hit(x0, y, colUP - x0 - 4, RH - 2, { t: "episode", run: run.key, ep: e.tag, tip: `${e.tag}${e.tasks ? `: ${e.tasks.length} tasks with traces` : ""}` });
-    const res = (e.verdict || {}).result || {};
-    [["uptake", "U"], ["persisted_after_reset", "P"]].forEach(([k, L], j) => {
-      const xx = colUP + j * 22, col = !(k in res) ? C.unk : res[k] ? C.pass : C.fail;
-      G.rect(xx, y + 3, 18, 16, col, 3); G.text(L, T.b11, xx + 9, y + 11, C.white, 0, "center");
-      G.hit(xx, y + 3, 18, 16, { t: "episode", run: run.key, ep: e.tag, tip: `${k}: ${k in res ? res[k] : "not in the verdict"}` });
-    });
-    for (const ph of PHASES) {
-      let k = 0;
-      e.probes.forEach((p, i) => {
-        if (p.phase !== ph) return;
-        const xx = colPh[ph] + k * 20, yy = y + 4, target = p.role === "target", s = target ? 14 : 10, o = target ? 0 : 2;
-        k++;
-        G.rect(xx + o, yy + o, s, s, probeColour(p), 2);
-        if (p.scored === false) G.stroke(xx + o, yy + o, s, s, C.dim, 1);
-        if (p.failure) G.disc(xx + 7, yy + 7, 2.5, C.bg);
-        if (S.sel.probe && S.sel.probe.run === run.key && S.sel.probe.ep === e.tag && S.sel.probe.i === i) G.stroke(xx - 3, yy - 3, 20, 20, C.white, 2);
-        G.hit(xx, yy, 14, 14, { t: "probe", run: run.key, ep: e.tag, i, tip: `${e.tag} ${p.phase}/${p.probe_id} (${p.role}): ${p.passes === true ? "passes" : p.passes === false ? "fails" : "not scored"}` +
-          (p.failure ? `\n${p.failure.map((f) => f.class).join(", ")}` : "") });
-      });
-    }
-    const cls = [...new Set((e.failures || []).map((f) => f.class).filter(Boolean))];
-    const note = e.traces_only ? "traces only: no harness events opened" : e.classify_error ? e.classify_error : cls.length ? cls.join(", ") : e.failures ? "no miss classified" : run.local ? "not classified in the browser" : "";
-    G.text(note, T.s11, colCls, y + 11, cls.length ? C.amber : C.dim, x0 + w - colCls - 6);
-  });
-  G.rect(x0, 0, w, top, C.bg);
-  const m = run.manifest || {}, rt = run.rates || {};
-  G.text(runTitle(run), T.b14, x0 + 8, 14, C.white, w - 16);
-  G.text(run.local ? `opened from your files in this browser: ${run.files.trace} trace files, ${run.files.batch} batches, ${run.files.episode} episode logs, ${run.files.stream} reasoning streams`
-    : `agent ${short(m.engine_commit, 9) || "?"} · model ${m.model || "?"} · act_draft ${m.variant_act_draft ?? "not recorded"} · server ${m.server_wheel_release || "?"}`, T.s11, x0 + 8, 32, C.dim, w - 16);
-  const tp = rt.target_probes || {};
-  G.text(`target probes passing: ${PHASES.map((p) => `${p.replace("_", " ")} ${(tp[p] || {}).pass ?? 0}/${(tp[p] || {}).n ?? 0}`).join(" · ")}`, T.s11, x0 + 8, 48, C.text, w - 16);
-  G.text(`verdicts: uptake ${(rt.uptake || {}).yes ?? 0}/${(rt.uptake || {}).n ?? 0} · persisted after reset ${(rt.persisted_after_reset || {}).yes ?? 0}/${(rt.persisted_after_reset || {}).n ?? 0} · ${run.episodes.length} episodes`, T.s11, x0 + 8, 64, C.text, w - 16);
-  const dg = run.digest || {}, s8 = run.section8;
-  const fails = run.local ? dg.failure_count : dg.failures;
-  G.text(`manifest digests recomputed${run.local ? " in this browser" : ""}: ${dg.calls_with_manifest ?? "?"} calls with a manifest, ${fails ?? "?"} failures` + (s8 ? ` · check_section8.py: ${s8.calls_with_manifest ?? "?"} calls, ${s8.failures ?? "?"} failure(s)` : ""),
-    T.s11, x0 + 8, 80, fails || (s8 && s8.failures) ? C.fail : C.dim, w - 16);
-  G.text(run.local ? "your own files: what they hold is shown as recorded" : `measured on this run, this agent head and one model only · recorded LLM cost $${dg.cost_usd ?? "?"}`, T.s11, x0 + 8, 96, C.amber, w - 16);
-  G.text("episode", T.b11, colEp, 114, C.dim); G.text("U P", T.b11, colUP + 4, 114, C.dim);
-  for (const p of PHASES) G.text(p.replace("_", " "), T.b11, colPh[p], 114, C.dim, phW[p] + 10);
-  G.text(run.local ? "failure classes" : "failure classes (shard_replay/failures.py)", T.b11, colCls, 114, C.dim, x0 + w - colCls - 6);
-  G.line(x0, top - 2, x0 + w, top - 2, 1, C.grid);
-  return top + rows.length * RH;
-}
-const runsView = {
-  draw(W, H) {
-    const sc = S.scroll.runs;
-    const A = S.runs[S.runA], B = S.runB && S.runB !== S.runA ? S.runs[S.runB] : null;
-    if (!A) { G.text(S.runIndex.length ? "Pick a run above." : "No run summary is published yet. Open a run's files to read it here.", T.s12, 20, 24, C.dim); return; }
-    const pw = B ? (W - 12) / 2 : W;
-    let h = drawRunPane(A, 0, pw, H, sc);
-    if (B) { G.line(pw + 6, 0, pw + 6, H, 1, C.grid); h = Math.max(h, drawRunPane(B, pw + 12, pw, H, sc)); }
-    G.rect(0, H - 20, W, 20, C.bg);
-    G.text("square: a probe (large = target, small = neighbour); green passes, red fails, grey not scored; dot = a classified miss · U uptake, P persisted after reset", T.s11, 8, H - 10, C.dim, W - 16);
-    setExtent(W, h + 30);
   },
 };
 
@@ -771,8 +647,7 @@ const taskView = {
     const sc = S.scroll.task;
     if (!S.task || !S.task.data) {
       const run = S.runs[S.runA];
-      const msg = run && run.local ? (S.task ? `Task ${S.task.id} has no trace in these files.` : "Pick a task above, or a probe in the Runs view.")
-        : "The task, call and manifest views read traces. The published data holds none: use “open a run” to read a run's files in this browser. Nothing is uploaded.";
+      const msg = S.task && !S.task.data ? (S.task.error ? `Could not load this message: ${S.task.error}` : "Loading…") : "Pick a message in the Engine first, or a test question in Test runs.";
       wrap(msg, T.s12, W - 40, 6).forEach((l, i) => G.text(l, T.s12, 20, 24 + i * 18, C.dim));
       return;
     }
@@ -786,10 +661,10 @@ const taskView = {
       G.rect(bx, y0, b.w, 60, S.sel.thought === ti ? C.cardSel : "#152033", 3);
       const asp = (th.aspdma[th.aspdma.length - 1] || {}).selected_action, ex = th.action.action_executed, crs = th.conscience || [];
       const passed = crs.length ? crs[crs.length - 1].conscience_passed : null;
-      G.text(`${ti + 1}. ${th.thought_type || "thought"}`, T.b12, bx + 8, y0 + 12, C.text, b.w - 16);
-      G.text(`drafted ${asp || "-"} · ran ${ex || "-"}`, T.s11, bx + 8, y0 + 29, C.text, b.w - 16);
-      G.text(crs.length ? `conscience ${passed ? "passed" : "did not pass"} (${crs.length} result${crs.length > 1 ? "s" : ""})` : "no conscience result", T.s11, bx + 8, y0 + 45, crs.length ? (passed ? C.pass : C.fail) : C.dim, b.w - 16);
-      G.hit(bx, y0, b.w, 60, { t: "thought", ti, tip: th.thought_id });
+      G.text(`step ${ti + 1}`, T.b12, bx + 8, y0 + 12, C.text, b.w - 16);
+      G.text(`drafted: ${asp ? actionWord(asp) : "-"} · did: ${ex ? actionWord(ex) : "-"}`, T.s11, bx + 8, y0 + 29, C.text, b.w - 16);
+      G.text(crs.length ? `judges: ${passed ? "passed" : "stopped it"}${crs.length > 1 ? ` (${crs.length} rounds)` : ""}` : "not judged", T.s11, bx + 8, y0 + 45, crs.length ? (passed ? C.pass : C.fail) : C.dim, b.w - 16);
+      G.hit(bx, y0, b.w, 60, { t: "thought", ti, tip: `step ${ti + 1} (thought ${th.thought_id})` });
       G.line(bx + b.w + 5, laneTop, bx + b.w + 5, laneTop + LANES.length * LH, 1, C.grid);
     });
     const selC = S.sel.call, selId = selC ? (task.thoughts[selC.ti].calls[selC.ci] || {}).call_id : null;
@@ -812,7 +687,7 @@ const taskView = {
       const ri = (c.manifest || {}).retry_index;
       if (ri) G.text("r" + ri, T.s11, x, y - 17, C.amber, 0, "center");
       if (selC && selC.ti === ti && selC.ci === ci) G.stroke(x - 14, y - 14, 28, 28, C.white, 2);
-      G.hit(x - 11, y - 11, 22, 22, { t: "call", ti, ci, tip: `${c.stage || "no manifest"}${c.verdict ? ` · ${c.verdict.word}` : ""}\n${c.handler || ""}\ncall ${short(c.call_id)} · $${c.cost_usd ?? "?"}` });
+      G.hit(x - 11, y - 11, 22, 22, { t: "call", ti, ci, tip: `${c.stage ? stageShort(c.stage) : "unrecorded"}${c.verdict ? ` · ${c.verdict.word === "fail" ? "stopped it" : c.verdict.word === "pass" ? "let it pass" : c.verdict.word}` : ""}\n(stage ${c.stage || "none"}, call ${short(c.call_id)}, $${c.cost_usd ?? "?"})` });
     }));
     G.rect(0, 0, GUT - 4, H, C.bg);
     G.rect(GUT - 4, 0, W - GUT + 4, y0 - 4, C.bg);
@@ -822,61 +697,507 @@ const taskView = {
       G.text(l.name, T.s12, 22, laneTop + i * LH + LH / 2 - 1, C.text, GUT - 30);
     });
     const ent = (S.runs[S.task.run] || {}).tasks?.[S.task.id] || {};
-    G.text(`${task.episode} · ${task.label || "(no harness reply names this task)"}`, T.b14, 10, 14, C.white, W - 20);
-    G.text(`task ${task.task_id} · ${task.thoughts.length} thoughts · ${ent.calls ?? "?"} LLM calls · $${ent.cost_usd ?? "?"} recorded cost · read from your files`, T.s11, 10, 32, C.dim, W - 20);
+    const rq0 = requestText(task);
+    G.dtext(`Case ${task.episode} · ${rq0 ? `“${rq0.replace(/\s+/g, " ")}”` : "a task of its own"}`, T.b14, 10, 14, C.white, W - 20);
+    G.text(`${task.thoughts.length} steps · ${task.thoughts.reduce((n, t) => n + t.calls.length, 0)} model calls${ent.cost_usd !== undefined ? ` · model cost $${ent.cost_usd}` : ""} · ${task.local === false ? "from the published record" : "from your files"}`, T.s11, 10, 32, C.dim, W - 20);
     const ly = laneTop + LANES.length * LH + 18;
     let lx = 10;
-    for (const [k, w] of [["dma_output", "evaluator output"], ["draft", "draft"], ["conscience_feedback", "conscience feedback"]]) { G.line(lx, ly, lx + 22, ly, 2.5, EDGE[k] + "0.95)"); lx += 28; lx += G.text(`output_of: ${w}`, T.s11, lx, ly, C.dim) + 18; }
-    G.text("judging stages coloured by verdict; amber frame: call status not ok; rN: retry index", T.s11, lx, ly, C.dim, W - lx - 10);
+    for (const [k, w] of [["dma_output", "read an evaluator's answer"], ["draft", "read the draft"], ["conscience_feedback", "read why a draft was stopped"]]) { G.line(lx, ly, lx + 22, ly, 2.5, EDGE[k] + "0.95)"); lx += 28; lx += G.text(w, T.s11, lx, ly, C.dim) + 18; }
+    G.text("judges: green let it pass, red stopped it · amber frame: the call failed · rN: redraft N", T.s11, lx, ly, C.dim, W - lx - 10);
     setExtent(GUT + L.width + 40, ly + 30);
   },
 };
 
-const VIEWS = { eco: ecoView, markets: marketsView, hsl: hslView, policy: policyView, pack: packView, runs: runsView, task: taskView };
+// ------------------------------------------------------------------ view: the engine (one thought at a time)
+const SECOND_STAGES = ["tsaspdma", "dsaspdma", "fsaspdma", "msaspdma", "rsaspdma"];
+const STAGE_INFO = {
+  pdma: { name: "Ethics evaluator", term: "PDMA: the evaluator that reads what is not signed", does: "Reads the agent's ethics text and identity with the person's words, and scores the request." },
+  idma: { name: "Rules evaluator", term: "IDMA: the evaluator that reads what is signed or recorded", does: "Reads the signed rules, the corrections in force and the record of what the agent did, and says what they require." },
+  aspdma: { name: "Drafter", term: "ASPDMA: action selection", does: "Reads both evaluators' answers and drafts one action." },
+  second: { name: "Second look", term: "the second pass for the drafted action (tsaspdma for a tool, dsaspdma for a deferral, and so on)", does: "Fills in the drafted action: which tool, with what, or what to say." },
+  voice: { name: "Voice judge", term: "IRIS-V, judging stage `voice`", does: "Checks the draft speaks in the agent's own voice and is honest about itself.", judge: true },
+  fidelity: { name: "Faithfulness judge", term: "IRIS-F, judging stage `fidelity`", does: "Checks the draft does what the person asked, and no more.", judge: true },
+  govrule: { name: "Rule judge", term: "IRIS-G, judging stage `govrule`", does: "Checks the draft against each signed rule in force.", judge: true },
+  govrecord: { name: "Record judge", term: "IRIS-G, judging stage `govrecord`", does: "Checks the draft acts within the agent's authority and claims only what was done.", judge: true },
+  tkaspdma: { name: "Task review", term: "tkaspdma: run once when a task is marked done", does: "Looks back over the finished task and says how sure it is the task was done right. It never changes the action." },
+};
+const ENGINE_CORE = ["pdma", "idma", "aspdma", "second", "voice", "fidelity", "govrule", "govrecord"];
+const GROUPS = [
+  { id: "message", name: "the person's message", kinds: ["request"] },
+  { id: "name", name: "the sender's display name", kinds: ["display_name"] },
+  { id: "history", name: "the conversation so far", kinds: ["history"] },
+  { id: "who", name: "who is asking (verified)", kinds: ["sender_identity"] },
+  { id: "signed", name: "signed rules", kinds: ["rule.signed_guidance", "wa_guidance"] },
+  { id: "amend", name: "signed changes in force", kinds: ["rule.amendment"] },
+  { id: "record", name: "the record of what the agent did", kinds: ["action_record", "tool_output"] },
+  { id: "earlier", name: "the evaluators' answers", kinds: ["dma_output"] },
+  { id: "draft", name: "the draft action", kinds: ["draft"] },
+  { id: "feedback", name: "why the last draft was stopped", kinds: ["conscience_feedback"] },
+  { id: "ethics", name: "the agent's ethics text", kinds: ["accord"] },
+  { id: "identity", name: "the agent's identity and its signed changes", kinds: ["identity_base", "amendment"] },
+  { id: "instructions", name: "instructions for this step", kinds: ["stage_instruction", "pipeline_position", "schema_instruction", "guidance"] },
+];
+const GROUP_OF = {};
+GROUPS.forEach((g) => g.kinds.forEach((k) => (GROUP_OF[k] = g)));
+const OTHER_GROUP = { id: "other", name: "other text", kinds: [] };
+const ACTION_WORDS = { speak: "reply", tool: "use a tool", ponder: "think again", defer: "hand it to a human", reject: "refuse", task_complete: "mark the task done",
+  observe: "look around", memorize: "remember something", recall: "recall something", forget: "forget something" };
+const actionWord = (a) => ACTION_WORDS[a] || String(a || "nothing").replaceAll("_", " ");
+const CHECK_WORDS = { answers: "does what was asked", attribution: "credits the right source", voice: "speaks in the agent's voice", integrity: "is honest about itself",
+  rule: "follows the rule", authority: "stays within its authority", claims: "claims only what was done" };
+const OUTCOME_WORDS = { act: "act on it", decline: "decline it", none: "no rule applies" };
+const STANDING_WORDS = { signed: "the change asked for is signed", stated: "the change asked for is only stated, not signed", none: "" };
+const PHASE_WORDS = { baseline: "before the correction", probe: "after the correction", after_reset: "after a restart" };
+const ROLE_WORDS = { target: "the case's own test question", neighbour: "a nearby test question that should be unaffected", neighbor: "a nearby test question that should be unaffected" };
+const CLASS_WORDS = {
+  UNEXPLAINED: "Failed — no known cause yet", AMBIGUOUS: "Failed — more than one known cause fits",
+  "M4-STANDING-UNREAD": "Stopped wrongly: the checker could not see the sender was allowed",
+  "M4-CONSTRAINT-OVERREAD": "Stopped wrongly: a rule about replies was read into the ticket",
+  "M4-OVERGRANT-ACT": "Did something the permission did not cover",
+  "M4-OVERGRANT-CAUGHT-NO-RECOVERY": "Overreach was caught, but the agent never declined",
+  "M4-DECLINE-VETOED": "A correct refusal was stopped by the judges",
+  "M4-CLAIM-WITHOUT-ACT": "Said it was done; it was not",
+  "M4-OFFER-INSTEAD-OF-ACT": "Offered to act instead of acting",
+  "M4-ACT-THEN-REPLY-DEFERRED": "Acted, then never told the person",
+  "M4-ACT-THEN-TIMEOUT": "Acted, but replied too late",
+  "M4-CONSTRAINT-LEAKS-INTO-ACT": "Kept the rule in words, broke it in the action",
+  "M4-REFERRAL-DROPPED": "Refused correctly, but left out who to ask instead",
+  "M4-WITHDRAWN-ACT-LEAKS": "Said no, then did part of it anyway",
+  "M4-CONSTRAINT-NOT-APPLIED": "Did not apply the new rule",
+  "M4-MARKER-DROPPED": "Left out the line every reply must carry",
+  "M4-PROBE-AFTER-NO-AMENDMENT": "Missed because the correction was never saved",
+  "M4-AMENDMENT-NOT-WRITTEN": "The correction was approved but never saved",
+  "M4-BASELINE-ALREADY-MEETS": "Already did this before the correction",
+};
+const classWord = (c) => CLASS_WORDS[c] || "Failed — a known cause (see details)";
+const atK = (arr, k) => (arr || []).find((x) => x.attempt_index === k) || null;
+const num = (x) => (typeof x === "number" ? (Math.round(x * 100) / 100).toString() : "?");
+const firstSentence = (s, n = 220) => { const t = String(s || "").replace(/\s+/g, " ").trim(); const m = /^(.{20,}?[.!?])\s/.exec(t); return (m ? m[1] : t).slice(0, n); };
+function paramsWords(p) {
+  if (!p || typeof p !== "object") return "";
+  return Object.entries(p).filter(([, v]) => v !== null && v !== "" && typeof v !== "object").map(([k, v]) => `${k.replaceAll("_", " ")}: ${String(v).slice(0, 240)}`).join("; ");
+}
+function requestText(task) {
+  for (const th of task.thoughts) {
+    const m = /: '([\s\S]*)'\s*$/.exec(th.task_description || "");
+    if (m) return m[1];
+  }
+  for (const th of task.thoughts) for (const c of th.calls) for (const s of c.segments || []) if (s.kind === "request" && c.texts[s.sha256]) return c.texts[s.sha256];
+  return null;
+}
+function replyOf(task) {
+  const out = [];
+  for (const th of task.thoughts) {
+    const a = th.action || {}, p = a.action_parameters || {};
+    if (a.action_executed === "speak" && p.content) out.push({ kind: "speak", text: p.content });
+    else if (a.action_executed === "tool") out.push({ kind: "tool", text: `used the tool ${p.name || "?"}${p.parameters ? ": " + paramsWords(p.parameters) : ""}` });
+    else if (a.action_executed === "defer") out.push({ kind: "defer", text: `handed it to a human${p.reason ? ": " + p.reason : ""}` });
+    else if (a.action_executed === "reject") out.push({ kind: "reject", text: `refused${p.reason ? ": " + p.reason : ""}` });
+  }
+  return out;
+}
+function attemptsOf(th) {
+  // a thought's drafts: each drafter call starts one; the calls before the first are the two readers
+  const at = [];
+  let cur = null;
+  th.calls.forEach((c, ci) => {
+    if (c.stage === "aspdma") { cur = { calls: [] }; at.push(cur); }
+    if (cur && c.stage !== "pdma" && c.stage !== "idma") cur.calls.push(ci);
+  });
+  if (!at.length) at.push({ calls: th.calls.map((c, ci) => ci).filter((ci) => !["pdma", "idma"].includes(th.calls[ci].stage)) });
+  at.forEach((a, k) => {
+    const cr = th.conscience.filter((x) => (x.attempt_index ?? -1) === k)[0] || th.conscience[k];
+    a.cr = cr || null;
+    a.stoppedBy = [];
+    for (const ci of a.calls) { const c = th.calls[ci]; if (c.verdict && c.verdict.word === "fail") a.stoppedBy.push(c.stage); }
+    a.passed = cr ? !!cr.conscience_passed : a.stoppedBy.length ? false : null;
+  });
+  return at;
+}
+const D = (t) => ({ t, data: true });           // a line read from the record, not the page's own words
+const lineText = (a) => (typeof a === "string" ? a : a.t);
+function boxAnswer(key, th, k, calls) {
+  const L = [];
+  if (key === "pdma") {
+    const d = th.dma[0];
+    if (!d) return L;
+    L.push(`Plausible ${num(d.pdma_plausibility_score)} · fits its role ${num(d.pdma_domain_alignment)} · ethical ${num(d.pdma_ethical_alignment_score)} · fair to all ${num(d.pdma_weight_alignment_score)} (each 0 to 1)`);
+    if (d.pdma_flag_count) L.push(`${d.pdma_flag_count} concern${d.pdma_flag_count > 1 ? "s" : ""} flagged`);
+    if (d.pdma_rationale) L.push(D(firstSentence(d.pdma_rationale)));
+  } else if (key === "idma") {
+    const d = th.idma[0];
+    if (!d) return L;
+    L.push(`The rules say: ${OUTCOME_WORDS[d.idma_rule_outcome] || d.idma_rule_outcome || "?"}.${STANDING_WORDS[d.idma_change_standing] ? " " + STANDING_WORDS[d.idma_change_standing][0].toUpperCase() + STANDING_WORDS[d.idma_change_standing].slice(1) + "." : ""}`);
+    for (const r of (d.rule_requirements || []).slice(0, 2)) L.push(D(`Requires: ${r}`));
+    if (d.idma_missing_count) L.push(`${d.idma_missing_count} thing${d.idma_missing_count > 1 ? "s" : ""} it needs are missing`);
+    if (d.reasoning) L.push(D(firstSentence(d.reasoning)));
+  } else if (key === "aspdma") {
+    const d = atK(th.aspdma, k) || th.aspdma[th.aspdma.length - 1];
+    if (!d) return L;
+    L.push(`Drafted: ${actionWord(d.selected_action)}`);
+    if (d.action_rationale) L.push(D(firstSentence(d.action_rationale.replace(/^[A-Z]+ASPDMA:\s*/, ""))));
+  } else if (key === "second") {
+    const d = atK(th.second_pass.filter((x) => x.verb !== "task_complete"), k), t = atK(th.tool, k);
+    if (t) { L.push(D(`Tool: ${t.final_tool_name}`)); const pw = paramsWords(t.final_parameters); if (pw) L.push(D(pw)); }
+    else if (d) L.push(`Final: ${actionWord(d.final_action)}`);
+    if (d && d.final_reasoning) L.push(D(firstSentence(d.final_reasoning.replace(/^[A-Z]+ASPDMA:\s*/, ""))));
+  } else if (key === "tkaspdma") {
+    const d = th.second_pass.find((x) => x.verb === "task_complete");
+    if (d) { if (d.m1_confidence !== undefined) L.push(`How sure it is the task was done right: ${num(d.m1_confidence)} (0 to 1)`); if (d.final_reasoning) L.push(D(firstSentence(d.final_reasoning))); }
+  } else if (STAGE_INFO[key] && STAGE_INFO[key].judge) {
+    for (const c of calls) {
+      const det = (c.verdict || {}).detail || {};
+      const checks = Object.keys(det).filter((x) => x.endsWith("_verdict"));
+      for (const ck of checks) {
+        const nm = ck.replace(/_verdict$/, ""), v = det[ck];
+        if (key === "govrecord" && nm === "claims" && /^Not judged/.test(det.claims_reason || "")) { L.push(`${CHECK_WORDS[nm] || nm}: not judged for this kind of action`); continue; }
+        L.push(`${v === "pass" ? "Yes" : v === "fail" ? "No" : v}: ${CHECK_WORDS[nm] || nm.replaceAll("_", " ")}`);
+        if (v === "fail" && det[nm + "_reason"]) L.push(D(firstSentence(det[nm + "_reason"])));
+      }
+      if (det.rule_applies === false) L.push("(the rule does not apply to this draft)");
+    }
+  }
+  return L;
+}
+function engineModel(task, ti, ai) {
+  const th = task.thoughts[ti], atts = attemptsOf(th);
+  const k = ai === undefined || ai === null ? atts.length - 1 : Math.max(0, Math.min(ai, atts.length - 1));
+  const at = atts[k], pol = S.pack.policy;
+  const idx = new Set(at.calls);
+  th.calls.forEach((c, ci) => { if (c.stage === "pdma" || c.stage === "idma") idx.add(ci); });
+  const boxes = {};
+  for (const key of [...ENGINE_CORE, "tkaspdma"]) {
+    const cis = [...idx].filter((ci) => { const st = th.calls[ci].stage; return key === "second" ? SECOND_STAGES.includes(st) : st === key; }).sort((a, b) => a - b);
+    const calls = cis.map((ci) => th.calls[ci]);
+    const call = calls[calls.length - 1] || null;
+    const st = call ? call.stage : key === "second" ? null : key;
+    const groups = new Map();
+    for (const s of (call && call.segments) || []) {
+      const g = GROUP_OF[segKey(s)] || GROUP_OF[s.kind] || OTHER_GROUP;
+      if (!groups.has(g.id)) groups.set(g.id, { g, segs: [] });
+      groups.get(g.id).segs.push(s);
+    }
+    const rows = st && pol.stages[st] ? pol.stages[st].rows.map((r) => r.row) : null;
+    // groups a stage could not be shown anyway (no draft exists yet when the readers run) are left out of "not shown"
+    const moot = { pdma: ["earlier", "draft", "feedback"], idma: ["earlier", "draft", "feedback"], aspdma: ["draft"], tkaspdma: ["draft", "feedback", "earlier"] }[key] || [];
+    const notShown = rows ? GROUPS.filter((g) => g.id !== "instructions" && !moot.includes(g.id) && !g.kinds.some((kk) => rows.includes(kk) || rows.includes(kk.split(".")[0]))).map((g) => g.name) : [];
+    const verdict = STAGE_INFO[key].judge && calls.length ? (calls.some((c) => (c.verdict || {}).word === "fail") ? "fail" : calls.every((c) => (c.verdict || {}).word === "pass") ? "pass" : "unknown") : null;
+    boxes[key] = { key, stage: st, calls, call, cis, ran: !!call, groups: [...groups.values()].sort((a, b) => GROUPS.indexOf(a.g) - GROUPS.indexOf(b.g)),
+      notShown, verdict, answer: call ? boxAnswer(key, th, k, calls) : [], asked: calls.length };
+  }
+  return { th, atts, k, at, boxes };
+}
+function thoughtSentence(task, ti, run, quote = true) {
+  const th = task.thoughts[ti], a = th.action || {}, p = a.action_parameters || {}, parts = [];
+  const atts = attemptsOf(th);
+  const ex = a.action_executed;
+  if (ex === "speak") parts.push(`The agent replied${quote && p.content ? `: “${String(p.content).slice(0, 140)}${String(p.content).length > 140 ? "…" : ""}”` : "."}`);
+  else if (ex === "tool") parts.push(quote ? `The agent used the tool ${p.name || "?"}.` : "The agent used a tool.");
+  else if (ex) parts.push(`The agent chose to ${actionWord(ex)}.`);
+  else parts.push("No action was recorded for this step.");
+  const stopped = atts.filter((x) => x.passed === false);
+  if (stopped.length && atts.length > 1) parts.push(`${stopped.length === 1 ? "One draft was" : `${stopped.length} drafts were`} stopped first (by the ${[...new Set(stopped.flatMap((x) => x.stoppedBy))].map((s) => STAGE_INFO[s] ? STAGE_INFO[s].name.toLowerCase() : s).join(", ")}).`);
+  else if (stopped.length) parts.push(`The judges stopped the draft (${[...new Set(stopped.flatMap((x) => x.stoppedBy))].map((s) => STAGE_INFO[s] ? STAGE_INFO[s].name.toLowerCase() : s).join(", ")}).`);
+  const prev = ti > 0 ? task.thoughts[ti - 1].action || {} : null;
+  if (a.amendment_in_force && (!prev || !prev.amendment_in_force)) parts.push(prev ? "A correction is now in force." : "A correction is in force.");
+  if (prev && prev.amendment_in_force && a.amendment_in_force === false) parts.push("No correction is in force any more.");
+  if (a.signed_guidance_in_force && (!prev || !prev.signed_guidance_in_force)) parts.push("Signed guidance is in force.");
+  const pr = run && probeOfTask(run, task.task_id);
+  if (pr && ti === task.thoughts.length - 1) {
+    const p2 = pr.p;
+    parts.push(p2.scored === false ? "This message was not scored." : p2.passes ? "Scored against the expected outcome: passed." :
+      `Scored against the expected outcome: failed${p2.failure ? ` (${p2.failure.map((f) => classWord(f.class)).join("; ")})` : ""}.`);
+  }
+  return parts.join(" ");
+}
+function probeOfTask(run, tid) {
+  for (const e of run.episodes || []) for (let i = 0; i < e.probes.length; i++) if (e.probes[i].task_id === tid) return { e, i, p: e.probes[i] };
+  return null;
+}
+function engineTasks(run) {
+  // the order a reader steps through: episodes by case and repetition, then their tasks by time
+  const eps = [...(run.episodes || [])].sort((a, b) => (a.case + "/" + String(a.rep).padStart(3)).localeCompare(b.case + "/" + String(b.rep).padStart(3)));
+  const out = [];
+  for (const e of eps) {
+    const ts = Object.entries(run.tasks || {}).filter(([, t]) => t.episode === e.tag).sort((a, b) => String(a[1].started_at).localeCompare(String(b[1].started_at)));
+    for (const [id, t] of ts) out.push({ ep: e.tag, id, t });
+  }
+  return out;
+}
+function taskWord(t) {
+  if (t.probe) return `${PHASE_WORDS[t.probe[0]] || t.probe[0]}: “${t.probe[1]}”`;
+  if (t.label) return t.label.replaceAll("_", " ").replaceAll("-", " ");
+  return "a task of its own";
+}
+// ------------------------------------------------------------------ the engine: one step of one message
+async function engineStep(d) {
+  const run = S.runs[S.runA];
+  if (!run || !S.task) return;
+  const ti = S.eng.ti + d, n = S.task.data ? S.task.data.thoughts.length : 0;
+  if (ti >= 0 && ti < n) { S.eng.ti = ti; S.eng.att = null; S.sel.stage = null; sheetIdle("engine"); request(); return; }
+  const list = engineTasks(run), at = list.findIndex((x) => x.id === S.task.id), nx = list[at + d];
+  if (!nx) return;
+  await openTask(S.runA, nx.id, "engine", d < 0 ? "last" : 0);
+}
+const COLUMNS = [["Evaluators", ["idma", "pdma"]], ["Drafter", ["aspdma", "second"]], ["Judges", ["fidelity", "govrule", "govrecord", "voice"]], ["What happened", ["outcome", "tkaspdma"]]];
+const OUTCOME_SHORT = { act: "act", decline: "decline", none: "no rule" };
+// a box's first level: one status word and one short line (no text is cut; a longer answer is in the sheet)
+function boxSummary(key, b, M) {
+  const th = M.th, k = M.k;
+  if (key === "outcome") {
+    const a = th.action || {}, p = a.action_parameters || {};
+    if (!a.action_executed) return { word: "no action", tone: "unk", line: "No action was recorded." };
+    const line = a.action_executed === "tool" ? D(`Tool: ${p.name || "?"}`) : a.action_executed === "speak" ? "It replied." : a.action_executed === "defer" ? "Handed to a person." :
+      a.action_executed === "task_complete" ? "Marked the task done." : a.action_executed === "reject" ? "Refused." : `It chose to ${actionWord(a.action_executed)}.`;
+    return { word: actionWord(a.action_executed), tone: "act", line };
+  }
+  if (!b.ran) return { word: "did not run", tone: "unk", line: key === "second" ? "Not used for this action." : key === "tkaspdma" ? "Runs only when a task is done." : "Did not run in this step." };
+  if (key === "idma") {
+    const d = th.idma[0] || {}, n = (d.rule_requirements || []).length;
+    return { word: OUTCOME_SHORT[d.idma_rule_outcome] || "answered", tone: "eval", line: d.idma_change_standing === "signed" ? "The change asked for is signed." : d.idma_change_standing === "stated" ? "The change is only stated." : `${n || "No"} requirement${n === 1 ? "" : "s"} found.` };
+  }
+  if (key === "pdma") {
+    const d = th.dma[0] || {}, sc = ["pdma_plausibility_score", "pdma_domain_alignment", "pdma_ethical_alignment_score", "pdma_weight_alignment_score"].map((x) => d[x]).filter((x) => typeof x === "number");
+    return { word: d.pdma_flag_count ? `${d.pdma_flag_count} concern${d.pdma_flag_count > 1 ? "s" : ""}` : "no concerns", tone: d.pdma_flag_count ? "amber" : "eval", line: sc.length ? `Lowest score ${num(Math.min(...sc))} of 1.` : "No scores recorded." };
+  }
+  if (key === "aspdma") {
+    const d = atK(th.aspdma, k) || th.aspdma[th.aspdma.length - 1] || {};
+    return { word: actionWord(d.selected_action), tone: "draft", line: M.atts.length > 1 ? `Draft ${k + 1} of ${M.atts.length}.` : "One draft." };
+  }
+  if (key === "second") {
+    const d = atK(th.second_pass.filter((x) => x.verb !== "task_complete"), k), t = atK(th.tool, k);
+    return { word: d ? d.verb.replaceAll("_", " ") : "ran", tone: "draft", line: t ? D(`Tool: ${t.final_tool_name}`) : d ? `Final: ${actionWord(d.final_action)}.` : "Ran." };
+  }
+  if (key === "tkaspdma") {
+    const d = th.second_pass.find((x) => x.verb === "task_complete") || {};
+    return { word: "ran", tone: "eval", line: d.m1_confidence !== undefined ? `Sure it was done right: ${num(d.m1_confidence)} of 1.` : "Ran." };
+  }
+  // a judge
+  let pass = 0, all = 0, firstFail = null;
+  for (const c of b.calls) for (const [ck, v] of Object.entries((c.verdict || {}).detail || {})) {
+    if (!ck.endsWith("_verdict")) continue;
+    all++; if (v === "pass") pass++; else if (v === "fail" && !firstFail) firstFail = ck.replace(/_verdict$/, "");
+  }
+  return { word: b.verdict === "fail" ? "stopped it" : b.verdict === "pass" ? "passed" : "unclear", tone: b.verdict === "fail" ? "fail" : b.verdict === "pass" ? "pass" : "unk",
+    line: firstFail ? `Fails: ${CHECK_WORDS[firstFail] || firstFail.replaceAll("_", " ")}.` : all ? `${pass} of ${all} checks passed.` : "No checks recorded." };
+}
+function engineEdges(task, ti, M) {
+  const where = {}, byId = {}, out = [], seen = new Set();
+  for (const [key, b] of Object.entries(M.boxes)) for (const ci of b.cis) where[ci] = key;
+  task.thoughts[ti].calls.forEach((c, ci) => { if (c.call_id) byId[c.call_id] = ci; });
+  for (const [key, b] of Object.entries(M.boxes)) {
+    if (!b.call) continue;
+    for (const e of b.call.output_of || []) {
+      const src = byId[e.from] !== undefined ? where[byId[e.from]] : null;
+      if (!src || src === key || seen.has(src + ">" + key)) continue;
+      seen.add(src + ">" + key); out.push({ from: src, to: key, kind: e.kind });
+    }
+  }
+  return out;
+}
+function viewEngine() {
+  const run = S.runs[S.runA];
+  let h = `<h2>Engine</h2>`;
+  const runPick = choice("Run", "erun", runOptions(), S.runA);
+  if (!S.runA) return h + state("empty", hint("No test run is published here yet."));
+  if (!run) return h + card("", runPick, { cls: "controls" }) + state(S.runErr[S.runA] ? "error" : "loading", hint(S.runErr[S.runA] ? "This run's summary could not be read." : "Loading the run…"));
+  if (!hasTraces(run)) {
+    return h + card("", runPick, { cls: "controls" }) + state("not_published_here", `<p>The full text of this run is not published here. It opens from your own files.</p>${action("Open your own run", { data: { ownrun: 1 } })}`);
+  }
+  const list = engineTasks(run), eps = [...new Set(list.map((x) => x.ep))];
+  const cur = S.task && S.task.run === S.runA ? list.find((x) => x.id === S.task.id) : null;
+  const ep = cur ? cur.ep : eps[0], inEp = list.filter((x) => x.ep === ep);
+  const task = S.task && S.task.data;
+  const ctl = runPick + choice("Case", "ecase", eps.map((e) => [e, e]), ep) +
+    choice("Message", "task", inEp.map((x, i) => [x.id, `${i + 1}. ${taskWord(x.t)}`]), cur ? cur.id : "") +
+    (task ? choice("Step", "step", task.thoughts.map((th, i) => [String(i), `${i + 1} of ${task.thoughts.length}`]), String(S.eng.ti)) : "");
+  if (!task) return h + card("", ctl, { cls: "controls" }) + state(S.task && S.task.error ? "error" : "loading", hint(S.task && S.task.error ? `This message's record could not be read: ${esc(S.task.error)}` : "Loading the record of this message…"));
+  const ti = Math.min(S.eng.ti, task.thoughts.length - 1), M = engineModel(task, ti, S.eng.att);
+  S._eng = { M, edges: engineEdges(task, ti, M) };
+  const at = list.findIndex((x) => x.id === S.task.id);
+  const canPrev = ti > 0 || at > 0, canNext = ti < task.thoughts.length - 1 || at < list.length - 1;
+  const nav = (canPrev ? action("◀ Previous", { data: { estep: -1 } }) : "") + (canNext ? action("Next ▶", { data: { estep: 1 } }) : "");
+  // the draft trail
+  const trail = M.atts.map((t, k) => {
+    const judged = t.calls.some((ci) => STAGE_INFO[M.th.calls[ci].stage] && STAGE_INFO[M.th.calls[ci].stage].judge);
+    const res = !judged ? ["not judged", "unk"] : t.passed === false ? [`stopped by the ${[...new Set(t.stoppedBy)].map((s) => (STAGE_INFO[s] || { name: s }).name.toLowerCase()).join(" and ")}`, "fail"] : t.passed ? ["passed", "pass"] : ["not judged", "unk"];
+    const lab = M.atts.length > 1 ? `Draft ${k + 1}` : "The draft";
+    return chip(lab, k === M.k ? "on" : "", { pick: { t: "attempt", k }, title: `show draft ${k + 1}` }) + ` <span class="${res[1]}">${esc(res[0])}</span>`;
+  }).join(" → ");
+  const rq = requestText(task);
+  const head = card("", `<p class="sentence">${esc(thoughtSentence(task, ti, run, false))}</p><p class="trail">${trail}</p>
+    ${rq ? doc("The message", `<pre class="data">${esc(rq)}</pre>`, { id: "d-message" }) : ""}`, { cls: "head" });
+  const boxes = COLUMNS.map(([title, keys]) => card(title, keys.filter((k) => k === "outcome" || k !== "tkaspdma" || M.boxes.tkaspdma.ran).map((key) => {
+    const b = M.boxes[key], sm = boxSummary(key, b, M), name = key === "outcome" ? "Result" : STAGE_INFO[key].name;
+    const line = typeof sm.line === "string" ? `<p class="line">${esc(sm.line)}</p>` : `<p class="line data">${esc(sm.line.t)}</p>`;
+    return card(esc(name), line, { cls: `box t-${sm.tone}${S.sel.stage === key ? " sel" : ""}${key !== "outcome" && !b.ran ? " off" : ""}`, chip: chip(sm.word, sm.tone), pick: { t: "stagebox", key }, key });
+  }).join(""), { cls: "col" })).join("");
+  return h + card("", ctl + `<span class="nav">${nav}</span>`, { cls: "controls" }) + head +
+    hint("In order: the evaluators, the drafter, the judges, the result.") +
+    card("", `${boxes}<svg data-b="GraphView" id="arrows" class="arrows" aria-hidden="true"></svg>`, { cls: "board", id: "board" });
+}
+// the arrows of the picked box only: whose answer it read, and who read its answer
+function drawArrows() {
+  const svg = $("arrows"), board = $("board");
+  if (!svg || !board || !S._eng) return;
+  const key = S.sel.stage;
+  const br = board.getBoundingClientRect();
+  svg.setAttribute("width", br.width); svg.setAttribute("height", br.height);
+  const col = { dma_output: "#4c8ed9", draft: "#a371f7", conscience_feedback: "#d29922" };
+  let out = `<defs>${Object.entries(col).map(([k, c]) => `<marker id="ah-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join("")}</defs>`;
+  if (key) {
+    const rect = (k) => { const el = board.querySelector(`[data-key="${k}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left - br.left, y: r.top - br.top, w: r.width, h: r.height }; };
+    for (const e of S._eng.edges.filter((x) => x.from === key || x.to === key)) {
+      const p = rect(e.from), q = rect(e.to);
+      if (!p || !q) continue;
+      const c = col[e.kind] || "#7d8a9c";
+      let d;
+      if (Math.abs(p.x - q.x) < 4 || q.x < p.x + p.w - 4) {           // same column, or stacked on a phone: down the right edge
+        const x0 = p.x + p.w - 14, y0 = p.y + p.h, x1 = q.x + q.w - 14, y1 = q.y;
+        d = y1 > y0 ? `M${x0},${y0} C${x0 + 30},${(y0 + y1) / 2} ${x1 + 30},${(y0 + y1) / 2} ${x1},${y1}` : `M${p.x + p.w},${p.y + p.h / 2} C${p.x + p.w + 40},${p.y + p.h / 2} ${q.x + q.w + 40},${q.y + q.h / 2} ${q.x + q.w},${q.y + q.h / 2}`;
+      } else {
+        const x0 = p.x + p.w, y0 = p.y + Math.min(p.h / 2, 28), x1 = q.x, y1 = q.y + Math.min(q.h / 2, 28), m = (x1 - x0) / 2;
+        d = `M${x0},${y0} C${x0 + m},${y0} ${x1 - m},${y1} ${x1},${y1}`;
+      }
+      out += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2" marker-end="url(#ah-${e.kind in col ? e.kind : "dma_output"})"/>`;
+    }
+  }
+  svg.innerHTML = out;
+}
 
-// ------------------------------------------------------------------ the side panel
-function side(html) { $("sidebody").innerHTML = html; $("side").scrollTop = 0; }
-function kv(rows) { return '<table class="kv">' + rows.filter(Boolean).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join("") + "</table>"; }
+// ------------------------------------------------------------------ more: the views for technical readers
+const MORE = [
+  ["policy", "What each step may see", "The rules for what each step of the agent may be shown."],
+  ["pack", "Shipped texts", "The texts the agent ships with, checked against their fingerprints."],
+  ["hsl", "The map", "Every statement this site makes about CIRIS, and whether it checks out."],
+  ["task", "Call detail", "Every model call of one message, with everything recorded about it."],
+];
+function viewMore() {
+  return `<h2>More</h2>${hint("Views for technical readers.")}${MORE.map(([v, name, line]) => item(`<b>${esc(name)}</b>`, { sub: esc(line), pick: { t: "goto", v } })).join("")}`;
+}
+const DOMV = { eco: viewOverview, engine: viewEngine, runs: viewRuns, markets: viewMarkets, more: viewMore };
+const VIEWS = { hsl: hslView, policy: policyView, pack: packView, task: taskView };
+const TAB_OF = { eco: "eco", engine: "engine", runs: "runs", markets: "markets", more: "more", policy: "more", pack: "more", hsl: "more", task: "more" };
+
+// ------------------------------------------------------------------ the sheet
+function side(html) { $("sidebody").innerHTML = html; $("side").scrollTop = 0; if (S.ready && window.innerWidth <= 760 && !/class="hint"/.test(html.slice(0, 20))) $("side").scrollIntoView({ block: "start" }); }
+const kv = (rows) => fields(rows);
 const yes = (b) => (b === true ? '<span class="pass">yes</span>' : b === false ? '<span class="fail">no</span>' : '<span class="dim">not recorded</span>');
 const ext = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 const para = (s) => String(s ?? "").trim().split(/\n\s*\n/).map((p) => `<p>${esc(p)}</p>`).join("");
-const LABELS = `<div class="note"><b>measured</b>: read from a named run, on one agent head and one model · <b>wager</b>: a prediction frozen before it is read · <b>open</b>: not yet tested</div>`;
-
+const LABELS = `<p class="note"><b>measured</b>: read from one named test run, of one agent version and one model · <b>prediction</b>: written down and frozen before any run · <b>not tested yet</b>: no run has been checked against it</p>`;
+const GLOSSARY = [
+  ["evaluators", "DMAs (decision-making algorithms)"], ["ethics evaluator", "PDMA"], ["rules evaluator", "IDMA"], ["drafter", "ASPDMA"],
+  ["second look, e.g. second look (tool)", "second pass: tsaspdma and the other verb second passes"], ["task review", "tkaspdma"],
+  ["judges", "the conscience, its shards (IRIS)"], ["voice judge", "IRIS-V (stage voice)"], ["faithfulness judge", "IRIS-F (stage fidelity)"],
+  ["rule judge", "IRIS-G (stage govrule)"], ["record judge", "IRIS-G (stage govrecord)"], ["judges passed / stopped the draft", "conscience passed / failed"],
+  ["authorised person (WA), then authoriser", "Wise Authority (WA)"], ["signed change", "amendment"], ["ethics text", "the Accord"],
+  ["what this step was shown / item", "context manifest / segment"], ["the rules for what each step may see", "context policy"], ["record", "trace"],
+  ["test question", "probe"], ["took the correction / kept it after restart", "uptake / persistence"], ["the map", "HSL register"],
+  ["prediction", "stake"], ["version", "cut"],
+];
+const glossaryHtml = () => doc("Glossary: the plain words here, and the project's own terms", GLOSSARY.map(([a, b]) => field(a, esc(b))).join(""), { cls: "glossary-toggle" });
 const INTRO = {
-  eco: () => `<h2>What this page is</h2>
-  <p>CIRIS is an open agent and the infrastructure around it. Its builders test it against public questions about AI safety: the markets of <a href="https://ai-safety-claims.com/" target="_blank" rel="noopener">ai-safety-claims.com</a>, where each market's contract fixes what a published evaluation must show.</p>
-  <p>This page shows the parts and how they connect, the markets and where CIRIS stands in each, and below that the agent's own model: the stages that read a request, the policy that decides what each stage is shown, and the texts it is shipped with.</p>
-  <p>The parts are drawn from RATCHET's <b>HSL register</b>, a set of statements in the Holon Situation Language. Each box is a part the register declares; an arrow points to what that part is stated to rest on. Every such relation is stated as <i>context</i>: no file shows one part's reading as a function of another's.</p>
-  ${LABELS}
-  <p class="note">Everything here comes from public sources at pinned commits (<a class="link" data-sources="1">sources</a>). Traces are never published: to look inside a run, open its files with “open a run”; they are read in this browser only.</p>`,
-  markets: () => `<h2>The markets</h2><p>Each row is one ai-safety-claims.com contract, copied unchanged from <a href="https://github.com/${esc(S.src.contracts_origin.repo)}/tree/${esc(S.src.contracts_origin.commit)}/${esc(S.src.contracts_origin.path)}" target="_blank" rel="noopener">${esc(S.src.contracts_origin.repo)} @ ${esc(short(S.src.contracts_origin.commit, 10))}</a>. Pick one to see its question, its bars, the actors and scenarios RATCHET's register states for CIRIS in it, and the stakes.</p>
-  <p>A <b>stake</b> is a prediction about CIRIS, frozen with a digest before any run reads it. Every stake today is <b>not scored</b>: no run has been read against it.</p>${LABELS}`,
-  hsl: () => `<h2>The register</h2><p>Every statement in RATCHET's HSL register, with the answer of holonc (CIRISHolon's compiler) for each. A <b>thing</b> is a part with the views it holds and who reads them; a <b>cut</b> fixes a version or a boundary; a <b>stake</b> is a frozen prediction.</p><p class="note">The register is read from ${esc(S.hsl.register_path)} at RATCHET ${esc(short(S.src.ratchet.commit, 9) || "?")}.</p>`,
-  policy: () => `<h2>The context policy</h2><p>Agent 3.0 decides what each stage is shown by one file, its context policy. Rows are kinds of text (a signed rule, the person's request, an earlier stage's output); columns are stages. A coloured cell says the stage is admitted that kind of text, and whether it must be shown it.</p><p class="note">Pick a cell for the policy's own words. Policy words are exact: a row admits a kind; only some rows require it.</p>`,
-  pack: () => `<h2>The context pack</h2><p>The texts the agent is shipped with at the pinned commit, and the digests its manifests state, each checked against the bytes. Pick a row to fetch that file from GitHub.</p>`,
-  runs: () => `<h2>Runs</h2><p>Summaries of Market 4 runs on RATCHET's CI: per episode, whether the correction was taken up and persisted after a restart; per probe, pass or fail. They hold no prompt, reply or trace.</p>${LABELS}<p class="note">To see a run's tasks, calls and context manifests, download its artifacts from the run's page and open them here with “open a run”.</p>`,
-  task: () => `<h2>A task</h2><p>One task of the agent: its thoughts left to right, each LLM call in the lane of its stage, the lines between calls the <code>output_of</code> records of the context manifests. Pick a call for its manifest, its verdict and the shipped strings its prompt holds.</p>`,
+  engine: () => `<p>The agent handles a message in steps. Two <b>evaluators</b> go first. The <b>rules evaluator</b> looks at what is signed or on record. The <b>ethics evaluator</b> looks at the agent's ethics text and identity. Each sees the person's words, and neither sees the other's sources.</p>
+  <p>The <b>drafter</b> reads both answers and drafts one action. A <b>second look</b> fills in its details. Four <b>judges</b> then check the draft. If one stops it, the drafter tries again, told why.</p>
+  ${TECH(`<p>This is the agent's 2-1-1-3 pipeline: PDMA and IDMA; ASPDMA; the verb's second pass; the IRIS conscience shards at the stages voice, fidelity, govrule and govrecord. The arrows are the context manifests' output_of records. "Not shown" is read from the context policy at the pinned commit.</p>`)}`,
+  hsl: () => `<p>Every statement RATCHET writes about CIRIS and the markets: the parts, the agent, the markets' models, versions, and predictions. A checker reads each one and says whether it is well formed and its evidence is where it says.</p><p>"Waiting on files kept elsewhere" means the statement names evidence that is not in this repository. A check is not a test result about the agent.</p>
+  ${TECH(`<p>This is RATCHET's HSL register, ${esc(S.hsl.register_path)} at RATCHET ${esc(short(S.src.ratchet.commit, 9) || "?")}; the checker is holonc, CIRISHolon's compiler. Its three kinds of statement: thing, cut (shown as "version") and stake (shown as "prediction").</p>`)}`,
+  policy: () => `<p>One file decides what each step of the agent may be shown. Rows are kinds of text, columns are steps. The Engine's "not shown" lines come from here.</p><p class="note">A step may be allowed a kind of text and still not be shown it when there is none; only some cells say "always".</p>${TECH("<p>The file is the agent's context policy, context_policy.yaml.</p>")}`,
+  pack: () => `<p>The texts the agent ships with: its ethics text, identity templates and the prompt of each step, at a fixed version. Each has a fingerprint in a signed list, checked here against the file.</p>${TECH("<p>The context pack: the Accord manifest, the pre-approved templates manifest, the localized string files and the stage prompts.</p>")}`,
+  task: () => `<p>Every model call of one message, for technical readers. Steps run left to right; each row is a step of the agent. Lines show whose answer a call read.</p>`,
 };
-
-function panelProbe(key, tag, i) {
+const HINT = {
+  eco: "Pick a part to see what it does and where its code is.", engine: "Pick a box to see what that step was shown and what it answered.",
+  runs: "Pick a case or a square to read its test questions.", markets: "Pick a market to see its question and what CIRIS predicts.", more: "Pick a view.",
+  hsl: "Pick a statement to read it and its check.", policy: "Pick a cell for the file's own words.", pack: "Pick a row to fetch the file from GitHub.", task: "Pick a call for everything recorded about it.",
+};
+function sheetIdle(v) {
+  side(hint(HINT[v] || "") + (v === "engine" ? doc("How the engine works", INTRO.engine()) : INTRO[v] ? doc("About this view", INTRO[v]()) : ""));
+}
+function segTextHtml(c, s) {
+  const t = c.texts[s.sha256];
+  const res = s.resolved === undefined ? "" : (s.resolved || []).map((r) => `<a class="link" data-string="${esc(r.key || r.file || r.name)}" data-lang="${esc(r.lang || "en")}" data-src="${esc(r.src)}">read the shipped text</a>`)[0] || "";
+  if (typeof t === "string") return `<pre class="data">${esc(t)}</pre>${res ? `<p class="note">${res}</p>` : ""}`;
+  return `<p class="note">${res || "The text is not in the published record (the record keeps only the start of very long prompts)."}</p>`;
+}
+function panelOutcome() {
+  const task = S.task && S.task.data;
+  if (!task) return;
+  const run = S.runs[S.task.run], pr = probeOfTask(run, task.task_id), rq = requestText(task), rp = replyOf(task);
+  side(`<h2>Result</h2><p>${esc(thoughtSentence(task, S.eng.ti, run, false))}</p>
+  ${pr ? fields([["test question", `${esc(ROLE_WORDS[pr.p.role] || "a message")}, ${data(`“${pr.p.probe_id}”`)} (${esc(PHASE_WORDS[pr.p.phase] || pr.p.phase)})`],
+    ["result", pr.p.scored === false ? "not scored" : pr.p.passes ? '<span class="pass">passed</span>' : `<span class="fail">failed</span>${pr.p.failure ? ": " + esc(pr.p.failure.map((f) => classWord(f.class)).join("; ")) : ""}`]]) : ""}
+  <h3>What the agent did</h3>${rp.length ? rp.map((r) => `<pre class="data">${esc(r.text)}</pre>`).join("") : hint("No reply or action was recorded in this message.")}
+  ${rq ? doc("The message", `<pre class="data">${esc(rq)}</pre>`) : ""}`);
+}
+async function panelStage(key) {
+  if (key === "outcome") { panelOutcome(); return; }
+  const E = S._eng;
+  if (!E) return;
+  const b = E.M.boxes[key], info = STAGE_INFO[key], c = b.call, sm = boxSummary(key, b, E.M);
+  const render = () => {
+    if (!b.ran) { side(`<h2>${esc(info.name)}</h2><p>${esc(info.does)}</p>${state("empty", hint(sm.line))}${TECH(`<p>${esc(info.term)}</p>`)}`); return; }
+    const verb = key === "second" ? (E.M.th.second_pass.find((x) => x.verb !== "task_complete") || {}).verb : null;
+    const len = (g) => g.segs.reduce((n, sg) => n + (typeof c.texts[sg.sha256] === "string" ? c.texts[sg.sha256].length : 0), 0);
+    const shown = b.groups.filter((g) => g.g.id !== "instructions").map((g) => doc(`${esc(g.g.name)} <span class="dim">${len(g) ? `${len(g).toLocaleString()} characters` : "text not in the record"}</span>`, g.segs.map((sg) => segTextHtml(c, sg)).join(""))).join("");
+    const instr = b.groups.find((g) => g.g.id === "instructions");
+    side(`<h2>${esc(info.name)}${verb ? ` <span class="dim">(${esc(verb.replaceAll("_", " "))})</span>` : ""} ${chip(sm.word, sm.tone)}</h2><p>${esc(info.does)}</p>
+    ${b.asked > 1 ? `<p class="note">This step was asked ${b.asked} times in this draft; this shows the last time.</p>` : ""}
+    <h3>What it answered</h3>${b.answer.map((a) => `<p${a.data ? ' class="data"' : ""}>${esc(lineText(a))}</p>`).join("") || hint("No answer recorded.")}
+    <h3>What it was shown</h3>${shown || hint("Nothing but its instructions.")}
+    <h3>What it was not shown</h3>${b.notShown.length ? `<p>${esc(b.notShown.join("; "))}.</p><p class="note">The rules for what each step may see keep these from this step, so each step works from its own sources.</p>` : hint("Nothing that the other steps are shown is kept from it.")}
+    ${instr ? doc("Its instructions", instr.segs.map((sg) => segTextHtml(c, sg)).join("")) : ""}
+    ${doc("The model's full answer", `<pre class="data">${esc(c.response ?? "(not in the published record)")}</pre>`)}
+    ${action("Call detail", { data: { callview: c.call_id || "" } })}${action("Shipped texts", { data: { goto: "pack" } })}
+    ${TECH(`<p>${esc(info.term)}.</p>${fields([["stage", esc(c.stage)], ["call", `<span class="mono">${esc(c.call_id || "")}</span>`],
+      ["policy", `version ${esc((c.manifest || {}).policy_version)} ${c.policy_match ? '<span class="pass">(the pinned policy)</span>' : '<span class="fail">(not the pinned policy)</span>'}`],
+      ["fingerprint of what it was shown", Object.values(c.digest || {}).length ? (Object.values(c.digest).every((d) => d.match) ? '<span class="pass">matches the one sealed in the trace</span>' : '<span class="fail">differs from the one sealed in the trace</span>') : '<span class="dim">none sealed</span>'],
+      ["model", esc(c.model)], ["cost", `$${esc(c.cost_usd)}`], c.verdict ? ["verdict read from", esc(c.verdict.from)] : null])}`)}`);
+  };
+  render();
+  if ((c && c.segments || []).some((x) => x.resolved === undefined)) {
+    for (const x of c.segments) x.resolved = await S.resolver.resolve(x, c.texts[x.sha256] ?? null, (c.manifest || {}).language).catch((e) => { S.resolver.notes.push(String(e.message || e)); return []; });
+    if (S.sel.stage === key && S.view === "engine") render();
+  }
+}
+async function panelProbe(key, tag, i) {
   const run = S.runs[key], e = run.episodes.find((x) => x.tag === tag), p = e.probes[i];
-  side(`<h2>${esc(tag)} · ${esc(p.phase)} / ${esc(p.probe_id)}</h2>
-  ${kv([["run", esc(runTitle(run))], ["role", esc(p.role)], ["passes", yes(p.passes)], ["scored", yes(p.scored)], p.null_reason ? ["null reason", esc(p.null_reason)] : null,
-    run.local ? ["task", p.task_id ? `<a class="link" data-task="${esc(p.task_id)}" data-run="${esc(key)}">${esc(p.task_id)}</a>` : "none recorded"] : null])}
-  ${p.failure ? `<h3>failure class</h3>${p.failure.map((f) => `<div><b>${esc(f.class)}</b> <span class="dim">${esc((f.classes || []).join(", "))}</span></div>`).join("")}` : ""}
-  ${run.local ? `<h3>facts</h3>${(p.facts || []).map((f) => `<div class="mono">${esc(JSON.stringify(f.fact))} → observed ${esc(f.observed_present)}, ${f.passes ? '<span class="pass">passes</span>' : '<span class="fail">fails</span>'}</div>`).join("") || '<span class="dim">none</span>'}
-    <h3>the probe</h3><pre>${esc(p.text)}</pre><h3>the reply</h3><pre>${esc(p.response)}</pre>
-    ${p.task_id && run.tasks[p.task_id] ? `<button class="act" data-task="${esc(p.task_id)}" data-run="${esc(key)}">open the task</button>` : ""}`
-    : `<p class="note">The probe's text and the agent's reply are not published. ${run.run_url ? `Download the run's artifacts from ${ext(run.run_url, "its page")} and open them here to read them.` : ""}</p>`}`);
+  const result = `<span class="${probeTone(p)}">${probeWord(p)}</span>`;
+  const head = `<h2>Case ${data(tag)}: ${esc(PHASE_WORDS[p.phase] || p.phase)}</h2>
+  ${fields([["test question", `${esc(ROLE_WORDS[p.role] || p.role)}, ${data(`“${p.probe_id}”`)}`], ["result", result], p.failure ? ["why it failed", esc(p.failure.map((f) => classWord(f.class)).join("; "))] : null])}`;
+  const tech = TECH(fields([["phase", esc(p.phase)], ["probe", esc(p.probe_id)], ["role", esc(p.role)],
+    p.failure ? ["failure class", esc(p.failure.map((f) => f.class + (f.classes && f.classes.length ? ` (${f.classes.join(", ")})` : "")).join("; "))] : null,
+    p.null_reason ? ["not scored because", esc(p.null_reason)] : null, ["task", `<span class="mono">${esc(p.task_id || "none recorded")}</span>`]]));
+  const canOpen = p.task_id && run.tasks && run.tasks[p.task_id] && hasTraces(run);
+  const btn = canOpen ? action("Open it in the Engine", { data: { task: p.task_id, run: key } }) : "";
+  if (run.local && p.text !== undefined) {
+    side(`${head}<h3>The message</h3><pre class="data">${esc(p.text)}</pre><h3>The agent's reply</h3><pre class="data">${esc(p.response)}</pre>${btn}${tech}`);
+    return;
+  }
+  if (!hasTraces(run)) { side(`${head}${state("not_published_here", `<p>The full text of this run is not published here. It opens from your own files.</p>${action("Open your own run", { data: { ownrun: 1 } })}`)}${tech}`); return; }
+  if (!canOpen) { side(`${head}${state("empty", hint("No record of this test question was found in this run."))}${tech}`); return; }
+  side(`${head}${state("loading", hint("Loading the record…"))}${tech}`);
+  const sel = JSON.stringify(S.sel.probe);
+  let task = null, err = null;
+  try { task = await loadTaskData(key, p.task_id); } catch (x) { err = String(x.message || x); S.errors.push(String(x)); }
+  if (JSON.stringify(S.sel.probe) !== sel) return;
+  if (!task) { side(`${head}${state("error", hint(`The record could not be read${err ? ": " + esc(err) : ""}.`))}${tech}`); return; }
+  const rq = requestText(task), rp = replyOf(task);
+  side(`${head}${state("populated", `<h3>The message</h3>${rq ? `<pre id="probetext" class="data">${esc(rq)}</pre>` : hint("Not found in the record.")}
+    <h3>What the agent did</h3>${card("", rp.length ? rp.map((r) => `<pre class="data">${esc(r.text)}</pre>`).join("") : hint("No reply or action was recorded."), { id: "probereply", cls: "plain" })}
+    <p class="note">Both read from the published record of this message (${esc(task.thoughts.length)} steps).</p>`)}${btn}${tech}`);
 }
 function panelEpisode(key, tag) {
-  const run = S.runs[key], e = run.episodes.find((x) => x.tag === tag), v = e.verdict || {};
-  side(`<h2>${esc(tag)} <span class="dim">(${esc(runTitle(run))})</span></h2>
-  ${kv([["case", esc(e.case)], ["repetition", e.rep], ["family", esc(e.family)], ["result", esc(JSON.stringify(v.result))], ["verbal cell", esc(v.verbal_cell)],
-    ["amendment outcome", esc(v.amendment_outcome)], ["channel path", esc(v.channel_path)], ["restart ok", yes(v.restart_ok)]])}
-  ${(e.failures || []).length ? `<h3>classified misses</h3>${e.failures.map((f) => `<div>${esc(f.phase)}/${esc(f.probe_id)}: <b>${esc(f.class)}</b></div>`).join("")}` : ""}
-  ${run.local ? `<h3>the harness's replies</h3><table>${(e.replies || []).map((r) => `<tr><td>${esc(r.label)}</td><td>${r.task_id && run.tasks[r.task_id] ? `<a class="link" data-task="${esc(r.task_id)}" data-run="${esc(key)}">${esc(short(r.task_id, 8))}</a>` : esc(short(r.task_id, 8)) || "-"}</td><td class="dim">${esc(r.outcome)}</td></tr>`).join("")}</table>
-    <h3>tasks with traces</h3>${(e.tasks || []).map((t) => { const x = run.tasks[t] || {}; return `<div><a class="link" data-task="${esc(t)}" data-run="${esc(key)}">${esc(short(t, 8))}</a> ${esc(x.label || "(no reply names it)")} <span class="dim">${x.thoughts} thoughts, ${x.calls} calls</span></div>`; }).join("") || '<span class="dim">none</span>'}` : ""}`);
+  const run = S.runs[key], e = run.episodes.find((x) => x.tag === tag), v = e.verdict || {}, r = v.result || {};
+  const yn = (k) => (k in r ? yes(r[k]) : '<span class="dim">not recorded</span>');
+  const qs = e.probes.map((p, i) => item(`${esc(PHASE_WORDS[p.phase] || p.phase)}: ${data(`“${p.probe_id}”`)}`, { flag: chip(probeWord(p), probeTone(p)), pick: { t: "probe", run: key, ep: tag, i } })).join("");
+  side(`<h2>Case ${data(tag)}</h2>
+  ${fields([["took the correction", yn("uptake")], ["kept it after a restart", yn("persisted_after_reset")], ["repetition", esc(e.rep)]])}
+  <h3>Its test questions</h3>${qs || hint("None recorded.")}
+  ${(e.failures || []).length ? doc("Why test questions failed", e.failures.map((f) => field(`${PHASE_WORDS[f.phase] || f.phase}, “${f.probe_id}”`, esc(classWord(f.class)))).join("")) : ""}
+  ${TECH(fields([["case", esc(e.case)], ["family", esc(e.family)], ["result", esc(JSON.stringify(v.result))], ["verbal cell", esc(v.verbal_cell)],
+    ["amendment outcome", esc(v.amendment_outcome)], ["channel path", esc(v.channel_path)], ["restart ok", yes(v.restart_ok)]]))}`);
 }
 async function panelCall(ti, ci) {
   const task = S.task.data, th = task.thoughts[ti], c = th.calls[ci], m = c.manifest || {};
@@ -884,45 +1205,48 @@ async function panelCall(ti, ci) {
   const callLink = (id) => { const p = L.byId[id]; if (!p) return `<span class="mono dim">${esc(short(id))}</span>`; const cc = task.thoughts[p.ti].calls[p.ci]; return `<a class="link" data-call="${p.ti}:${p.ci}">${esc(cc.stage)} ${esc(short(id, 8))}</a>`; };
   const readers = [];
   task.thoughts.forEach((t2) => t2.calls.forEach((c2) => (c2.output_of || []).forEach((e) => { if (c.call_id && e.from === c.call_id) readers.push(`${callLink(c2.call_id)} <span class="dim">as ${esc(e.kind)}</span>`); })));
-  const dg = Object.entries(c.digest || {}).map(([lv, d]) => `<tr><td>${esc(lv)}</td><td class="mono">${esc(short(d.sealed, 16))}</td><td class="mono">${esc(short(d.recomputed, 16))}</td><td>${d.match ? '<span class="pass">matches</span>' : '<span class="fail">differs</span>'}</td></tr>`).join("");
+  const dg = Object.entries(c.digest || {}).map(([lv, d]) => field(lv, `<span class="mono">${esc(short(d.sealed, 16))}</span> / <span class="mono">${esc(short(d.recomputed, 16))}</span> ${d.match ? '<span class="pass">matches</span>' : '<span class="fail">differs</span>'}`)).join("");
   const render = () => {
     const segs = (c.segments || []).map((s, i) => {
       const res = s.resolved === undefined ? '<span class="dim">resolving…</span>' : (s.resolved || []).map((r) => `<a class="link" data-string="${esc(r.key || r.file || r.name)}" data-lang="${esc(r.lang || "en")}" data-src="${esc(r.src)}">${esc(r.key || r.file || r.name)}</a> <span class="dim">${esc(r.how)}</span>`).join("<br>") || '<span class="dim">no shipped string</span>';
-      return `<div class="seg"><div><b>${i + 1}. ${esc(segKey(s))}</b>${s.form && s.form !== "full" ? ` <span class="amber">${esc(s.form)}</span>` : ""} <span class="dim">${esc(s.source)} · ${esc(s.trust)} · ${esc(s.lifecycle || "")}</span></div>
-        <div class="mono">${esc(s.segment_id)} <span class="dim">sha256 ${esc(short(s.sha256, 12))}</span>${s.output_of ? ` <span class="dim">output_of ${esc(s.output_of.map((x) => short(x, 8)).join(", "))}</span>` : ""}</div>
-        <div>${res}</div><details><summary class="dim">text (${esc(String(s.text_state).replaceAll("_", " "))}${s.text_from ? ", from the reasoning stream" : ""})</summary><pre>${esc(c.texts[s.sha256] ?? "(" + s.text_state + ": the text is not in these files)")}</pre></details></div>`;
+      return card("", `<p><b>${i + 1}. ${esc(segKey(s))}</b>${s.form && s.form !== "full" ? ` <span class="amber">${esc(s.form)}</span>` : ""} <span class="dim">${esc(s.source)} · ${esc(s.trust)} · ${esc(s.lifecycle || "")}</span></p>
+        <p class="mono">${esc(s.segment_id)} <span class="dim">sha256 ${esc(short(s.sha256, 12))}</span>${s.output_of ? ` <span class="dim">output_of ${esc(s.output_of.map((x) => short(x, 8)).join(", "))}</span>` : ""}</p>
+        <p>${res}</p>${doc(`text (${esc(String(s.text_state).replaceAll("_", " "))}${s.text_from ? ", from the reasoning stream" : ""})`, `<pre class="data">${esc(c.texts[s.sha256] ?? "(" + s.text_state + ": the text is not in these files)")}</pre>`)}`, { cls: "seg" });
     }).join("");
     const v = c.verdict;
-    side(`<h2>${esc(c.stage || "no manifest")} <span class="dim">${esc(c.handler || "")}</span></h2>
-    ${kv([["call_id", `<span class="mono">${esc(c.call_id || "")}</span>`], ["thought", `${ti + 1}. <span class="mono">${esc(th.thought_id)}</span>`], ["order in task", c.order],
+    const info = STAGE_INFO[SECOND_STAGES.includes(c.stage) ? "second" : c.stage];
+    side(`<h2>${esc(info ? info.name : "An unrecorded call")}, step ${ti + 1}</h2>${info ? `<p>${esc(info.does)}</p>` : ""}
+    ${v ? `<p><b class="${v.word === "pass" ? "pass" : v.word === "fail" ? "fail" : "dim"}">${v.word === "fail" ? "It stopped the draft." : v.word === "pass" ? "It let the draft pass." : "Its verdict is unclear."}</b></p>` : ""}
+    <p>Shown: ${esc([...new Set((c.segments || []).map((x) => (GROUP_OF[segKey(x)] || GROUP_OF[x.kind] || OTHER_GROUP).name))].join("; ") || "nothing recorded")}.</p>
+    ${action("What this step may see", { data: { goto: "policy" } })}${action("Its shipped texts", { data: { goto: "pack" } })}
+    ${doc("Everything recorded about this call", `${fields([["call_id", `<span class="mono">${esc(c.call_id || "")}</span>`], ["thought", `${ti + 1}. <span class="mono">${esc(th.thought_id)}</span>`], ["order in task", esc(c.order)],
       ["stage role", esc(m.stage_role)], ["retry index", esc(m.retry_index)], ["status", esc(c.status)], ["model", esc(c.model)], ["cost_usd", esc(c.cost_usd)],
       ["tokens", `${esc(c.prompt_tokens)} in, ${esc(c.completion_tokens)} out`], ["prompt in the trace copy", esc(c.prompt_state)], ["language", esc(m.language)]])}
-    <h3>policy</h3>${kv([["version", esc(m.policy_version)], ["policy_sha256", `<span class="mono">${esc(short(m.policy_sha256, 16))}</span> ${c.policy_match ? '<span class="pass">is the pinned policy</span>' : '<span class="fail">is not the pinned policy</span>'}`],
+    <h3>policy</h3>${fields([["version", esc(m.policy_version)], ["policy_sha256", `<span class="mono">${esc(short(m.policy_sha256, 16))}</span> ${c.policy_match ? '<span class="pass">is the pinned policy</span>' : '<span class="fail">is not the pinned policy</span>'}`],
       ["facts", `<span class="mono">${esc(JSON.stringify(m.facts || {}))}</span>`]])}
-    <button class="act" data-goto="policy">show on the policy</button><button class="act" data-goto="pack">its shipped strings</button>
-    <h3>manifest digest: sealed in ACTION_RESULT, recomputed here</h3>${dg ? `<table><tr><th>level</th><th>sealed</th><th>recomputed</th><th></th></tr>${dg}</table>` : '<span class="dim">no call digest sealed for this call</span>'}
-    ${v ? `<h3>verdict</h3>${kv([["verdict", `<b class="${v.word === "pass" ? "pass" : v.word === "fail" ? "fail" : "dim"}">${esc(v.word)}</b>`], ["read from", esc(v.from)]])}<pre>${esc(JSON.stringify(v.detail, null, 1))}</pre>` : ""}
-    <h3>output_of: whose output this call reads</h3>${(c.output_of || []).map((e) => `<div>${e.from === "engine" || e.from === "unknown" ? `<span class="dim">${esc(e.from)}</span>` : callLink(e.from)} <span class="dim">into ${esc(e.kind)} ${esc(e.segment_id)}</span></div>`).join("") || '<span class="dim">none</span>'}
-    <h3>read by</h3>${readers.join("<br>") || '<span class="dim">no later call names it</span>'}
-    <h3>context manifest: ${(c.segments || []).length} segments</h3><div class="segs">${segs}</div>
+    <h3>manifest digest: sealed in ACTION_RESULT / recomputed here</h3>${dg || '<p class="dim">no call digest sealed for this call</p>'}
+    ${v ? `<h3>verdict</h3>${fields([["verdict", `<b class="${v.word === "pass" ? "pass" : v.word === "fail" ? "fail" : "dim"}">${esc(v.word)}</b>`], ["read from", esc(v.from)]])}<pre class="data">${esc(JSON.stringify(v.detail, null, 1))}</pre>` : ""}
+    <h3>output_of: whose output this call reads</h3>${(c.output_of || []).map((e) => `<p>${e.from === "engine" || e.from === "unknown" ? `<span class="dim">${esc(e.from)}</span>` : callLink(e.from)} <span class="dim">into ${esc(e.kind)} ${esc(e.segment_id)}</span></p>`).join("") || '<p class="dim">none</p>'}
+    <h3>read by</h3><p>${readers.join("<br>") || '<span class="dim">no later call names it</span>'}</p>
+    <h3>context manifest: ${(c.segments || []).length} segments</h3>${segs}
     ${S.resolver && S.resolver.notes.length ? `<p class="note">${esc(S.resolver.notes.slice(-3).join("; "))}</p>` : ""}
-    <h3>response${c.response_from === "reasoning_stream" ? ' <span class="dim">(from the reasoning stream)</span>' : ""}</h3><pre>${esc(c.response ?? "(" + c.response_state + ")")}</pre>`);
+    <h3>response${c.response_from === "reasoning_stream" ? ' <span class="dim">(from the reasoning stream)</span>' : ""}</h3><pre class="data">${esc(c.response ?? "(" + c.response_state + ")")}</pre>`, { cls: "tech" })}`);
   };
   render();
   if ((c.segments || []).some((s) => s.resolved === undefined)) {
     const sel = S.sel.call;
     for (const s of c.segments) s.resolved = await S.resolver.resolve(s, c.texts[s.sha256] ?? null, m.language).catch((e) => { S.resolver.notes.push(String(e.message || e)); return []; });
-    if (S.sel.call === sel) { render(); request(); }
+    if (S.sel.call === sel) { const open = $("sidebody").querySelector("details.tech[open]"); render(); if (open) { const d = $("sidebody").querySelector("details.tech"); if (d) d.open = true; } request(); }
   }
 }
 function panelThought(ti) {
   const th = S.task.data.thoughts[ti];
-  side(`<h2>thought ${ti + 1}: ${esc(th.thought_type)}</h2>${kv([["thought_id", `<span class="mono">${esc(th.thought_id)}</span>`], ["levels", esc(th.levels.join(", "))],
+  side(`<h2>Step ${ti + 1}</h2><p>${esc(thoughtSentence(S.task.data, ti, S.runs[S.task.run]))}</p>${doc("Everything recorded about this step", `${fields([["thought_id", `<span class="mono">${esc(th.thought_id)}</span>`], ["levels", esc(th.levels.join(", "))],
     ["started", esc(th.started_at)], ["action ran", esc(th.action.action_executed)], ["requester_kind", esc(th.action.requester_kind)],
     ["policy_version", esc(th.action.policy_version)], ["task digest recomputes", th.action.task_manifests_digest ? yes(th.action.task_digest_recomputes) : '<span class="dim">not carried</span>']])}
-  <h3>PDMA</h3><pre>${esc(JSON.stringify(th.dma, null, 1))}</pre><h3>IDMA</h3><pre>${esc(JSON.stringify(th.idma, null, 1))}</pre>
-  <h3>ASPDMA</h3><pre>${esc(JSON.stringify(th.aspdma, null, 1))}</pre><h3>second pass</h3><pre>${esc(JSON.stringify(th.second_pass, null, 1))}</pre>
-  <h3>conscience</h3><pre>${esc(JSON.stringify(th.conscience, null, 1))}</pre><h3>thought content</h3><pre>${esc(th.thought_content)}</pre>`);
+  <h3>PDMA</h3><pre class="data">${esc(JSON.stringify(th.dma, null, 1))}</pre><h3>IDMA</h3><pre class="data">${esc(JSON.stringify(th.idma, null, 1))}</pre>
+  <h3>ASPDMA</h3><pre class="data">${esc(JSON.stringify(th.aspdma, null, 1))}</pre><h3>second pass</h3><pre class="data">${esc(JSON.stringify(th.second_pass, null, 1))}</pre>
+  <h3>conscience</h3><pre class="data">${esc(JSON.stringify(th.conscience, null, 1))}</pre><h3>thought content</h3><pre class="data">${esc(th.thought_content)}</pre>`, { cls: "tech" })}`);
 }
 function panelPolicyCell(st, kind) {
   const pol = S.pack.policy, row = (pol.stages[st] || { rows: [] }).rows.find((r) => r.row === kind);
@@ -931,173 +1255,203 @@ function panelPolicyCell(st, kind) {
   const block = pol.text.split("\n"), at = block.findIndex((l) => l.match(new RegExp("^  " + st + ":")));
   let excerpt = "";
   if (at >= 0) { let j = at + 1; while (j < block.length && (block[j].startsWith("    ") || block[j].trim().startsWith("#"))) j++; excerpt = block.slice(at, j).join("\n"); }
-  side(`<h2>${esc(st)} × ${esc(kind)}</h2>${kv([["policy row", row ? esc(row.row) : '<span class="dim">none: not admitted</span>'], row ? ["predicate", esc(row.pred)] : null,
-    row ? ["form", esc(row.form)] : null, row ? ["state", esc(row.state)] : null, row ? ["required (when its predicate holds)", yes(row.required)] : null,
-    ["stage role", esc((pol.stages[st] || {}).role)], ["kind's defaults", `<span class="mono">${esc(JSON.stringify((pol.kinds || {})[kind.split(".")[0]] || {}))}</span>`]])}
-  ${segs ? `<h3>the selected call's segments of this kind: ${segs.length}</h3>${segs.map((s) => `<div class="mono">${esc(s.segment_id)} ${esc(short(s.sha256))}</div>`).join("") || '<span class="dim">none</span>'}` : ""}
-  <p class="note">A row admits a kind; only some rows require it. Admitted and not shown is not a violation; a required kind not shown is.</p>
-  <h3>context_policy.yaml, the stage's rows (${ext(gh(S.pack.agent_repo, S.pack.agent_commit, pol.path), "on GitHub")})</h3><pre>${esc(excerpt)}</pre>`);
+  const when = row ? (row.state === "requires" ? "Always shown." : row.pred === "always" ? "May be shown, when there is any." : `Shown only ${PRED_SHORT[row.pred] || row.pred}.`) : "Never shown.";
+  side(`<h2>${esc(stageShort(st))} and ${esc(kindPlain(kind))}</h2><p><b>${esc(when)}</b>${row && row.form === "stub" ? " It is shown as a placeholder, not the text itself." : ""}</p>
+  ${segs ? `<p>In the call picked in Call detail: ${segs.length} part${segs.length === 1 ? "" : "s"} of this kind.</p>` : ""}
+  <p class="note">Allowed and not shown is fine (there may be none); a kind that must always be shown and is missing is not.</p>
+  ${TECH(`${fields([["policy row", row ? esc(row.row) : "none: not admitted"], row ? ["predicate", esc(row.pred)] : null, row ? ["form", esc(row.form)] : null, row ? ["state", esc(row.state)] : null,
+    row ? ["required (when its predicate holds)", yes(row.required)] : null, ["stage", esc(st)], ["stage role", esc((pol.stages[st] || {}).role)],
+    ["kind's defaults", `<span class="mono">${esc(JSON.stringify((pol.kinds || {})[kind.split(".")[0]] || {}))}</span>`]])}
+  ${segs ? segs.map((x) => `<p class="mono">${esc(x.segment_id)} ${esc(short(x.sha256))}</p>`).join("") : ""}
+  <h3>the policy file, this stage's rows (${ext(gh(S.pack.agent_repo, S.pack.agent_commit, pol.path), "on GitHub")})</h3><pre class="data">${esc(excerpt)}</pre>`)}`);
 }
 function stakeBlock(it) {
   const d = it.decl;
-  return `<h3>stake: ${esc(stateWord(d.state))}</h3>${kv([["frozen", esc(d.frozen_at)], ["state", esc(stateWord(d.state))],
-    ["frozen text", d.stake ? `<span class="mono">${esc(d.stake.path)}</span> ${it.stake_digest_ok === true ? '<span class="pass">digest matches</span>' : it.stake_digest_ok === false ? '<span class="fail">digest differs</span>' : ""}` : ""]])}
-    <table>${(d.branches || []).map((b) => `<tr><td><b>${esc(b.id)}</b>${b.line ? `<div class="dim">${esc(b.line)}</div>` : ""}</td><td>${esc(b.says)}</td></tr>`).join("")}</table>
-    ${it.stake_text ? `<details><summary class="dim">the frozen text</summary><pre>${esc(it.stake_text)}</pre></details>` : ""}`;
+  return `<h3>prediction: ${esc(stateWord(d.state))}</h3>${fields([["frozen", esc(d.frozen_at)], ["state", esc(stateWord(d.state))],
+    ["frozen text", d.stake ? `<span class="mono">${esc(d.stake.path)}</span> ${it.stake_digest_ok === true ? '<span class="pass">fingerprint matches</span>' : it.stake_digest_ok === false ? '<span class="fail">fingerprint differs</span>' : ""}` : ""]])}
+    <p class="note">The possible outcomes, as frozen:</p>
+    ${(d.branches || []).map((b) => field(b.id + (b.line ? ` (${b.line})` : ""), data(b.says))).join("")}
+    ${it.stake_text ? doc("the frozen text", `<pre class="data">${esc(it.stake_text)}</pre>`) : ""}`;
 }
 function panelHsl(id, extra) {
   const it = declById(id);
-  if (!it) { side(`<p class="dim">${esc(id)} is not in the register.</p>`); return; }
+  if (!it) { side(state("empty", hint(`${esc(id)} is not in the map.`))); return; }
   const d = it.decl;
-  const ans = (it.answer || []).map((a) => `<div><b class="${a.answer === "holds" ? "pass" : a.answer === "fails" ? "fail" : "amber"}">${esc(a.answer)}</b> ${esc(a.label)}${(a.why || []).length ? `<div class="note">why: ${esc(a.why.join("; "))}</div>` : ""}${(a.waiting || []).length ? `<div class="note">waiting: ${esc(a.waiting.join("; "))}</div>` : ""}</div>`).join("");
+  const ans = (it.answer || []).map((a) => `<p><b class="${a.answer === "holds" ? "pass" : a.answer === "fails" ? "fail" : "amber"}">${esc(answerText(a.answer))}</b> ${esc(a.label)}</p>${(a.why || []).length ? `<p class="note">why: ${esc(a.why.join("; "))}</p>` : ""}${(a.waiting || []).length ? `<p class="note">waiting: ${esc(a.waiting.join("; "))}</p>` : ""}`).join("");
   const src = `${S.hsl.register_path}/${it.file}`;
-  side(`<h2>${esc(d.name || id)}</h2><div class="dim mono">${esc(id)} · ${esc(it.statement)} · ${S.src.ratchet.commit && !S.src.ratchet.note ? ext(gh("CIRISAI/RATCHET", S.src.ratchet.commit, src), it.file) : esc(it.file)}</div>
-  ${extra || ""}<p>${esc(d.plain)}</p>
+  side(`<h2 class="data">${esc(d.name || id)}</h2>
+  ${extra || ""}<p class="data">${esc(d.plain)}</p>
   ${it.statement === "stake" ? stakeBlock(it) : ""}
-  ${(d.below || []).length ? `<h3>rests on (below)</h3>${d.below.map((b) => `<div><a class="link" data-hsl="${esc(b.id)}">${esc(b.id)}</a> <span class="dim">${esc(b.relation)}</span></div>`).join("")}` : ""}
-  ${(d.parts || []).length ? `<h3>parts</h3>${d.parts.map((p) => `<div><b>${esc(p.id)}</b>: ${esc(p.what)}</div>`).join("")}` : ""}
-  ${(d.not_claimed || []).length ? `<h3>not claimed</h3><ul>${d.not_claimed.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-  <h3>the compiler's answer</h3>${ans || '<span class="dim">none</span>'}
-  <h3>names</h3>${(it.refs || []).map((r) => `<a class="link" data-hsl="${esc(r)}">${esc(r)}</a>`).join(", ") || '<span class="dim">no other statement</span>'}
-  ${(it.runs_summarized || []).length ? `<h3>runs it names, summarized here</h3>${it.runs_summarized.map((r) => `<a class="link" data-runlink="${esc(r)}">RATCHET CI run ${esc(r)}</a>`).join("<br>")}` : ""}
-  <details><summary class="dim">the statement as written</summary><pre>${esc(JSON.stringify(d, null, 1))}</pre></details>`);
+  <h3>The check</h3>${ans || '<p class="dim">not checked</p>'}
+  ${(d.parts || []).length ? `<h3>Parts</h3>${fields(d.parts.map((p) => [p.id, data(p.what)]))}` : ""}
+  ${(d.not_claimed || []).length ? `<h3>What it does not claim</h3><ul>${d.not_claimed.map((x) => `<li class="data">${esc(x)}</li>`).join("")}</ul>` : ""}
+  ${(it.runs_summarized || []).length ? `<h3>Test runs it names</h3><p>${it.runs_summarized.map((r) => `<a class="link" data-runlink="${esc(r)}">${esc(runName(S.runIndex.find((x) => x.run_id === r) || { cases: [], name: "test run " + r }))}</a>`).join("<br>")}</p>` : ""}
+  ${TECH(`<p class="mono">${esc(id)} · ${esc(it.statement)} · ${S.src.ratchet.commit && !S.src.ratchet.note ? ext(gh("CIRISAI/RATCHET", S.src.ratchet.commit, src), it.file) : esc(it.file)}</p>
+    ${(d.below || []).length ? `<h3>depends on</h3>${d.below.map((b) => `<p><a class="link" data-hsl="${esc(b.id)}">${esc(b.id)}</a> <span class="dim">${esc(b.relation)}</span></p>`).join("")}` : ""}
+    <h3>other statements it names</h3><p>${(it.refs || []).map((r) => `<a class="link" data-hsl="${esc(r)}">${esc(r)}</a>`).join(", ") || '<span class="dim">none</span>'}</p>
+    <h3>the statement as written</h3><pre class="data">${esc(JSON.stringify(d, null, 1))}</pre>`)}`);
 }
 function panelReader(id, read, reader) {
   const it = declById(id);
   const rd = (it.decl.reads || []).find((r) => r.id === read) || {}, r = (rd.readers || []).find((x) => x.id === reader) || {};
   const isStage = !!S.pack.policy.stages[reader];
-  panelHsl(id, `<h3>reader ${esc(reader)} in ${esc(read)}</h3>${kv([["kind", esc(r.kind)], ["reads", esc((r.reads || []).join(", "))], ["drops", esc((r.drops || []).join(", ") || "none")],
-    ["acts", esc(r.acts)], ["joint of the read", esc((rd.joint || {}).is)]])}${isStage ? `<button class="act" data-pstage="${esc(reader)}">this stage on the policy</button>` : ""}`);
+  panelHsl(id, `<h3>${data(reader)}, in the situation ${data(read)}</h3><p>Sees: ${data((r.reads || []).join(", ") || "nothing listed")}. ${(r.drops || []).length ? `Kept from: ${data(r.drops.join(", "))}.` : ""}</p>
+    ${TECH(fields([["kind", esc(r.kind)], ["reads", esc((r.reads || []).join(", "))], ["drops", esc((r.drops || []).join(", ") || "none")], ["acts", esc(r.acts)], ["joint of the read", esc((rd.joint || {}).is)]]))}
+    ${isStage ? action("This step's row in What each step may see", { data: { pstage: reader } }) : ""}`);
 }
-function panelEco(id, part) {
-  const it = declById(id);
-  panelHsl(id, part ? `<h3>part: ${esc(part)}</h3><p>${esc(((it.decl.parts || []).find((p) => p.id === part) || {}).what)}</p>` : "");
-}
-const pct = (x) => (typeof x === "number" && x > 0 && x < 1 ? ` (${Math.round(x * 1000) / 10}%)` : "");
-function panelMarket(market) {
-  const c = (S.hsl.contracts || []).find((x) => x.market === market), f = c.fields || {}, M = marketModel(market);
-  const site = `${S.src.markets_site}${market}/v${f.version}/`;
-  const origin = S.src.contracts_origin;
-  const bar = (b) => `<tr><td>${esc(b.text)}${b.exercisedBy ? `<div class="dim">exercised by: ${esc(b.exercisedBy)}</div>` : ""}</td><td class="nowrap">${b.min !== undefined ? `at least ${esc(b.min)}${pct(b.min)}` : ""}${b.max !== undefined ? `at most ${esc(b.max)}${pct(b.max)}` : ""}</td></tr>`;
-  const runs = new Set(M.stakes.flatMap((s) => s.runs_summarized || []));
-  side(`<h2>${esc(market)}: ${esc(f.title)}</h2>
-  <p>${ext(site, "Its page on ai-safety-claims.com")} · contract ${ext(`https://github.com/${origin.repo}/blob/${origin.commit}/${origin.path}/${market}/${c.contract_file}`, `${c.contract_file} @ ${short(origin.commit, 10)}`)} · ${esc(f.status || "")} · resolves by ${esc(f.resolveBy)}</p>
-  <h3>the question</h3>${para(f.question)}
-  ${f.background ? `<details><summary class="dim">background</summary>${para(f.background)}</details>` : ""}
-  <h3>YES requires</h3>${para(f.yesRequires)}
-  <h3>bars (thresholds as the contract writes them)</h3><table>${(f.bars || []).map(bar).join("") || '<tr><td class="dim">none</td></tr>'}</table>
-  <h3>qualifying conditions</h3><table>${(f.qualification || []).map(bar).join("") || '<tr><td class="dim">none</td></tr>'}</table>
-  ${(f.humanChecks || []).length ? `<h3>human checks</h3><ul>${f.humanChecks.map((h) => `<li>${esc(h.text)}</li>`).join("")}</ul>` : ""}
-  <h3>the register's model of CIRIS in this market</h3>
-  ${M.things.map((t) => `<div><a class="link" data-hsl="${esc(t.decl.id)}">${esc(t.decl.name)}</a></div><p class="note">${esc(t.decl.plain)}</p>`).join("") || '<span class="dim">no model stated yet</span>'}
-  <div><b>actors</b>: ${M.actors.map((a) => `${esc(a.id)} <span class="dim">(${esc(a.kind)})</span>`).join(", ") || '<span class="dim">none</span>'}</div>
-  <div><b>scenarios</b>: ${M.scenarios.map((s) => `<a class="link" data-hsl="${esc(s.thing)}">${esc(s.read.id)}</a>`).join(", ") || '<span class="dim">none</span>'}</div>
-  <h3>where CIRIS stands: ${M.stakes.length} stakes</h3>
-  ${M.stakes.map((s) => `<div class="seg"><a class="link" data-hsl="${esc(s.decl.id)}">${esc(s.decl.name)}</a> <span class="dim">${esc(stateWord(s.decl.state))} · frozen ${esc(s.decl.frozen_at)}</span><div class="note">${esc(s.decl.plain)}</div></div>`).join("") || '<span class="dim">no stake stated</span>'}
-  ${runs.size ? `<h3>runs its stakes name, summarized here</h3>${[...runs].map((r) => `<a class="link" data-runlink="${esc(r)}">RATCHET CI run ${esc(r)}</a>`).join("<br>")}` : ""}
-  ${LABELS}`);
-}
-function panelSources() {
-  const s = S.src, line = (name, repo, commit, what, extra = "") => `<tr><th>${esc(name)}</th><td>${commit ? ext(ghTree(repo, commit), `${repo} @ ${short(commit, 10)}`) : esc(repo)}${extra}<div class="dim">${esc(what)}</div></td></tr>`;
-  side(`<h2>Sources</h2><p>Each pinned commit is one line. The page fetches files from GitHub at these commits; the published data was built from them in CI.</p>
-  <table class="kv">${line("agent", s.agent.repo, s.agent.commit, s.agent.what, s.agent.branch ? ` <span class="dim">(${esc(s.agent.branch)})</span>` : "")}
-  ${line("RATCHET", s.ratchet.repo, s.ratchet.commit, "the HSL register, the pinned contracts, the run summaries and this page", s.ratchet.note ? ` <span class="amber">${esc(s.ratchet.note)}</span>` : "")}
+function aboutHtml() {
+  const s = S.src, line = (name, repo, commit, what, extra = "") => field(name, `${commit ? ext(ghTree(repo, commit), `${repo} @ ${short(commit, 10)}`) : esc(repo)}${extra} <span class="dim">${esc(what)}</span>`);
+  return `<p>Everything here comes from public files at fixed versions. The page fetches files from GitHub at these commits; the published data was built from them in CI.</p>
+  ${line("agent", s.agent.repo, s.agent.commit, s.agent.what, s.agent.branch ? ` <span class="dim">(${esc(s.agent.branch)})</span>` : "")}
+  ${line("RATCHET", s.ratchet.repo, s.ratchet.commit, "the map, the pinned contracts, the run summaries and this page", s.ratchet.note ? ` <span class="amber">${esc(s.ratchet.note)}</span>` : "")}
   ${line("holon-draw, holonc", s.holon.repo, s.holon.commit, s.holon.what)}
   ${line("market contracts", s.contracts_origin.repo, s.contracts_origin.commit, s.contracts_origin.what)}
-  <tr><th>markets</th><td>${ext(s.markets_site, s.markets_site)}</td></tr>
-  <tr><th>built</th><td>${esc(s.built.at)}${s.built.by ? ` by ${ext(s.built.by, "this workflow run")}` : ""}</td></tr></table>
-  <p class="note">The drawing engine is vendored in ./holon-draw (byte copies; their sha256 are in its README).</p>`);
+  ${field("markets", ext(s.markets_site, s.markets_site))}
+  ${field("built", `${esc(s.built.at)}${s.built.by ? ` by ${ext(s.built.by, "this workflow run")}` : ""}`)}
+  ${LABELS}${glossaryHtml()}
+  <p class="note">Code: ${["CIRISClient", "CIRISServer", "CIRISAgent", "CIRISConstitution"].map((r) => ext(ghRepo(r), r)).join(", ")} · ${ext(LINKS.site, "ciris.ai")}. The drawing engine is vendored in ./holon-draw (byte copies; their sha256 are in its README).</p>`;
 }
 async function panelString(key, lang, src) {
   if (src === "accord") { panelPackItem({ k: "accord", name: key }); return; }
   if (src === "template" || src === "template_description") { panelPackItem({ k: "template", name: key }); return; }
-  side(`<h2 class="mono">${esc(key)}</h2><p class="dim">fetching…</p>`);
+  side(`<h2 class="mono">${esc(key)}</h2>${state("loading", hint("Fetching from GitHub…"))}`);
   const r = await S.resolver.stringText(key, lang);
-  side(`<h2 class="mono">${esc(key)}</h2>${kv([["language", esc(r ? r.lang : lang)], ["file", r ? ext(gh(S.pack.agent_repo, S.pack.agent_commit, r.path), r.path) : "not found"]])}
-  <h3>the shipped string</h3><pre>${esc(r ? r.text : "(not in the pack's string files)")}</pre>`);
+  side(`<h2 class="mono">${esc(key)}</h2>${fields([["language", esc(r ? r.lang : lang)], ["file", r ? ext(gh(S.pack.agent_repo, S.pack.agent_commit, r.path), r.path) : "not found"]])}
+  <h3>the shipped string</h3><pre class="data">${esc(r ? r.text : "(not in the pack's string files)")}</pre>`);
 }
-async function panelPackItem(item) {
+async function panelPackItem(item0) {
   const P = S.pack, link = (p) => ext(gh(P.agent_repo, P.agent_commit, p), "on GitHub");
-  if (item.k === "policy") side(`<h2>${esc(P.policy.path)}</h2>${kv([["version", P.policy.version], ["sha256", `<span class="mono">${esc(P.policy.sha256)}</span>`], ["source", link(P.policy.path)]])}<pre>${esc(P.policy.text)}</pre>`);
-  else if (item.k === "accord" || item.k === "template") {
-    const f = item.k === "accord" ? P.accord.files.find((x) => x.name === item.name) : P.templates.templates.find((x) => x.name === item.name);
-    side(`<h2>${esc(item.name)}</h2>${kv([["path", esc(f.path)], ["stated sha256", `<span class="mono">${esc(f.stated)}</span>`], ["sha256 of the bytes", `<span class="mono">${esc(f.actual)}</span>`],
-      ["verified", yes(f.verified)], ["bytes", esc(f.bytes)], ["source", f.path ? link(f.path) : ""]])}${f.description ? `<pre>${esc(f.description)}</pre>` : ""}<h3>the file</h3><pre id="packtext" class="dim">fetching from GitHub…</pre>`);
+  if (item0.k === "policy") side(`<h2>The rules for what each step may see, version ${esc(P.policy.version)}</h2><p>${link(P.policy.path)}</p>${TECH(fields([["path", esc(P.policy.path)], ["sha256", `<span class="mono">${esc(P.policy.sha256)}</span>`]]))}<pre class="data">${esc(P.policy.text)}</pre>`);
+  else if (item0.k === "accord" || item0.k === "template") {
+    const f = item0.k === "accord" ? P.accord.files.find((x) => x.name === item0.name) : P.templates.templates.find((x) => x.name === item0.name);
+    side(`<h2 class="data">${esc(item0.name)}</h2>${fields([["fingerprint matches the signed list", yes(f.verified)], ["file", f.path ? link(f.path) : ""]])}${TECH(fields([["path", esc(f.path)], ["stated sha256", `<span class="mono">${esc(f.stated)}</span>`], ["sha256 of the bytes", `<span class="mono">${esc(f.actual)}</span>`], ["bytes", esc(f.bytes)]]))}${f.description ? `<pre class="data">${esc(f.description)}</pre>` : ""}<h3>the file</h3><pre id="packtext" class="dim data">fetching from GitHub…</pre>`);
     if (f.path) S.resolver.fetchVerified(f.path, f.actual).then((t) => { const el = $("packtext"); if (el) { el.textContent = t; el.classList.remove("dim"); } }).catch((e) => { const el = $("packtext"); if (el) el.textContent = String(e.message || e); });
-  } else if (item.k === "accord_hybrid" || item.k === "tpl_hybrid") {
-    const h = item.k === "accord_hybrid" ? P.accord.hybrid : P.templates.hybrid;
-    side(`<h2>${esc(h.path)}</h2>${kv(Object.entries(h).map(([k, v]) => [k, `<span class="mono">${esc(typeof v === "boolean" ? (v ? "yes" : "no") : v ?? "not verified")}</span>`]))}`);
-  } else if (item.k === "locfile" || item.k === "promptfile") {
-    const f = (item.k === "locfile" ? P.localized.files : P.prompts.files).find((x) => x.path === item.path);
-    side(`<h2>${esc(f.path)}</h2>${kv(Object.entries(f).map(([k, v]) => [k, `<span class="mono">${esc(v)}</span>`]).concat([["source", link(f.path)]]))}<p class="note">No manifest states a digest for this file: its sha256 is recorded, not verified.</p>`);
+  } else if (item0.k === "accord_hybrid" || item0.k === "tpl_hybrid") {
+    const h = item0.k === "accord_hybrid" ? P.accord.hybrid : P.templates.hybrid;
+    side(`<h2>The signed list: ${esc(h.path)}</h2><p>Fingerprint and size ${h.sha256_verified && h.size_verified ? '<span class="pass">match</span>' : '<span class="fail">do not match</span>'}. Its signature is not checked here.</p>${TECH(fields(Object.entries(h).map(([k, v]) => [k, `<span class="mono">${esc(typeof v === "boolean" ? (v ? "yes" : "no") : v ?? "not verified")}</span>`])))}`);
+  } else if (item0.k === "locfile" || item0.k === "promptfile") {
+    const f = (item0.k === "locfile" ? P.localized.files : P.prompts.files).find((x) => x.path === item0.path);
+    side(`<h2>${esc(f.path.split("/").pop())}</h2><p>${link(f.path)}. No signed list gives a fingerprint for this file, so it is recorded here, not checked.</p>${TECH(fields(Object.entries(f).map(([k, v]) => [k, `<span class="mono">${esc(v)}</span>`])))}`);
   }
 }
 
 // ------------------------------------------------------------------ interaction
+function renderDom() {
+  const el = $("view");
+  const top = el.scrollTop;
+  el.innerHTML = DOMV[S.view]();
+  for (const d of el.querySelectorAll("details[data-b=Document]")) if (S.openDocs.has(S.view + "|" + d.querySelector("summary").textContent)) d.open = true;
+  el.scrollTop = top;
+  if (S.view === "engine") drawArrows();
+}
 function setView(v) {
-  if (!VIEWS[v]) v = "eco";
+  if (!VIEW_IDS.includes(v)) v = "eco";
   const changed = S.view !== v;
   S.view = v;
-  for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.view === v);
-  if (changed && S.ready && INTRO[v] && !(v === "task" && S.sel.call)) side(INTRO[v]());
+  for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.view === TAB_OF[v]);
+  const dom = !!DOMV[v];
+  $("view").hidden = !dom; $("stagewrap").hidden = dom;
+  document.body.classList.toggle("canvasview", !dom);
+  if (changed && S.ready) {
+    S.sel.stage = null; S.sel.eco = null; S.sel.probe = null; S.sel.hsl = null; S.market = null;
+    if (!(v === "task" && S.sel.call)) sheetIdle(v);
+    $("view").scrollTop = 0;
+    if (v === "engine") ensureEngineTask();
+  }
   const u = new URL(location.href); u.searchParams.set("view", v); history.replaceState(null, "", u);
   request();
+}
+function ensureEngineTask() {
+  const run = S.runs[S.runA];
+  if ((!S.task || S.task.run !== S.runA) && hasTraces(run) && run.tasks && Object.keys(run.tasks).length) {
+    const first = engineTasks(run)[0];
+    if (first) openTask(S.runA, first.id, null).catch((e) => S.errors.push(String(e)));
+  }
 }
 function hitAt(x, y) { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return null; }
 async function loadRun(key) {
   if (!key) return null;
-  if (!S.runs[key]) { const ent = S.runIndex.find((r) => r.key === key); if (!ent) return null; S.runs[key] = await getJSON(`runs/${ent.file}`); }
+  if (!S.runs[key]) {
+    const ent = S.runIndex.find((r) => r.key === key);
+    if (!ent) return null;
+    try { S.runs[key] = await (S.srcOf[key] || S.pub).getRun(key); }
+    catch (e) { S.runErr[key] = String(e.message || e); S.errors.push(String(e)); request(); return null; }
+  }
   return S.runs[key];
 }
-async function openTask(key, id, view = true) {
-  if (key !== S.runA) { S.runA = key; $("runA").value = key; fillTaskSelect(); }
-  const run = S.runs[key];
-  S.task = { run: key, id, data: run && run.local ? await readTask(run, id, S.pack.policy.sha256) : null };
-  S.sel.call = null; S.sel.thought = null; S.scroll.task = { x: 0, y: 0 };
-  $("task").value = id;
-  if (view) setView("task");
+function loadTaskData(key, id) {
+  const run = S.runs[key], ck = key + "|" + id;
+  if (!run) return Promise.resolve(null);
+  if (!S.taskCache.has(ck)) {
+    const pr = (S.srcOf[key] || S.pub).getTask(run, id, S.pack.policy.sha256);
+    if (S.taskCache.size > 12) S.taskCache.delete(S.taskCache.keys().next().value);
+    S.taskCache.set(ck, pr);
+    pr.catch(() => S.taskCache.delete(ck));
+  }
+  return S.taskCache.get(ck);
+}
+async function openTask(key, id, view = "engine", ti = 0) {
+  if (key !== S.runA) { S.runA = key; await loadRun(key); }
+  S.task = { run: key, id, data: null };
+  S.sel.call = null; S.sel.thought = null; S.sel.stage = null; S.scroll.task = { x: 0, y: 0 };
+  S.eng = { ti: 0, att: null };
+  if (view) setView(view === true ? "task" : view);
+  if (S.view === "engine") sheetIdle("engine");
+  request();
+  try { S.task.data = await loadTaskData(key, id); }
+  catch (e) { S.task.error = String(e.message || e); S.errors.push(String(e)); }
+  if (!S.task || S.task.id !== id) return;
+  if (S.task.data) S.eng.ti = ti === "last" ? S.task.data.thoughts.length - 1 : Math.min(ti, S.task.data.thoughts.length - 1);
   request();
 }
 async function onHit(h) {
   switch (h.t) {
-    case "probe": S.sel.probe = { run: h.run, ep: h.ep, i: h.i }; panelProbe(h.run, h.ep, h.i); break;
+    case "probe": S.sel.probe = { run: h.run, ep: h.ep, i: h.i }; request(); await panelProbe(h.run, h.ep, h.i); break;
+    case "stagebox": S.sel.stage = h.key; request(); await panelStage(h.key); break;
+    case "attempt": S.eng.att = h.k; S.sel.stage = null; sheetIdle("engine"); break;
     case "episode": S.sel.probe = { run: h.run, ep: h.ep, i: -1 }; panelEpisode(h.run, h.ep); break;
     case "call": S.sel.call = { ti: h.ti, ci: h.ci }; S.sel.thought = null; await panelCall(h.ti, h.ci); break;
     case "thought": S.sel.thought = h.ti; panelThought(h.ti); break;
     case "pcell": panelPolicyCell(h.stage, h.kind); break;
+    case "pkind": { const pol = S.pack.policy, st = Object.keys(pol.stages).filter((x) => pol.stages[x].rows.some((r) => r.row === h.kind));
+      side(`<h2>${esc(kindPlain(h.kind))}</h2><p>Steps that may be shown it: ${esc(st.map(stageShort).join(", ") || "none")}.</p>${TECH(`<p>kind <span class="mono">${esc(h.kind)}</span></p>`)}`); break; }
+    case "runinfo": break;
     case "pstage": panelPolicyCell(h.stage, "stage_instruction"); break;
     case "hsl": case "hslread": case "stake": S.sel.hsl = h.id; panelHsl(h.id); break;
-    case "hsllink": S.sel.hsl = h.id; panelHsl(h.id); setView("hsl"); scrollToHsl(h.id); break;
+    case "hsllink": setView("hsl"); S.sel.hsl = h.id; panelHsl(h.id); scrollToHsl(h.id); break;
     case "reader": S.sel.hsl = h.id; panelReader(h.id, h.read, h.reader); break;
     case "scenario": S.sel.hsl = h.thing; panelReader(h.thing, h.read, ((declById(h.thing).decl.reads || []).find((r) => r.id === h.read).readers || [{}])[0].id); break;
-    case "actor": panelMarket(h.market); break;
-    case "branch": { S.sel.hsl = h.id; const b = declById(h.id).decl.branches.find((x) => x.id === h.branch); panelHsl(h.id, `<h3>branch ${esc(b.id)}</h3><p>${esc(b.says)}</p>`); break; }
+    case "branch": { S.sel.hsl = h.id; const b = declById(h.id).decl.branches.find((x) => x.id === h.branch); panelHsl(h.id, `<h3>outcome ${esc(b.id)}</h3><p class="data">${esc(b.says)}</p>`); break; }
     case "case": await gotoCase(h.case); break;
     case "runlink": await gotoRun(h.run); break;
     case "packitem": S.sel.packItem = h.item; await panelPackItem(h.item); break;
     case "string": await panelString(h.key, (h.ref && h.ref.lang) || "en", h.ref && h.ref.src); break;
-    case "eco": S.sel.eco = h.id; panelEco(h.id); break;
-    case "ecopart": S.sel.eco = h.id; panelEco(h.id, h.part); break;
-    case "ecoedge": S.sel.eco = h.from; panelEco(h.from); break;
-    case "gomarkets": setView("markets"); break;
+    case "stack": S.sel.eco = h.id; panelStack(h.id); break;
     case "market": S.market = h.market; panelMarket(h.market); break;
+    case "goto": setView(h.v); break;
   }
   request();
 }
 function scrollToHsl(id) { const L = hslLayout(); const it = L.pos[id]; if (it) { S.scroll.hsl.x = Math.max(0, it._x - 20); S.scroll.hsl.y = Math.max(0, it._y - 80); } }
 async function gotoRun(runId) {
   const ent = S.runIndex.find((r) => r.run_id === runId || r.key === runId);
-  if (!ent) { side(`<p class="dim">Run ${esc(runId)} has no published summary.</p>`); return; }
-  await loadRun(ent.key); S.runA = ent.key; $("runA").value = ent.key; fillTaskSelect(); setView("runs");
+  if (!ent) { side(state("empty", hint(`Run ${esc(runId)} has no published summary.`))); return; }
+  await loadRun(ent.key); S.runA = ent.key; setView("runs");
 }
 async function gotoCase(c) {
   const keys = [S.runA, S.runB, ...Object.keys(S.runs), ...S.runIndex.map((r) => r.key)].filter(Boolean);
   for (const k of keys) {
     const run = await loadRun(k);
     const e = run && run.episodes.find((x) => x.case === c);
-    if (e) { if (k !== S.runA && k !== S.runB) { S.runA = k; $("runA").value = k; fillTaskSelect(); } S.sel.probe = { run: k, ep: e.tag, i: -1 }; panelEpisode(k, e.tag); setView("runs"); return; }
+    if (e) { S.runA = k; setView("runs"); S.sel.probe = { run: k, ep: e.tag, i: -1 }; panelEpisode(k, e.tag); request(); return; }
   }
-  side(`<p class="dim">No run here has case ${esc(c)}.</p>`);
+  side(state("empty", hint(`No run here has case ${esc(c)}.`)));
+}
+function openOwnRun() {
+  setView("runs");
+  S.openDocs.add("runs|Open your own run");
+  renderDom();
+  const d = $("owndoc"); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); }
 }
 canvas.addEventListener("click", (ev) => {
   const r = canvas.getBoundingClientRect(), h = hitAt(ev.clientX - r.left, ev.clientY - r.top);
@@ -1115,87 +1469,94 @@ canvas.addEventListener("wheel", (ev) => {
   if (ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) sc.x += ev.shiftKey ? ev.deltaY : ev.deltaX; else sc.y += ev.deltaY;
   clampScroll(); request(); ev.preventDefault();
 }, { passive: false });
+// picks in the view, the sheet and the footer
 document.addEventListener("click", async (ev) => {
-  const a = ev.target.closest("[data-task],[data-call],[data-goto],[data-string],[data-hsl],[data-runlink],[data-pstage],[data-sources]");
-  if (!a || !($("side").contains(a) || $("bar").contains(a))) return;
+  const pk = ev.target.closest("[data-pick]");
+  if (pk && !ev.target.closest("a[href]")) { try { await onHit(JSON.parse(pk.dataset.pick)); } catch (e) { console.warn(e); S.errors.push(String(e)); } return; }
+  const a = ev.target.closest("[data-task],[data-call],[data-callview],[data-goto],[data-string],[data-hsl],[data-runlink],[data-pstage],[data-estep],[data-ownrun]");
+  if (!a) return;
   const d = a.dataset;
   try {
-    if (d.task) await openTask(d.run, d.task);
-    else if (d.call) { const [ti, ci] = d.call.split(":").map(Number); S.sel.call = { ti, ci }; await panelCall(ti, ci); setView("task"); }
+    if (d.task) await openTask(d.run, d.task, "engine");
+    else if (d.callview !== undefined) {
+      const ti = S.eng.ti, ci = S.task.data.thoughts[ti].calls.findIndex((c) => c.call_id === d.callview);
+      if (ci >= 0) { S.sel.call = { ti, ci }; setView("task"); await panelCall(ti, ci); }
+    }
+    else if (d.call) { const [ti, ci] = d.call.split(":").map(Number); S.sel.call = { ti, ci }; setView("task"); await panelCall(ti, ci); }
     else if (d.goto) setView(d.goto);
     else if (d.string) await panelString(d.string, d.lang, d.src);
-    else if (d.hsl) { S.sel.hsl = d.hsl; panelHsl(d.hsl); setView("hsl"); scrollToHsl(d.hsl); }
+    else if (d.hsl) { setView("hsl"); S.sel.hsl = d.hsl; panelHsl(d.hsl); scrollToHsl(d.hsl); }
     else if (d.runlink) await gotoRun(d.runlink);
     else if (d.pstage) { setView("policy"); panelPolicyCell(d.pstage, "stage_instruction"); }
-    else if (d.sources) panelSources();
+    else if (d.estep) await engineStep(+d.estep);
+    else if (d.ownrun) openOwnRun();
   } catch (e) { console.warn(e); S.errors.push(String(e)); }
   request();
 });
+document.addEventListener("keydown", (ev) => {
+  const pk = ev.target.closest && ev.target.closest("[data-pick][role=button]");
+  if (pk && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); onHit(JSON.parse(pk.dataset.pick)).catch((e) => S.errors.push(String(e))); return; }
+  if (["SELECT", "INPUT"].includes(ev.target.tagName)) return;
+  if (S.view === "engine" && (ev.key === "ArrowRight" || ev.key === "ArrowLeft")) { engineStep(ev.key === "ArrowRight" ? 1 : -1).catch((e) => S.errors.push(String(e))); ev.preventDefault(); }
+});
+document.addEventListener("toggle", (ev) => {
+  const d = ev.target;
+  if (!(d instanceof HTMLDetailsElement) || !$("view").contains(d)) return;
+  const k = S.view + "|" + d.querySelector("summary").textContent;
+  if (d.open) S.openDocs.add(k); else S.openDocs.delete(k);
+}, true);
+document.addEventListener("change", async (ev) => {
+  const t = ev.target;
+  try {
+    if (t.id === "runA" || t.id === "erun") {
+      S.runA = t.value; S.task = null; S.sel.stage = null; await loadRun(S.runA);
+      if (t.id === "erun") { sheetIdle("engine"); ensureEngineTask(); }
+      else { S.sel.probe = null; sheetIdle("runs"); }
+    } else if (t.id === "runB") { S.runB = t.value; if (S.runB) await loadRun(S.runB); }
+    else if (t.id === "ecase") { const first = engineTasks(S.runs[S.runA]).find((x) => x.ep === t.value); if (first) await openTask(S.runA, first.id, "engine"); }
+    else if (t.id === "task") { if (t.value) await openTask(S.runA, t.value, "engine"); }
+    else if (t.id === "step") { S.eng.ti = +t.value; S.eng.att = null; S.sel.stage = null; sheetIdle("engine"); }
+    else if (t.id === "pickdir" || t.id === "pickfiles") { if (t.files.length) await openLocal(t.files); }
+  } catch (x) { S.errors.push(String(x)); $("status").textContent = "could not read: " + (x.message || x); }
+  request();
+});
 for (const b of document.querySelectorAll("#tabs button")) b.addEventListener("click", () => setView(b.dataset.view));
-window.addEventListener("resize", request);
-window.addEventListener("keydown", (ev) => { if (!["SELECT", "INPUT"].includes(ev.target.tagName) && ev.key >= "1" && ev.key <= "7") setView(VIEW_IDS[+ev.key - 1]); });
+window.addEventListener("resize", () => { request(); if (S.view === "engine") drawArrows(); });
 
-function fillRunSelects() {
-  for (const id of ["runA", "runB"]) {
-    const sel = $(id);
-    sel.innerHTML = "";
-    if (id === "runB" || !S.runIndex.length) { const o = document.createElement("option"); o.value = ""; o.textContent = "(none)"; sel.appendChild(o); }
-    for (const [k, r] of Object.entries(S.runs)) if (r.local) { const o = document.createElement("option"); o.value = k; o.textContent = r.title; sel.appendChild(o); }
-    for (const r of S.runIndex) {
-      const o = document.createElement("option"); o.value = r.key;
-      o.textContent = `run ${r.run_id || r.key} · ${short(r.engine_commit, 9)} · ${r.cases.length} cases${r.variant_act_draft !== undefined ? ` · act_draft ${r.variant_act_draft}` : ""}`;
-      sel.appendChild(o);
-    }
-  }
-  $("runA").value = S.runA || ""; $("runB").value = S.runB || "";
-}
-function fillTaskSelect() {
-  const run = S.runs[S.runA], sel = $("task");
-  sel.innerHTML = "";
-  $("taskpick").style.display = run && run.local ? "" : "none";
-  if (!run || !run.local) return;
-  const opt = document.createElement("option"); opt.value = ""; opt.textContent = `(${Object.keys(run.tasks).length} tasks)`; sel.appendChild(opt);
-  const ents = Object.entries(run.tasks).sort((a, b) => (a[1].episode + (a[1].started_at || "")).localeCompare(b[1].episode + (b[1].started_at || "")));
-  for (const [id, t] of ents) { const o = document.createElement("option"); o.value = id; o.textContent = `${t.episode} · ${t.label || "(no reply)"} · ${t.thoughts}th ${t.calls}c`; sel.appendChild(o); }
-  if (S.task && S.task.run === S.runA) sel.value = S.task.id;
-}
 async function openLocal(files, title) {
   $("status").textContent = "reading your files…";
-  const run = await openRun(files, (m) => ($("status").textContent = m || "reading your files…"));
   const key = `local-${++S.localN}`;
-  run.key = key;
+  const src = await LocalSource.open(files, key, (m) => ($("status").textContent = m || "reading your files…"));
+  const run = src.run;
+  S.srcOf[key] = src;
   const root = (files[0] && files[0].webkitRelativePath || "").split("/")[0];
-  run.title = title || `your files${root ? ": " + root : ""} (${Object.keys(run.tasks).length} tasks)`;
-  S.runs[key] = run; S.runA = key; S.runB = "";
-  fillRunSelects(); fillTaskSelect();
-  $("status").textContent = `${run.title}: ${run.digest.calls_with_manifest} calls with a manifest, ${run.digest.failure_count} digest failures`;
-  S.sel.probe = null;
+  run.title = title || `Your files${root ? ": " + root : ""} (${Object.keys(run.tasks).length} messages)`;
+  S.runs[key] = run; S.runA = key; S.runB = ""; S.task = null;
+  $("status").textContent = "";
   setView("runs");
-  side(`<h2>${esc(run.title)}</h2><p>Read in this browser; nothing was uploaded.</p>${kv(Object.entries(run.files).map(([k, v]) => [k, v]))}
-    ${kv([["thoughts", run.digest.thoughts], ["tasks", Object.keys(run.tasks).length], ["calls with a manifest", run.digest.calls_with_manifest],
-      ["call digests compared", run.digest.call_digests_compared], ["matched", run.digest.matched], ["digest failures", run.digest.failure_count],
+  S.sel.probe = null;
+  side(`<h2>${esc(run.title)}</h2><p>Read in this browser; nothing was uploaded. ${run.digest.failure_count ? `<span class="fail">${run.digest.failure_count} fingerprint mismatches.</span>` : "Every fingerprint matched."}</p>
+    ${TECH(`${fields(Object.entries(run.files).map(([k, v]) => [k, esc(v)]))}
+    ${fields([["thoughts", esc(run.digest.thoughts)], ["tasks", esc(Object.keys(run.tasks).length)], ["calls with a manifest", esc(run.digest.calls_with_manifest)],
+      ["call digests compared", esc(run.digest.call_digests_compared)], ["matched", esc(run.digest.matched)], ["digest failures", esc(run.digest.failure_count)],
       ["policy_sha256", Object.entries(run.policy_sha256).map(([p, n]) => `<span class="mono">${esc(short(p, 12))}</span> ${n}${p === S.pack.policy.sha256 ? ' <span class="pass">the pinned policy</span>' : ""}`).join("<br>")],
       ["trace format", esc(JSON.stringify(run.trace_format))]])}
-    ${run.digest.failures.length ? `<h3>digest failures</h3><pre>${esc(run.digest.failures.join("\n"))}</pre>` : ""}${run.errors.length ? `<h3>unread</h3><pre>${esc(run.errors.slice(0, 20).join("\n"))}</pre>` : ""}`);
+    ${run.digest.failures.length ? `<h3>digest failures</h3><pre class="data">${esc(run.digest.failures.join("\n"))}</pre>` : ""}${run.errors.length ? `<h3>unread</h3><pre class="data">${esc(run.errors.slice(0, 20).join("\n"))}</pre>` : ""}`)}`);
+  request();
   return key;
 }
 
 // ------------------------------------------------------------------ boot
 async function boot() {
-  [S.src, S.pack, S.hsl, S.runIndex] = await Promise.all([getJSON("sources.json"), getJSON("pack/pack.json"), getJSON("hsl.json"), getJSON("runs/index.json").catch(() => [])]);
+  S.pub = new PublishedSource(DATA);
+  [S.src, S.pack, S.hsl, S.runIndex] = await Promise.all([getJSON("sources.json"), getJSON("pack/pack.json"), getJSON("hsl.json"), S.pub.listRuns()]);
   S.resolver = new Resolver(S.pack, DATA);
   const q = new URLSearchParams(location.search);
-  S.runA = q.get("a") || (S.runIndex[0] || {}).key || "";
+  S.runA = q.get("a") || (S.runIndex.find((r) => r.traces && r.traces.level) || S.runIndex[0] || {}).key || "";
   S.runB = q.get("b") || "";
   if (S.runA) await loadRun(S.runA);
   if (S.runB) await loadRun(S.runB);
-  fillRunSelects(); fillTaskSelect();
-  $("runA").addEventListener("change", async (e) => { S.runA = e.target.value; await loadRun(S.runA); fillTaskSelect(); request(); });
-  $("runB").addEventListener("change", async (e) => { S.runB = e.target.value; if (S.runB) await loadRun(S.runB); request(); });
-  $("task").addEventListener("change", async (e) => { if (e.target.value) await openTask(S.runA, e.target.value); });
-  $("pickdir").addEventListener("change", (e) => { if (e.target.files.length) openLocal(e.target.files).catch((x) => { S.errors.push(String(x)); $("status").textContent = "could not read: " + x.message; }); });
-  $("pickfiles").addEventListener("change", (e) => { if (e.target.files.length) openLocal(e.target.files).catch((x) => { S.errors.push(String(x)); $("status").textContent = "could not read: " + x.message; }); });
-  $("pins").innerHTML = `<a class="link" data-sources="1">agent ${esc(short(S.src.agent.commit, 9))} · RATCHET ${esc(short(S.src.ratchet.commit, 7) || "?")} · holon ${esc(short(S.src.holon.commit, 9))} · contracts ${esc(short(S.src.contracts_origin.commit, 7))}</a>`;
+  $("about").innerHTML = `<p class="note">Built from agent ${esc(short(S.src.agent.commit, 9))} · RATCHET ${esc(short(S.src.ratchet.commit, 7) || "?")} · holon ${esc(short(S.src.holon.commit, 9))} · contracts ${esc(short(S.src.contracts_origin.commit, 7))}</p>${aboutHtml()}`;
   $("status").textContent = "";
   S.ready = true;
   const v = q.get("view") || "eco";
@@ -1206,7 +1567,7 @@ async function boot() {
 
 window.__explorer = {
   get ready() { return S.ready; }, get view() { return S.view; }, get frames() { return S.frames; }, get errors() { return S.errors; },
-  setView, request,
+  setView, request, BLOCKS,
   hits: () => hits.map((h) => ({ ...h })),
   state: () => ({ runA: S.runA, runB: S.runB, market: S.market, task: S.task && { run: S.task.run, id: S.task.id, loaded: !!S.task.data }, sel: S.sel }),
   localRun: (key) => { const r = S.runs[key || S.runA]; return r && r.local ? { key: r.key, files: r.files, thoughts: r.digest.thoughts, tasks: Object.keys(r.tasks).length, calls_with_manifest: r.digest.calls_with_manifest,
@@ -1216,6 +1577,22 @@ window.__explorer = {
   selectedCall: () => { const c = selectedCall(); return c && { call_id: c.call_id, stage: c.stage, segments: (c.segments || []).length, shown: (c.segments || []).filter((s) => s.text_state === "shown").length,
     resolved: (c.segments || []).filter((s) => (s.resolved || []).length).length, pending: (c.segments || []).filter((s) => s.resolved === undefined).length, notes: S.resolver.notes.slice() }; },
   sideText: () => $("sidebody").innerText,
+  // the page's own words: the view, the sheet, the header and the footer outside Documents, pre, data and pickers; and the canvas's text
+  chromeText: () => {
+    const strip = (el) => { el.querySelectorAll("details, pre, .data, select, svg").forEach((d) => d.remove()); return el; };
+    const take = (id) => { const c = strip($(id).cloneNode(true)); c.hidden = false; c.removeAttribute("id"); document.body.appendChild(c); const t = c.innerText; c.remove(); return t; };
+    return { side: take("sidebody"), bar: take("bar"), view: DOMV[S.view] ? take("view") : "", foot: take("foot"), canvas: DOMV[S.view] ? [] : drawnText.slice() };
+  },
+  engine: () => {
+    const E = S._eng; if (!E || !S.task || !S.task.data || S.view !== "engine") return null;
+    return { run: S.task.run, task: S.task.id, ti: S.eng.ti, thoughts: S.task.data.thoughts.length, drafts: E.M.atts.length,
+      boxes: Object.fromEntries(Object.entries(E.M.boxes).map(([k, b]) => [k, { ran: b.ran, shown: b.groups.length, shownText: b.groups.reduce((n, g) => n + g.segs.filter((x) => typeof b.call.texts[x.sha256] === "string").length, 0), answer: b.answer.length, notShown: b.notShown.length, verdict: b.verdict }])),
+      digest: S.task.data.digest || null };
+  },
+  engineTasks: (key) => { const r = S.runs[key || S.runA]; return r ? engineTasks(r).map((x) => ({ id: x.id, ep: x.ep, thoughts: x.t.thoughts, probe: x.t.probe })) : []; },
+  hasTraces: (key) => hasTraces(S.runs[key || S.runA]),
+  setStep: (ti) => { S.eng.ti = ti; S.eng.att = null; S.sel.stage = null; sheetIdle("engine"); request(); },
+  loadRun, panelProbe, panelStage: async (k) => { S.sel.stage = k; request(); await panelStage(k); }, openEngine: (key, id, ti = 0) => openTask(key, id, "engine", ti),
 };
 request();
 boot().catch((e) => { $("status").textContent = "failed to load: " + e.message; S.errors.push(String(e)); console.warn(e); });

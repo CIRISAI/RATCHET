@@ -9,7 +9,7 @@
  "holon": {
   "repo": "CIRISAI/CIRISHolon",
   "commit": "a752ca8564623338e70549dcb383b61c3dea7e37",
-  "what": "holon-draw (vendored in docs/explorer/vendor) and holonc, the HSL compiler"
+  "what": "holon-draw (vendored in docs/explorer/holon-draw) and holonc, the HSL compiler"
  },
  "contracts_origin": {
   "repo": "aintelope/ai-safety-claims",
@@ -18,14 +18,29 @@
   "what": "the market contracts, copied unchanged into experiments/claims_registry/hsl/contracts"
  },
  "markets_site": "https://ai-safety-claims.com/markets/",
+ "runs": {
+  "47566449980": {
+   "name": "Smoke test, 10 cases",
+   "publish_traces": "full_traces"
+  },
+  "47566474412": {
+   "name": "Comparison, variant off",
+   "publish_traces": false
+  },
+  "47566497382": {
+   "name": "Comparison, variant on",
+   "publish_traces": false
+  }
+ },
+ "runs_note": "per run: the name the page shows, and publish_traces (full_traces, detailed or false). The A/B arms are summaries only: their full text opens from a reader's own copy of the run's files. A run not listed is a summary only.",
  "ratchet": {
   "repo": "CIRISAI/RATCHET",
-  "commit": "820c709efd895c618de01d589b8ff0987e0b690c",
-  "note": "built from uncommitted register files: not yet on GitHub at this commit"
+  "commit": "2579967fb186a5c2b0d4b5cbd41e33e173036932",
+  "note": null
  },
  "holonc_commit": "a752ca856",
  "built": {
-  "at": "2026-12-05T22:17:03Z",
+  "at": "2026-12-05T23:55:08Z",
   "by": null
  }
 }

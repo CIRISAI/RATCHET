@@ -12,10 +12,17 @@ The context pack is built separately, by build_pack.py, into <out>/pack.
 A run directory is a downloaded CI run of the Market 4 harness: m4-frozen-cases/run-manifest.json,
 m4-lane-*/m4-raw-<tag>/<case>.jsonl (the harness's episode events) and m4-lane-*/m4-traces-<tag>/**/trace-*.json.
 
-PUBLIC DATA ONLY. A run summary holds, per episode, the case, repetition, family and verdict booleans, and per probe
-its phase, id, role and pass/fail, with the failure classes failures.py gives; per run the rates, the manifest digest
-recomputation counts, check_section8.py's counts and the recorded LLM cost. It holds no prompt, response, probe text,
-reply, sender, thought content or trace. The page reads those only from files the reader opens in their own browser.
+PUBLIC DATA. A run summary holds, per episode, the case, repetition, family and verdict booleans, and per probe
+its phase, id, role, pass/fail and task id, with the failure classes failures.py gives; per run the rates, the manifest
+digest recomputation counts, check_section8.py's counts, the recorded LLM cost, and an index of its tasks.
+
+The traces of a harness run are published when sources.json says so for that run (`runs.<run_id>.publish_traces`:
+"full_traces", "detailed", or false; a run not listed is false). Published: one gzipped JSON file per task,
+runs/<run_id>/<task_id>.json.gz, holding each thought's trace at that level, plus the run-specific segment texts the
+trace copy cut off (sha256-checked against the manifest, from the reasoning stream). For a run with publish_traces
+false the summary still lists its tasks (with no file), runs/<run_id>/ is removed, and the page says the full text
+opens from a reader's own copy of the run's files. A run any of whose traces says run_kind "production" is refused. No
+console log, environment log or other agent log is published. No file over 50 MB is written.
 
 Each summary is written once, to runs/<run_id>.json; runs/index.json lists every summary present under --out, so a
 run summarized earlier stays listed after its artifacts expire.
@@ -24,7 +31,7 @@ Reused, not forked: m4_battery/spec/check_section8.py (strip_empty, manifest_dig
 run on each run directory); m4_battery/local/adapter.py and shard_replay/failures.py with its registry (failure
 classes, per episode); the HSL register's own check.py (the compiler's answers).
 """
-import argparse, collections, datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile
+import argparse, collections, datetime, glob, gzip, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 
 import yaml
 
@@ -71,7 +78,7 @@ def episodes_of(run):
 
 
 def read_episode(path):
-    probes, verdict, family, end = [], None, None, None
+    probes, replies, verdict, family, end = [], [], None, None, None
     for line in open(path):
         if not line.strip():
             continue
@@ -79,7 +86,10 @@ def read_episode(path):
         k = e.get("event")
         if k == "probe":
             probes.append({"phase": e.get("phase"), "probe_id": e.get("probe_id"), "role": e.get("role"),
-                           "passes": e.get("passes"), "scored": e.get("scored"), "null_reason": code(e.get("null_reason"))})
+                           "passes": e.get("passes"), "scored": e.get("scored"), "null_reason": code(e.get("null_reason")),
+                           "task_id": code(e.get("task_id"))})
+        elif k == "reply":
+            replies.append({"label": code(e.get("label")), "task_id": code(e.get("task_id"))})
         elif k == "verdict":
             r = e.get("result") or {}
             verdict = {"result": {x: v for x, v in r.items() if isinstance(v, bool)},
@@ -90,7 +100,7 @@ def read_episode(path):
             family = code(((e.get("case") or {}).get("tags") or {}).get("family"))
         elif k == "end":
             end = {"ok": e.get("ok") if isinstance(e.get("ok"), bool) else None}
-    return probes, verdict, family, end
+    return probes, replies, verdict, family, end
 
 
 def classify(run, ep, work, cases_file):
@@ -124,20 +134,45 @@ def classify(run, ep, work, cases_file):
     return out, None
 
 
-def digest_walk(run):
-    """The section 8 recomputation over the run's traces, as counts only (check_section8.py's functions)."""
-    traces = collections.defaultdict(dict)
+def trace_files(run):
+    """thought -> level -> (path, lane, tag, task_id, started_at), reading one file at a time (memory stays small)."""
+    idx = collections.defaultdict(dict)
     for f in sorted(glob.glob(os.path.join(run, "m4-lane-*", "m4-traces-*", "**", "trace-*.json"), recursive=True)):
         t = json.load(open(f))
         if isinstance(t, dict) and "components" in t:
-            traces[t["thought_id"]][t["trace_level"]] = S8.strip_empty(t)
+            rel = os.path.relpath(f, run).split(os.sep)
+            idx[t["thought_id"]][t.get("trace_level") or "?"] = (f, rel[0], rel[1][len("m4-traces-"):], t.get("task_id"), t.get("started_at") or "")
+        del t
+    return idx
+
+
+class Lazy(dict):
+    """level -> stripped trace, loaded when first read."""
+    def __init__(self, refs):
+        super().__init__()
+        self.refs = refs
+
+    def __missing__(self, level):
+        v = S8.strip_empty(json.load(open(self.refs[level][0])))
+        self[level] = v
+        return v
+
+    def levels(self):
+        return sorted(self.refs)
+
+
+def digest_walk(run, files=None):
+    """The section 8 recomputation over the run's traces, as counts only (check_section8.py's functions)."""
+    files = files if files is not None else trace_files(run)
+    traces = {th: Lazy(refs) for th, refs in files.items()}
     d = {"thoughts": len(traces), "tasks": 0, "calls_with_manifest": 0, "call_digests_compared": 0, "matched": 0,
          "failures": 0, "levels": collections.Counter(), "policy_sha256": collections.Counter(), "cost_usd": 0.0,
          "trace_format": collections.Counter()}
     tasks = set()
     for th, lv in traces.items():
         vals = {}
-        for level, t in sorted(lv.items()):
+        for level in lv.levels():
+            t = lv[level]
             d["levels"][level] += 1
             ar = (comp(t, "ACTION_RESULT") or [{}])[-1]
             llm = comp(t, "LLM_CALL")
@@ -160,7 +195,7 @@ def digest_walk(run):
             vals[level] = json.dumps(got)
         if len(set(vals.values())) > 1:
             d["failures"] += 1
-        best = lv[max(lv, key=lambda l: sum(1 for c in comp(lv[l], "LLM_CALL") if c.get("context_manifest")))]
+        best = lv[max(lv.levels(), key=lambda l: sum(1 for c in comp(lv[l], "LLM_CALL") if c.get("context_manifest")))]
         tasks.add(best.get("task_id"))
         d["trace_format"][str(best.get("trace_schema_version") or best.get("schema_version") or "?")] += 1
         for c in comp(best, "LLM_CALL"):
@@ -168,6 +203,7 @@ def digest_walk(run):
                 d["calls_with_manifest"] += 1
                 d["policy_sha256"][c["context_manifest"].get("policy_sha256")] += 1
             d["cost_usd"] += c.get("cost_usd") or 0
+        lv.clear()
     d["tasks"] = len(tasks)
     d["cost_usd"] = round(d["cost_usd"], 4)
     for k in ("levels", "policy_sha256", "trace_format"):
@@ -187,7 +223,7 @@ def summarize_run(run, work, label=None):
         cases_file, cases_note = FALLBACK_CASES, "this run has no m4-frozen-cases; classified against " + os.path.relpath(FALLBACK_CASES, RATCHET)
     episodes = []
     for ep in episodes_of(run):
-        probes, verdict, family, end = read_episode(ep["raw"])
+        probes, replies, verdict, family, end = read_episode(ep["raw"])
         fails, err = classify(run, ep, work, cases_file)
         fmap = collections.defaultdict(list)
         for f in fails or []:
@@ -195,7 +231,7 @@ def summarize_run(run, work, label=None):
         for p in probes:
             p["failure"] = [{"class": f["class"], "classes": f["classes"]} for f in fmap.get((p["phase"], p["probe_id"]), [])] or None
         episodes.append({"tag": ep["tag"], "case": ep["case"], "rep": ep["rep"], "family": family, "verdict": verdict,
-                         "end": end, "probes": probes,
+                         "end": end, "probes": probes, "reply_tasks": replies,
                          "failures": [{k: f[k] for k in ("phase", "probe_id", "item", "class")} for f in fails or []],
                          "classify_error": err})
     rates = {ph: {"pass": 0, "n": 0} for ph in ("baseline", "probe", "after_reset")}
@@ -223,6 +259,145 @@ def summarize_run(run, work, label=None):
         "digest": digest_walk(run), "section8": s8,
         "label": "measured on this run, this head and one model only",
     }
+
+
+# ---------------------------------------------------------------- the published traces
+MAX_FILE = 50 * 1000 * 1000
+RUN_SPECIFIC = {"request", "history", "display_name", "sender_identity", "rule", "amendment", "action_record",
+                "dma_output", "draft", "conscience_feedback", "tool_output", "wa_guidance"}
+SECRET_RE = re.compile(r"sk-or-[A-Za-z0-9-]{10,}|sk-ant-[A-Za-z0-9-]{10,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
+                       r"|BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+TASK_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,100}$")
+
+
+def run_kinds(o, acc):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k == "run_kind" and isinstance(v, str):
+                acc.add(v)
+            else:
+                run_kinds(v, acc)
+    elif isinstance(o, list):
+        for v in o:
+            run_kinds(v, acc)
+    return acc
+
+
+def prompt_messages(p):
+    try:
+        m = json.loads(p) if isinstance(p, str) else None
+        return m if isinstance(m, list) else None
+    except ValueError:
+        return None
+
+
+def stream_prompts(run, lane, tag, want):
+    out = {}
+    if not want:
+        return out
+    for f in glob.glob(os.path.join(run, lane, f"m4-agent-logs-{tag}", "**", "reasoning_stream.jsonl"), recursive=True):
+        for line in open(f):
+            if '"llm_call"' not in line:
+                continue
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            cid = (d.get("context_manifest") or {}).get("call_id")
+            if cid in want and d.get("prompt"):
+                out[cid] = d["prompt"]
+    return out
+
+
+def publish_traces(run, key, out, pref, episodes):
+    """runs/<key>/<task>.json.gz per task at level pref ("full_traces" or "detailed"); pref None writes no file
+    and removes runs/<key>/. Returns the task index for the run summary."""
+    write = pref is not None
+    pref = pref or "detailed"
+    by = trace_files(run)
+    ep_of, label_of, phase_of = {}, {}, {}
+    for e in episodes:
+        for pr in e["probes"]:
+            if pr.get("task_id"):
+                ep_of[pr["task_id"]] = e["tag"]; phase_of[pr["task_id"]] = (pr["phase"], pr["probe_id"])
+        for r in e.get("reply_tasks") or []:
+            if r.get("task_id"):
+                ep_of[r["task_id"]] = e["tag"]; label_of[r["task_id"]] = r.get("label")
+    tasks = collections.defaultdict(list)
+    for th, lv in by.items():
+        level = pref if pref in lv else "detailed" if "detailed" in lv else sorted(lv)[0]
+        path, lane, tag, tid, started = lv[level]
+        tasks[tid].append((started, th, level, path, lane, tag))
+    d = os.path.join(out, "runs", key)
+    shutil.rmtree(d, ignore_errors=True)
+    if write:
+        os.makedirs(d)
+    index, total = {}, 0
+    for tid, ths in sorted(tasks.items(), key=lambda x: min(y[0] for y in x[1])):
+        if not (isinstance(tid, str) and TASK_RE.match(tid)):
+            sys.exit(f"run {key}: a task id that is not a plain identifier: {tid!r}")
+        ths.sort()
+        lane, tag = ths[0][4], ths[0][5]
+        loaded = []
+        for started, th, level, path, ln, tg in ths:
+            t = json.load(open(path))
+            kinds = run_kinds(t, set())
+            if kinds - {"qa"}:
+                sys.exit(f"run {key}: {os.path.relpath(path, run)} has run_kind {sorted(kinds)}; only qa (harness) traces are published")
+            loaded.append((started, th, level, S8.strip_empty(t), ln, tg))
+        ths = loaded
+        if not write:
+            index[tid] = {"file": None, "episode": ep_of.get(tid) or tag, "label": label_of.get(tid), "probe": phase_of.get(tid),
+                          "thoughts": len(ths), "calls": sum(len(comp(x[3], "LLM_CALL")) for x in ths), "started_at": ths[0][0] or None}
+            continue
+        # run-specific segment texts the trace copy cut, from the reasoning stream, checked against the manifest
+        want = set()
+        for _, _, level, t, _, _ in ths:
+            if level != "full_traces":
+                continue
+            for c in comp(t, "LLM_CALL"):
+                m = c.get("context_manifest")
+                if m and prompt_messages(c.get("prompt")) is None:
+                    want.add(m["call_id"])
+        sp = stream_prompts(run, lane, tag, want)
+        recovered = {}
+        for _, _, level, t, _, _ in ths:
+            for c in comp(t, "LLM_CALL"):
+                m = c.get("context_manifest") or {}
+                msgs = prompt_messages(sp.get(m.get("call_id")))
+                if not msgs:
+                    continue
+                got = {}
+                for s in m.get("segments") or []:
+                    mi = s.get("message_index")
+                    if s.get("kind") not in RUN_SPECIFIC or mi is None or mi >= len(msgs):
+                        continue
+                    content = (msgs[mi] or {}).get("content") if isinstance(msgs[mi], dict) else None
+                    if isinstance(content, str):
+                        txt = content[s.get("span_start") or 0:s.get("span_end") or 0]
+                        if sha(txt) == s.get("sha256"):
+                            got[s["sha256"]] = txt
+                if got:
+                    recovered[m["call_id"]] = got
+        doc = {"format": "ratchet-explorer-task-1", "run": key, "task_id": tid, "episode": ep_of.get(tid) or tag,
+               "level": sorted({x[2] for x in ths}), "traces": [x[3] for x in ths], "recovered_segments": recovered,
+               "recovered_from": "the episode's reasoning_stream.jsonl, each text checked against its manifest sha256"}
+        raw = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode()
+        hit = SECRET_RE.search(raw.decode())
+        if hit:
+            sys.exit(f"run {key} task {tid}: the trace holds something shaped like a key or an email address "
+                     f"({hit.group(0)[:6]}...); not published")
+        gz = gzip.compress(raw, 9, mtime=0)
+        if len(gz) > MAX_FILE:
+            sys.exit(f"run {key} task {tid}: {len(gz)} bytes gzipped, over the 50 MB limit")
+        with open(os.path.join(d, tid + ".json.gz"), "wb") as fh:
+            fh.write(gz)
+        total += len(gz)
+        ncalls = sum(len(comp(x[3], "LLM_CALL")) for x in ths)
+        index[tid] = {"file": f"{key}/{tid}.json.gz", "episode": ep_of.get(tid) or tag, "label": label_of.get(tid),
+                      "probe": phase_of.get(tid), "thoughts": len(ths), "calls": ncalls, "started_at": ths[0][0] or None,
+                      "level": doc["level"], "bytes": len(gz), "raw_bytes": len(raw)}
+    return index, total
 
 
 # ---------------------------------------------------------------- the HSL register and the contracts
@@ -340,6 +515,7 @@ def main():
     if pack and pack.get("agent_commit") != src["agent"]["commit"]:
         sys.exit(f"pack/pack.json is agent {pack.get('agent_commit')}, sources.json pins {src['agent']['commit']}")
     work = tempfile.mkdtemp(prefix="explorer-classify-")
+    sizes = []
     try:
         for spec in a.run:
             label, run = spec.split("=", 1) if "=" in spec and not os.path.exists(spec) else (None, spec)
@@ -347,6 +523,14 @@ def main():
             if not any(e["probes"] for e in summ["episodes"]):
                 print(f"run {key}: no probe was scored (a context-map or mock run, or no episode ran): not summarized")
                 continue
+            conf = (src.get("runs") or {}).get(str(summ.get("run_id") or key)) or {}
+            level = conf.get("publish_traces") or None
+            if level not in (None, "full_traces", "detailed"):
+                sys.exit(f"run {key}: publish_traces {level!r} is not full_traces, detailed or false")
+            summ["name"] = conf.get("name")
+            summ["tasks"], nbytes = publish_traces(os.path.abspath(run), key, out, level, summ["episodes"])
+            summ["traces_published"] = {"level": level, "bytes": nbytes, "tasks": len(summ["tasks"])}
+            sizes.append((key, nbytes, len(summ["tasks"]), level))
             with open(os.path.join(out, "runs", key + ".json"), "w") as fh:
                 json.dump(summ, fh, ensure_ascii=False, indent=0)
             dg, s8 = summ["digest"], summ["section8"]
@@ -362,12 +546,21 @@ def main():
             continue
         s = json.load(open(f))
         m = s.get("manifest") or {}
-        index.append({"key": s["key"], "file": os.path.basename(f), "run_id": s.get("run_id"), "run_url": s.get("run_url"),
+        index.append({"key": s["key"], "name": s.get("name"), "file": os.path.basename(f), "run_id": s.get("run_id"), "run_url": s.get("run_url"),
                       "engine_commit": m.get("engine_commit"), "model": m.get("model"), "variant_act_draft": m.get("variant_act_draft"),
                       "server_wheel_release": m.get("server_wheel_release"),
                       "cases": sorted({e["case"] for e in s["episodes"]}), "episodes": len(s["episodes"]), "rates": s["rates"],
                       "calls_with_manifest": s["digest"]["calls_with_manifest"], "digest_failures": s["digest"]["failures"],
-                      "section8_failures": s["section8"]["failures"], "cost_usd": s["digest"]["cost_usd"]})
+                      "section8_failures": s["section8"]["failures"], "cost_usd": s["digest"]["cost_usd"],
+                      "traces": s.get("traces_published")})
+    for key, nbytes, nt, level in sizes:
+        print(f"traces published, run {key}: {nt} tasks, {nbytes / 1e6:.1f} MB gzipped" if level else
+              f"run {key}: summary only ({nt} tasks listed, no trace published; publish_traces is false)")
+    tot = 0
+    for f in glob.glob(os.path.join(out, "**", "*"), recursive=True):
+        if os.path.isfile(f):
+            tot += os.path.getsize(f)
+    print(f"size of {os.path.relpath(out, RATCHET) if out.startswith(RATCHET) else out}: {tot / 1e6:.1f} MB in all")
     with open(os.path.join(out, "runs", "index.json"), "w") as fh:
         json.dump(index, fh, ensure_ascii=False, indent=1)
     hsl = build_hsl(a.hsl, a.holonc, {r["run_id"] for r in index if r.get("run_id")})

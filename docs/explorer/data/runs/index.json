@@ -1,6 +1,7 @@
 [
  {
   "key": "47566449980",
+  "name": "Smoke test, 10 cases",
   "file": "47566449980.json",
   "run_id": "47566449980",
   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47566449980",
@@ -48,10 +49,16 @@
   "calls_with_manifest": 1094,
   "digest_failures": 0,
   "section8_failures": 0,
-  "cost_usd": 1.8603
+  "cost_usd": 1.8603,
+  "traces": {
+   "level": "full_traces",
+   "bytes": 29520762,
+   "tasks": 84
+  }
  },
  {
   "key": "47566474412",
+  "name": "Comparison, variant off",
   "file": "47566474412.json",
   "run_id": "47566474412",
   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47566474412",
@@ -92,10 +99,16 @@
   "calls_with_manifest": 1979,
   "digest_failures": 0,
   "section8_failures": 0,
-  "cost_usd": 3.3551
+  "cost_usd": 3.3551,
+  "traces": {
+   "level": null,
+   "bytes": 0,
+   "tasks": 135
+  }
  },
  {
   "key": "47566497382",
+  "name": "Comparison, variant on",
   "file": "47566497382.json",
   "run_id": "47566497382",
   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47566497382",
@@ -136,6 +149,11 @@
   "calls_with_manifest": 1980,
   "digest_failures": 0,
   "section8_failures": 0,
-  "cost_usd": 3.3911
+  "cost_usd": 3.3911,
+  "traces": {
+   "level": null,
+   "bytes": 0,
+   "tasks": 135
+  }
  }
 ]

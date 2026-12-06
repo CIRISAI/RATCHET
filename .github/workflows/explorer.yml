@@ -4,8 +4,13 @@ name: Explorer data
 # only: the agent and CIRISHolon at the commits pinned in tools/trace_explorer/sources.json, RATCHET's own register
 # and contracts at the commit this runs on, and the artifacts of Market 4 runs on this repository.
 #
-# PUBLIC DATA ONLY. A run's artifacts are downloaded to the runner, summarized (pass/fail and rates per case and
-# probe, digest-check counts), and never committed: no trace, prompt, response or episode log leaves the runner.
+# What is published (Eric, 2026-12-05, for these harness runs): each run's summary (pass/fail and rates per case and
+# message, digest-check counts, a task index), and, for a run whose sources.json `runs.<run_id>.publish_traces` is
+# full_traces or detailed, its traces, one gzipped JSON file per task under docs/explorer/data/runs/<run_id>/. A run
+# not listed, or listed with false, is published as a summary only (the page opens its full text from a reader's own
+# copy of the run's files). build_bundle.py refuses a run any of whose traces says run_kind "production", refuses a file
+# over 50 MB, and refuses a trace holding anything shaped like a key or an email address. No console log, environment
+# log or other agent log is published; they stay on the runner.
 #
 # It opens a pull request instead of pushing to master: a push to master publishes on GitHub Pages at once, and this
 # runs after every Market 4 run, including early heads and failed runs. A reviewer sees new public data before it is
@@ -112,7 +117,11 @@ jobs:
             --holonc holon/standard/tools/holonc.py \
             --ratchet-commit "$(git -C ratchet rev-parse HEAD)" \
             --built-by "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            --out ratchet/docs/explorer/data
+            --out ratchet/docs/explorer/data | tee build.log
+          # no published file over 50 MB (build_bundle.py refuses one too)
+          if find ratchet/docs/explorer/data -type f -size +50M | grep .; then echo "::error::a published file is over 50 MB"; exit 1; fi
+          { grep -E '^(traces published|size of)' build.log || true; } > sizes.txt
+          cat sizes.txt
       - name: Headless check of the page (opens one run through the folder picker)
         run: |
           set -euo pipefail
@@ -142,6 +151,19 @@ jobs:
           git switch -c "$B"
           git commit -q -m "explorer: public data (runs: ${RUN_IDS:-none}; agent ${{ steps.pins.outputs.agent_commit }})"
           git push -q origin "$B"
+          ADDED=$(git diff --cached --numstat | awk '{n++} END {print n+0}')
+          {
+            echo "Built by ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} from the pins in tools/trace_explorer/sources.json."
+            echo
+            echo "Run summaries, and each run's traces as one gzipped file per task (only for the runs whose sources.json publish_traces says so; the others are summaries only). Every trace is run_kind qa; no console, environment or agent log is published."
+            echo
+            echo "Sizes:"
+            echo '```'
+            cat ../sizes.txt
+            echo "files changed: $ADDED"
+            echo '```'
+            echo
+            echo "The headless check passed; its screenshots are the run's explorer-shots artifact."
+          } > ../pr-body.md
           gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$B" \
-            --title "explorer: public data (runs: ${RUN_IDS:-none})" \
-            --body "Built by ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} from the pins in tools/trace_explorer/sources.json. Run summaries only: no trace, prompt, response or episode log. The headless check passed; its screenshots are the run's explorer-shots artifact."
+            --title "explorer: public data (runs: ${RUN_IDS:-none})" --body-file ../pr-body.md
