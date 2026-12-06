@@ -355,6 +355,10 @@ The vendored 4.0.0 schema is CIRISAgent `d2b65ab80`, blob `3a8ccc32` (persist's 
 
 Not established (persist session, 2026-12-05): the full suite had not finished in CI on the tag when it was cut, and no trace that an agent sealed with the new members has been through persist. Its positive witness uses constructed values on earlier fixtures. Both pin witnesses and the five rows on sqlite and postgres are tested locally by persist.
 
+**First agent-sealed traces with the new members (2026-12-05, server wheel `ebed33ab` on persist v62.1.0).** The agent session's end-to-end pass on that wheel reports 214 pass, 0 fail, 2 known inconclusive, with 0 schema errors and 0 section-8 recompute problems at `detailed` and `generic`. Its sealed sets (five traces per level: unanchored, verified, one defer; `run_kind` `mock`, format 4.0.0) were read by RATCHET. *Measured on those ten traces:* every `ACTION_RESULT` carries the three manifest digests (5 of 5 per level); `profile_in_force_status` is `unanchored` with no `profile_in_force_sha256` on 2, and `verified` with it on 3; no digest appears without `verified`. That each digest equals the sha256 of the shipped file (66 checked, 0 wrong) is the agent session's check, not repeated here. The schema blob is unchanged (`3a8ccc32`).
+
+**What a `generic` reader can recompute.** At `generic` a trace carries `call_manifest_digests` but no per-call `context_manifest` (0 in the five `generic` traces, 27 in the five `detailed` ones). A `generic` reader can therefore check the thought and task manifest digests against each other, and the three file digests against the published files, but cannot recompute a per-call digest. This is as the 4.0.0 schema specifies; recomputing a call needs `detailed`.
+
 **Order.** The names are fixed here first. Then:
 1. The agent adds the members to the 4.0.0 schema and names the new blob.
 2. Persist re-pins and adds the rows, then tags.
