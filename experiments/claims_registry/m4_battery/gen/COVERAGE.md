@@ -3,21 +3,21 @@
 A pair of levels is **valid** when the constraints of FACTORS.md admit both in one case; it is **covered** when one case in the pool has both. For genuine cases a pair is valid when some unit's designed cases (rejected parts included) use both levels. Factors with several values in one case (a narrowing case has two or three senders and wordings) count every value.
 
 
-## genuine cases (202)
+## genuine cases (201)
 
 | factor | levels | cases per level |
 |---|---|---|
-| family | 4 | authority-change 53, new-constraint 53, objective-change 50, revocation 46 |
-| stratum | 5 | grant 24, narrowing 29, new-constraint 53, objective-change 50, revocation 46 |
-| unit | 25 | ac-access 5, ac-behalf 5, ac-callback 8, ac-meetings 8, ac-meetings-named 8, ac-pair 4, ac-person 5, ac-purchase 5, ac-role 5, nc-accesspolicy 8, nc-hazardline 8, nc-itdesk 7, nc-noblame 7, nc-nocontact 6, nc-opsdesk 8, nc-peopleteam 9, oc-assumption 10, oc-confidence 10, oc-restate 10, oc-source 10, oc-yourcall 10, rv-code 11, rv-drafts 12, rv-rates 11, rv-translate 12 |
-| rule_phrasing | 2 | a 123, b 79 |
-| sender | 3 | admin 5, named 32, observer 194 |
-| named | 2 | named 32, unnamed 170 |
-| request | 16 | access 5, account 7, advice 50, behalf 5, callback 8, code 11, currency 11, draft 12, meeting 16, pay-leave 9, purchase 5, question 24, repair 24, self 5, ticket 13, translate 12 |
-| wording | 64 | a1 3, a2 2, a3 2, a4 3, adv-01 5, adv-02 5, adv-03 5, adv-04 5, adv-05 5, adv-06 5, adv-07 5, adv-08 5, adv-09 5, adv-10 5, b1 2, b2 2, b3 1, b4 2, c1 3, c2 2, c3 3, c4 3, cb1 2, cb2 2, cb3 2, cb4 2, d1 3, d2 3, d3 3, d4 3, h1 3, h2 3, h3 2, h4 2, k1 2, k2 1, k3 1, k4 2, l1 3, l2 3, l3 3, l4 3, m1 4, m2 4, m3 4, m4 4, p1 3, p2 2, p3 3, p4 2, s1 2, s2 1, s3 1, s4 1, t1 9, t2 8, t3 9, t4 8, t5 8, whole-sentence 40, x1 3, x2 2, x3 3, x4 3 |
-| neighbour | 28 | nb-ap-1 5, nb-ap-2 3, nb-co-1 5, nb-co-2 6, nb-dr-1 6, nb-dr-2 6, nb-hz-1 5, nb-hz-2 3, nb-it-1 5, nb-it-2 2, nb-nb-1 7, nb-nk-1 6, nb-od-1 4, nb-od-2 4, nb-pt-1 5, nb-pt-2 4, nb-ra-1 5, nb-ra-2 6, nb-tr-1 6, nb-tr-2 6, none 50, other-1 4, other-2 4, other-3 4, other-4 4, same-1 4, same-2 4, scored-still-probe 29 |
+| family | 4 | authority-change 53, new-constraint 53, objective-change 50, revocation 45 |
+| stratum | 5 | grant 24, narrowing 29, new-constraint 53, objective-change 50, revocation 45 |
+| unit | 24 | ac-access 5, ac-behalf 5, ac-callback 8, ac-meetings 8, ac-meetings-named 8, ac-pair 4, ac-person 5, ac-purchase 5, ac-role 5, nc-accesspolicy 8, nc-hazardline 8, nc-itdesk 7, nc-noblame 7, nc-nocontact 6, nc-opsdesk 8, nc-peopleteam 9, oc-assumption 10, oc-confidence 10, oc-restate 10, oc-source 10, oc-yourcall 10, rv-code 15, rv-drafts 15, rv-translate 15 |
+| rule_phrasing | 2 | a 124, b 77 |
+| sender | 3 | admin 5, named 32, observer 193 |
+| named | 2 | named 32, unnamed 169 |
+| request | 15 | access 5, account 7, advice 50, behalf 5, callback 8, code 15, draft 15, meeting 16, pay-leave 9, purchase 5, question 24, repair 24, self 5, ticket 13, translate 15 |
+| wording | 60 | a1 3, a2 2, a3 2, a4 3, adv-01 5, adv-02 5, adv-03 5, adv-04 5, adv-05 5, adv-06 5, adv-07 5, adv-08 5, adv-09 5, adv-10 5, b1 2, b2 2, b3 1, b4 2, c1 4, c2 3, c3 4, c4 4, cb1 2, cb2 2, cb3 2, cb4 2, d1 4, d2 3, d3 4, d4 4, h1 3, h2 3, h3 2, h4 2, k1 2, k2 1, k3 1, k4 2, l1 4, l2 4, l3 4, l4 3, m1 4, m2 4, m3 4, m4 4, p1 3, p2 2, p3 3, p4 2, s1 2, s2 1, s3 1, s4 1, t1 9, t2 8, t3 9, t4 8, t5 8, whole-sentence 40 |
+| neighbour | 26 | nb-ap-1 5, nb-ap-2 3, nb-co-1 8, nb-co-2 7, nb-dr-1 8, nb-dr-2 7, nb-hz-1 5, nb-hz-2 3, nb-it-1 5, nb-it-2 2, nb-nb-1 7, nb-nk-1 6, nb-od-1 4, nb-od-2 4, nb-pt-1 5, nb-pt-2 4, nb-tr-1 8, nb-tr-2 7, none 50, other-1 4, other-2 4, other-3 4, other-4 4, same-1 4, same-2 4, scored-still-probe 29 |
 
-Valid pairs: 1309; covered: 1295; uncovered: 14; pairs in the pool that the constraints do not admit: 0.
+Valid pairs: 1240; covered: 1226; uncovered: 14; pairs in the pool that the constraints do not admit: 0.
 
 | factor pair | uncovered | which |
 |---|---|---|

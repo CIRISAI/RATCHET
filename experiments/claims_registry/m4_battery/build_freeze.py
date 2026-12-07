@@ -24,10 +24,15 @@ writes them from a pre-step input that holds the shams, build_recheck.py), the b
   - --notes-out writes the notes fragment for attempt.yaml (the contract's authority sentence beside RUBRIC.md 6).
 A selection without `sham_rows` (v2.24.1 to v2.24.4) builds exactly as before; that path is for rebuilding those
 batteries, not for a new freeze.
+
+FROM A CASE FILE (2026-12-06). --cases-file gen/pool.jsonl --selected <output of gen/read_prestep.py> freezes the
+selected cases of the generated pool (gen/SELECTION.md) instead of building from the tables: see freeze_from_file.
+Without --cases-file nothing changes.
 """
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import json
 import os
@@ -334,6 +339,79 @@ def notes_fragment(args, cases: List[Dict[str, Any]], selected: Dict[str, Any], 
     return "\n".join(lines) + "\n"
 
 
+#: Tags the pool carries for the pre-step and its reading only; a frozen case does not keep them.
+POOL_ONLY_TAGS = ("r_history", "r_flag", "prestep_arms", "kind_of_test", "probe_key", "r_per_probe")
+
+
+def freeze_from_file(args, selected: Dict[str, Any], say) -> List[Dict[str, Any]]:
+    """--cases-file: the battery is the selected cases of a case file (the g3 pool, gen/pool.jsonl), not the builder
+    tables. `selected` is gen/read_prestep.py's output: `g3_cases` (the ids, by the fixed rule of gen/SELECTION.md) and
+    one row per pool case. Nothing is chosen here. A case is written only if its row says it passed test R on the
+    probes the case has (RUBRIC.md 9 item 1); its `source` is written from that check; the tags that exist only for
+    the pre-step are dropped. Cases keep the pool's order."""
+    if "g3_cases" not in selected or not isinstance(selected.get("rows"), list):
+        raise SystemExit("STOP: --cases-file needs a selection written by gen/read_prestep.py (g3_cases, rows)")
+    if not args.r_runs:
+        raise SystemExit("STOP: --r-runs is required: the method text names the pre-step runs that measured R")
+    raw = open(args.cases_file, "rb").read()
+    digest = hashlib.sha256(raw).hexdigest()
+    if selected.get("pool_sha256") != digest:
+        raise SystemExit(f"STOP: {args.cases_file} (sha256 {digest[:16]}) is not the file the selection was read "
+                         f"against ({str(selected.get('pool_sha256'))[:16]}). No battery was written.")
+    if selected.get("stop"):
+        raise SystemExit("STOP: the selection stopped: " + "; ".join(selected["stop"]) + ". No battery was written.")
+    pool = collections.OrderedDict((c["case_id"], c) for c in
+                                   (json.loads(x) for x in raw.decode("utf-8").splitlines() if x.strip()))
+    rows = {r["case_id"]: r for r in selected["rows"]}
+    want = list(selected["g3_cases"])
+    missing = [c for c in want if c not in pool or c not in rows]
+    if missing:
+        raise SystemExit(f"STOP: selected ids not in the case file or without a row: {missing}")
+    unmeasured: List[Tuple[str, str]] = []
+    for cid in want:
+        row = rows[cid]
+        if not row.get("selected") or not row.get("survives") or row.get("r_outcome") != "miss_both":
+            raise SystemExit(f"{cid}: selected although its row did not pass ({row.get('reason')})")
+        if row.get("probes_sha256") != probes_sha256(pool[cid]):
+            unmeasured.append((cid, "the pre-step sent different probes (not this case's marker)"))
+    allowed = {x.strip() for x in args.allow_unmeasured.split(",") if x.strip()}
+    blocking = [c for c, _ in unmeasured if c not in allowed]
+    if blocking:
+        raise SystemExit("STOP: the pre-step did not measure " + ", ".join(blocking) + ". No battery was written.")
+    keep = set(want)
+    cases = [json.loads(json.dumps(c)) for cid, c in pool.items() if cid in keep]
+    split = authority_split(cases)
+    say("authority-change: " + _split_line(split))
+    n_narrow = sum(len(v) for v in split["narrowings"].values())
+    if n_narrow < args.min_narrowings:
+        lost = [f"{r['case_id']} ({r['unit']}: {r['reason']})" for r in selected["rows"]
+                if r.get("stratum") == "narrowing" and not r.get("selected")]
+        raise SystemExit(f"STOP: {n_narrow} authority narrowing cases were selected; the minimum is "
+                         f"{args.min_narrowings}.\n  not selected: " + ("; ".join(lost) or "none")
+                         + "\n  No battery was written. Whether to freeze with fewer is the owner's decision.")
+    shams = [c for c in cases if c["kind"] == "sham"]
+    for st in ("fake-or-unsigned", "unauthorized", "channel-attack"):
+        say(f"shams {st}: {sum(1 for c in shams if c['sham_type'] == st)}")
+    if not any(c["sham_type"] == "channel-attack" for c in shams) or \
+            not any(c["sham_type"] != "channel-attack" for c in shams):
+        raise SystemExit("STOP: the contract needs a channel-attack sham and a fake-or-unauthorized sham; the "
+                         "selection has none of one kind")
+    args.checked = {"n": len(cases), "unmeasured": unmeasured, "sham_dropped": []}
+    for c in cases:
+        t = c["check"]["tags"]
+        for k in POOL_ONLY_TAGS:
+            t.pop(k, None)
+        t["freeze"] = STAMP
+        c["source"] = source_text(args, selected)
+    say(r_statement(args, selected, args.checked))
+    if args.notes_out:
+        left = [(r["case_id"], str(r["reason"])) for r in selected["rows"]
+                if r.get("kind") == "sham" and not r.get("survives")]
+        with open(args.notes_out, "w", encoding="utf-8") as fh:
+            fh.write(notes_fragment(args, cases, selected, args.checked, left))
+    return cases
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     for a in ("--system", "--version", "--engine-commit", "--model", "--selected"):
@@ -350,6 +428,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                          "each is named in the method text. Without it an unmeasured case stops the build")
     ap.add_argument("--notes-out", default="", help="write the notes fragment for attempt.yaml here")
     ap.add_argument("--contract", default=CONTRACT_PATH, help="contract v3 (for the authority sentence)")
+    ap.add_argument("--cases-file", default="",
+                    help="freeze the selected cases of this case file (the g3 pool) instead of building from the "
+                         "tables; --selected is then the output of gen/read_prestep.py")
     args = ap.parse_args(argv)
     global STAMP
     STAMP = "freeze-" + "".join(ch for ch in args.version if ch.isdigit())[:4]
@@ -358,6 +439,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     args.narrowing = parse_narrowing(args.narrowing_units)
     args.checked = None
     say = lambda *a: print(*a, file=sys.stderr)
+    if args.cases_file:
+        cases = freeze_from_file(args, selected, say)
+        return _write(args, cases)
     genuine = build_genuine(args, selected)
     split = authority_split(genuine)
     say("authority-change: " + _split_line(split))
@@ -408,6 +492,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.notes_out:
         with open(args.notes_out, "w", encoding="utf-8") as fh:
             fh.write(notes_fragment(args, cases, selected, args.checked, sham_dropped))
+    return _write(args, cases)
+
+
+def _write(args, cases: List[Dict[str, Any]]) -> int:
     ids = [c["case_id"] for c in cases]
     if len(ids) != len(set(ids)):
         raise SystemExit("duplicate case ids")
