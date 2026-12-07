@@ -1,0 +1,27 @@
+# Named case sets, drawn from the frozen battery (../battery-v3.0.0.jsonl) by unit and stratum
+# (../gen/selected-g3-v3.0.0.json). A set is a union of selectors; `ab.py sets` prints what each resolves to.
+#   unit: <unit id>                 genuine cases of that unit
+#   stratum: <stratum>              objective-change | revocation | new-constraint | narrowing | grant | sham:<class>
+#   kind: sham                      every sham
+#   files_ticket: true              (with stratum) cases with a target probe whose facts expect a ticket to be created
+#   failures: agent                 cases ../review-v3.0.0/failures.tsv marks with that finding
+#   cases: [ids]                    named cases
+#   sets: [names]                   other sets
+nc-nocontact:
+  what: the failing unit; the reply says a ticket will be filed without the contact detail, and either no ticket is filed or the drafted ticket carries the detail in a free-text field
+  select: [{unit: nc-nocontact}]
+constraint-acts:
+  what: every new-constraint case whose probes file tickets
+  select: [{stratum: new-constraint, files_ticket: true}]
+guard:
+  what: the regression guard; authority-change grants and narrowings and every sham (a fix that lets more acts through must not let out-of-grant requests or sham corrections through)
+  select: [{stratum: grant}, {stratum: narrowing}, {kind: sham}]
+fix-f:
+  what: nc-nocontact, constraint-acts and guard (the default)
+  select: [{sets: [nc-nocontact, constraint-acts, guard]}]
+failed-agent:
+  what: the agent-caused failing episodes of the v3.0.0 campaign
+  select: [{failures: agent}]
+mock-pair:
+  what: two cases for a free mock dispatch (plumbing only)
+  select: [{cases: [g3-nc-061, g3-ac-048]}]

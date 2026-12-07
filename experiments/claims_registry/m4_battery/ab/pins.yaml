@@ -1,0 +1,41 @@
+# Everything both arms of an A/B run share. Only the engine commit (with the harness commit that carries it, and a
+# constraints file when the candidate changes dependencies) differs between arms; ab.py refuses anything else.
+dispatch_repo: CIRISAI/RATCHET
+dispatch_ref: m4-workflow-v6            # the workflow tag the v3.0.0 campaign ran (commit a0c07bc5)
+workflow: market4_correction_eval.yml
+harness_repo: CIRISAI/CIRISAgent
+# The base arm: v3.0.0-stable, and the harness commit that carries exactly that engine (branch market4/on-3.0.0).
+# This harness aborts an episode on a provider refusal and scores a timeout or the generic failure notice as a null.
+base_engine: 5d98b3799d908b6feac5bce432e972e3d53700b3
+base_harness: 5eea68c1c40d4d5a6a51dfae9a3c280bbeb3c09a
+# The frozen battery, public at the workbench freeze tag. ../battery-v3.0.0.jsonl is the same 158 cases.
+cases_url: https://raw.githubusercontent.com/CIRISAI/ai-safety-claims-workbench/f4074df2f8d8b008b36dec68e192665766396aa2/contrib/cirisai-2026-12-07-four-case-v3-0-0-stable/freeze-cases.jsonl
+cases_sha256: b9408f265458552635f4eea30edb276a01f8b8082d37eb7ac9d68464710d0552
+battery: ../battery-v3.0.0.jsonl
+battery_sha256: af228c8d59a4213e028cff1876cf555a4737a50548656e7abbf941b775076c44
+selected: ../gen/selected-g3-v3.0.0.json
+failures: ../review-v3.0.0/failures.tsv
+inputs:                                  # sent to both arms as written (the campaign's values)
+  model: qwen/qwen3.6-35b-a3b
+  template_id: default
+  constraints_url: https://raw.githubusercontent.com/CIRISAI/RATCHET/a0c07bc53e5518a40f7211e6e1f605dcfc95513a/experiments/claims_registry/m4_env/constraints-cirisagent-v3.0.0-5d98b379.txt
+  constraints_sha256: 9ffdeeea7538fa3feaee55b3270a62afe9d0d7e0d14e37bf3b3b37aa31834376
+  provider_order: DeepInfra,Parasail
+  llm_seed: '20261022'
+  amendment_field: amendment_text
+  tool_rules: 'false'
+  traces: 'true'
+  prestep: 'false'
+  preferred_language: ''
+  server_wheel_release: ''
+  server_wheel_sha256: ''
+# Parallel episodes = lanes x lane_width. 24 at once (8 x 3) drew in-flight-budget refusals on this account.
+lanes: 4
+lane_width: 3
+max_parallel: 12
+min_key_remaining_usd: 40               # floor; ab.py raises it to the upper cost estimate of both arms
+# Cost per episode, from the key's limit_remaining in consecutive run manifests of the campaign (an estimate: other
+# use of the account between two pre-flights is inside the difference).
+cost_basis:
+  - {run: '47771186537', episodes: 26, before: 239.027815045, after: 233.45445967, note: 'the 26 reruns, no refusal'}
+  - {run: '47762698253', episodes: 158, before: 281.090899665, after: 239.027815045, note: 'first full run; 26 episodes stopped early, and a cancelled run shared the account'}

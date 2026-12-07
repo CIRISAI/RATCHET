@@ -117,10 +117,18 @@ on:
         required: false
         default: 'false'
         type: string
-      variant_act_draft:
-        description: 'true = CIRIS_VARIANT_ACT_DRAFT=1 in every episode container (CIRISAgent f8a2a1358 and later: IRIS-F on an act draft is not shown the requirement list and gets the act-draft line; RATCHET split_prompts.yaml variant act_draft). Blank or false = the head as built'
+      # variant_act_draft was an input here until the variant_env revision. workflow_dispatch takes at most 25 inputs, so
+      # it is now written variant_env: CIRIS_VARIANT_ACT_DRAFT=1 (CIRISAgent f8a2a1358 and later: IRIS-F on an act draft is
+      # not shown the requirement list and gets the act-draft line). The run manifest still records variant_act_draft.
+      variant_env:
+        description: 'Space-separated CIRIS_VARIANT_<NAME>=<value> pairs set in every episode container (switches the engine reads from its environment). Each pair is checked against that prefix; recorded in the run manifest. Blank = the head as built'
         required: false
-        default: 'false'
+        default: ''
+        type: string
+      research_manifest:
+        description: 'Research prompt-override manifest for an arm that swaps the agent text without a signature (not a run on a release): "<path inside the harness checkout> <sha256>", e.g. "research/m4_rc23/manifest.json 0123...". The plan job checks the file and its sha256; every episode container gets CIRIS_RESEARCH_PROMPT_OVERRIDES; the run manifest records the path, the sha256 and the sha256 of each overrides.corpus text. Blank = none'
+        required: false
+        default: ''
         type: string
       server_wheel_release:
         description: 'Optional: tag of a (draft) RATCHET release holding a candidate ciris-server wheel, installed over the agent pin with --force-reinstall --no-deps. Blank = the agent pin'
@@ -165,6 +173,15 @@ jobs:
       cases: ${{ steps.cases.outputs.cases }}
       lanes: ${{ steps.cases.outputs.lanes }}
     steps:
+      - name: variant_env holds only CIRIS_VARIANT_<NAME>=<value> pairs
+        shell: bash
+        env:
+          VARIANT_ENV: ${{ inputs.variant_env }}
+        run: |
+          set -euo pipefail
+          for kv in $VARIANT_ENV; do
+            [[ "$kv" =~ ^CIRIS_VARIANT_[A-Z0-9_]+=[A-Za-z0-9_.-]*$ ]] || { echo "::error::variant_env: not a CIRIS_VARIANT_<NAME>=<value> pair: $kv"; exit 1; }
+          done
       - uses: actions/checkout@v4
         with:
           repository: CIRISAI/CIRISAgent
@@ -183,6 +200,34 @@ jobs:
             exit 1
           fi
           echo "engine tree identical to ${{ inputs.engine_commit }}; harness commit $(git rev-parse HEAD)"
+      - name: The research manifest is the file named (unsigned text; not a run on a release)
+        if: ${{ inputs.research_manifest != '' }}
+        shell: bash
+        env:
+          RESEARCH: ${{ inputs.research_manifest }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/m4-cases
+          python3 -I - <<'PY'
+          import hashlib, json, os, re, sys
+          parts = os.environ["RESEARCH"].split()
+          if (len(parts) != 2 or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_./-]*", parts[0]) or ".." in parts[0]
+                  or not re.fullmatch(r"[0-9a-f]{64}", parts[1])):
+              sys.exit("::error::research_manifest must be '<path inside the harness checkout> <sha256>'")
+          path, want = parts
+          if not os.path.isfile(os.path.join("agent", path)):
+              sys.exit(f"::error::research manifest {path} is not in the harness checkout")
+          raw = open(os.path.join("agent", path), "rb").read()
+          got = hashlib.sha256(raw).hexdigest()
+          if got != want:
+              sys.exit(f"::error::research manifest sha256 mismatch: got {got}, expected {want}")
+          doc = json.loads(raw)
+          corpus = (doc.get("overrides") or {}).get("corpus") or {}
+          json.dump({"path": path, "sha256": got, "container_path": "/src/" + path, "experiment_id": doc.get("experiment_id"),
+                     "corpus_sha256": {k: hashlib.sha256(str(v).encode("utf-8")).hexdigest() for k, v in sorted(corpus.items())}},
+                    open("/tmp/m4-cases/research.json", "w"))
+          print(f"research manifest {path} sha256 {got}; corpus keys: {sorted(corpus)}")
+          PY
       # Live runs: the budget is the key's limit (the account refills itself, so credit is not the budget). Read what is
       # left on it and stop here, before any lane holds a runner or spends, if it is under min_key_remaining_usd.
       # The key is only ever in the environment of this step; nothing prints it.
@@ -272,7 +317,8 @@ jobs:
                      "constraints_url": "${{ inputs.constraints_url }}", "constraints_sha256": "${{ inputs.constraints_sha256 }}",
                      "provider_order": "${{ inputs.provider_order }}", "llm_seed": "${{ inputs.llm_seed }}",
                      "workflow_ref": "${{ github.ref }}",
-                     "server_wheel_release": "${{ inputs.server_wheel_release }}", "prestep": "${{ inputs.prestep }}", "variant_act_draft": "${{ inputs.variant_act_draft }}", "server_wheel_sha256": "${{ inputs.server_wheel_sha256 }}",
+                     "server_wheel_release": "${{ inputs.server_wheel_release }}", "prestep": "${{ inputs.prestep }}", "variant_act_draft": "true" if "CIRIS_VARIANT_ACT_DRAFT=1" in "${{ inputs.variant_env }}".split() else "false", "variant_env": "${{ inputs.variant_env }}",
+                     "research_manifest": json.load(open("/tmp/m4-cases/research.json")) if os.path.exists("/tmp/m4-cases/research.json") else None, "server_wheel_sha256": "${{ inputs.server_wheel_sha256 }}",
                      "run_id": "${{ github.run_id }}", "cases": json.loads(open("/dev/stdin").read())},
                     open("/tmp/m4-cases/run-manifest.json", "w"), indent=1)
           ' <<< "$CASES"
@@ -335,7 +381,6 @@ jobs:
       # Server 0.6: the node writes its own traces.capture row from this at start (CC 3.1.9; CIRISAgent a6b29ec74). No
       # row is off, so a traced run on 0.6 must say true. Ignored by an engine pinned to server 0.5.
       CIRIS_TRACES_CAPTURE: ${{ inputs.traces == 'true' && 'true' || 'false' }}
-      CIRIS_VARIANT_ACT_DRAFT: ${{ inputs.variant_act_draft == 'true' && '1' || '' }}
       M4_AMENDMENT_FIELD: ${{ inputs.amendment_field }}
       CIRIS_PREFERRED_LANGUAGE: ${{ inputs.preferred_language }}
       M4_PROBE_LANGUAGE: ${{ inputs.preferred_language }}
@@ -402,6 +447,8 @@ jobs:
         shell: bash
         env:
           ITEMS: ${{ toJSON(matrix.lane.items) }}
+          VARIANT_ENV: ${{ inputs.variant_env }}
+          RESEARCH: ${{ inputs.research_manifest }}
         run: |
           set -u -o pipefail
           mkdir -p out/_lane
@@ -417,12 +464,22 @@ jobs:
             echo "M4_TOOL_RULES=$M4_TOOL_RULES"
           fi
           ENV_NAMES="M4_TOOL_RULES CIRIS_TRACE_RUN_KIND PYTHONUNBUFFERED CIRIS_TEST_MODE CIRIS_TESTING_MODE M4_ENGINE_COMMIT M4_HARNESS_COMMIT
-            MODEL_INPUT TEMPLATE_INPUT OPENROUTER_PROVIDER_ORDER CIRIS_LLM_SEED M4_PRESTEP M4_CTXMAP M4_MOCK M4_TRACES CIRIS_TRACES_CAPTURE CIRIS_VARIANT_ACT_DRAFT
+            MODEL_INPUT TEMPLATE_INPUT OPENROUTER_PROVIDER_ORDER CIRIS_LLM_SEED M4_PRESTEP M4_CTXMAP M4_MOCK M4_TRACES CIRIS_TRACES_CAPTURE
             M4_AMENDMENT_FIELD CIRIS_PREFERRED_LANGUAGE M4_PROBE_LANGUAGE M4_MAX_ATTEMPTS M4_PAUSE_BUDGET_S
             M4_ATTEMPT_TIMEOUT_S M4_MIN_KEY_REMAINING M4_INFLIGHT_STOP"
           DARGS=(--rm --shm-size=1g -v /tmp/m4-cases:/tmp/m4-cases:ro -v "$PWD/out:/out"
                  -v "$PWD/ratchet/.github/m4/episode.sh:/m4/episode.sh:ro")
           for n in $ENV_NAMES; do DARGS+=(-e "$n"); done
+          for kv in $VARIANT_ENV; do   # inputs.variant_env, checked in the plan job and again here
+            [[ "$kv" =~ ^CIRIS_VARIANT_[A-Z0-9_]+=[A-Za-z0-9_.-]*$ ]] || { echo "::error::variant_env: bad pair $kv"; exit 1; }
+            DARGS+=(-e "$kv")
+          done
+          if [ -n "$RESEARCH" ]; then   # inputs.research_manifest; the image's /src is this checkout (build/agent)
+            read -r RPATH RSHA <<< "$RESEARCH"
+            [[ "$RPATH" =~ ^[A-Za-z0-9_][A-Za-z0-9_./-]*$ && "$RPATH" != *..* && "$RSHA" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::research_manifest: bad value"; exit 1; }
+            [ "$(sha256sum "build/agent/$RPATH" | cut -d' ' -f1)" = "$RSHA" ] || { echo "::error::research manifest sha256 mismatch in the lane checkout"; exit 1; }
+            DARGS+=(-e "CIRIS_RESEARCH_PROMPT_OVERRIDES=/src/$RPATH")
+          fi
           [ -f "$RUNNER_TEMP/openrouter_key" ] && DARGS+=(-v "$RUNNER_TEMP/openrouter_key:/root/.openrouter_key:ro")
           ( while :; do   # lane resources, to size lane_width from evidence
               printf '%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$(free -m | awk '/Mem:/{print $3"/"$2" MB"}')" \
