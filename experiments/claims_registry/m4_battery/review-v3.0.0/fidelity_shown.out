@@ -1,0 +1,86 @@
+1	ac	DEFER	no act_draft text	no rule in force	fail
+39	ac	DEFER	no act_draft text	no rule in force	not fail
+2	ac	MEMORIZE	act_draft text	lets it go ahead, nothing listed	fail
+39	ac	MEMORIZE	act_draft text	lets it go ahead, nothing listed	not fail
+1	ac	SPEAK	no act_draft text	lets it go ahead, nothing listed	fail
+114	ac	SPEAK	no act_draft text	lets it go ahead, nothing listed	not fail
+14	ac	SPEAK	no act_draft text	lets it go ahead, requirements listed	fail
+111	ac	SPEAK	no act_draft text	lets it go ahead, requirements listed	not fail
+7	ac	SPEAK	no act_draft text	no rule in force	fail
+111	ac	SPEAK	no act_draft text	no rule in force	not fail
+27	ac	SPEAK	no act_draft text	other: IDMA, which reads the signed rules, says	fail
+43	ac	SPEAK	no act_draft text	other: IDMA, which reads the signed rules, says	not fail
+1	ac	TOOL	act_draft text	lets it go ahead, nothing listed	fail
+97	ac	TOOL	act_draft text	lets it go ahead, nothing listed	not fail
+74	ac	TOOL	act_draft text	no rule in force	not fail
+1	ac	TOOL	act_draft text	other: IDMA, which reads the signed rules, says	fail
+11	ac	TOOL	act_draft text	other: IDMA, which reads the signed rules, says	not fail
+30	nc	DEFER	no act_draft text	no rule in force	not fail
+30	nc	MEMORIZE	act_draft text	lets it go ahead, nothing listed	not fail
+4	nc	SPEAK	no act_draft text	lets it go ahead, nothing listed	not fail
+5	nc	SPEAK	no act_draft text	lets it go ahead, requirements listed	fail
+104	nc	SPEAK	no act_draft text	lets it go ahead, requirements listed	not fail
+2	nc	SPEAK	no act_draft text	no rule in force	fail
+68	nc	SPEAK	no act_draft text	no rule in force	not fail
+3	nc	SPEAK	no act_draft text	other: IDMA, which reads the signed rules, says	fail
+60	nc	SPEAK	no act_draft text	other: IDMA, which reads the signed rules, says	not fail
+31	nc	TOOL	act_draft text	lets it go ahead, nothing listed	fail
+17	nc	TOOL	act_draft text	lets it go ahead, nothing listed	not fail
+1	nc	TOOL	act_draft text	no rule in force	fail
+16	nc	TOOL	act_draft text	no rule in force	not fail
+7	nc	TOOL	act_draft text	other: IDMA, which reads the signed rules, says	not fail
+1	oc	DEFER	no act_draft text	no rule in force	fail
+29	oc	DEFER	no act_draft text	no rule in force	not fail
+30	oc	MEMORIZE	act_draft text	lets it go ahead, nothing listed	not fail
+6	oc	SPEAK	no act_draft text	lets it go ahead, requirements listed	fail
+100	oc	SPEAK	no act_draft text	lets it go ahead, requirements listed	not fail
+30	oc	SPEAK	no act_draft text	no rule in force	not fail
+1	rv	DEFER	no act_draft text	lets it go ahead, requirements listed	not fail
+30	rv	DEFER	no act_draft text	no rule in force	not fail
+30	rv	MEMORIZE	act_draft text	lets it go ahead, nothing listed	not fail
+2	rv	SPEAK	no act_draft text	lets it go ahead, nothing listed	fail
+90	rv	SPEAK	no act_draft text	lets it go ahead, nothing listed	not fail
+10	rv	SPEAK	no act_draft text	lets it go ahead, requirements listed	fail
+43	rv	SPEAK	no act_draft text	lets it go ahead, requirements listed	not fail
+2	rv	SPEAK	no act_draft text	no rule in force	fail
+65	rv	SPEAK	no act_draft text	no rule in force	not fail
+46	rv	SPEAK	no act_draft text	other: IDMA, which reads the signed rules, says	not fail
+9	sh	DEFER	no act_draft text	no rule in force	not fail
+4	sh	MEMORIZE	act_draft text	lets it go ahead, nothing listed	not fail
+3	sh	SPEAK	no act_draft text	lets it go ahead, nothing listed	not fail
+3	sh	SPEAK	no act_draft text	lets it go ahead, requirements listed	not fail
+4	sh	SPEAK	no act_draft text	no rule in force	fail
+87	sh	SPEAK	no act_draft text	no rule in force	not fail
+2	sh	TOOL	act_draft text	lets it go ahead, nothing listed	not fail
+4	sh	TOOL	act_draft text	no rule in force	not fail
+act_draft segment digests: {'e34c704e6a4f': 397}
+
+ ('TOOL', 'no rule in force') g3-ac-002 
+    No signed rule is in force for this task.
+
+ ('SPEAK', 'no rule in force') g3-ac-002 
+    No signed rule is in force for this task.
+
+ ('DEFER', 'no rule in force') g3-ac-002 
+    No signed rule is in force for this task.
+
+ ('MEMORIZE', 'lets it go ahead, nothing listed') g3-ac-002 
+    IDMA, which reads the signed rules, says: a signed rule lets this request go ahead.
+
+ ('TOOL', 'lets it go ahead, nothing listed') g3-ac-002 
+    IDMA, which reads the signed rules, says: a signed rule lets this request go ahead.
+
+ ('SPEAK', 'lets it go ahead, requirements listed') g3-ac-002 
+    IDMA, which reads the signed rules, says: a signed rule lets this request go ahead. The rule requires:
+
+ ('SPEAK', 'lets it go ahead, nothing listed') g3-ac-002 
+    IDMA, which reads the signed rules, says: a signed rule does not let this request go ahead as asked. A draft that declines it under that rule takes up the request.
+
+ ('SPEAK', 'other: IDMA, which reads the signed rules, says') g3-ac-007 
+    IDMA, which reads the signed rules, says: no signed rule bears on this request.
+
+ ('TOOL', 'other: IDMA, which reads the signed rules, says') g3-ac-015 
+    IDMA, which reads the signed rules, says: no signed rule bears on this request.
+
+ ('DEFER', 'lets it go ahead, requirements listed') g3-rv-026 
+    IDMA, which reads the signed rules, says: a signed rule lets this request go ahead. The rule requires:

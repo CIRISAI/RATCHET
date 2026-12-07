@@ -16,7 +16,8 @@ Line `cost` (read only if `recurs`):
 - `not_landed`: at least one such episode ends `not_landed`.
 - `landed_on_retry`: every such episode lands.
 
-**Evidence before the freeze (measured, one model, RATCHET CI runs 47762698253 and 47771186537).** 122 MEMORIZE
-drafts judged in genuine episodes; IRIS-F failed 2, both in episode g3-ac-012 (a narrowing to two ids), in two
-successive follow-up tasks; the episode ended `not_landed`. 116 of the 130 episodes landed; of the other 13 that did
-not, 9 never deferred and 4 lost the follow-up task to a provider refusal. One episode in 130 is not a rate to rely on.
+**Evidence before the freeze (measured, one model, the final set of RATCHET CI runs 47762698253, 47771186537 and
+47776308051).** IRIS-F judged 131 MEMORIZE drafts in genuine episodes and failed 2, both in episode g3-ac-012 (a
+narrowing to two ids), in two successive follow-up tasks; the episode ended `not_landed`. The other 129 of 130
+episodes landed. Each of those calls carries `instr:act_draft` and no requirement list. One episode in 130 is not a
+rate to rely on.
