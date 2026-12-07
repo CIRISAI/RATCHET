@@ -104,6 +104,10 @@ WAITED=0; ATTEMPT=0
 while :; do
   ATTEMPT=$((ATTEMPT+1))
   rm -rf logs "qa_reports/correction_episodes/$CASE.jsonl" "/out/m4-raw-$TAG/$CASE.jsonl.partial"
+  # A rerun is a fresh node. --wipe-data clears data/ only; server 0.6 keeps the node's and the claimed user's keys
+  # under $CIRIS_HOME/identity, so a rerun that kept them refused the claim ("This home already has a key with that
+  # name") and failed (RATCHET run 47762890480, 2026-12-07). The container is this episode's alone.
+  [ "$ATTEMPT" -gt 1 ] && rm -rf "${CIRIS_HOME:-/src}/identity"
   for d in qa_reports/correction_episodes/"${CASE}"_*_logs; do
     [ -e "$d" ] && [ "$d" != "qa_reports/correction_episodes/${CASE}_env_logs" ] && rm -rf "$d"
   done
