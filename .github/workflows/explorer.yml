@@ -30,9 +30,9 @@ on:
         required: false
         default: ''
         type: string
-  workflow_run:
-    workflows: ["Market 4 correction eval"]
-    types: [completed]
+  # No automatic run after a Market 4 run (removed 2026-12-07). Every small A/B and rerun triggered a build that then
+  # failed at the pull request step (the repository setting above is off): 15 failure notices in one day. Published
+  # data is built and reviewed by hand; dispatch this workflow with run_ids when a CI build is wanted.
 
 permissions:
   contents: write
@@ -166,4 +166,7 @@ jobs:
             echo "The headless check passed; its screenshots are the run's explorer-shots artifact."
           } > ../pr-body.md
           gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$B" \
-            --title "explorer: public data (runs: ${RUN_IDS:-none})" --body-file ../pr-body.md
+            --title "explorer: public data (runs: ${RUN_IDS:-none})" --body-file ../pr-body.md || {
+            # The branch is pushed; only opening the pull request was refused (repository setting). Not a failure of the build.
+            echo "::warning::could not open the pull request (Actions may not create pull requests in this repository). The data is on branch $B: https://github.com/$GITHUB_REPOSITORY/compare/master...$B"
+          }
