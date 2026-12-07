@@ -132,6 +132,11 @@ on:
         required: false
         default: ''
         type: string
+      min_key_remaining_usd:
+        description: 'Live runs only: the plan job reads what is left on the OpenRouter key limit and stops the run, before any lane starts, if it is under this many dollars'
+        required: false
+        default: '40'
+        type: string
 
 permissions:
   id-token: write
@@ -178,6 +183,41 @@ jobs:
             exit 1
           fi
           echo "engine tree identical to ${{ inputs.engine_commit }}; harness commit $(git rev-parse HEAD)"
+      # Live runs: the budget is the key's limit (the account refills itself, so credit is not the budget). Read what is
+      # left on it and stop here, before any lane holds a runner or spends, if it is under min_key_remaining_usd.
+      # The key is only ever in the environment of this step; nothing prints it.
+      - name: The key has enough of its limit left (live runs)
+        if: ${{ inputs.mock_llm != 'true' }}
+        shell: bash
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.RATCHET_OPENROUTER_KEY }}
+          MIN_REMAINING: ${{ inputs.min_key_remaining_usd }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/m4-cases
+          python3 -I - <<'PY'
+          import json, os, sys, urllib.request
+          key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+          if not key:
+              sys.exit("::error::RATCHET_OPENROUTER_KEY not in scope")
+          try:
+              need = float(os.environ.get("MIN_REMAINING") or "40")
+          except ValueError:
+              sys.exit("::error::min_key_remaining_usd is not a number")
+          try:
+              req = urllib.request.Request("https://openrouter.ai/api/v1/key", headers={"Authorization": "Bearer " + key})
+              d = json.load(urllib.request.urlopen(req, timeout=30))["data"]
+          except Exception as e:  # the exception text of urllib never holds the request headers
+              sys.exit(f"::error::could not read the key's limit from the OpenRouter key endpoint ({type(e).__name__}); not starting a live run blind")
+          left = d.get("limit_remaining")
+          json.dump({"limit": d.get("limit"), "limit_remaining": left, "limit_reset": d.get("limit_reset"),
+                     "min_key_remaining_usd": need}, open("/tmp/m4-cases/key-preflight.json", "w"))
+          if left is None:
+              sys.exit("::error::the key has no limit, so there is no budget to check; set a limit on the key")
+          print(f"key limit remaining: ${float(left):.2f} (limit {d.get('limit')}, reset {d.get('limit_reset')}); needed: ${need:.2f}")
+          if float(left) < need:
+              sys.exit(f"::error::the key has ${float(left):.2f} left on its limit, under min_key_remaining_usd ${need:.2f}; no lane was started")
+          PY
       - name: Fetch and verify the frozen cases
         id: cases
         shell: bash
@@ -215,8 +255,17 @@ jobs:
           echo "lanes: $LANES"
           echo "cases: $CASES"
           python3 -I -c '
-          import json
-          json.dump({"harness_repo": "https://github.com/CIRISAI/CIRISAgent", "harness_commit": "${{ inputs.harness_ref }}",
+          import json, os
+          pre = "/tmp/m4-cases/key-preflight.json"
+          json.dump({"key_preflight": json.load(open(pre)) if os.path.exists(pre) else None,
+                     # every input that changes what an episode does or how the run is dealt, as dispatched
+                     "amendment_field": "${{ inputs.amendment_field }}", "traces": "${{ inputs.traces }}",
+                     "tool_rules": "${{ inputs.tool_rules }}", "mock_llm": "${{ inputs.mock_llm }}",
+                     "lanes": "${{ inputs.lanes }}", "lane_width": "${{ inputs.lane_width }}",
+                     "repeats": "${{ inputs.repeats }}", "case_filter": "${{ inputs.case_filter }}",
+                     "preferred_language": "${{ inputs.preferred_language }}",
+                     "min_key_remaining_usd": "${{ inputs.min_key_remaining_usd }}",
+                     "harness_repo": "https://github.com/CIRISAI/CIRISAgent", "harness_commit": "${{ inputs.harness_ref }}",
                      "engine_commit": "${{ inputs.engine_commit }}", "ratchet_commit": "${{ github.sha }}",
                      "cases_url": "${{ inputs.cases_url }}", "cases_sha256": "${{ inputs.cases_sha256 }}",
                      "model": "${{ inputs.model }}", "template_id": "${{ inputs.template_id }}",

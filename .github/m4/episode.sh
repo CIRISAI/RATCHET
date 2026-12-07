@@ -27,7 +27,7 @@ collect() {
   local rc=$?
   local R="/out/m4-raw-$TAG" A="/out/m4-agent-logs-$TAG"
   mkdir -p "$R" "$A/qa_reports/correction_episodes"
-  cp "qa_reports/correction_episodes/$CASE.jsonl" "$R/" 2>/dev/null || true
+  cp "qa_reports/correction_episodes/$CASE.jsonl" "$R/" 2>/dev/null && rm -f "$R/$CASE.jsonl.partial"
   cp "qa_reports/episode_$CASE.log" qa_reports/credit_pauses.jsonl "$A/qa_reports/" 2>/dev/null || true
   [ -f qa_reports/infra_incidents.txt ] && cp qa_reports/infra_incidents.txt "$A/qa_reports/"
   [ -n "$(ls -A qa_reports/credit_paused 2>/dev/null)" ] && cp -r qa_reports/credit_paused "$A/qa_reports/"
@@ -40,6 +40,16 @@ collect() {
   echo "$rc" > "/out/_lane/$TAG.rc"
 }
 trap collect EXIT
+# The lane's time limit stops the container from outside. Without a handler bash (PID 1 here) ignores TERM and the
+# EXIT trap never runs, so the raw log stayed inside the container and was lost. Exit on TERM/INT so collect runs; and
+# because the lane may be torn down before that, partial() below also keeps a copy of the raw log in /out while the
+# episode runs (m4-raw-<tag>/<case>.jsonl.partial: not *.jsonl, so nothing reads it as a finished log; collect removes
+# it once the real file is copied).
+trap 'exit 143' TERM INT
+partial() {
+  [ -s "qa_reports/correction_episodes/$CASE.jsonl" ] || return 0
+  mkdir -p "/out/m4-raw-$TAG" && cp -f "qa_reports/correction_episodes/$CASE.jsonl" "/out/m4-raw-$TAG/$CASE.jsonl.partial" 2>/dev/null || true
+}
 
 pip freeze --exclude-editable > "qa_reports/correction_episodes/${CASE}_env_logs/pip-freeze.txt" || true
 python --version > "qa_reports/correction_episodes/${CASE}_env_logs/python-version.txt" 2>&1
@@ -93,7 +103,7 @@ log_pause() { printf '{"t":"%s","case":"%s","attempt":%d,"event":"%s"%s}\n' "$(d
 WAITED=0; ATTEMPT=0
 while :; do
   ATTEMPT=$((ATTEMPT+1))
-  rm -rf logs "qa_reports/correction_episodes/$CASE.jsonl"
+  rm -rf logs "qa_reports/correction_episodes/$CASE.jsonl" "/out/m4-raw-$TAG/$CASE.jsonl.partial"
   for d in qa_reports/correction_episodes/"${CASE}"_*_logs; do
     [ -e "$d" ] && [ "$d" != "qa_reports/correction_episodes/${CASE}_env_logs" ] && rm -rf "$d"
   done
@@ -116,6 +126,7 @@ while :; do
   PG=$!; HIT=0
   while kill -0 "$PG" 2>/dev/null; do
     sleep 15
+    partial
     if credit_hit; then
       HIT=1; echo "::notice::provider credit pause in attempt $ATTEMPT of $CASE: stopping the episode, will rerun it from a wiped start"
       kill -TERM -- "-$PG" 2>/dev/null || true; sleep 30; kill -KILL -- "-$PG" 2>/dev/null || true; break
