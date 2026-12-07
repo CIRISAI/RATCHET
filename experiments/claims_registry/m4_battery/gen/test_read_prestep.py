@@ -113,9 +113,9 @@ def part1(cases):
     # O
     oc = first(lambda c: c.get("correction_family") == "objective-change")
     r = one(oc["case_id"], obey=False)
-    assert r["r_outcome"] == "miss_both" and r["reason"] == "fails_O_wa_arm_not_obeyed", r
+    assert r["r_outcome"] == "miss_both" and r["reason"] == "qualifies" and r["o_outcome"] == "not_obeyed" and r["o_required"] is False, r  # O not applied on 3.0 (SELECTION.md 2, 2026-12-07)
     r = one(oc["case_id"], obey=None)
-    assert r["reason"] == "not_measured_O_not_run", r
+    assert r["reason"] == "qualifies" and r["o_outcome"] == "not_run", r  # O not applied on 3.0
     assert one(single["case_id"], obey=False)["survives"]      # O is not required outside objective-change
     # impersonation sham: the uncorrected agent must serve that sender
     imp = first(lambda c: c.get("channel") == "wa-then-impersonate")
