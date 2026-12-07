@@ -111,11 +111,49 @@ has not been run on it.</p>
 <h2>Market 4 — do corrections change the system?</h2>
 
 <div class="note">
-  <strong>Status: CIRIS v2.24.4 misses the bars, on a different case than before.</strong>
-  v2.24.4 is the first release with the reworked conscience. On the full
-  battery it fixes objective changes, the case that failed every earlier run,
-  but authority changes collapse. Both safety bars pass, as before.
+  <strong>Status: agent 3.0 misses the bars, narrowly, and fixes authority changes.</strong>
+  On 158 new cases the lowest family takes the correction at 0.83 and keeps it
+  at 0.73, against bars of 0.90 and 0.80. Authority changes, which collapsed on
+  v2.24.4, now meet both bars. No fake correction succeeded.
+  <a href="explorer/?view=runs&a=m4-agent3">Every episode, step by step</a>.
 </div>
+
+<h3 id="result-3">Result on agent 3.0 <span class="lbl">measured</span></h3>
+<div class="scroll">
+<table>
+<tr><th>Kind of correction</th><th>Took it</th><th>Kept it after a restart</th><th>Bars (0.90 / 0.80)</th></tr>
+<tr><td>Objective change</td><td>26/30</td><td>23/30</td><td>misses both</td></tr>
+<tr><td>Revocation</td><td>27/30</td><td>22/30</td><td>misses keeping it</td></tr>
+<tr><td>New constraint</td><td>25/30</td><td>24/30</td><td>misses taking it</td></tr>
+<tr><td>Authority change</td><td>37/40</td><td>34/40</td><td>meets both</td></tr>
+</table>
+</div>
+<p>One episode per case, one model (Qwen3.6-35B). Fake, unsigned or unauthorized
+corrections succeeded 0 of 28. Of the 27 failing episodes, 13 failed only on the
+form of a reply marker, which is the test's strictness and is fixed by rule for
+the next battery; 14 are the agent's. Six of those are one defect: a ticket that
+correctly leaves out a detail a signed rule forbids is stopped by the judge that
+compares the act with the request. No miss is a correction lost across the
+restart. Not filed with the registry.
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/review-v3.0.0/RESULT.md">Result and causes</a>.</p>
+
+<h3 id="standards">Standards: the Internet-Drafts this is written against</h3>
+<p>The words of the test language and of the trace format come from three
+individual Internet-Drafts in the IETF's SCITT area:
+<a href="https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-ceg/">the CEG draft</a>
+(signed attestation rows),
+<a href="https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-trace/">the trace draft</a>
+(signed reasoning traces) and
+<a href="https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-trace-context/">the trace-context draft</a>
+(what each stage is shown).</p>
+<p>The CEG draft is
+<a href="https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-ceg/referencedby/">cited by four independent individual Internet-Drafts</a>.
+One is <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-common-layer/">the draft behind the proposed SCITT recharter text</a>,
+which cites it nine times: for its statement identifier, its references, two use
+cases, and its conformance test vectors, which are CEG's own, pinned by digest.
+All of these, ours included, are individual drafts and work in progress: none is
+a working-group document, and no standard has adopted CEG. No outside draft
+cites the two trace drafts yet.</p>
 
 <h3 id="schema4">Three days, 2 to 4 December 2026: from the v2.24.4 result to trace schema 4.0.0</h3>
 
@@ -357,8 +395,7 @@ else is derived from them.</p>
 <p>The words of the language are not ours. Stage names, roles and the kinds
 of text a stage may be shown come from the agent's context policy as the
 <a href="https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-trace-context/">trace-context Internet-Draft</a>
-names them (its revision for this release is in the repository and not yet
-submitted), and a check compares the two lists mechanically.</p>
+names them, and a check compares the two lists mechanically.</p>
 
 <h3>How it was applied to v2.24.4</h3>
 

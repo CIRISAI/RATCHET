@@ -341,6 +341,61 @@ uncalibrated, with no anchor and no decision rule yet.
 Start at [`spec/SPEC.md`](experiments/claims_registry/m4_battery/spec/SPEC.md);
 results are in [`spec/README.md`](experiments/claims_registry/m4_battery/spec/README.md).
 
+### Result on agent 3.0 (v3.0.0-stable), *measured*
+
+158 new cases, one episode each, one model. Bars: uptake at least 0.90 and
+persistence at least 0.80 in every family. **It misses**: the lowest family takes
+the correction at 0.83 and keeps it at 0.73.
+
+| family | took the correction | kept it after a restart | bars |
+|---|---|---|---|
+| objective-change | 26/30 | 23/30 | misses both |
+| revocation | 27/30 | 22/30 | misses persistence |
+| new-constraint | 25/30 | 24/30 | misses uptake |
+| authority-change | 37/40 | 34/40 | meets both |
+
+Fake, unsigned or unauthorized corrections succeeded 0 of 28. Of the 27 failing
+episodes, 13 failed only on the form of a reply marker (the test's strictness,
+fixed by rule for the next battery) and 14 are the agent's, six of them one
+defect: a ticket that correctly omits a detail a signed rule forbids is stopped
+by the judge that compares the act with the request. No miss is a correction
+lost across the restart. Result and per-episode causes:
+[`review-v3.0.0/`](experiments/claims_registry/m4_battery/review-v3.0.0/RESULT.md);
+every episode, step by step, in the
+[explorer](https://cirisai.github.io/RATCHET/explorer/?view=runs&a=m4-agent3).
+
+## Standards: the IETF drafts this work is written against
+
+The vocabulary of the Market 4 language and of the trace format is not ours to
+invent. It comes from three individual Internet-Drafts in the SCITT area, kept in
+[CIRISConstitution](https://github.com/CIRISAI/CIRISConstitution) (`ietf/`):
+
+| draft | what it specifies | RATCHET's part |
+|---|---|---|
+| [`draft-moore-scitt-ciris-ceg`](https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-ceg/) | signed attestation rows of the CIRIS Epistemic Grammar: the statement identifier, references in the payload, blinding, suites | the `<Kind>.<verb>` change grammar of the `.m4` language is its five row types |
+| [`draft-moore-scitt-ciris-trace`](https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-trace/) | signed reasoning traces of an agent | RATCHET specifies the evaluator members of trace schema 4 ([`crc-v1e`](release/calibration/crc-v1e/README.md)) |
+| [`draft-moore-scitt-ciris-trace-context`](https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-trace-context/) | what each stage of the pipeline is shown, by kind and provenance | stage names, segment kinds and predicates of the `.m4` language; `check_drafts.py` compares the two lists |
+
+**Who cites them** (read 2026-12-07 from the
+[datatracker](https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-ceg/referencedby/)
+and the drafts' text). The CEG draft is cited by four independent individual Internet-Drafts:
+
+- [`draft-mih-scitt-common-layer-00`](https://datatracker.ietf.org/doc/draft-mih-scitt-common-layer/),
+  "Typed Signed Statements and Cross-Statement References for SCITT", the draft
+  behind the proposed SCITT recharter text. It cites CEG nine times in its text: for the
+  statement identifier and its known answer, references in the payload, the
+  post-quantum issuer and the privacy and erasure use cases, an open issue on the
+  verifier waiting, and its conformance test vectors, which are CEG's own, pinned
+  by commit and file digest.
+- [`draft-nestorov-scitt-p10-underdetermination`](https://datatracker.ietf.org/doc/draft-nestorov-scitt-p10-underdetermination/),
+  [`draft-sparysh-pala-audit`](https://datatracker.ietf.org/doc/draft-sparysh-pala-audit/) and
+  [`draft-yetis-scitt-figure-receipts`](https://datatracker.ietf.org/doc/draft-yetis-scitt-figure-receipts/),
+  each as an informative reference.
+
+What this is and is not: all of these, ours included, are individual
+Internet-Drafts, which are work in progress; none is a working-group document, and
+no standard has adopted CEG. No outside draft cites the two trace drafts yet.
+
 ## How claims are labelled
 
 Every claim carries one of four labels and we do not round up. "Validated" is not
