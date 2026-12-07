@@ -9,8 +9,8 @@ The pipeline is detected from three sources, in this order of preference, and th
   3. the episode record (m4-raw-*/*.jsonl): the handler names a probe event lists for its model calls.
 The rules are the member names each generation of the agent writes (pipelines.js in docs/explorer holds the same
 three rules for the page; check_explorer.py checks that the page and this file agree on every published run):
-  2-1-1-3    judges' members iris_v_failed / voice_check..., no common-sense or domain evaluator, the rules
-             evaluator answers rule_outcome
+  2-1-1-3    judges' members iris_v_failed / voice_check... (or no judge member at all: a ponder skips the
+             judges), no common-sense or domain evaluator, the rules evaluator answers rule_outcome
   4-1-1-1-3  the three IRIS judges' members, with the common-sense and domain evaluators
   4-1-1-4    entropy and coherence judges' members, with the common-sense and domain evaluators
 In the episode record the same rules read the handler names: voice_conscience and fidelity_conscience with
@@ -32,7 +32,9 @@ def from_trace(E):
     cs, ds = any(m.startswith("csdma") for m in dma), any(m.startswith("dsdma") for m in dma)
     # a thought whose voice judge did not run has no iris_v_failed; any shard's *_failed member marks the generation
     failed = con & {"iris_v_failed", "iris_f_failed", "iris_g_failed"}
-    if failed and not cs and not ds and "idma_rule_outcome" in idma:
+    # a thought whose judges did not run at all (a ponder skips them) carries no judge member: its evaluators decide
+    judged = con & {"iris_v", "iris_f", "iris_g", "iris_v_failed", "iris_f_failed", "iris_g_failed", "entropy_passed", "coherence_passed"}
+    if (failed or not judged) and not cs and not ds and "idma_rule_outcome" in idma:
         return "2-1-1-3"
     if con & {"iris_v", "iris_f", "iris_g"} and not failed and cs and ds:
         return "4-1-1-1-3"

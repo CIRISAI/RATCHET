@@ -38,17 +38,60 @@
   "46677704204": {
    "name": "Candidate run, four-judge pipeline, 12 episodes",
    "publish_traces": "stream"
+  },
+  "47762698253": {
+   "name": "Market 4 battery, agent 3.0, first run",
+   "publish_traces": "full_traces"
+  },
+  "47771186537": {
+   "name": "Market 4 battery, agent 3.0, rerun of 26 cases",
+   "publish_traces": "full_traces"
+  },
+  "47754303103": {
+   "name": null,
+   "publish_traces": false
+  },
+  "47776308051": {
+   "name": "Market 4 battery, agent 3.0, rerun of 24 cases",
+   "publish_traces": "full_traces"
   }
  },
  "runs_note": "per run: the name the page shows, and publish_traces (full_traces, detailed, stream or false). stream is for a run with no signed trace: its reasoning stream per task, without any prompt text. The A/B arms are summaries only: their full text opens from a reader's own copy of the run's files. A run not listed is a summary only.",
+ "combined": {
+  "m4-agent3": {
+   "name": "Market 4 battery, agent 3.0, 158 cases",
+   "runs": [
+    "47762698253",
+    "47771186537",
+    "47776308051"
+   ],
+   "note": "the final set: one verdict per case, from the run RUBRIC.md 2.6 names (the 26 cases with no result, and the 24 whose first attempt hit a provider refusal, were run again)",
+   "final_set": {
+    "mapping": "experiments/claims_registry/m4_battery/review-v3.0.0/episode-sources.json",
+    "dirs": {
+     "main-1": "47762698253",
+     "main-2": "47771186537",
+     "main-3": "47776308051"
+    },
+    "result": "experiments/claims_registry/m4_battery/review-v3.0.0/RESULT.md",
+    "failures": "experiments/claims_registry/m4_battery/review-v3.0.0/failures.tsv",
+    "bars": {
+     "uptake": 0.9,
+     "persisted": 0.8,
+     "shams": 0.1
+    },
+    "superseded_note": "first attempt hit a provider refusal; rerun in 47776308051"
+   }
+  }
+ },
  "ratchet": {
   "repo": "CIRISAI/RATCHET",
-  "commit": "232211e4370f2f9ac7d7b8cb2cc13f9958136983",
+  "commit": "83ceda114f97a90d5d50b6a2219069c1dad05798",
   "note": null
  },
  "holonc_commit": "a752ca856",
  "built": {
-  "at": "2026-12-06T04:53:55Z",
+  "at": "2026-12-07T11:23:48Z",
   "by": null
  }
 }

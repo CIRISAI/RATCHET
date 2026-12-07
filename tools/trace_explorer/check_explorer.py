@@ -321,7 +321,10 @@ def audit_data(data):
             bad.append(f"{rel}: not a summary or a task trace file")
         if f.endswith(".json.gz"):
             raw = gzip.open(f).read().decode("utf-8", "replace")
-            if '"format":"ratchet-explorer-stream-task-1"' in raw[:200]:
+            if '"format":"ratchet-explorer-shared-1"' in raw[:200]:
+                # a run's shared texts (shipped texts its calls repeat): the secret scan below is the whole audit
+                pass
+            elif '"format":"ratchet-explorer-stream-task-1"' in raw[:200]:
                 # a reasoning-stream task: no prompt text, no system snapshot (a stream carries no run_kind)
                 doc = json.loads(raw)
                 for e in doc.get("events") or []:
@@ -426,6 +429,8 @@ def audit_pipelines(data, runs_idx):
         want = (by.get(key) or {}).get("pipeline")
         for f in sorted(glob.glob(os.path.join(d, "*.json.gz"))):
             doc = json.loads(gzip.open(f).read())
+            if doc.get("format") == "ratchet-explorer-shared-1":
+                continue
             if doc.get("events") is not None:
                 E = {}
                 for e in doc["events"]:
@@ -505,6 +510,13 @@ def main():
         if not r.get("file"):
             continue
         conf = (srcs.get("runs") or {}).get(str(r.get("run_id") or r["key"])) or {}
+        comb = (srcs.get("combined") or {}).get(r["key"])
+        if comb:   # a battery read from several runs: published exactly when every one of its runs is, at one level
+            levels = {((srcs.get("runs") or {}).get(x) or {}).get("publish_traces") for x in comb["runs"]}
+            want = levels.pop() if len(levels) == 1 else None
+            if (want or None) != (r.get("traces") or {}).get("level"):
+                audit.append(f"combined {r['key']}: its runs publish {sorted(map(str, levels | {want}))}, summary says {(r.get('traces') or {}).get('level')!r}")
+            continue
         has_dir = os.path.isdir(os.path.join(data, "runs", r["key"]))
         if has_dir and not conf.get("publish_traces"):
             audit.append(f"runs/{r['key']}/: traces present, but sources.json does not publish them")
@@ -901,7 +913,8 @@ def main():
                 eps = sorted({t["ep"] for t in tl})
                 spread = [next(t for t in tl if t["ep"] == ep) for ep in eps[:: max(1, len(eps) // 6)]][:6]
                 for t in spread:
-                    tf = os.path.join(a.site, "explorer", "data", "runs", key, f"{t['id']}.json.gz")
+                    tfile = ((json.load(open(os.path.join(a.site, "explorer", "data", "runs", f"{key}.json"))).get("tasks") or {}).get(t["id"]) or {}).get("file") or f"{key}/{t['id']}.json.gz"
+                    tf = os.path.join(a.site, "explorer", "data", "runs", tfile)
                     traces = (json.load(gzip.open(tf)).get("traces") or []) if r.get("pipeline") == "2-1-1-3" and os.path.exists(tf) else []
                     for ti in range(t["thoughts"]):
                         page.evaluate(f"window.__explorer.openEngine('{key}', '{t['id']}', {ti})")

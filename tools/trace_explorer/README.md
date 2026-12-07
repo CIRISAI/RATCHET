@@ -60,8 +60,10 @@ The page shows each pin as one line (the "About this page" toggle in its footer)
   line in a closed "Runs that did not finish" per battery, with where it stopped. Today (built 2026-12-06): 169 runs;
   Market 4 114 summaries (2-1-1-3: 6 live, 7 mock; 4-1-1-1-3: 9 live, 12 mock; 4-1-1-4: 36 live, 35 mock; 9 with no
   step-by-step record) and 32 that did not finish; ANI 8 summaries, 1 expired, 3 did not finish; HARM-1 3 expired, 2 did
-  not finish; MH-3 1 expired, 5 did not finish. Size: `docs/explorer/data` 75.1 MB in all; the smoke run's traces 29 MB,
-  the two stream runs 36 MB and 2.1 MB; the largest file under 1.5 MB.
+  not finish; MH-3 1 expired, 5 did not finish. **Size target: 200 MB** for `docs/explorer/data` (raised from 150 MB on
+  2026-12-07 to keep the three-judge stream and both agent 3.0 reruns, which hold the final verdicts of 50 cases; the
+  GitHub Pages limit is far above it). Measured on the 2026-12-07 build: 171.2 MB in all; the agent 3.0 runs 82.5 MB,
+  18.7 MB and 15.7 MB of traces (shared texts stored once per run), the smoke run 6.4 MB, the three-judge stream 36 MB.
 - **Records that began late (crc-v1e section 10).** A trace whose first component is not `THOUGHT_START`, or (detailed
   and above) whose `LLM_CALL` count is below the length of `ACTION_RESULT.call_manifest_digests`, is *incomplete*: the
   substrate swept it while in flight and the thought's next event opened a new trace. The build (`incomplete_reason`)
@@ -74,6 +76,37 @@ The page shows each pin as one line (the "About this page" toggle in its footer)
   (47454368323: 47, 47476053126: 45, 47494211685: 75; 0 on every ed1d7ac92 run). On 47494211685 it equals, in every
   one of the 15 episodes, the number of `lens-batch-*.json` files written after the restart, which restart their
   numbering at 0 and so took the names of the first files written before it.
+- **Shared texts, once per run.** A run published at `full_traces` repeats long shipped texts in every call: the ethics
+  text (about 65,000 characters a call), the stage instructions, the guidance, the answer format, the identity, and the
+  drafter's prompt again in ASPDMA_RESULT. They are stored once, in `runs/<run_id>/shared.json.gz`, by the first 16
+  hex digits of their sha256 and the exact form a string holds them in (raw, or JSON-escaped inside a call's prompt
+  string), and a task file holds a token (`⟦s:<key>⟧`, or `⟦s:<key>:<n>⟧` for the first n characters where the trace
+  copy cut a prompt inside one). Candidates are segment texts of those kinds checked against their manifest sha256,
+  from the trace's prompt or, where the trace copy cut it, from the reasoning stream's whole prompt. `reader.js`
+  expands the tokens before it reads anything, so every span and sha256 is the trace's own; the build checks that
+  every expansion gives back the original string exactly and stops otherwise. Lossless: measured on run 47762698253,
+  392.5 MB gzipped without it, 82.5 MB with it (the shared file 170 KB).
+- **Made-up addresses in published traces.** The test cases' addresses on the reserved `.test` domain are replaced by
+  "[an email address, removed]" in task files too (the file's `scrubbed` says how many); a segment holding one no longer
+  matches its sha256, and the page says why. Any other email-shaped string still stops the build.
+- **Episodes that did not finish.** An episode whose traces exist and which has no episode record (the run stopped it)
+  is listed with no result and shown as "not finished".
+- **The final set (agent 3.0).** `combined.m4-agent3.final_set` names the review's mapping
+  (`review-v3.0.0/episode-sources.json`: each case's verdict from one run, RUBRIC 2.6) and its `RESULT.md`. The build
+  takes each case from the run the mapping names (108, 26 and 24 from 47762698253, 47771186537, 47776308051), computes
+  the per-family table under the frozen rule, and stops, publishing nothing, if any number differs from `RESULT.md`. The
+  battery's pane shows the table as measured and the miss as a miss (lowest family 0.83 and 0.73 against 0.90 and
+  0.80). On a run whose verdict for a case the mapping takes from another run, that episode is marked superseded
+  ("first attempt hit a provider refusal; rerun in 47776308051", or no result and rerun), with a link to the rerun's
+  case, and that run's own rates leave it out. The 3.0 runs carry no house (v2.24.4) failure class: the review's
+  `failures.tsv` (27 failing genuine episodes, each with its class and whether the cause is the agent or the test's
+  strictness) is put on them instead.
+- **One battery from several runs.** `sources.json` `combined` names a battery read from more than one run (today
+  `m4-agent3`: the agent 3.0 Market 4 battery, 158 cases, from 47762698253 and the rerun of its 26 unfinished cases,
+  47771186537; no case is in both). `runs/<key>.json` takes each case from the run where it finished, with that run's
+  CI link on the episode; its messages point at their own run's published files, so no text is published twice; the
+  rates are recomputed over the cases kept. The list shows the combined row (a "CI run" and a "CI rerun" link) and not
+  its parts, which stay published and open by their own key (`?a=47762698253`).
 - `sources.json`: the pins, the RATCHET commit, and the workflow run that built it.
 
 `build_bundle.py` refuses a run any of whose traces says `run_kind` other than `qa` (a production trace is never
@@ -134,7 +167,13 @@ The pull request needs the repository setting "Allow GitHub Actions to create an
 
 ## To develop locally
 
-Local paths are for developing and testing only; the tools take them as arguments.
+Local paths are for developing and testing only; the tools take them as arguments. A run whose build passes about
+2 GB (`check_section8.py` reaches 2.9 GB on a 158-case run) is built under `grace-sched run --owner ratchet --peak 4`.
+
+**Deep links.** `?view=engine&a=<run>&t=<task>&s=<step>` opens the Engine at a message and step (`s` from 1);
+`&ep=<episode>` instead of `t` opens the episode's first message (for example
+`?view=engine&a=m4-agent3&t=15fcac14-2d05-427c-b7de-954783a756ad`, case g3-nc-035 after the correction); `?view=runs&a=<run>&ep=<episode>` opens the episode's
+sheet.
 
 ```sh
 python3 tools/trace_explorer/build_pack.py <CIRISAgent checkout> <agent commit>          # -> docs/explorer/data/pack

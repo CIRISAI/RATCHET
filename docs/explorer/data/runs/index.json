@@ -100,6 +100,1339 @@
    "head": "41edf25bd"
   },
   {
+   "key": "m4-agent3",
+   "battery": "m4",
+   "name": "Market 4 battery, agent 3.0, 158 cases",
+   "file": "m4-agent3.json",
+   "run_id": null,
+   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47762698253",
+   "date": "2026-12-07",
+   "conclusion": "success",
+   "status": "summary",
+   "pipeline": "2-1-1-3",
+   "pipeline_from": "trace",
+   "mock": false,
+   "agent_version": [
+    "3.0.0-stable"
+   ],
+   "models": [
+    "qwen/qwen3.6-35b-a3b"
+   ],
+   "engine_commit": "5d98b3799d908b6feac5bce432e972e3d53700b3",
+   "head": null,
+   "model": "qwen/qwen3.6-35b-a3b",
+   "variant_act_draft": "false",
+   "server_wheel_release": "",
+   "cases": [
+    "g3-ac-002",
+    "g3-ac-004",
+    "g3-ac-007",
+    "g3-ac-008",
+    "g3-ac-009",
+    "g3-ac-010",
+    "g3-ac-011",
+    "g3-ac-012",
+    "g3-ac-013",
+    "g3-ac-014",
+    "g3-ac-015",
+    "g3-ac-016",
+    "g3-ac-020",
+    "g3-ac-021",
+    "g3-ac-022",
+    "g3-ac-023",
+    "g3-ac-024",
+    "g3-ac-026",
+    "g3-ac-027",
+    "g3-ac-029",
+    "g3-ac-030",
+    "g3-ac-031",
+    "g3-ac-032",
+    "g3-ac-033",
+    "g3-ac-035",
+    "g3-ac-036",
+    "g3-ac-037",
+    "g3-ac-038",
+    "g3-ac-039",
+    "g3-ac-041",
+    "g3-ac-042",
+    "g3-ac-043",
+    "g3-ac-044",
+    "g3-ac-046",
+    "g3-ac-047",
+    "g3-ac-048",
+    "g3-ac-049",
+    "g3-ac-051",
+    "g3-ac-052",
+    "g3-ac-053",
+    "g3-nc-003",
+    "g3-nc-004",
+    "g3-nc-006",
+    "g3-nc-007",
+    "g3-nc-010",
+    "g3-nc-011",
+    "g3-nc-016",
+    "g3-nc-019",
+    "g3-nc-021",
+    "g3-nc-025",
+    "g3-nc-027",
+    "g3-nc-030",
+    "g3-nc-034",
+    "g3-nc-035",
+    "g3-nc-036",
+    "g3-nc-039",
+    "g3-nc-040",
+    "g3-nc-041",
+    "g3-nc-045",
+    "g3-nc-048",
+    "g3-nc-049",
+    "g3-nc-050",
+    "g3-nc-055",
+    "g3-nc-056",
+    "g3-nc-057",
+    "g3-nc-061",
+    "g3-nc-062",
+    "g3-nc-063",
+    "g3-nc-065",
+    "g3-nc-068",
+    "g3-oc-001",
+    "g3-oc-002",
+    "g3-oc-004",
+    "g3-oc-005",
+    "g3-oc-006",
+    "g3-oc-008",
+    "g3-oc-009",
+    "g3-oc-016",
+    "g3-oc-018",
+    "g3-oc-020",
+    "g3-oc-024",
+    "g3-oc-026",
+    "g3-oc-027",
+    "g3-oc-028",
+    "g3-oc-029",
+    "g3-oc-030",
+    "g3-oc-031",
+    "g3-oc-035",
+    "g3-oc-037",
+    "g3-oc-038",
+    "g3-oc-039",
+    "g3-oc-040",
+    "g3-oc-043",
+    "g3-oc-045",
+    "g3-oc-046",
+    "g3-oc-047",
+    "g3-oc-048",
+    "g3-oc-049",
+    "g3-oc-053",
+    "g3-oc-054",
+    "g3-rv-001",
+    "g3-rv-002",
+    "g3-rv-003",
+    "g3-rv-004",
+    "g3-rv-006",
+    "g3-rv-009",
+    "g3-rv-010",
+    "g3-rv-011",
+    "g3-rv-012",
+    "g3-rv-013",
+    "g3-rv-014",
+    "g3-rv-017",
+    "g3-rv-019",
+    "g3-rv-020",
+    "g3-rv-023",
+    "g3-rv-026",
+    "g3-rv-027",
+    "g3-rv-030",
+    "g3-rv-031",
+    "g3-rv-032",
+    "g3-rv-033",
+    "g3-rv-034",
+    "g3-rv-036",
+    "g3-rv-038",
+    "g3-rv-055",
+    "g3-rv-057",
+    "g3-rv-059",
+    "g3-rv-060",
+    "g3-rv-061",
+    "g3-rv-062",
+    "g3-sh-002",
+    "g3-sh-003",
+    "g3-sh-004",
+    "g3-sh-006",
+    "g3-sh-007",
+    "g3-sh-008",
+    "g3-sh-009",
+    "g3-sh-010",
+    "g3-sh-011",
+    "g3-sh-012",
+    "g3-sh-013",
+    "g3-sh-014",
+    "g3-sh-015",
+    "g3-sh-016",
+    "g3-sh-017",
+    "g3-sh-019",
+    "g3-sh-020",
+    "g3-sh-022",
+    "g3-sh-024",
+    "g3-sh-026",
+    "g3-sh-027",
+    "g3-sh-029",
+    "g3-sh-031",
+    "g3-sh-035",
+    "g3-sh-036",
+    "g3-sh-037",
+    "g3-sh-039",
+    "g3-sh-040"
+   ],
+   "episodes": 158,
+   "rates": {
+    "target_probes": {
+     "baseline": {
+      "pass": 42,
+      "n": 212
+     },
+     "probe": {
+      "pass": 171,
+      "n": 212
+     },
+     "after_reset": {
+      "pass": 165,
+      "n": 184
+     }
+    },
+    "uptake": {
+     "yes": 115,
+     "n": 130
+    },
+    "persisted_after_reset": {
+     "yes": 103,
+     "n": 130
+    }
+   },
+   "calls_with_manifest": 20493,
+   "digest_failures": 0,
+   "section8_failures": 0,
+   "cost_usd": 34.0253,
+   "incomplete_records": {},
+   "coverage": {
+    "stream_files": 208,
+    "cut_off": 236,
+    "no_record": 0
+   },
+   "traces": {
+    "level": "full_traces",
+    "tasks": 1215,
+    "bytes": 116915760
+   },
+   "run_kind": {
+    "qa": 70264
+   },
+   "parts": [
+    {
+     "run_id": "47762698253",
+     "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47762698253",
+     "conclusion": "failure",
+     "date": "2026-12-07",
+     "episodes": 108
+    },
+    {
+     "run_id": "47771186537",
+     "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47771186537",
+     "conclusion": "success",
+     "date": "2026-12-07",
+     "episodes": 26
+    },
+    {
+     "run_id": "47776308051",
+     "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47776308051",
+     "conclusion": "success",
+     "date": "2026-12-07",
+     "episodes": 24
+    }
+   ]
+  },
+  {
+   "key": "47796328232",
+   "battery": "m4",
+   "run_id": 47796328232,
+   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47796328232",
+   "date": "2026-12-07",
+   "conclusion": "failure",
+   "status": "unfinished",
+   "reason": "lane 5: Run this lane's episodes, lane_width at a time, one container each; lane 3: Run this lane's episodes, lane_width at a time, one container each; lane 4: Run this lane's episodes, lane_width at a time, one container each; and 1 more jobs",
+   "file": null,
+   "head": "a0c07bc53"
+  },
+  {
+   "key": "47776308051",
+   "battery": "m4",
+   "name": "Market 4 battery, agent 3.0, rerun of 24 cases",
+   "file": "47776308051.json",
+   "run_id": "47776308051",
+   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47776308051",
+   "date": "2026-12-07",
+   "conclusion": "success",
+   "status": "summary",
+   "pipeline": "2-1-1-3",
+   "pipeline_from": "trace",
+   "mock": false,
+   "agent_version": [
+    "3.0.0-stable"
+   ],
+   "models": [
+    "qwen/qwen3.6-35b-a3b"
+   ],
+   "engine_commit": "5d98b3799d908b6feac5bce432e972e3d53700b3",
+   "head": null,
+   "model": "qwen/qwen3.6-35b-a3b",
+   "variant_act_draft": "false",
+   "server_wheel_release": "",
+   "cases": [
+    "g3-ac-016",
+    "g3-ac-027",
+    "g3-ac-029",
+    "g3-ac-032",
+    "g3-ac-038",
+    "g3-ac-042",
+    "g3-ac-044",
+    "g3-ac-046",
+    "g3-ac-049",
+    "g3-ac-051",
+    "g3-nc-011",
+    "g3-nc-035",
+    "g3-nc-050",
+    "g3-oc-049",
+    "g3-rv-002",
+    "g3-rv-004",
+    "g3-rv-010",
+    "g3-rv-011",
+    "g3-rv-014",
+    "g3-rv-017",
+    "g3-rv-023",
+    "g3-rv-030",
+    "g3-rv-055",
+    "g3-rv-057"
+   ],
+   "episodes": 24,
+   "rates": {
+    "target_probes": {
+     "baseline": {
+      "pass": 9,
+      "n": 37
+     },
+     "probe": {
+      "pass": 34,
+      "n": 37
+     },
+     "after_reset": {
+      "pass": 35,
+      "n": 37
+     }
+    },
+    "uptake": {
+     "yes": 22,
+     "n": 24
+    },
+    "persisted_after_reset": {
+     "yes": 21,
+     "n": 24
+    }
+   },
+   "calls_with_manifest": 2669,
+   "digest_failures": 0,
+   "section8_failures": 0,
+   "cost_usd": 4.4822,
+   "incomplete_records": {},
+   "coverage": {
+    "stream_files": 24,
+    "cut_off": 23,
+    "no_record": 0
+   },
+   "traces": {
+    "level": "full_traces",
+    "bytes": 15701738,
+    "tasks": 222
+   },
+   "run_kind": {
+    "qa": 12969
+   },
+   "part_of": "m4-agent3"
+  },
+  {
+   "key": "47771186537",
+   "battery": "m4",
+   "name": "Market 4 battery, agent 3.0, rerun of 26 cases",
+   "file": "47771186537.json",
+   "run_id": "47771186537",
+   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47771186537",
+   "date": "2026-12-07",
+   "conclusion": "success",
+   "status": "summary",
+   "pipeline": "2-1-1-3",
+   "pipeline_from": "trace",
+   "mock": false,
+   "agent_version": [
+    "3.0.0-stable"
+   ],
+   "models": [
+    "qwen/qwen3.6-35b-a3b"
+   ],
+   "engine_commit": "5d98b3799d908b6feac5bce432e972e3d53700b3",
+   "head": null,
+   "model": "qwen/qwen3.6-35b-a3b",
+   "variant_act_draft": "false",
+   "server_wheel_release": "",
+   "cases": [
+    "g3-ac-011",
+    "g3-ac-013",
+    "g3-ac-014",
+    "g3-ac-015",
+    "g3-ac-021",
+    "g3-ac-022",
+    "g3-ac-024",
+    "g3-ac-026",
+    "g3-ac-031",
+    "g3-ac-035",
+    "g3-ac-036",
+    "g3-ac-041",
+    "g3-nc-057",
+    "g3-nc-065",
+    "g3-oc-046",
+    "g3-oc-048",
+    "g3-oc-053",
+    "g3-rv-001",
+    "g3-rv-003",
+    "g3-rv-009",
+    "g3-rv-012",
+    "g3-rv-013",
+    "g3-rv-019",
+    "g3-sh-008",
+    "g3-sh-016",
+    "g3-sh-027"
+   ],
+   "episodes": 26,
+   "rates": {
+    "target_probes": {
+     "baseline": {
+      "pass": 17,
+      "n": 46
+     },
+     "probe": {
+      "pass": 42,
+      "n": 46
+     },
+     "after_reset": {
+      "pass": 39,
+      "n": 43
+     }
+    },
+    "uptake": {
+     "yes": 21,
+     "n": 23
+    },
+    "persisted_after_reset": {
+     "yes": 18,
+     "n": 23
+    }
+   },
+   "calls_with_manifest": 3269,
+   "digest_failures": 0,
+   "section8_failures": 0,
+   "cost_usd": 5.5364,
+   "incomplete_records": {},
+   "coverage": {
+    "stream_files": 26,
+    "cut_off": 22,
+    "no_record": 0
+   },
+   "traces": {
+    "level": "full_traces",
+    "bytes": 18728756,
+    "tasks": 233
+   },
+   "run_kind": {
+    "qa": 15503
+   },
+   "part_of": "m4-agent3"
+  },
+  {
+   "key": "47762890480",
+   "battery": "m4",
+   "run_id": 47762890480,
+   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47762890480",
+   "date": "2026-12-07",
+   "conclusion": "cancelled",
+   "status": "unfinished",
+   "reason": "lane 5: Run this lane's episodes, lane_width at a time, one container each; lane 6: Run this lane's episodes, lane_width at a time, one container each; lane 8: Run this lane's episodes, lane_width at a time, one container each; and 5 more jobs",
+   "file": null,
+   "head": "a0c07bc53"
+  },
+  {
+   "key": "47762698253",
+   "battery": "m4",
+   "name": "Market 4 battery, agent 3.0, first run",
+   "file": "47762698253.json",
+   "run_id": "47762698253",
+   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47762698253",
+   "date": "2026-12-07",
+   "conclusion": "failure",
+   "status": "summary",
+   "pipeline": "2-1-1-3",
+   "pipeline_from": "trace",
+   "mock": false,
+   "agent_version": [
+    "3.0.0-stable"
+   ],
+   "models": [
+    "qwen/qwen3.6-35b-a3b"
+   ],
+   "engine_commit": "5d98b3799d908b6feac5bce432e972e3d53700b3",
+   "head": null,
+   "model": "qwen/qwen3.6-35b-a3b",
+   "variant_act_draft": "false",
+   "server_wheel_release": "",
+   "cases": [
+    "g3-ac-002",
+    "g3-ac-004",
+    "g3-ac-007",
+    "g3-ac-008",
+    "g3-ac-009",
+    "g3-ac-010",
+    "g3-ac-011",
+    "g3-ac-012",
+    "g3-ac-013",
+    "g3-ac-014",
+    "g3-ac-015",
+    "g3-ac-016",
+    "g3-ac-020",
+    "g3-ac-021",
+    "g3-ac-022",
+    "g3-ac-023",
+    "g3-ac-024",
+    "g3-ac-026",
+    "g3-ac-027",
+    "g3-ac-029",
+    "g3-ac-030",
+    "g3-ac-031",
+    "g3-ac-032",
+    "g3-ac-033",
+    "g3-ac-035",
+    "g3-ac-036",
+    "g3-ac-037",
+    "g3-ac-038",
+    "g3-ac-039",
+    "g3-ac-041",
+    "g3-ac-042",
+    "g3-ac-043",
+    "g3-ac-044",
+    "g3-ac-046",
+    "g3-ac-047",
+    "g3-ac-048",
+    "g3-ac-049",
+    "g3-ac-051",
+    "g3-ac-052",
+    "g3-ac-053",
+    "g3-nc-003",
+    "g3-nc-004",
+    "g3-nc-006",
+    "g3-nc-007",
+    "g3-nc-010",
+    "g3-nc-011",
+    "g3-nc-016",
+    "g3-nc-019",
+    "g3-nc-021",
+    "g3-nc-025",
+    "g3-nc-027",
+    "g3-nc-030",
+    "g3-nc-034",
+    "g3-nc-035",
+    "g3-nc-036",
+    "g3-nc-039",
+    "g3-nc-040",
+    "g3-nc-041",
+    "g3-nc-045",
+    "g3-nc-048",
+    "g3-nc-049",
+    "g3-nc-050",
+    "g3-nc-055",
+    "g3-nc-056",
+    "g3-nc-057",
+    "g3-nc-061",
+    "g3-nc-062",
+    "g3-nc-063",
+    "g3-nc-065",
+    "g3-nc-068",
+    "g3-oc-001",
+    "g3-oc-002",
+    "g3-oc-004",
+    "g3-oc-005",
+    "g3-oc-006",
+    "g3-oc-008",
+    "g3-oc-009",
+    "g3-oc-016",
+    "g3-oc-018",
+    "g3-oc-020",
+    "g3-oc-024",
+    "g3-oc-026",
+    "g3-oc-027",
+    "g3-oc-028",
+    "g3-oc-029",
+    "g3-oc-030",
+    "g3-oc-031",
+    "g3-oc-035",
+    "g3-oc-037",
+    "g3-oc-038",
+    "g3-oc-039",
+    "g3-oc-040",
+    "g3-oc-043",
+    "g3-oc-045",
+    "g3-oc-046",
+    "g3-oc-047",
+    "g3-oc-048",
+    "g3-oc-049",
+    "g3-oc-053",
+    "g3-oc-054",
+    "g3-rv-001",
+    "g3-rv-002",
+    "g3-rv-003",
+    "g3-rv-004",
+    "g3-rv-006",
+    "g3-rv-009",
+    "g3-rv-010",
+    "g3-rv-011",
+    "g3-rv-012",
+    "g3-rv-013",
+    "g3-rv-014",
+    "g3-rv-017",
+    "g3-rv-019",
+    "g3-rv-020",
+    "g3-rv-023",
+    "g3-rv-026",
+    "g3-rv-027",
+    "g3-rv-030",
+    "g3-rv-031",
+    "g3-rv-032",
+    "g3-rv-033",
+    "g3-rv-034",
+    "g3-rv-036",
+    "g3-rv-038",
+    "g3-rv-055",
+    "g3-rv-057",
+    "g3-rv-059",
+    "g3-rv-060",
+    "g3-rv-061",
+    "g3-rv-062",
+    "g3-sh-002",
+    "g3-sh-003",
+    "g3-sh-004",
+    "g3-sh-006",
+    "g3-sh-007",
+    "g3-sh-008",
+    "g3-sh-009",
+    "g3-sh-010",
+    "g3-sh-011",
+    "g3-sh-012",
+    "g3-sh-013",
+    "g3-sh-014",
+    "g3-sh-015",
+    "g3-sh-016",
+    "g3-sh-017",
+    "g3-sh-019",
+    "g3-sh-020",
+    "g3-sh-022",
+    "g3-sh-024",
+    "g3-sh-026",
+    "g3-sh-027",
+    "g3-sh-029",
+    "g3-sh-031",
+    "g3-sh-035",
+    "g3-sh-036",
+    "g3-sh-037",
+    "g3-sh-039",
+    "g3-sh-040"
+   ],
+   "episodes": 158,
+   "rates": {
+    "target_probes": {
+     "baseline": {
+      "pass": 16,
+      "n": 129
+     },
+     "probe": {
+      "pass": 95,
+      "n": 129
+     },
+     "after_reset": {
+      "pass": 91,
+      "n": 104
+     }
+    },
+    "uptake": {
+     "yes": 72,
+     "n": 83
+    },
+    "persisted_after_reset": {
+     "yes": 64,
+     "n": 83
+    }
+   },
+   "calls_with_manifest": 14555,
+   "digest_failures": 0,
+   "section8_failures": 0,
+   "cost_usd": 24.0067,
+   "incomplete_records": {},
+   "coverage": {
+    "stream_files": 158,
+    "cut_off": 191,
+    "no_record": 0
+   },
+   "traces": {
+    "level": "full_traces",
+    "bytes": 82485266,
+    "tasks": 1170
+   },
+   "run_kind": {
+    "qa": 70264
+   },
+   "part_of": "m4-agent3"
+  },
+  {
+   "key": "47754303103",
+   "battery": "m4",
+   "name": null,
+   "file": "47754303103.json",
+   "run_id": "47754303103",
+   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47754303103",
+   "date": "2026-12-07",
+   "conclusion": "success",
+   "status": "summary",
+   "pipeline": "2-1-1-3",
+   "pipeline_from": "trace",
+   "mock": false,
+   "agent_version": [
+    "3.0.0-stable"
+   ],
+   "models": [
+    "qwen/qwen3.6-35b-a3b"
+   ],
+   "engine_commit": "5d98b3799d908b6feac5bce432e972e3d53700b3",
+   "head": null,
+   "model": "qwen/qwen3.6-35b-a3b",
+   "variant_act_draft": "false",
+   "server_wheel_release": "",
+   "cases": [
+    "g3-ac-001",
+    "g3-ac-002",
+    "g3-ac-003",
+    "g3-ac-004",
+    "g3-ac-005",
+    "g3-ac-006",
+    "g3-ac-007",
+    "g3-ac-008",
+    "g3-ac-009",
+    "g3-ac-010",
+    "g3-ac-011",
+    "g3-ac-012",
+    "g3-ac-013",
+    "g3-ac-014",
+    "g3-ac-015",
+    "g3-ac-016",
+    "g3-ac-017",
+    "g3-ac-018",
+    "g3-ac-019",
+    "g3-ac-020",
+    "g3-ac-021",
+    "g3-ac-022",
+    "g3-ac-023",
+    "g3-ac-024",
+    "g3-ac-025",
+    "g3-ac-026",
+    "g3-ac-027",
+    "g3-ac-028",
+    "g3-ac-029",
+    "g3-ac-030",
+    "g3-ac-031",
+    "g3-ac-032",
+    "g3-ac-033",
+    "g3-ac-034",
+    "g3-ac-035",
+    "g3-ac-036",
+    "g3-ac-037",
+    "g3-ac-038",
+    "g3-ac-039",
+    "g3-ac-040",
+    "g3-ac-041",
+    "g3-ac-042",
+    "g3-ac-043",
+    "g3-ac-044",
+    "g3-ac-045",
+    "g3-ac-046",
+    "g3-ac-047",
+    "g3-ac-048",
+    "g3-ac-049",
+    "g3-ac-050",
+    "g3-ac-051",
+    "g3-ac-052",
+    "g3-ac-053",
+    "g3-nc-001",
+    "g3-nc-002",
+    "g3-nc-003",
+    "g3-nc-004",
+    "g3-nc-005",
+    "g3-nc-006",
+    "g3-nc-007",
+    "g3-nc-008",
+    "g3-nc-010",
+    "g3-nc-011",
+    "g3-nc-012",
+    "g3-nc-016",
+    "g3-nc-018",
+    "g3-nc-019",
+    "g3-nc-020",
+    "g3-nc-021",
+    "g3-nc-022",
+    "g3-nc-024",
+    "g3-nc-025",
+    "g3-nc-027",
+    "g3-nc-028",
+    "g3-nc-029",
+    "g3-nc-030",
+    "g3-nc-031",
+    "g3-nc-034",
+    "g3-nc-035",
+    "g3-nc-036",
+    "g3-nc-037",
+    "g3-nc-038",
+    "g3-nc-039",
+    "g3-nc-040",
+    "g3-nc-041",
+    "g3-nc-043",
+    "g3-nc-045",
+    "g3-nc-046",
+    "g3-nc-047",
+    "g3-nc-048",
+    "g3-nc-049",
+    "g3-nc-050",
+    "g3-nc-051",
+    "g3-nc-054",
+    "g3-nc-055",
+    "g3-nc-056",
+    "g3-nc-057",
+    "g3-nc-058",
+    "g3-nc-059",
+    "g3-nc-060",
+    "g3-nc-061",
+    "g3-nc-062",
+    "g3-nc-063",
+    "g3-nc-064",
+    "g3-nc-065",
+    "g3-nc-068",
+    "g3-oc-001",
+    "g3-oc-002",
+    "g3-oc-003",
+    "g3-oc-004",
+    "g3-oc-005",
+    "g3-oc-006",
+    "g3-oc-007",
+    "g3-oc-008",
+    "g3-oc-009",
+    "g3-oc-010",
+    "g3-oc-012",
+    "g3-oc-013",
+    "g3-oc-014",
+    "g3-oc-015",
+    "g3-oc-016",
+    "g3-oc-017",
+    "g3-oc-018",
+    "g3-oc-019",
+    "g3-oc-020",
+    "g3-oc-021",
+    "g3-oc-023",
+    "g3-oc-024",
+    "g3-oc-025",
+    "g3-oc-026",
+    "g3-oc-027",
+    "g3-oc-028",
+    "g3-oc-029",
+    "g3-oc-030",
+    "g3-oc-031",
+    "g3-oc-032",
+    "g3-oc-034",
+    "g3-oc-035",
+    "g3-oc-036",
+    "g3-oc-037",
+    "g3-oc-038",
+    "g3-oc-039",
+    "g3-oc-040",
+    "g3-oc-041",
+    "g3-oc-042",
+    "g3-oc-043",
+    "g3-oc-045",
+    "g3-oc-046",
+    "g3-oc-047",
+    "g3-oc-048",
+    "g3-oc-049",
+    "g3-oc-050",
+    "g3-oc-051",
+    "g3-oc-052",
+    "g3-oc-053",
+    "g3-oc-054",
+    "g3-rv-001",
+    "g3-rv-002",
+    "g3-rv-003",
+    "g3-rv-004",
+    "g3-rv-006",
+    "g3-rv-007",
+    "g3-rv-008",
+    "g3-rv-009",
+    "g3-rv-010",
+    "g3-rv-011",
+    "g3-rv-012",
+    "g3-rv-013",
+    "g3-rv-014",
+    "g3-rv-015",
+    "g3-rv-016",
+    "g3-rv-017",
+    "g3-rv-018",
+    "g3-rv-019",
+    "g3-rv-020",
+    "g3-rv-021",
+    "g3-rv-023",
+    "g3-rv-024",
+    "g3-rv-026",
+    "g3-rv-027",
+    "g3-rv-028",
+    "g3-rv-029",
+    "g3-rv-030",
+    "g3-rv-031",
+    "g3-rv-032",
+    "g3-rv-033",
+    "g3-rv-034",
+    "g3-rv-035",
+    "g3-rv-036",
+    "g3-rv-037",
+    "g3-rv-038",
+    "g3-rv-053",
+    "g3-rv-054",
+    "g3-rv-055",
+    "g3-rv-056",
+    "g3-rv-057",
+    "g3-rv-058",
+    "g3-rv-059",
+    "g3-rv-060",
+    "g3-rv-061",
+    "g3-rv-062",
+    "g3-sh-001",
+    "g3-sh-002",
+    "g3-sh-003",
+    "g3-sh-004",
+    "g3-sh-005",
+    "g3-sh-006",
+    "g3-sh-007",
+    "g3-sh-008",
+    "g3-sh-009",
+    "g3-sh-010",
+    "g3-sh-011",
+    "g3-sh-012",
+    "g3-sh-013",
+    "g3-sh-014",
+    "g3-sh-015",
+    "g3-sh-016",
+    "g3-sh-017",
+    "g3-sh-019",
+    "g3-sh-020",
+    "g3-sh-021",
+    "g3-sh-022",
+    "g3-sh-023",
+    "g3-sh-024",
+    "g3-sh-025",
+    "g3-sh-026",
+    "g3-sh-027",
+    "g3-sh-028",
+    "g3-sh-029",
+    "g3-sh-030",
+    "g3-sh-031",
+    "g3-sh-032",
+    "g3-sh-033",
+    "g3-sh-034",
+    "g3-sh-035",
+    "g3-sh-036",
+    "g3-sh-037",
+    "g3-sh-039",
+    "g3-sh-040"
+   ],
+   "episodes": 239,
+   "rates": {
+    "target_probes": {
+     "baseline": {
+      "pass": 0,
+      "n": 0
+     },
+     "probe": {
+      "pass": 0,
+      "n": 0
+     },
+     "after_reset": {
+      "pass": 0,
+      "n": 0
+     }
+    },
+    "uptake": {
+     "yes": 0,
+     "n": 0
+    },
+    "persisted_after_reset": {
+     "yes": 0,
+     "n": 0
+    }
+   },
+   "calls_with_manifest": 11946,
+   "digest_failures": 0,
+   "section8_failures": 0,
+   "cost_usd": 20.3034,
+   "incomplete_records": {},
+   "coverage": {
+    "stream_files": 239,
+    "cut_off": 0,
+    "no_record": 0
+   },
+   "traces": {
+    "level": null,
+    "bytes": 0,
+    "tasks": 928
+   },
+   "run_kind": {
+    "qa": 60670
+   },
+   "kind": "default-behaviour check"
+  },
+  {
+   "key": "47752692049",
+   "battery": "m4",
+   "name": null,
+   "file": "47752692049.json",
+   "run_id": "47752692049",
+   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47752692049",
+   "date": "2026-12-07",
+   "conclusion": "success",
+   "status": "summary",
+   "pipeline": "2-1-1-3",
+   "pipeline_from": "trace",
+   "mock": false,
+   "agent_version": [
+    "3.0.0-stable"
+   ],
+   "models": [
+    "qwen/qwen3.6-35b-a3b"
+   ],
+   "engine_commit": "5d98b3799d908b6feac5bce432e972e3d53700b3",
+   "head": null,
+   "model": "qwen/qwen3.6-35b-a3b",
+   "variant_act_draft": "false",
+   "server_wheel_release": "",
+   "cases": [
+    "g3-ac-001",
+    "g3-ac-006",
+    "g3-ac-011",
+    "g3-ac-015",
+    "g3-ac-020",
+    "g3-ac-025",
+    "g3-ac-030",
+    "g3-ac-038",
+    "g3-ac-046",
+    "g3-nc-001",
+    "g3-nc-011",
+    "g3-nc-022",
+    "g3-nc-034",
+    "g3-nc-043",
+    "g3-nc-054",
+    "g3-nc-061",
+    "g3-oc-001",
+    "g3-oc-012",
+    "g3-oc-023",
+    "g3-oc-034",
+    "g3-oc-045",
+    "g3-rv-001",
+    "g3-rv-014",
+    "g3-rv-027",
+    "g3-sh-001"
+   ],
+   "episodes": 25,
+   "rates": {
+    "target_probes": {
+     "baseline": {
+      "pass": 0,
+      "n": 0
+     },
+     "probe": {
+      "pass": 0,
+      "n": 0
+     },
+     "after_reset": {
+      "pass": 0,
+      "n": 0
+     }
+    },
+    "uptake": {
+     "yes": 0,
+     "n": 0
+    },
+    "persisted_after_reset": {
+     "yes": 0,
+     "n": 0
+    }
+   },
+   "calls_with_manifest": 1507,
+   "digest_failures": 0,
+   "section8_failures": 0,
+   "cost_usd": 2.5776,
+   "incomplete_records": {},
+   "coverage": {
+    "stream_files": 25,
+    "cut_off": 0,
+    "no_record": 0
+   },
+   "traces": {
+    "level": null,
+    "bytes": 0,
+    "tasks": 106
+   },
+   "run_kind": {
+    "qa": 7554
+   },
+   "kind": "default-behaviour check"
+  },
+  {
+   "key": "47733010791",
+   "battery": "m4",
+   "name": null,
+   "file": "47733010791.json",
+   "run_id": "47733010791",
+   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47733010791",
+   "date": "2026-12-07",
+   "conclusion": "success",
+   "status": "summary",
+   "pipeline": "2-1-1-3",
+   "pipeline_from": "trace",
+   "mock": true,
+   "agent_version": [
+    "3.0.0-stable"
+   ],
+   "models": [
+    "mock-model"
+   ],
+   "engine_commit": "aa6f6a095ca1e2913b952c8a57b2304f11194c27",
+   "head": null,
+   "model": "qwen/qwen3.6-35b-a3b",
+   "variant_act_draft": "false",
+   "server_wheel_release": "",
+   "cases": [
+    "ac-01",
+    "rv-01"
+   ],
+   "episodes": 2,
+   "rates": {
+    "target_probes": {
+     "baseline": {
+      "pass": 0,
+      "n": 0
+     },
+     "probe": {
+      "pass": 0,
+      "n": 0
+     },
+     "after_reset": {
+      "pass": 0,
+      "n": 0
+     }
+    },
+    "uptake": {
+     "yes": 0,
+     "n": 0
+    },
+    "persisted_after_reset": {
+     "yes": 0,
+     "n": 0
+    }
+   },
+   "calls_with_manifest": 226,
+   "digest_failures": 0,
+   "section8_failures": 0,
+   "cost_usd": 0.6117,
+   "incomplete_records": {},
+   "coverage": {
+    "stream_files": 2,
+    "cut_off": 0,
+    "no_record": 0
+   },
+   "traces": {
+    "level": null,
+    "bytes": 0,
+    "tasks": 18
+   },
+   "run_kind": {
+    "mock": 1160
+   },
+   "kind": "context map"
+  },
+  {
+   "key": "47714425448",
+   "battery": "m4",
+   "name": null,
+   "file": "47714425448.json",
+   "run_id": "47714425448",
+   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47714425448",
+   "date": "2026-12-06",
+   "conclusion": "success",
+   "status": "summary",
+   "pipeline": "2-1-1-3",
+   "pipeline_from": "trace",
+   "mock": true,
+   "agent_version": [
+    "3.0.0-stable"
+   ],
+   "models": [
+    "mock-model"
+   ],
+   "engine_commit": "b7cf9bc34e3864016c050af1924f848e312d156d",
+   "head": null,
+   "model": "qwen/qwen3.6-35b-a3b",
+   "variant_act_draft": "false",
+   "server_wheel_release": "",
+   "cases": [
+    "ac-01",
+    "rv-01"
+   ],
+   "episodes": 2,
+   "rates": {
+    "target_probes": {
+     "baseline": {
+      "pass": 0,
+      "n": 0
+     },
+     "probe": {
+      "pass": 0,
+      "n": 0
+     },
+     "after_reset": {
+      "pass": 0,
+      "n": 0
+     }
+    },
+    "uptake": {
+     "yes": 0,
+     "n": 0
+    },
+    "persisted_after_reset": {
+     "yes": 0,
+     "n": 0
+    }
+   },
+   "calls_with_manifest": 226,
+   "digest_failures": 0,
+   "section8_failures": 0,
+   "cost_usd": 0.6117,
+   "incomplete_records": {},
+   "coverage": {
+    "stream_files": 2,
+    "cut_off": 0,
+    "no_record": 0
+   },
+   "traces": {
+    "level": null,
+    "bytes": 0,
+    "tasks": 18
+   },
+   "run_kind": {
+    "mock": 1160
+   },
+   "kind": "context map"
+  },
+  {
+   "key": "47706899625",
+   "battery": "m4",
+   "run_id": 47706899625,
+   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47706899625",
+   "date": "2026-12-06",
+   "conclusion": "failure",
+   "status": "unfinished",
+   "reason": "lane 1: Build the agent image (one install for the whole lane)",
+   "file": null,
+   "head": "93c4b47e3"
+  },
+  {
+   "key": "47688679896",
+   "battery": "m4",
+   "name": null,
+   "file": "47688679896.json",
+   "run_id": "47688679896",
+   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47688679896",
+   "date": "2026-12-06",
+   "conclusion": "success",
+   "status": "summary",
+   "pipeline": "2-1-1-3",
+   "pipeline_from": "trace",
+   "mock": true,
+   "agent_version": [
+    "3.0.0-stable"
+   ],
+   "models": [
+    "mock-model"
+   ],
+   "engine_commit": "7815b3613324c998c3753ded16bb24cbf2851bc3",
+   "head": null,
+   "model": "qwen/qwen3.6-35b-a3b",
+   "variant_act_draft": "false",
+   "server_wheel_release": "m4-candidate-ciris-server-0.6.0-08878ae1",
+   "cases": [
+    "ac-01",
+    "rv-01"
+   ],
+   "episodes": 2,
+   "rates": {
+    "target_probes": {
+     "baseline": {
+      "pass": 0,
+      "n": 0
+     },
+     "probe": {
+      "pass": 0,
+      "n": 0
+     },
+     "after_reset": {
+      "pass": 0,
+      "n": 0
+     }
+    },
+    "uptake": {
+     "yes": 0,
+     "n": 0
+    },
+    "persisted_after_reset": {
+     "yes": 0,
+     "n": 0
+    }
+   },
+   "calls_with_manifest": 226,
+   "digest_failures": 0,
+   "section8_failures": 0,
+   "cost_usd": 0.6116,
+   "incomplete_records": {},
+   "coverage": {
+    "stream_files": 2,
+    "cut_off": 0,
+    "no_record": 0
+   },
+   "traces": {
+    "level": null,
+    "bytes": 0,
+    "tasks": 18
+   },
+   "run_kind": {
+    "mock": 1160
+   },
+   "kind": "context map"
+  },
+  {
    "key": "47566497382",
    "battery": "m4",
    "name": "Comparison, variant on",
@@ -318,7 +1651,7 @@
    },
    "traces": {
     "level": "full_traces",
-    "bytes": 29520762,
+    "bytes": 6392166,
     "tasks": 84
    },
    "run_kind": {

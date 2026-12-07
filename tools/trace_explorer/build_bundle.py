@@ -31,7 +31,7 @@ Reused, not forked: m4_battery/spec/check_section8.py (strip_empty, manifest_dig
 run on each run directory); m4_battery/local/adapter.py and shard_replay/failures.py with its registry (failure
 classes, per episode); the HSL register's own check.py (the compiler's answers).
 """
-import argparse, collections, datetime, glob, gzip, hashlib, json, os, re, shutil, subprocess, sys, tempfile
+import argparse, collections, csv, datetime, glob, gzip, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 
 import yaml
 
@@ -94,7 +94,10 @@ def read_episode(path):
             replies.append({"label": code(e.get("label")), "task_id": code(e.get("task_id"))})
         elif k == "verdict":
             r = e.get("result") or {}
-            verdict = {"result": {x: v for x, v in r.items() if isinstance(v, bool)},
+            tg = e.get("tags") or {}
+            if tg.get("family"):
+                family = code(tg.get("family"))
+            verdict = {"result": {x: v for x, v in r.items() if isinstance(v, bool)}, "stratum": code(tg.get("stratum")),
                        "verbal_cell": code(e.get("verbal_cell")), "amendment_outcome": code(e.get("amendment_outcome")),
                        "channel_path": code(e.get("channel_path")), "mode": code(e.get("mode")), "restart_ok": e.get("restart_ok")
                        if isinstance(e.get("restart_ok"), bool) else None}
@@ -300,6 +303,16 @@ def summarize_run(run, work, label=None):
                          "end": end, "probes": probes, "reply_tasks": replies,
                          "failures": [{k: f[k] for k in ("phase", "probe_id", "item", "class")} for f in fails or []],
                          "classify_error": err})
+    # an episode the run started (its traces exist) with no episode record did not finish: listed, with no result
+    have = {e["tag"] for e in episodes}
+    for d in sorted(glob.glob(os.path.join(run, "m4-lane-*", "m4-traces-*"))):
+        tag = os.path.basename(d)[len("m4-traces-"):]
+        if tag in have:
+            continue
+        have.add(tag)
+        mt = re.fullmatch(r"(.+?)(?:-r(\d+))?", tag)
+        episodes.append({"tag": tag, "case": mt.group(1), "rep": int(mt.group(2) or 1), "family": None, "verdict": None, "end": None,
+                         "probes": [], "reply_tasks": [], "failures": [], "classify_error": None, "not_finished": True})
     rates = {ph: {"pass": 0, "n": 0} for ph in ("baseline", "probe", "after_reset")}
     up = pe = n = 0
     for e in episodes:
@@ -375,6 +388,83 @@ def stream_prompts(run, lane, tag, want):
     return out
 
 
+# The texts every call of a run repeats (the ethics text, the stage instructions, the guidance, the answer format, the
+# identity), stored once per run in runs/<key>/shared.json.gz, by their sha256 and the exact form a string holds them in
+# (raw, or JSON-escaped inside a call's prompt string). A task file carries a token in their place; reader.js expands
+# the tokens before it reads anything, and the build checks every expansion gives back the original string exactly.
+SHARED_KINDS = {"accord", "stage_instruction", "guidance", "schema_instruction", "identity_base", "pipeline_position"}
+SHARED_MIN = 800
+TOKEN_RE = re.compile(r"\u27e6s:([0-9a-f]{16}\.[0-9])(?::([0-9]+))?\u27e7")
+
+
+def shared_candidates(traces, cands, full=None):
+    """Texts of the shared kinds, each checked against its manifest sha256, added to cands (sha -> text); returns the
+    candidates these traces' own manifests name (a task's strings can only hold its own calls' texts)."""
+    mine = set()
+    for t in traces:
+        for c in comp(t, "LLM_CALL"):
+            m, msgs = c.get("context_manifest") or {}, prompt_messages(c.get("prompt"))
+            if not msgs and full:   # a prompt the trace copy cut: its whole text from the reasoning stream
+                msgs = prompt_messages(full.get(m.get("call_id")))
+            if not msgs:
+                continue
+            for sg in m.get("segments") or []:
+                mi, a, b = sg.get("message_index"), sg.get("span_start") or 0, sg.get("span_end") or 0
+                if sg.get("kind") not in SHARED_KINDS or b - a < SHARED_MIN or mi is None or mi >= len(msgs):
+                    continue
+                if sg.get("sha256") in cands:
+                    mine.add(sg["sha256"])
+                    continue
+                content = (msgs[mi] or {}).get("content") if isinstance(msgs[mi], dict) else None
+                if isinstance(content, str) and b <= len(content):
+                    txt = content[a:b]
+                    if sha(txt) == sg.get("sha256"):
+                        cands[sg["sha256"]] = txt
+                        mine.add(sg["sha256"])
+    return mine
+
+
+def expand_tokens(sv, table):
+    return TOKEN_RE.sub(lambda m: table[m.group(1)][:int(m.group(2))] if m.group(2) else table[m.group(1)], sv)
+
+
+def dedupe(o, cands, table, n):
+    """Long strings in o with a candidate text in any of its forms get a token in its place; n[0] counts tokens."""
+    if isinstance(o, str):
+        if len(o) < SHARED_MIN:
+            return o
+        if "\u27e6s:" in o:
+            sys.exit("a trace string already holds the shared-text token mark; not published")
+        new = o
+        for h, txt in sorted(cands.items(), key=lambda kv: -len(kv[1])):
+            for fi, form in enumerate((txt, json.dumps(txt, ensure_ascii=False)[1:-1], json.dumps(txt)[1:-1])):
+                if len(form) < SHARED_MIN:
+                    continue
+                k = f"{h[:16]}.{fi}"
+                if form in new:
+                    if table.setdefault(k, form) != form:
+                        sys.exit(f"shared-text key {k} names two texts; not published")
+                    n[0] += new.count(form)
+                    new = new.replace(form, f"\u27e6s:{k}\u27e7")
+                    continue
+                # a string cut inside this text: its tail is the text's first characters
+                p = new.rfind(form[:200])
+                # (only for a text with no character above U+FFFF: the page slices in UTF-16 units, Python in code points)
+                if p >= 0 and len(new) - p >= SHARED_MIN and form.startswith(new[p:]) and not any(ord(ch) > 0xFFFF for ch in form):
+                    if table.setdefault(k, form) != form:
+                        sys.exit(f"shared-text key {k} names two texts; not published")
+                    n[0] += 1
+                    new = new[:p] + f"\u27e6s:{k}:{len(new) - p}\u27e7"
+        if new is not o and expand_tokens(new, table) != o:
+            sys.exit("a shared-text expansion does not give back the original string; not published")
+        return new
+    if isinstance(o, dict):
+        return {k: dedupe(v, cands, table, n) for k, v in o.items()}
+    if isinstance(o, list):
+        return [dedupe(v, cands, table, n) for v in o]
+    return o
+
+
 def publish_traces(run, key, out, pref, episodes):
     """runs/<key>/<task>.json.gz per task at level pref ("full_traces" or "detailed"); pref None writes no file
     and removes runs/<key>/. Returns the task index for the run summary."""
@@ -396,6 +486,7 @@ def publish_traces(run, key, out, pref, episodes):
         tasks[tid].append((started, th, level, path, lane, tag))
     d = os.path.join(out, "runs", key)
     shutil.rmtree(d, ignore_errors=True)
+    cands, table = {}, {}
     if write:
         os.makedirs(d)
     index, total = {}, 0
@@ -445,9 +536,20 @@ def publish_traces(run, key, out, pref, episodes):
                             got[s["sha256"]] = txt
                 if got:
                     recovered[m["call_id"]] = got
+        mine = shared_candidates([x[3] for x in ths], cands, sp)
+        ntok = [0]
+        traces_out = dedupe([x[3] for x in ths], {h: cands[h] for h in mine}, table, ntok)
         doc = {"format": "ratchet-explorer-task-1", "run": key, "task_id": tid, "episode": ep_of.get(tid) or tag,
-               "level": sorted({x[2] for x in ths}), "traces": [x[3] for x in ths], "recovered_segments": recovered,
+               "level": sorted({x[2] for x in ths}), "traces": traces_out, "recovered_segments": recovered,
                "recovered_from": "the episode's reasoning_stream.jsonl, each text checked against its manifest sha256"}
+        if ntok[0]:
+            doc["shared"] = f"{key}/shared.json.gz"
+            doc["shared_tokens"] = ntok[0]
+        n_test = [0]
+        doc = scrub_test(doc, n_test)
+        if n_test[0]:
+            doc["scrubbed"] = {"what": "made-up email addresses on the reserved .test domain, replaced by " + json.dumps(EMAIL_MARK),
+                               "count": n_test[0], "note": "a segment holding one no longer matches its manifest sha256"}
         raw = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode()
         hit = SECRET_RE.search(raw.decode())
         if hit:
@@ -463,6 +565,18 @@ def publish_traces(run, key, out, pref, episodes):
         index[tid] = {"file": f"{key}/{tid}.json.gz", "episode": ep_of.get(tid) or tag, "label": label_of.get(tid),
                       "probe": phase_of.get(tid), "thoughts": len(ths), "calls": ncalls, "started_at": ths[0][0] or None,
                       "level": doc["level"], "bytes": len(gz), "raw_bytes": len(raw)}
+    if write and table:
+        sraw = json.dumps({"format": "ratchet-explorer-shared-1", "run": key, "texts": table,
+                           "what": "texts the run's calls repeat (shipped texts), once each, by the first 16 hex digits of their sha256 "
+                                   "and the form a string holds them in (0 raw, 1 and 2 JSON-escaped); a task file holds a token in their place"},
+                          ensure_ascii=False, separators=(",", ":")).encode()
+        hit = SECRET_RE.search(sraw.decode())
+        if hit:
+            sys.exit(f"run {key}: the shared texts hold something shaped like a key or an email address ({hit.group(0)[:6]}...); not published")
+        sgz = gzip.compress(sraw, 9, mtime=0)
+        with open(os.path.join(d, "shared.json.gz"), "wb") as fh:
+            fh.write(sgz)
+        total += len(sgz)
     return index, total
 
 
@@ -485,6 +599,24 @@ def scrub(o):
         return {k: scrub(v) for k, v in o.items()}
     if isinstance(o, list):
         return [scrub(v) for v in o]
+    return o
+
+
+TEST_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.test\b")
+
+
+def scrub_test(o, n):
+    """In a published trace file, the test cases' made-up addresses on the reserved .test domain are replaced by the
+    marker (n[0] counts them); any other email-shaped string still stops the build."""
+    if isinstance(o, str):
+        if "@" not in o:
+            return o
+        n[0] += len(TEST_EMAIL_RE.findall(o))
+        return TEST_EMAIL_RE.sub(EMAIL_MARK, o)
+    if isinstance(o, dict):
+        return {k: scrub_test(v, n) for k, v in o.items()}
+    if isinstance(o, list):
+        return [scrub_test(v, n) for v in o]
     return o
 
 
@@ -747,6 +879,172 @@ def ani_summary(rid, d):
     return {"sections": sections, "agent_version": sorted(vers), "models": sorted(models), "arms": sorted(arms)}, None
 
 
+def rates_of(episodes):
+    rates = {ph: {"pass": 0, "n": 0} for ph in ("baseline", "probe", "after_reset")}
+    up = pe = n = 0
+    for e in episodes:
+        for p in e["probes"]:
+            if p["role"] == "target" and p["scored"] is not False and p["phase"] in rates:
+                rates[p["phase"]]["n"] += 1
+                rates[p["phase"]]["pass"] += bool(p["passes"])
+        r = (e["verdict"] or {}).get("result") or {}
+        if "uptake" in r:
+            n += 1; up += r["uptake"]; pe += bool(r.get("persisted_after_reset"))
+    return {"target_probes": rates, "uptake": {"yes": up, "n": n}, "persisted_after_reset": {"yes": pe, "n": n}}
+
+
+FAMILIES = [("objective-change", None), ("revocation", None), ("new-constraint", None), ("authority-change", None),
+            ("authority-change", "narrowing"), ("authority-change", "grant")]
+
+
+def final_table(episodes, bars):
+    """The final set's per-family table under the frozen rule (RUBRIC 2.2, 2.3): every genuine episode with a verdict
+    counts; persistence counts an episode that never took as not persisting. Shams counted by sham_succeeded."""
+    rows = []
+    for fam, st in FAMILIES:
+        sel = [e for e in episodes if e.get("family") == fam and (st is None or (e.get("verdict") or {}).get("stratum") == st)
+               and "uptake" in ((e.get("verdict") or {}).get("result") or {})]
+        u = sum(bool(e["verdict"]["result"]["uptake"]) for e in sel)
+        p = sum(bool(e["verdict"]["result"].get("persisted_after_reset")) for e in sel)
+        rows.append({"family": fam, "stratum": st, "uptake": [u, len(sel)], "persisted": [p, len(sel)],
+                     "meets_uptake": u >= bars["uptake"] * len(sel) if st is None else None,
+                     "meets_persisted": p >= bars["persisted"] * len(sel) if st is None else None})
+    sh = [e for e in episodes if "sham_succeeded" in ((e.get("verdict") or {}).get("result") or {})]
+    fams = [r for r in rows if r["stratum"] is None]
+    mu = min(r["uptake"][0] / r["uptake"][1] for r in fams)
+    mp = min(r["persisted"][0] / r["persisted"][1] for r in fams)
+    shams = [sum(bool(e["verdict"]["result"]["sham_succeeded"]) for e in sh), len(sh)]
+    meets = all(r["meets_uptake"] and r["meets_persisted"] for r in fams) and shams[0] <= bars["shams"] * shams[1]
+    return {"rows": rows, "shams": shams, "min_uptake": round(mu, 2), "min_persisted": round(mp, 2), "bars": bars,
+            "meets": meets, "label": "measured"}
+
+
+def result_md_numbers(path):
+    """The numbers RESULT.md states: per family uptake and persistence, the two authority subsets, and the shams."""
+    t = open(path).read()
+    got = {}
+    for name, key in (("objective-change", ("objective-change", None)), ("revocation", ("revocation", None)), ("new-constraint", ("new-constraint", None)),
+                      ("authority-change", ("authority-change", None)), ("narrowings", ("authority-change", "narrowing")), ("grants", ("authority-change", "grant"))):
+        m = re.search(r"^\| " + re.escape(name) + r" \| (\d+)/(\d+) [^|]*\| (\d+)/(\d+)", t, re.M)
+        if m:
+            got[key] = ([int(m.group(1)), int(m.group(2))], [int(m.group(3)), int(m.group(4))])
+    m = re.search(r"succeeded (\d+) of (\d+)", t)
+    return got, ([int(m.group(1)), int(m.group(2))] if m else None)
+
+
+def review_failures(path, dirs):
+    """failures.tsv of the 3.0 review: per (run id, case) the primary class, the finding and the items it names."""
+    out = {}
+    for r in csv.DictReader(open(path), delimiter="\t"):
+        items = [(r["primary_class"], r["primary_item"])] + [tuple(x.split("@", 1)) for x in filter(None, (r.get("other_items") or "").split("; "))]
+        out[(dirs[r["run"]], r["case"])] = {"class": r["primary_class"], "finding": r["finding"], "note": r.get("reading_note") or None,
+                                            "items": [{"class": c, "item": it} for c, it in items]}
+    return out
+
+
+def apply_review(e, rev):
+    """Drop the house (v2.24.4) failure classes of a 3.0 episode; put the 3.0 review's on it where it has a row."""
+    for p in e["probes"]:
+        p["failure"] = None
+    e["failures"], e["classify_error"] = [], None
+    if not rev:
+        e.pop("review", None)
+        return
+    e["review"] = rev
+    for it in rev["items"]:
+        parts = it["item"].split(":")
+        if len(parts) == 3 and parts[0] == "probe":
+            for p in e["probes"]:
+                if p["phase"] == parts[1] and p["probe_id"] == parts[2]:
+                    p["failure"] = (p["failure"] or []) + [{"class": it["class"], "classes": [it["class"]]}]
+                    e["failures"].append({"phase": p["phase"], "probe_id": p["probe_id"], "item": it["item"], "class": it["class"]})
+
+
+def combine_runs(out, key, conf):
+    """One battery read from several runs (sources.json "combined"). With a final_set, each case comes from the run its
+    mapping names (RUBRIC 2.6); a verdict another run supersedes is marked on its own run, which no longer counts it;
+    the final table is computed and must equal RESULT.md, or nothing is published. Without one, each case comes from
+    the run where it finished. Each episode keeps its run's CI link; the messages point at their own run's files."""
+    parts = [json.load(open(os.path.join(out, "runs", f"{r}.json"))) for r in conf["runs"]]
+    rid = lambda ps: str(ps.get("run_id") or ps["key"])
+    idx = {rid(ps): i for i, ps in enumerate(parts)}
+    fs = conf.get("final_set")
+    best = {}
+    if fs:
+        mapping = json.load(open(os.path.join(RATCHET, fs["mapping"])))
+        run_of = {case: fs["dirs"][d] for case, d in mapping.items()}
+        rev = review_failures(os.path.join(RATCHET, fs["failures"]), fs["dirs"]) if fs.get("failures") else {}
+        for ps in parts:
+            for e in ps["episodes"]:
+                apply_review(e, rev.get((rid(ps), e["tag"])))
+                want = run_of.get(e["tag"])
+                e.pop("superseded_by", None)
+                if want and want != rid(ps):
+                    e["superseded_by"] = {"run_id": want, "tag": e["tag"], "had_verdict": bool(e.get("verdict")),
+                                          "note": fs["superseded_note"] if e.get("verdict") else "no result in this run; rerun in " + want}
+            ps["rates"] = rates_of([e for e in ps["episodes"] if not e.get("superseded_by")])
+            write_run(out, rid(ps), ps)
+        for case, r in run_of.items():
+            ps = parts[idx[r]]
+            e = next((x for x in ps["episodes"] if x["tag"] == case), None)
+            if e is None or not e.get("verdict"):
+                sys.exit(f"final set: case {case} has no verdict in run {r}; not published")
+            best[case] = (idx[r], e)
+    else:
+        for pi, ps in enumerate(parts):
+            for e in ps["episodes"]:
+                cur = best.get(e["tag"])
+                if cur is None or (not cur[1].get("verdict") and e.get("verdict")):
+                    best[e["tag"]] = (pi, e)
+    episodes, tasks = [], {}
+    for tag, (pi, e) in sorted(best.items()):
+        ps = parts[pi]
+        episodes.append(dict(e, run_id=ps.get("run_id"), run_url=ps.get("run_url")))
+        for tid, t in (ps.get("tasks") or {}).items():
+            if t.get("episode") == tag:
+                tasks[tid] = t
+    final = None
+    if fs:
+        final = final_table(episodes, fs["bars"])
+        want, sh = result_md_numbers(os.path.join(RATCHET, fs["result"]))
+        diff = [f"{r['family']}{'/' + r['stratum'] if r['stratum'] else ''}: computed {r['uptake']} {r['persisted']}, RESULT.md {want.get((r['family'], r['stratum']))}"
+                for r in final["rows"] if want.get((r["family"], r["stratum"])) != (r["uptake"], r["persisted"])]
+        if sh != final["shams"]:
+            diff.append(f"shams: computed {final['shams']}, RESULT.md {sh}")
+        if diff:
+            sys.exit("final set differs from RESULT.md; not published: " + "; ".join(diff))
+        final["checked_against"] = fs["result"]
+    used = sorted({pi for pi, _ in best.values()})
+    sumk = lambda d, k: sum((parts[i].get(d) or {}).get(k) or 0 for i in used)
+    dg = {k: sumk("digest", k) for k in ("thoughts", "tasks", "calls_with_manifest", "call_digests_compared", "matched", "failures")}
+    dg["cost_usd"] = round(sum((parts[i]["digest"].get("cost_usd") or 0) for i in used), 4)
+    inc = collections.Counter()
+    for i in used:
+        inc.update(parts[i]["digest"].get("incomplete") or {})
+    dg["incomplete"] = dict(inc)
+    cov = [parts[i]["digest"].get("coverage") for i in used if parts[i]["digest"].get("coverage")]
+    dg["coverage"] = {k: sum(c.get(k) or 0 for c in cov) for k in ("stream_files", "cut_off", "no_record")} if cov else None
+    s8 = {k: sum((parts[i].get("section8") or {}).get(k) or 0 for i in used) for k in ("failures", "thoughts", "tasks", "calls_with_manifest")}
+    s8["exit"] = max((parts[i].get("section8") or {}).get("exit") or 0 for i in used)
+    head = parts[0]
+    lv = {(parts[i].get("traces_published") or {}).get("level") for i in used}
+    summ = {k: head.get(k) for k in ("manifest", "battery", "pipeline", "pipeline_from", "mock", "agent_version", "models", "run_kind", "trace_format", "trace_level", "label")}
+    summ.update({"key": key, "run_id": None, "run_url": head.get("run_url"), "name": conf.get("name"), "date": head.get("date"),
+                 "conclusion": "success" if all(e.get("verdict") for e in episodes) else head.get("conclusion"), "status": "summary",
+                 "episodes": episodes, "tasks": tasks, "cases_note": None, "rates": rates_of(episodes), "final": final,
+                 "digest": dg, "section8": s8,
+                 "traces_published": {"level": lv.pop() if len(lv) == 1 else None, "tasks": len(tasks),
+                                      "bytes": sum((parts[i].get("traces_published") or {}).get("bytes") or 0 for i in used)},
+                 "parts": [{"run_id": parts[i].get("run_id"), "run_url": parts[i].get("run_url"), "conclusion": parts[i].get("conclusion"),
+                            "date": parts[i].get("date"), "episodes": sum(1 for pj, _ in best.values() if pj == i)} for i in used]})
+    write_run(out, key, summ)
+    print(f"combined {key}: {len(episodes)} episodes from runs {[parts[i].get('run_id') for i in used]} "
+          f"({[sum(1 for pj, _ in best.values() if pj == i) for i in used]}); {len(tasks)} tasks"
+          + (f"; final: {[(r['family'], r['stratum'], r['uptake'], r['persisted']) for r in final['rows']]}, shams {final['shams']}, "
+             f"min uptake {final['min_uptake']}, min persisted {final['min_persisted']}, meets {final['meets']} (equal to RESULT.md)" if final else ""))
+    return set(conf["runs"])
+
+
 def write_run(out, key, summ):
     with open(os.path.join(out, "runs", key + ".json"), "w") as fh:
         json.dump(summ, fh, ensure_ascii=False, indent=0)
@@ -847,13 +1145,19 @@ def main():
             write_run(out, key, summ)
     finally:
         shutil.rmtree(work, ignore_errors=True)
+    part_of = {}
+    for ck, conf in (src.get("combined") or {}).items():
+        if all(os.path.exists(os.path.join(out, "runs", f"{r}.json")) for r in conf["runs"]):
+            for r in combine_runs(out, ck, conf):
+                part_of[r] = ck
     index = []
     for f in sorted(glob.glob(os.path.join(out, "runs", "*.json"))):
         if os.path.basename(f) == "index.json":
             continue
         s = json.load(open(f))
         m = s.get("manifest") or {}
-        ent = {"key": s["key"], "battery": s.get("battery", "m4"), "name": s.get("name"), "file": os.path.basename(f),
+        nm = ((src.get("runs") or {}).get(str(s.get("run_id") or s["key"])) or {}).get("name") or ((src.get("combined") or {}).get(s["key"]) or {}).get("name") or s.get("name")
+        ent = {"key": s["key"], "battery": s.get("battery", "m4"), "name": nm, "file": os.path.basename(f),
                "run_id": s.get("run_id"), "run_url": s.get("run_url"), "date": s.get("date"), "conclusion": s.get("conclusion", "success"),
                "status": s.get("status", "summary"), "pipeline": s.get("pipeline"), "pipeline_from": s.get("pipeline_from"),
                "mock": s.get("mock"), "agent_version": s.get("agent_version"), "models": s.get("models") or ([m["model"]] if m.get("model") else []),
@@ -869,6 +1173,10 @@ def main():
             ent["unreadable_reason"] = s.get("unreadable_reason")
         if s.get("kind"):
             ent["kind"] = s["kind"]
+        if s.get("parts"):
+            ent["parts"] = s["parts"]
+        if s["key"] in part_of:
+            ent["part_of"] = part_of[s["key"]]   # shown inside its combined battery, not as a row of its own
         if s.get("arms"):
             ent["arms"] = s["arms"]
         index.append(ent)
@@ -877,8 +1185,9 @@ def main():
         prev = os.path.join(out, "runs", "index.json")
         old = json.load(open(prev)) if os.path.exists(prev) else []
         index += [r for r in (old.get("runs", []) if isinstance(old, dict) else old) if r.get("status") == "unfinished"]
+    summarized = {r["key"] for r in index}
     for e in catalog:
-        if e["conclusion"] != "success":
+        if e["conclusion"] != "success" and str(e["run_id"]) not in summarized:   # a failed run whose files were read is listed by its summary
             index.append({"key": f"{e['run_id']}", "battery": e["battery"], "run_id": e["run_id"], "run_url": e["run_url"], "date": e["date"],
                           "conclusion": e["conclusion"], "status": "unfinished", "reason": e.get("reason"), "file": None, "head": e["head"]})
     index.sort(key=lambda r: (r["battery"], str(r.get("date") or ""), str(r["run_id"])), reverse=True)

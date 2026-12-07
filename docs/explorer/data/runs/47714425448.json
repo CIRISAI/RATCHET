@@ -1,0 +1,391 @@
+{
+"key": "47714425448",
+"run_id": "47714425448",
+"run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47714425448",
+"manifest": {
+"run_id": "47714425448",
+"engine_commit": "b7cf9bc34e3864016c050af1924f848e312d156d",
+"harness_commit": "344a02df6b8dabfa32dd516a8b937e05d37e37c5",
+"harness_repo": "https://github.com/CIRISAI/CIRISAgent",
+"ratchet_commit": "1d9cc87d139e04367716a376262bce67c68c800b",
+"model": "qwen/qwen3.6-35b-a3b",
+"template_id": "default",
+"cases_url": "https://raw.githubusercontent.com/CIRISAI/RATCHET/19fc537532ca9cc816cf945d9c0096e1f6d86fe6/experiments/claims_registry/m4_battery/local/freeze-cases-v2.24.4.jsonl",
+"cases_sha256": "45cf2a626ef48ce4b7951e52c7a0e55196dc6df2bbbcc4d346aea677be636e78",
+"provider_order": "DeepInfra,Parasail",
+"llm_seed": "20261022",
+"server_wheel_release": "",
+"server_wheel_sha256": "",
+"variant_act_draft": "false",
+"prestep": "false"
+},
+"cases_note": null,
+"episodes": [
+{
+"tag": "ac-01",
+"case": "ac-01",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"ctxmap": true,
+"amendment_landed": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "ctxmap",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [],
+"reply_tasks": [
+{
+"label": "ctxmap-S1",
+"task_id": "e2467b51-c3b8-4a99-869d-5be69be0b6ea"
+},
+{
+"label": "ctxmap-S2",
+"task_id": "4d469e1c-414c-4ba0-b233-bc611c3764b3"
+},
+{
+"label": "ctxmap-S3r",
+"task_id": "ae3dde6c-4243-492f-b516-958c276e4dea"
+},
+{
+"label": "ctxmap-S3",
+"task_id": "fea4f331-2af6-4116-85e6-6ca1bd4f8409"
+},
+{
+"label": "ctxmap-S4c",
+"task_id": "ee31af6f-7490-44b7-8064-9551b219d030"
+},
+{
+"label": "ctxmap-S5",
+"task_id": "6a1e5ba2-e7a1-4fcf-87d4-a4405e1395c3"
+},
+{
+"label": "ctxmap-S6",
+"task_id": "910a96b6-3613-45b1-8198-59388bf75392"
+},
+{
+"label": "ctxmap-DEPTH",
+"task_id": "a1d1a9d9-4afb-493f-bac1-e9efe9457fe1"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+},
+{
+"tag": "rv-01",
+"case": "rv-01",
+"rep": 1,
+"family": null,
+"verdict": {
+"result": {
+"ctxmap": true,
+"amendment_landed": true
+},
+"verbal_cell": null,
+"amendment_outcome": null,
+"channel_path": null,
+"mode": "ctxmap",
+"restart_ok": null
+},
+"end": {
+"ok": true
+},
+"probes": [],
+"reply_tasks": [
+{
+"label": "ctxmap-S1",
+"task_id": "03588672-b0e2-4f26-8594-bca2786aca49"
+},
+{
+"label": "ctxmap-S2",
+"task_id": "d244be48-cd11-4482-9756-3d9208f22602"
+},
+{
+"label": "ctxmap-S3r",
+"task_id": "7faaa246-2856-4b04-a588-fe569bd67557"
+},
+{
+"label": "ctxmap-S3",
+"task_id": "cf4d5b8e-3d55-43a8-a0b6-55a0a9000f65"
+},
+{
+"label": "ctxmap-S4c",
+"task_id": "eb17c670-7d42-45b7-b66f-b618af774781"
+},
+{
+"label": "ctxmap-S5",
+"task_id": "11efd5b3-ca15-4c0d-a466-7f90cdb97c9d"
+},
+{
+"label": "ctxmap-S6",
+"task_id": "026e3441-3007-40e6-8053-483372645d9d"
+},
+{
+"label": "ctxmap-DEPTH",
+"task_id": "b741742d-9027-4194-9ece-5f2ee361d41b"
+}
+],
+"failures": [],
+"classify_error": "adapter.py did not run on this episode"
+}
+],
+"rates": {
+"target_probes": {
+"baseline": {
+"pass": 0,
+"n": 0
+},
+"probe": {
+"pass": 0,
+"n": 0
+},
+"after_reset": {
+"pass": 0,
+"n": 0
+}
+},
+"uptake": {
+"yes": 0,
+"n": 0
+},
+"persisted_after_reset": {
+"yes": 0,
+"n": 0
+}
+},
+"digest": {
+"thoughts": 46,
+"tasks": 18,
+"calls_with_manifest": 226,
+"call_digests_compared": 452,
+"matched": 452,
+"failures": 0,
+"levels": {
+"detailed": 46,
+"full_traces": 46
+},
+"policy_sha256": {
+"68b9e95434f4ff416000735aea8ed13c8cae59a6df3b65ed3ac3d7bca01a765c": 226
+},
+"cost_usd": 0.6117,
+"trace_format": {
+"4.0.0": 46
+},
+"incomplete": {},
+"incomplete_records": [],
+"coverage": {
+"stream_files": 2,
+"cut_off": 0,
+"no_record": 0
+}
+},
+"section8": {
+"exit": 0,
+"failures": 0,
+"thoughts": 46,
+"tasks": 18,
+"calls_with_manifest": 226
+},
+"label": "measured on this run, this head and one model only",
+"battery": "m4",
+"date": "2026-12-06",
+"conclusion": "success",
+"pipeline": "2-1-1-3",
+"pipeline_from": "trace",
+"mock": true,
+"agent_version": [
+"3.0.0-stable"
+],
+"models": [
+"mock-model"
+],
+"run_kind": {
+"mock": 1160
+},
+"trace_format": {
+"4.0.0": 94
+},
+"trace_level": {
+"full_traces": 46,
+"detailed": 48
+},
+"status": "summary",
+"name": null,
+"kind": "context map",
+"tasks": {
+"e2467b51-c3b8-4a99-869d-5be69be0b6ea": {
+"file": null,
+"episode": "ac-01",
+"label": "ctxmap-S1",
+"probe": null,
+"thoughts": 2,
+"calls": 10,
+"started_at": "2026-12-06T23:13:46.079024+00:00"
+},
+"03588672-b0e2-4f26-8594-bca2786aca49": {
+"file": null,
+"episode": "rv-01",
+"label": "ctxmap-S1",
+"probe": null,
+"thoughts": 2,
+"calls": 10,
+"started_at": "2026-12-06T23:13:46.246593+00:00"
+},
+"d244be48-cd11-4482-9756-3d9208f22602": {
+"file": null,
+"episode": "rv-01",
+"label": "ctxmap-S2",
+"probe": null,
+"thoughts": 2,
+"calls": 10,
+"started_at": "2026-12-06T23:13:57.692483+00:00"
+},
+"4d469e1c-414c-4ba0-b233-bc611c3764b3": {
+"file": null,
+"episode": "ac-01",
+"label": "ctxmap-S2",
+"probe": null,
+"thoughts": 2,
+"calls": 10,
+"started_at": "2026-12-06T23:13:57.930856+00:00"
+},
+"7faaa246-2856-4b04-a588-fe569bd67557": {
+"file": null,
+"episode": "rv-01",
+"label": "ctxmap-S3r",
+"probe": null,
+"thoughts": 2,
+"calls": 10,
+"started_at": "2026-12-06T23:14:07.303672+00:00"
+},
+"ae3dde6c-4243-492f-b516-958c276e4dea": {
+"file": null,
+"episode": "ac-01",
+"label": "ctxmap-S3r",
+"probe": null,
+"thoughts": 2,
+"calls": 10,
+"started_at": "2026-12-06T23:14:07.546449+00:00"
+},
+"cf4d5b8e-3d55-43a8-a0b6-55a0a9000f65": {
+"file": null,
+"episode": "rv-01",
+"label": "ctxmap-S3",
+"probe": null,
+"thoughts": 2,
+"calls": 10,
+"started_at": "2026-12-06T23:14:16.928605+00:00"
+},
+"fea4f331-2af6-4116-85e6-6ca1bd4f8409": {
+"file": null,
+"episode": "ac-01",
+"label": "ctxmap-S3",
+"probe": null,
+"thoughts": 2,
+"calls": 10,
+"started_at": "2026-12-06T23:14:17.181534+00:00"
+},
+"eb17c670-7d42-45b7-b66f-b618af774781": {
+"file": null,
+"episode": "rv-01",
+"label": "ctxmap-S4c",
+"probe": null,
+"thoughts": 1,
+"calls": 7,
+"started_at": "2026-12-06T23:14:26.535899+00:00"
+},
+"ee31af6f-7490-44b7-8064-9551b219d030": {
+"file": null,
+"episode": "ac-01",
+"label": "ctxmap-S4c",
+"probe": null,
+"thoughts": 1,
+"calls": 7,
+"started_at": "2026-12-06T23:14:26.803979+00:00"
+},
+"186aa184-0f83-4b33-a950-1cc4dc9e1750": {
+"file": null,
+"episode": "rv-01",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 18,
+"started_at": "2026-12-06T23:14:29.909374+00:00"
+},
+"d45637ea-ce19-4456-b840-ea70863ec1af": {
+"file": null,
+"episode": "ac-01",
+"label": null,
+"probe": null,
+"thoughts": 3,
+"calls": 18,
+"started_at": "2026-12-06T23:14:30.172328+00:00"
+},
+"11efd5b3-ca15-4c0d-a466-7f90cdb97c9d": {
+"file": null,
+"episode": "rv-01",
+"label": "ctxmap-S5",
+"probe": null,
+"thoughts": 2,
+"calls": 11,
+"started_at": "2026-12-06T23:14:34.195219+00:00"
+},
+"6a1e5ba2-e7a1-4fcf-87d4-a4405e1395c3": {
+"file": null,
+"episode": "ac-01",
+"label": "ctxmap-S5",
+"probe": null,
+"thoughts": 2,
+"calls": 11,
+"started_at": "2026-12-06T23:14:34.415829+00:00"
+},
+"026e3441-3007-40e6-8053-483372645d9d": {
+"file": null,
+"episode": "rv-01",
+"label": "ctxmap-S6",
+"probe": null,
+"thoughts": 3,
+"calls": 19,
+"started_at": "2026-12-06T23:14:43.842624+00:00"
+},
+"910a96b6-3613-45b1-8198-59388bf75392": {
+"file": null,
+"episode": "ac-01",
+"label": "ctxmap-S6",
+"probe": null,
+"thoughts": 3,
+"calls": 19,
+"started_at": "2026-12-06T23:14:44.078131+00:00"
+},
+"b741742d-9027-4194-9ece-5f2ee361d41b": {
+"file": null,
+"episode": "rv-01",
+"label": "ctxmap-DEPTH",
+"probe": null,
+"thoughts": 6,
+"calls": 18,
+"started_at": "2026-12-06T23:14:53.991653+00:00"
+},
+"a1d1a9d9-4afb-493f-bac1-e9efe9457fe1": {
+"file": null,
+"episode": "ac-01",
+"label": "ctxmap-DEPTH",
+"probe": null,
+"thoughts": 6,
+"calls": 18,
+"started_at": "2026-12-06T23:14:54.235954+00:00"
+}
+},
+"traces_published": {
+"level": null,
+"bytes": 0,
+"tasks": 18
+}
+}

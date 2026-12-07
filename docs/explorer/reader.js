@@ -47,6 +47,8 @@ export function manifestDigest(m) {
 }
 
 // ------------------------------------------------------------------ helpers
+// the marker the build puts in place of a test case's made-up .test address (build_bundle.py EMAIL_MARK)
+export const EMAIL_MARK = "[an email address, removed]";
 const comp = (t, kind) => (t.components || []).filter((c) => c.event_type === kind).map((c) => c.data || {});
 // crc-v1e section 10: a trace that began late is incomplete, and nothing is scored from it. Its first component is not
 // THOUGHT_START, or (detailed and above) it has fewer LLM_CALLs than ACTION_RESULT seals call digests. Returns the
@@ -404,7 +406,7 @@ export async function loadTask(run, tid, packPolicySha) {
               const se = s.span_end || 0;
               if (se <= content.length && (!cut || mi < msgs.length - 1 || se < content.length)) {
                 txt = content.slice(s.span_start || 0, se);
-                state = (await sh(txt)) === s.sha256 ? "shown" : "differs";
+                state = (await sh(txt)) === s.sha256 ? "shown" : txt.includes(EMAIL_MARK) ? "scrubbed" : "differs";
               } else if (cut && mi === msgs.length - 1) state = "cut";
               else state = "outside_recorded_prompt";
             }
@@ -419,7 +421,7 @@ export async function loadTask(run, tid, packPolicySha) {
             }
           }
           seg.text_state = state;
-          if (state === "shown") call.texts[s.sha256] = txt;
+          if (state === "shown" || state === "scrubbed") call.texts[s.sha256] = txt;
           call.segments.push(seg);
         }
         call.policy_match = m.policy_sha256 === packPolicySha;
@@ -570,8 +572,28 @@ export async function loadPublishedStreamTask(url) {
   task.raw = doc;
   return task;
 }
+// the texts a run's calls repeat, published once per run (build_bundle.py: shared.json.gz); a task file holds a token
+// in their place, expanded here before anything is read, so every span and sha256 is the trace's own
+const sharedCache = new Map();
+const TOKEN_RE = /\u27e6s:([0-9a-f]{16}\.[0-9])(?::([0-9]+))?\u27e7/g;   // with a length: the text's first characters
+async function expandShared(doc, url) {
+  if (!doc.shared) return doc;
+  const base = url.slice(0, url.lastIndexOf("runs/") + 5), su = base + doc.shared;
+  if (!sharedCache.has(su)) sharedCache.set(su, fetchTaskFile(su));
+  const texts = (await sharedCache.get(su)).texts || {};
+  let missing = 0;
+  const walk = (o) => {
+    if (typeof o === "string") return o.includes("\u27e6s:") ? o.replace(TOKEN_RE, (m, k, n) => (k in texts ? (n ? texts[k].slice(0, +n) : texts[k]) : (missing++, m))) : o;
+    if (Array.isArray(o)) return o.map(walk);
+    if (o && typeof o === "object") { const r = {}; for (const [k, v] of Object.entries(o)) r[k] = walk(v); return r; }
+    return o;
+  };
+  doc.traces = walk(doc.traces || []);
+  if (missing) throw new Error(`${missing} shared texts were not found in ${doc.shared}`);
+  return doc;
+}
 export async function loadPublishedAny(url, packPolicySha) {
-  const doc = await fetchTaskFile(url);
+  const doc = await expandShared(await fetchTaskFile(url), url);
   if (doc.format === "ratchet-explorer-stream-task-1") { const t = await streamTask(doc); t.raw = doc; return t; }
   return loadPublishedTaskDoc(doc, packPolicySha);
 }
@@ -593,7 +615,7 @@ export async function loadStreamTaskLocal(run, tid) {
   t.label = ent.label;
   return t;
 }
-export async function loadPublishedTask(url, packPolicySha) { return loadPublishedTaskDoc(await fetchTaskFile(url), packPolicySha); }
+export async function loadPublishedTask(url, packPolicySha) { return loadPublishedTaskDoc(await expandShared(await fetchTaskFile(url), url), packPolicySha); }
 async function loadPublishedTaskDoc(doc, packPolicySha) {
   const mini = {
     local: false, thoughts: new Map(), tasks: {}, streams: [], dg: new Map(), recovered: doc.recovered_segments || {},

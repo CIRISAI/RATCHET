@@ -8,16 +8,20 @@ id, expired). For a run that failed or was cancelled, one line saying where: the
 first failed or cancelled step, or "cancelled before any job ran". It reads GitHub's records only (gh). The page lists
 failed and cancelled runs as runs that did not finish, never as results.
 """
-import argparse, json, subprocess
+import argparse, json, subprocess, time
 
 WORKFLOWS = {"market4_correction_eval.yml": "m4", "mh3.yml": "mh3", "harm1.yml": "harm1", "ani.yml": "ani"}
 
 
 def gh(*args):
-    r = subprocess.run(["gh", *args], capture_output=True, text=True)
-    if r.returncode:
-        raise RuntimeError(f"gh {' '.join(args)}: {r.stderr.strip()[:300]}")
-    return r.stdout
+    """gh, tried three times: GitHub's API answers a 502 now and then."""
+    for attempt in range(3):
+        r = subprocess.run(["gh", *args], capture_output=True, text=True)
+        if not r.returncode:
+            return r.stdout
+        if attempt < 2:
+            time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"gh {' '.join(args)}: {r.stderr.strip()[:300]}")
 
 
 def reason(repo, rid):

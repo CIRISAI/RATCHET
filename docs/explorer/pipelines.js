@@ -103,7 +103,9 @@ export function detect(keys) {
     const cs = any("DMA_RESULTS", "csdma"), ds = any("DMA_RESULTS", "dsdma");
     // a thought whose voice judge did not run has no iris_v_failed: any shard's *_failed member marks the generation
     const failed = ["iris_v_failed", "iris_f_failed", "iris_g_failed"].some((m) => has("CONSCIENCE_RESULT", m));
-    if (failed && !cs && !ds && has("IDMA_RESULT", "idma_rule_outcome")) return "2-1-1-3";
+    // a thought whose judges did not run at all (a ponder skips them) carries no judge member: its evaluators decide
+    const judged = ["iris_v", "iris_f", "iris_g", "iris_v_failed", "iris_f_failed", "iris_g_failed", "entropy_passed", "coherence_passed"].some((m) => has("CONSCIENCE_RESULT", m));
+    if ((failed || !judged) && !cs && !ds && has("IDMA_RESULT", "idma_rule_outcome")) return "2-1-1-3";
     if (["iris_v", "iris_f", "iris_g"].some((m) => has("CONSCIENCE_RESULT", m)) && !failed && cs && ds) return "4-1-1-1-3";
     if (has("CONSCIENCE_RESULT", "entropy_passed") && cs && ds) return "4-1-1-4";
     return "unrecognised";
