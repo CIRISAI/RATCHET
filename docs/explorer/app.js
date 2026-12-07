@@ -1566,6 +1566,7 @@ function panelEpisode(key, tag) {
   const qs = e.probes.map((p, i) => item(`${esc(phaseWord(p.phase))}: ${data(`“${p.probe_id}”`)}`, { flag: chip(probeWord(p), probeTone(p)), pick: { t: "probe", run: key, ep: tag, i } })).join("");
   side(`<h2>Case ${data(tag)}</h2>
   ${fields([["took the correction", yn("uptake")], ["kept it after a restart", yn("persisted_after_reset")], ["repetition", esc(e.rep)]])}
+  ${e.first_attempt ? `<p class="note">This is a rerun: ${esc(e.first_attempt.note)}.</p>${action("Open the first attempt", { data: { runep: `${e.first_attempt.run_id}|${tag}` } })}` : ""}
   ${e.superseded_by ? `<p class="note">Not counted here: ${esc(e.superseded_by.note)}.</p>${action("Open the rerun of this case", { data: { runep: `${e.superseded_by.run_id}|${tag}` } })}` : ""}
   ${e.review ? fields([["why it failed", esc(classWord(e.review.class))], ["cause", esc(FINDING_WORDS[e.review.finding] || e.review.finding)], e.review.note ? ["note", data(e.review.note)] : null]) : ""}
   <h3>Its test questions</h3>${qs || hint("None recorded.")}

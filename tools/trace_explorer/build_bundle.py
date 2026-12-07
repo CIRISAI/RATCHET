@@ -996,10 +996,21 @@ def combine_runs(out, key, conf):
                 cur = best.get(e["tag"])
                 if cur is None or (not cur[1].get("verdict") and e.get("verdict")):
                     best[e["tag"]] = (pi, e)
+    # the earlier attempt a final-set case replaces, if any: named on the case, with its run, so the sheet can link it
+    earlier = {}
+    for ps in parts:
+        for x in ps["episodes"]:
+            if x.get("superseded_by"):
+                earlier[x["tag"]] = {"run_id": rid(ps), "had_verdict": x["superseded_by"]["had_verdict"]}
     episodes, tasks = [], {}
     for tag, (pi, e) in sorted(best.items()):
         ps = parts[pi]
-        episodes.append(dict(e, run_id=ps.get("run_id"), run_url=ps.get("run_url")))
+        ep = dict(e, run_id=ps.get("run_id"), run_url=ps.get("run_url"))
+        if tag in earlier:
+            fa = earlier[tag]
+            ep["first_attempt"] = dict(fa, note="the first attempt hit a provider refusal and is superseded" if fa["had_verdict"]
+                                       else "the first attempt ended with no result")
+        episodes.append(ep)
         for tid, t in (ps.get("tasks") or {}).items():
             if t.get("episode") == tag:
                 tasks[tid] = t
