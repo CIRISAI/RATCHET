@@ -28,6 +28,9 @@ interval excludes its bar in either direction.
   issue processing your request…"). RUBRIC 2.6 gives such an episode no verdict and a rerun from scratch; the harness
   did not abort them. They were found by searching every episode's replies for those two texts, whatever its verdict:
   20 had failed, 4 had passed. All 24 were rerun as run 47776308051, same pins; no refusal in it.
+  Of the 24, 14 hold the provider's named refusal and 10 hold only the generic notice; the agent logs of all 10
+  hold the provider's in-flight-budget fault. The harness now aborts on any refusal the engine names and scores the
+  generic notice as a null (CIRISAgent `5eea68c1c`, branch `market4/on-3.0.0`; not used by this campaign's runs).
 - So: 108 verdicts from the first run, 26 from the second, 24 from the third (`episode-sources.json`). No episode has
   two verdicts in the table. Nothing else was rerun.
 
