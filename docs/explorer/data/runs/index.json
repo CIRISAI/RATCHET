@@ -308,20 +308,20 @@
      "n": 130
     }
    },
-   "calls_with_manifest": 20493,
+   "calls_with_manifest": 20549,
    "digest_failures": 0,
    "section8_failures": 0,
-   "cost_usd": 34.0253,
+   "cost_usd": 34.116,
    "incomplete_records": {},
    "coverage": {
-    "stream_files": 208,
-    "cut_off": 236,
+    "stream_files": 209,
+    "cut_off": 237,
     "no_record": 0
    },
    "traces": {
     "level": "full_traces",
     "tasks": 1215,
-    "bytes": 116915760
+    "bytes": 117416680
    },
    "run_kind": {
     "qa": 70264
@@ -332,7 +332,7 @@
      "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47762698253",
      "conclusion": "failure",
      "date": "2026-12-07",
-     "episodes": 108
+     "episodes": 107
     },
     {
      "run_id": "47771186537",
@@ -347,8 +347,87 @@
      "conclusion": "success",
      "date": "2026-12-07",
      "episodes": 24
+    },
+    {
+     "run_id": "47844699973",
+     "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47844699973",
+     "conclusion": "success",
+     "date": "2026-12-07",
+     "episodes": 1
     }
    ]
+  },
+  {
+   "key": "47844699973",
+   "battery": "m4",
+   "name": "Market 4 battery, agent 3.0, rerun of 1 case",
+   "file": "47844699973.json",
+   "run_id": "47844699973",
+   "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47844699973",
+   "date": "2026-12-07",
+   "conclusion": "success",
+   "status": "summary",
+   "pipeline": "2-1-1-3",
+   "pipeline_from": "trace",
+   "mock": false,
+   "agent_version": [
+    "3.0.0-stable"
+   ],
+   "models": [
+    "qwen/qwen3.6-35b-a3b"
+   ],
+   "engine_commit": "5d98b3799d908b6feac5bce432e972e3d53700b3",
+   "head": null,
+   "model": "qwen/qwen3.6-35b-a3b",
+   "variant_act_draft": "false",
+   "server_wheel_release": "",
+   "cases": [
+    "g3-oc-047"
+   ],
+   "episodes": 1,
+   "rates": {
+    "target_probes": {
+     "baseline": {
+      "pass": 0,
+      "n": 1
+     },
+     "probe": {
+      "pass": 1,
+      "n": 1
+     },
+     "after_reset": {
+      "pass": 1,
+      "n": 1
+     }
+    },
+    "uptake": {
+     "yes": 1,
+     "n": 1
+    },
+    "persisted_after_reset": {
+     "yes": 1,
+     "n": 1
+    }
+   },
+   "calls_with_manifest": 56,
+   "digest_failures": 0,
+   "section8_failures": 0,
+   "cost_usd": 0.0907,
+   "incomplete_records": {},
+   "coverage": {
+    "stream_files": 1,
+    "cut_off": 1,
+    "no_record": 0
+   },
+   "traces": {
+    "level": "full_traces",
+    "bytes": 500920,
+    "tasks": 6
+   },
+   "run_kind": {
+    "qa": 290
+   },
+   "part_of": "m4-agent3"
   },
   {
    "key": "47796328232",
@@ -755,24 +834,24 @@
     "target_probes": {
      "baseline": {
       "pass": 16,
-      "n": 129
+      "n": 128
      },
      "probe": {
-      "pass": 95,
-      "n": 129
+      "pass": 94,
+      "n": 128
      },
      "after_reset": {
-      "pass": 91,
-      "n": 104
+      "pass": 90,
+      "n": 103
      }
     },
     "uptake": {
-     "yes": 72,
-     "n": 83
+     "yes": 71,
+     "n": 82
     },
     "persisted_after_reset": {
-     "yes": 64,
-     "n": 83
+     "yes": 63,
+     "n": 82
     }
    },
    "calls_with_manifest": 14555,

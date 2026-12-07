@@ -40,13 +40,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default="CIRISAI/RATCHET")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--previous", help="an earlier catalog.json: a completed run it already holds, with the same conclusion, is reused, not fetched again")
     a = ap.parse_args()
     out = []
+    prev = {(e["run_id"], e["conclusion"]): e for e in json.load(open(a.previous))} if a.previous else {}
     for wf, battery in WORKFLOWS.items():
         runs = json.loads(gh("run", "list", "-R", a.repo, "-w", wf, "--limit", "500", "--json",
                              "databaseId,conclusion,status,createdAt,headSha,event"))
         for r in runs:
             if r.get("status") != "completed":
+                continue
+            old = prev.get((r["databaseId"], r["conclusion"]))
+            if old and r["conclusion"] != "success":   # a finished run that did not succeed does not change
+                out.append(old)
                 continue
             ent = {"battery": battery, "workflow": wf, "run_id": r["databaseId"], "date": r["createdAt"][:10],
                    "created_at": r["createdAt"], "head": r["headSha"][:9], "conclusion": r["conclusion"],

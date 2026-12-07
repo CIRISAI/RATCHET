@@ -42,7 +42,9 @@ P14, P15 added the same day for the side panel, the phone layout and the Overvie
   P9  for each run whose traces are published, the Engine, from those traces only, fills every stage box (the two
       evaluators, the drafter, the second look and the four judges: each ran, was shown at least one kind of text
       with its actual text, and answered) for at least one step; that message's manifest digests recompute in the
-      browser with no mismatch; a real click on a stage box opens a sheet with what it was shown, with text. For each
+      browser with no mismatch; a real click on a stage box opens a sheet with what it was shown, with text. A small
+      published run in which no single step ran every stage (a one-case rerun) passes when, in every step read, each
+      box that ran is filled and the digests match; any stage that never ran is named. For each
       run published as a summary only, Test runs draws its cases from the summary, and the Engine and a picked test
       question say "not published here" and offer the reader's own files.
   P10 in Test runs, a real click on a published run's test question shows the message text and the agent's reply,
@@ -735,7 +737,7 @@ def main():
                     want = set((P or {}).get("columns", [])) - ({"tkaspdma"} if not e["boxes"].get("tkaspdma", {}).get("ran") else set())
                     if e["pipeline"] != r.get("pipeline") or set(e["board"]) != want:
                         p16.append(f"{key}/{t['id']}: page {e['pipeline']}, index {r.get('pipeline')}; board {sorted(e['board'])} vs {sorted(want)}")
-                tried = 0
+                tried, ran_ok, never = 0, True, set(core)
                 for t in tl[:80]:
                     page.evaluate(f"window.__explorer.openEngine('{key}', '{t['id']}', 0)")
                     page.wait_for_function(f"(() => {{ const e = window.__explorer.engine(); return e && e.task === '{t['id']}'; }})()", timeout=120000, polling=250)
@@ -746,19 +748,27 @@ def main():
                         e = page.evaluate("window.__explorer.engine()")
                         if not e or e.get("incomplete"):
                             continue
-                        full = all(e["boxes"][k]["ran"] and e["boxes"][k]["shown"] > 0 and (legacy or e["boxes"][k]["shownText"] > 0) and e["boxes"][k]["answer"] > 0 for k in core)
+                        filled = lambda k: e["boxes"][k]["shown"] > 0 and (legacy or e["boxes"][k]["shownText"] > 0) and e["boxes"][k]["answer"] > 0
+                        full = all(e["boxes"][k]["ran"] and filled(k) for k in core)
                         dig = e.get("digest") or {}
+                        never -= {k for k in core if e["boxes"][k]["ran"]}
+                        ran_ok = ran_ok and all(filled(k) for k in core if e["boxes"][k]["ran"]) and (legacy or dig.get("compared", 0) == dig.get("matched", 0))
                         if full and (legacy or (dig.get("compared", 0) > 0 and dig.get("compared") == dig.get("matched"))):
                             found[key] = {"pipeline": e["pipeline"], "task": t["id"], "step": ti + 1,
                                           "digests": f"{dig['matched']}/{dig['compared']}" if dig else "none sealed (reasoning stream)"}
                             break
                     if key in found:
                         break
+                if key not in found and tried and ran_ok:
+                    # a small run in which no single step ran every stage: each box is filled in every step it ran in
+                    found[key] = {"pipeline": r.get("pipeline"), "task": None, "step": None, "partial": True,
+                                  "digests": f"no step ran every stage; in all {tried} steps each box that ran is filled and the digests match"
+                                             + (f"; stages that never ran: {sorted(never)}" if never else "; every stage ran in some step")}
                 d9[key] = found.get(key) or f"no step with every box filled in {tried} steps"
             print("engine, per run:", json.dumps(d9))
             ok9b, shots9 = True, {}
             for k0, f0 in found.items():
-                if f0["pipeline"] in shots9:
+                if f0.get("partial") or f0["pipeline"] in shots9:
                     continue
                 page.evaluate(f"window.__explorer.openEngine('{k0}', '{f0['task']}', {f0['step'] - 1})")
                 page.wait_for_function(f"(() => {{ const e = window.__explorer.engine(); return e && e.task === '{f0['task']}' && e.ti === {f0['step'] - 1}; }})()", timeout=120000, polling=250)

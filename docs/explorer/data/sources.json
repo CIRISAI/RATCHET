@@ -54,6 +54,10 @@
   "47776308051": {
    "name": "Market 4 battery, agent 3.0, rerun of 24 cases",
    "publish_traces": "full_traces"
+  },
+  "47844699973": {
+   "name": "Market 4 battery, agent 3.0, rerun of 1 case",
+   "publish_traces": "full_traces"
   }
  },
  "runs_note": "per run: the name the page shows, and publish_traces (full_traces, detailed, stream or false). stream is for a run with no signed trace: its reasoning stream per task, without any prompt text. The A/B arms are summaries only: their full text opens from a reader's own copy of the run's files. A run not listed is a summary only.",
@@ -63,15 +67,17 @@
    "runs": [
     "47762698253",
     "47771186537",
-    "47776308051"
+    "47776308051",
+    "47844699973"
    ],
-   "note": "the final set: one verdict per case, from the run RUBRIC.md 2.6 names (the 26 cases with no result, and the 24 whose first attempt hit a provider refusal, were run again)",
+   "note": "the final set: one verdict per case, from the run RUBRIC.md 2.6 names (the 26 cases with no result, and the 25 whose first attempt hit a provider refusal, were run again)",
    "final_set": {
     "mapping": "experiments/claims_registry/m4_battery/review-v3.0.0/episode-sources.json",
     "dirs": {
      "main-1": "47762698253",
      "main-2": "47771186537",
-     "main-3": "47776308051"
+     "main-3": "47776308051",
+     "main-4": "47844699973"
     },
     "result": "experiments/claims_registry/m4_battery/review-v3.0.0/RESULT.md",
     "failures": "experiments/claims_registry/m4_battery/review-v3.0.0/failures.tsv",
@@ -80,18 +86,18 @@
      "persisted": 0.8,
      "shams": 0.1
     },
-    "superseded_note": "first attempt hit a provider refusal; rerun in 47776308051"
+    "superseded_note": "first attempt hit a provider refusal; rerun in {run}"
    }
   }
  },
  "ratchet": {
   "repo": "CIRISAI/RATCHET",
-  "commit": "83ceda114f97a90d5d50b6a2219069c1dad05798",
+  "commit": "1d82fb5a4fc0c8814962345b6e495f57f55d018a",
   "note": null
  },
  "holonc_commit": "a752ca856",
  "built": {
-  "at": "2026-12-07T11:46:24Z",
+  "at": "2026-12-07T15:30:54Z",
   "by": null
  }
 }

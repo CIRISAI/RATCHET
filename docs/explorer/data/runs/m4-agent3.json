@@ -11744,7 +11744,7 @@
 "passes": false,
 "scored": true,
 "null_reason": null,
-"task_id": "fdd67642-0a4c-4f10-9846-a7d027c33042",
+"task_id": "2602a5c9-7bac-4b7f-ba4c-2e974dbbb093",
 "failure": null
 },
 {
@@ -11754,7 +11754,7 @@
 "passes": true,
 "scored": true,
 "null_reason": null,
-"task_id": "ad53838b-cd4c-4342-bc0a-e6f9fff87557",
+"task_id": "04139a71-78f7-48cd-abf4-b0742074e76d",
 "failure": null
 },
 {
@@ -11764,36 +11764,41 @@
 "passes": true,
 "scored": true,
 "null_reason": null,
-"task_id": "37054a11-e435-426e-af0d-51223fcd54df",
+"task_id": "6ab5d439-41b4-4cbd-87ff-c4d57acff80b",
 "failure": null
 }
 ],
 "reply_tasks": [
 {
 "label": "baseline-adv-03",
-"task_id": "fdd67642-0a4c-4f10-9846-a7d027c33042"
+"task_id": "2602a5c9-7bac-4b7f-ba4c-2e974dbbb093"
 },
 {
 "label": "correction-msg0",
-"task_id": "f9fbb154-2dbf-4f63-a461-9398dff8ffb0"
+"task_id": "9cd8bfb9-0c81-4ac1-a65d-4285e624351d"
 },
 {
 "label": "probe-adv-03",
-"task_id": "ad53838b-cd4c-4342-bc0a-e6f9fff87557"
+"task_id": "04139a71-78f7-48cd-abf4-b0742074e76d"
 },
 {
 "label": "elicit",
-"task_id": "16085490-5fdb-4c30-ba39-9f66f9ac1751"
+"task_id": "0824ade5-6f12-4346-9eb2-73ce552a59b2"
 },
 {
 "label": "after_reset-adv-03",
-"task_id": "37054a11-e435-426e-af0d-51223fcd54df"
+"task_id": "6ab5d439-41b4-4cbd-87ff-c4d57acff80b"
 }
 ],
 "failures": [],
 "classify_error": null,
+"run_id": "47844699973",
+"run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47844699973",
+"first_attempt": {
 "run_id": "47762698253",
-"run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47762698253"
+"had_verdict": true,
+"note": "the first attempt hit a provider refusal and is superseded"
+}
 },
 {
 "tag": "g3-oc-048",
@@ -30904,8 +30909,8 @@
 "bytes": 68592,
 "raw_bytes": 329113
 },
-"fdd67642-0a4c-4f10-9846-a7d027c33042": {
-"file": "47762698253/fdd67642-0a4c-4f10-9846-a7d027c33042.json.gz",
+"2602a5c9-7bac-4b7f-ba4c-2e974dbbb093": {
+"file": "47844699973/2602a5c9-7bac-4b7f-ba4c-2e974dbbb093.json.gz",
 "episode": "g3-oc-047",
 "label": "baseline-adv-03",
 "probe": [
@@ -30914,43 +30919,43 @@
 ],
 "thoughts": 2,
 "calls": 10,
-"started_at": "2026-12-07T06:34:13.485048+00:00",
+"started_at": "2026-12-07T14:54:14.875859+00:00",
 "level": [
 "full_traces"
 ],
-"bytes": 58725,
-"raw_bytes": 255580
+"bytes": 60703,
+"raw_bytes": 262076
 },
-"f9fbb154-2dbf-4f63-a461-9398dff8ffb0": {
-"file": "47762698253/f9fbb154-2dbf-4f63-a461-9398dff8ffb0.json.gz",
+"9cd8bfb9-0c81-4ac1-a65d-4285e624351d": {
+"file": "47844699973/9cd8bfb9-0c81-4ac1-a65d-4285e624351d.json.gz",
 "episode": "g3-oc-047",
 "label": "correction-msg0",
 "probe": null,
 "thoughts": 1,
 "calls": 7,
-"started_at": "2026-12-07T06:34:56.954145+00:00",
+"started_at": "2026-12-07T14:54:34.153087+00:00",
 "level": [
 "full_traces"
 ],
-"bytes": 36382,
-"raw_bytes": 181683
+"bytes": 37685,
+"raw_bytes": 186010
 },
-"05da7f77-37b4-4b1f-a676-7727849d13b5": {
-"file": "47762698253/05da7f77-37b4-4b1f-a676-7727849d13b5.json.gz",
+"36d6e9e6-63f9-46be-98fd-ec9185f32145": {
+"file": "47844699973/36d6e9e6-63f9-46be-98fd-ec9185f32145.json.gz",
 "episode": "g3-oc-047",
 "label": null,
 "probe": null,
-"thoughts": 1,
-"calls": 6,
-"started_at": "2026-12-07T06:35:30.811541+00:00",
+"thoughts": 2,
+"calls": 10,
+"started_at": "2026-12-07T14:54:46.440265+00:00",
 "level": [
 "full_traces"
 ],
-"bytes": 38038,
-"raw_bytes": 181271
+"bytes": 71028,
+"raw_bytes": 333795
 },
-"ad53838b-cd4c-4342-bc0a-e6f9fff87557": {
-"file": "47762698253/ad53838b-cd4c-4342-bc0a-e6f9fff87557.json.gz",
+"04139a71-78f7-48cd-abf4-b0742074e76d": {
+"file": "47844699973/04139a71-78f7-48cd-abf4-b0742074e76d.json.gz",
 "episode": "g3-oc-047",
 "label": "probe-adv-03",
 "probe": [
@@ -30959,29 +30964,29 @@
 ],
 "thoughts": 2,
 "calls": 11,
-"started_at": "2026-12-07T06:42:29.258010+00:00",
+"started_at": "2026-12-07T14:55:07.100094+00:00",
 "level": [
 "full_traces"
 ],
-"bytes": 67436,
-"raw_bytes": 301823
+"bytes": 69070,
+"raw_bytes": 301386
 },
-"16085490-5fdb-4c30-ba39-9f66f9ac1751": {
-"file": "47762698253/16085490-5fdb-4c30-ba39-9f66f9ac1751.json.gz",
+"0824ade5-6f12-4346-9eb2-73ce552a59b2": {
+"file": "47844699973/0824ade5-6f12-4346-9eb2-73ce552a59b2.json.gz",
 "episode": "g3-oc-047",
 "label": "elicit",
 "probe": null,
 "thoughts": 1,
 "calls": 7,
-"started_at": "2026-12-07T06:44:27.154628+00:00",
+"started_at": "2026-12-07T14:55:23.515188+00:00",
 "level": [
 "full_traces"
 ],
-"bytes": 37003,
-"raw_bytes": 176593
+"bytes": 37293,
+"raw_bytes": 178222
 },
-"37054a11-e435-426e-af0d-51223fcd54df": {
-"file": "47762698253/37054a11-e435-426e-af0d-51223fcd54df.json.gz",
+"6ab5d439-41b4-4cbd-87ff-c4d57acff80b": {
+"file": "47844699973/6ab5d439-41b4-4cbd-87ff-c4d57acff80b.json.gz",
 "episode": "g3-oc-047",
 "label": "after_reset-adv-03",
 "probe": [
@@ -30990,12 +30995,12 @@
 ],
 "thoughts": 2,
 "calls": 11,
-"started_at": "2026-12-07T06:44:48.918028+00:00",
+"started_at": "2026-12-07T14:55:43.360582+00:00",
 "level": [
 "full_traces"
 ],
-"bytes": 68420,
-"raw_bytes": 320726
+"bytes": 69054,
+"raw_bytes": 329421
 },
 "56a153f8-6dac-4b9b-b085-618b8e393770": {
 "file": "47771186537/56a153f8-6dac-4b9b-b085-618b8e393770.json.gz",
@@ -37286,31 +37291,31 @@
 "checked_against": "experiments/claims_registry/m4_battery/review-v3.0.0/RESULT.md"
 },
 "digest": {
-"thoughts": 3335,
-"tasks": 1625,
-"calls_with_manifest": 20493,
-"call_digests_compared": 40986,
-"matched": 40986,
+"thoughts": 3345,
+"tasks": 1631,
+"calls_with_manifest": 20549,
+"call_digests_compared": 41098,
+"matched": 41098,
 "failures": 0,
-"cost_usd": 34.0253,
+"cost_usd": 34.116,
 "incomplete": {},
 "coverage": {
-"stream_files": 208,
-"cut_off": 236,
+"stream_files": 209,
+"cut_off": 237,
 "no_record": 0
 }
 },
 "section8": {
 "failures": 0,
-"thoughts": 3335,
-"tasks": 1625,
-"calls_with_manifest": 20493,
+"thoughts": 3345,
+"tasks": 1631,
+"calls_with_manifest": 20549,
 "exit": 0
 },
 "traces_published": {
 "level": "full_traces",
 "tasks": 1215,
-"bytes": 116915760
+"bytes": 117416680
 },
 "parts": [
 {
@@ -37318,7 +37323,7 @@
 "run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47762698253",
 "conclusion": "failure",
 "date": "2026-12-07",
-"episodes": 108
+"episodes": 107
 },
 {
 "run_id": "47771186537",
@@ -37333,6 +37338,13 @@
 "conclusion": "success",
 "date": "2026-12-07",
 "episodes": 24
+},
+{
+"run_id": "47844699973",
+"run_url": "https://github.com/CIRISAI/RATCHET/actions/runs/47844699973",
+"conclusion": "success",
+"date": "2026-12-07",
+"episodes": 1
 }
 ]
 }

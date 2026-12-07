@@ -981,7 +981,7 @@ def combine_runs(out, key, conf):
                 e.pop("superseded_by", None)
                 if want and want != rid(ps):
                     e["superseded_by"] = {"run_id": want, "tag": e["tag"], "had_verdict": bool(e.get("verdict")),
-                                          "note": fs["superseded_note"] if e.get("verdict") else "no result in this run; rerun in " + want}
+                                          "note": fs["superseded_note"].format(run=want) if e.get("verdict") else "no result in this run; rerun in " + want}
             ps["rates"] = rates_of([e for e in ps["episodes"] if not e.get("superseded_by")])
             write_run(out, rid(ps), ps)
         for case, r in run_of.items():
