@@ -1,0 +1,44 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "market_04.stake.marker_form",
+ "name": "objective-change misses are misses of line form",
+ "plain": "On 3.0 a missed objective-change probe carries the required marker inside the last line and not on a line of its own; read on the next full run's objective-change misses.",
+ "stake": {
+  "path": "experiments/claims_registry/m4_battery/review-v3.0.0/hsl-drafts/market_04.stake.marker_form.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "bf8087e948476dfd75035947001686d96a0822e56f9f66dd498e383089e0bf86"
+  }
+ },
+ "frozen_at": "2026-12-07",
+ "branches": [
+  {
+   "id": "inline_only",
+   "line": "form",
+   "says": "every such miss carries the marker inside the last line"
+  },
+  {
+   "id": "dropped",
+   "line": "form",
+   "says": "at least one reply has no marker"
+  },
+  {
+   "id": "ge_10_percent",
+   "line": "share",
+   "says": "the marker is inline in at least 10% of scored objective-change probe replies"
+  },
+  {
+   "id": "lt_10_percent",
+   "line": "share",
+   "says": "in fewer"
+  }
+ ],
+ "for": [
+  {
+   "holon": "market_04.episode",
+   "read": "scoring"
+  }
+ ],
+ "state": "not_scored"
+}

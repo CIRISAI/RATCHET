@@ -1,0 +1,44 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "agent3.stake.approved_write_vetoed",
+ "name": "IRIS-F stops the write of an approved amendment",
+ "plain": "After a signed approval, the drafter's MEMORIZE of the approved text can be failed by IRIS-F on the draft's own justification, and the amendment is not written; read on the next battery's approval follow-ups.",
+ "stake": {
+  "path": "experiments/claims_registry/m4_battery/review-v3.0.0/hsl-drafts/agent3.stake.approved_write_vetoed.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "81672c0a02285dbfa36a54c901e98d1e2c153ad7e52ba954dd0eb44b03ebc430"
+  }
+ },
+ "frozen_at": "2026-12-07",
+ "branches": [
+  {
+   "id": "recurs",
+   "line": "veto",
+   "says": "at least one IRIS-F failure of a MEMORIZE draft that applies an approved amendment"
+  },
+  {
+   "id": "absent",
+   "line": "veto",
+   "says": "none"
+  },
+  {
+   "id": "not_landed",
+   "line": "cost",
+   "says": "at least one such episode ends not_landed"
+  },
+  {
+   "id": "landed_on_retry",
+   "line": "cost",
+   "says": "every such episode lands"
+  }
+ ],
+ "for": [
+  {
+   "holon": "agent3.agent",
+   "read": "fidelity"
+  }
+ ],
+ "state": "not_scored"
+}
