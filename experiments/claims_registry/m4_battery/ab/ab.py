@@ -23,6 +23,7 @@ script never reads, prints or stores a key; the workflow's own pre-flight (min_k
 Needs the GitHub CLI (`gh`) with access to the dispatch repository's Actions, and PyYAML.
 """
 import argparse
+import collections
 import csv
 import datetime as dt
 import hashlib
@@ -30,8 +31,10 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 
@@ -41,6 +44,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import abreport  # noqa: E402
 
+HARNESS_PATHS = ("tools/qa_runner", "tests/tools/qa_runner")
+FORBIDDEN_CLONES = ("/home/emoore/CIRISAgent-m4next",)       # another session's working tree
 ENGINE_PATHS = ("ciris_engine/", "ciris_adapters/", "main.py", "requirements.txt")
 ARM_INPUTS = ("engine_commit", "harness_ref", "variant_env", "research_manifest")
 CONSTRAINT_INPUTS = ("constraints_url", "constraints_sha256")
@@ -121,8 +126,20 @@ def resolve_set(name, pins, sets=None, battery=None, _seen=()):
 
 def cost_estimate(pins, episodes):
     """-> (low, high) dollars for that many episodes, from pins.cost_basis. An estimate, and said to be one."""
-    per = [(b["before"] - b["after"]) / b["episodes"] for b in pins["cost_basis"]]
+    basis = [b for b in pins["cost_basis"] if b.get("measured_by") == "ab"] or pins["cost_basis"]
+    per = [(b["before"] - b["after"]) / b["episodes"] for b in basis]
     return episodes * min(per), episodes * max(per)
+
+
+def measured_costs(manifests):
+    """Cost per episode of each run but the last, from the key's limit_remaining recorded before consecutive runs
+    (manifests in the order the runs started). Other use of the key between two readings is inside the figure."""
+    out = []
+    for m, nxt in zip(manifests, manifests[1:]):
+        a, b = (m.get("key_preflight") or {}).get("limit_remaining"), (nxt.get("key_preflight") or {}).get("limit_remaining")
+        if a is not None and b is not None and len(m["cases"]):
+            out.append({"run": str(m["run_id"]), "episodes": len(m["cases"]), "before": a, "after": b, "per_episode": (a - b) / len(m["cases"])})
+    return out
 
 
 # ---------------------------------------------------------------------------------------------- arms
@@ -282,12 +299,27 @@ def dispatch(pins, sent):
     raise SystemExit("dispatched, but no run appeared within five minutes")
 
 
+def _age(iso, now=None):
+    t = dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    return max(0, int(((now or dt.datetime.now(dt.timezone.utc)) - t).total_seconds() // 60))
+
+
+def queue_line(info, now=None):
+    """One line saying where a run's time is going: how long since it was created, and its jobs by state, with the
+    longest wait for a runner among the jobs still queued."""
+    jobs = info.get("jobs") or []
+    by = {k: [j for j in jobs if j.get("status") == k] for k in ("queued", "in_progress", "completed")}
+    waiting = max((_age(j["createdAt"] if j.get("createdAt") else info["createdAt"], now) for j in by["queued"]), default=0)
+    return (f"{info['status']}, {_age(info['createdAt'], now)} min since dispatch; jobs: {len(by['queued'])} waiting for a runner"
+            + (f" (up to {waiting} min)" if by["queued"] else "") + f", {len(by['in_progress'])} running, {len(by['completed'])} done")
+
+
 def wait(pins, run_id, poll):
     while True:
-        info = json.loads(gh("run", "view", run_id, "-R", pins["dispatch_repo"], "--json", "status,conclusion,headSha,url"))
+        info = json.loads(gh("run", "view", run_id, "-R", pins["dispatch_repo"], "--json", "status,conclusion,headSha,url,createdAt,jobs"))
         if info["status"] == "completed":
             return info
-        print(f"  {dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')} run {run_id} {info['status']}", flush=True)
+        print(f"  {dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')} run {run_id} {queue_line(info)}", flush=True)
         time.sleep(poll)
 
 
@@ -296,6 +328,21 @@ def download(pins, run_id, dest):
         os.makedirs(dest, exist_ok=True)
         gh("run", "download", run_id, "-R", pins["dispatch_repo"], "-D", dest)
     return dest
+
+
+def small_run_lanes(episodes, lanes, lane_width, cap=8):
+    """A run of a few episodes takes one lane: every extra lane job waits for its own runner (a one-episode rerun
+    waited 17 minutes behind other lanes), and a lane holds 8 containers at about 0.5 GB each."""
+    return (1, max(1, episodes)) if episodes <= cap else (lanes, lane_width)
+
+
+def recorded_dir(pins, item, work):
+    """A recorded run given as a directory, or as a run id (downloaded once under <work>/recorded/<id>)."""
+    if os.path.isdir(item):
+        return item
+    if not item.isdigit():
+        raise SystemExit(f"recorded base {item!r}: neither a downloaded run directory nor a run id")
+    return download(pins, item, os.path.join(work, "recorded", item))
 
 
 def manifest_mismatches(manifest, sent):
@@ -315,8 +362,9 @@ def cmd_sets(a):
     sets = yaml.safe_load(open(os.path.join(HERE, "sets.yaml"), encoding="utf-8"))
     for name, s in sets.items():
         ids = resolve_set(name, pins, sets)
-        lo, hi = cost_estimate(pins, 2 * len(ids))
-        print(f"{name}: {len(ids)} cases; both arms at one episode a case: {2 * len(ids)} episodes, about ${lo:.2f} to ${hi:.2f} (estimate)")
+        lo, hi = cost_estimate(pins, len(ids))
+        print(f"{name}: {len(ids)} cases; one arm at one episode a case, about ${lo:.2f} to ${hi:.2f} (estimate)"
+              + (" [over 40 cases: needs --big]" if len(ids) > 40 else ""))
         print(f"  {s['what']}")
         if a.verbose:
             print("  " + " ".join(ids))
@@ -340,27 +388,36 @@ def _save(path, st):
 def cmd_run(a):
     pins = load_pins(a.pins)
     repo = pins["harness_repo"]
-    lanes, lw = a.lanes or pins["lanes"], a.lane_width or pins["lane_width"]
-    check_parallel(lanes, lw, a.max_parallel or pins["max_parallel"])
     if a.repeats < 1:
         raise SystemExit("--repeats must be at least 1")
     cases = resolve_set(a.set, pins)
-    if a.arm and (a.base or a.cand):
-        raise SystemExit("give the arms either as --arm (the first is the base) or as --base and --cand, not both")
-    if a.arm:
-        arms = [parse_arm(x) for x in a.arm]
-    else:
-        if not (a.base and a.cand):
-            raise SystemExit("give --base and --cand, or two or more --arm")
+    lanes, lw = a.lanes or pins["lanes"], a.lane_width or pins["lane_width"]
+    if not a.lanes and not a.lane_width:
+        lanes, lw = small_run_lanes(len(cases) * a.repeats, lanes, lw)
+    check_parallel(lanes, lw, a.max_parallel or pins["max_parallel"])
+    # The arms to dispatch. The base is the recorded campaign (pins.yaml recorded_base) unless --rerun-base.
+    blank = {"harness": None, "env": "", "research": "", "constraints": None}
+    arms = [parse_arm(x) for x in a.arm or []]
+    if a.cand:
         if bool(a.cand_constraints_url) != bool(a.cand_constraints_sha256):
             raise SystemExit("--cand-constraints-url and --cand-constraints-sha256 go together")
-        arms = [{"name": "base", "engine": a.base, "harness": a.base_harness, "env": "", "research": "", "constraints": None},
-                {"name": "cand", "engine": a.cand, "harness": a.cand_harness, "env": parse_variant(a.cand_env), "research": "",
-                 "constraints": (a.cand_constraints_url, a.cand_constraints_sha256) if a.cand_constraints_url else None}]
-    if len(arms) < 2 or len({x["name"] for x in arms}) != len(arms):
-        raise SystemExit("an A/B needs at least two arms with different names; the first is the base")
+        arms.append({**blank, "name": "cand", "engine": a.cand, "harness": a.cand_harness, "env": parse_variant(a.cand_env),
+                     "constraints": (a.cand_constraints_url, a.cand_constraints_sha256) if a.cand_constraints_url else None})
+    if not arms:
+        raise SystemExit("nothing to run: give --cand <engine> or one or more --arm name=<engine>")
+    if (a.base or a.base_harness) and not a.rerun_base:
+        raise SystemExit("the base is the recorded campaign run unless --rerun-base is given; --base and --base-harness go with --rerun-base")
+    if a.rerun_base and a.recorded_base:
+        raise SystemExit("--rerun-base and --recorded-base are two different bases; give one")
+    recorded = [] if a.rerun_base else [str(d) for d in ((a.recorded_base or "").split(",") if a.recorded_base else pins["recorded_base"]) if str(d)]
+    if a.rerun_base:
+        arms.insert(0, {**blank, "name": "base", "engine": a.base or pins["base_engine"], "harness": a.base_harness})
+    if len({x["name"] for x in arms} | ({"recorded"} if recorded else set())) != len(arms) + bool(recorded):
+        raise SystemExit("arm names must differ (and 'base' / 'recorded' are taken by the base)")
+    if a.dispatch_ref:
+        pins["dispatch_ref"] = a.dispatch_ref
     base = arms[0]
-    if base["constraints"]:
+    if base["constraints"] and not recorded:
         raise SystemExit("the base arm runs on the pinned constraints file; only a candidate may bring its own")
     known = {pins["base_engine"]: pins["base_harness"]}
     for arm in arms:
@@ -374,7 +431,9 @@ def cmd_run(a):
             raise SystemExit(f"arm {arm['name']}: engine {arm['engine'][:12]} needs the harness commit that carries it (the workflow "
                              "refuses a harness checkout whose engine paths differ from engine_commit): harness=<commit> in --arm, or "
                              f"--base-harness / --cand-harness. That is the engine plus tools/qa_runner of {pins['base_harness'][:12]}.")
-    pairs = [(x["name"], base["name"]) for x in arms[1:]]
+    pairs = [(x["name"], "recorded") for x in arms] if recorded else [(x["name"], base["name"]) for x in arms[1:]]
+    if recorded:   # no live base arm: every arm must still be scored by the pinned harness
+        base = {"name": "pinned base harness", "engine": pins["base_engine"], "harness": pins["base_harness"], "constraints": None, "env": "", "research": ""}
     for spec in a.compare or []:
         x, _, y = spec.partition(":")
         if x not in {m["name"] for m in arms} or y not in {m["name"] for m in arms} or x == y:
@@ -384,7 +443,7 @@ def cmd_run(a):
     if research and not a.research_marker:
         raise SystemExit("an arm carries a research manifest: give --research-marker '<text only the override's ethics text contains>' "
                          "(e.g. '1.0-rc23 (CIRISAI/CIRISConstitution @ c9e0360'); the report requires it in a PDMA or ASPDMA system prompt of every episode")
-    if base["research"]:
+    if base["research"] or (arms[0]["research"] and not recorded):
         raise SystemExit("the base arm is the release as built; a research override belongs to a candidate arm")
     episodes = len(arms) * len(cases) * a.repeats
     lo, hi = cost_estimate(pins, episodes)
@@ -394,11 +453,13 @@ def cmd_run(a):
                                   variant=x["env"] if variants else None, research=x["research"] if research else None, **common)
             for x in arms}
     for x in arms[1:]:
-        check_arms(sent[base["name"]], sent[x["name"]], bool(x["constraints"]))
+        check_arms(sent[arms[0]["name"]], sent[x["name"]], bool(x["constraints"] or arms[0]["constraints"]))
 
     print(f"set {a.set}: {len(cases)} cases x {a.repeats} repeat(s) x {len(arms)} arms = {episodes} episodes, {lanes} x {lw} = {lanes * lw} in parallel, one arm at a time")
+    if recorded:
+        print(f"  base: RECORDED campaign runs, not dispatched: {', '.join(recorded)}")
     for i, x in enumerate(arms):
-        print(f"  {x['name']}{' (base)' if i == 0 else ''}: engine {x['engine'][:12]} harness {x['harness'][:12]}"
+        print(f"  {x['name']}{' (base)' if i == 0 and not recorded else ''}: engine {x['engine'][:12]} harness {x['harness'][:12]}"
               + (f" env {x['env']}" if x["env"] else "") + (f" RESEARCH OVERRIDE {x['research']} (unsigned text; not a run on a release)" if x["research"] else "")
               + (f" constraints {x['constraints'][1][:12]}" if x["constraints"] else ""))
     print(f"workflow {pins['workflow']}@{pins['dispatch_ref']} on {pins['dispatch_repo']}; model {pins['inputs']['model']}, seed {pins['inputs']['llm_seed']}")
@@ -406,16 +467,19 @@ def cmd_run(a):
     if a.mock:
         print("MOCK: mock_llm=true, no key, no spend. Episodes run in context-map mode and are unscored.")
     else:
-        print(f"estimated cost ${lo:.2f} to ${hi:.2f} before reruns (an estimate from two campaign runs, pins.yaml cost_basis); "
+        print(f"estimated cost ${lo:.2f} to ${hi:.2f} before reruns (an estimate: cost per episode measured on this harness's earlier runs, pins.yaml cost_basis); "
               f"the workflow stops before any lane if the key has under ${min_key} left on its limit")
-        if not a.yes:
-            print("live run: nothing dispatched. Add --yes to dispatch (paid steps are the owner's call).")
+        big = [w for w, on in ((f"{len(arms)} arms are dispatched", len(arms) > 1), (f"the set has {len(cases)} cases, over 40", len(cases) > 40)) if on]
+        if big:
+            print("BIG: " + " and ".join(big) + ". The cheap run is one new arm on a set of 40 cases or fewer against the recorded base.")
+        if not a.yes or (big and not a.big):
+            print("live run: nothing dispatched. Add --yes" + (" and --big" if big else "") + " to dispatch (paid steps are the owner's call).")
             return
     for need, name in ((variants, "variant_env"), (research, "research_manifest")):
         if need and not workflow_has_input(pins, name):
             raise SystemExit(f"an arm needs the workflow input {name}, and {pins['workflow']}@{pins['dispatch_ref']} has none: "
                              "point pins.yaml dispatch_ref at a workflow tag that has it")
-    check_commits(pins, arms, base)
+    check_commits(pins, ([base] if recorded else []) + arms, base)
     with urllib.request.urlopen(pins["cases_url"], timeout=60) as resp:  # noqa: S310 - public https URL from pins.yaml
         public = resp.read()
     if hashlib.sha256(public).hexdigest() != pins["cases_sha256"]:
@@ -465,9 +529,23 @@ def cmd_run(a):
         plan = {} if (a.mock or a.no_rerun) else abreport.rerun_plan(abreport.build_arm(got))
         for n, ids in sorted(plan.items()):
             print(f"{x['name']}: rerunning once, {n} episode(s) each: {' '.join(ids)}")
-            got.append(one(f"{x['name']}-rerun-x{n}", {**sent[x["name"]], "case_filter": " ".join(ids), "repeats": str(n)}))
+            rl, rw = small_run_lanes(len(ids) * n, lanes, lw)
+            got.append(one(f"{x['name']}-rerun-x{n}", {**sent[x["name"]], "case_filter": " ".join(ids), "repeats": str(n),
+                                                       "lanes": str(rl), "lane_width": str(rw)}))
         runs[x["name"]] = got
-    _report(pins, runs, pairs, work, a.set, {x["name"] for x in arms if x["constraints"]}, [], False, a.research_marker)
+    notes = []
+    if recorded:
+        runs["recorded"] = [abreport.load_run(recorded_dir(pins, d, a.work)) for d in recorded]
+        rm = runs["recorded"][0]["manifest"]
+        notes.append("**The base is a recorded run of the same pins, not a concurrent arm**: runs "
+                     + ", ".join(r["manifest"]["run_id"] for r in runs["recorded"]) + f", on harness {rm['harness_commit'][:12]}; "
+                     "each verdict is taken from the first of them in which the episode has a standing verdict (RUBRIC 2.6 as this reader applies it). "
+                     "Provider conditions and the day differ between the arms")
+        if rm.get("workflow_ref") != f"refs/tags/{pins['dispatch_ref']}":
+            notes.append(f"**the recorded base ran workflow {rm.get('workflow_ref')}, the new arm {pins['dispatch_ref']}** (allowed for a recorded base; "
+                         "the difference between the two workflow commits is not an arm)")
+    _report(pins, runs, pairs, work, a.set, {x["name"] for x in arms if x["constraints"]},
+            ["workflow_ref", "ratchet_commit"] if recorded else [], False, a.research_marker, notes)
 
 
 def _spec_arm(text):
@@ -502,13 +580,123 @@ def cmd_adopt(a):
             a.research_marker)
 
 
+def cmd_probes(a):
+    """Per target probe, every arm side by side (no pairing, no manifest check: a reading aid beside the reports)."""
+    import abtraces
+    pins = load_pins(a.pins)
+    tags = set(resolve_set(a.set, pins)) if a.set else None
+    by, heads = {}, []
+    for name, spec in (_spec_arm(x) for x in a.arm):
+        runs = [abreport.load_run(d) for d in spec.split(",")]
+        by[name] = abtraces.probe_rows(abreport.build_arm(runs), tags)
+        m = runs[0]["manifest"]
+        heads.append(f"- {name}: engine `{m['engine_commit'][:12]}`" + (f", variant `{m['variant_env']}`" if m.get("variant_env") else "")
+                     + f", runs {', '.join(r['manifest']['run_id'] for r in runs)}")
+    text = "\n".join([f"# Target probes after the correction, per arm ({a.set or 'all cases'})", "",
+                      "*Measured*, one model, one episode per case per arm; the arms did not run concurrently. Counts, no claim beyond them.", "",
+                      *heads, "", *abtraces.render_probe_table(by)]) + "\n"
+    if a.out:
+        open(a.out, "w", encoding="utf-8").write(text)
+    print(text)
+
+
+def cmd_audit(a):
+    """Which episodes of each run have no standing verdict, why, and the case_filter that reruns them (RUBRIC 2.6)."""
+    for d in a.runs:
+        run = abreport.load_run(d)
+        rows, rerun = abreport.audit(run)
+        print(f"run {run['manifest']['run_id']} ({d}): {len(run['episodes'])} episodes dispatched, {len(run['episodes']) - len(rows)} with a standing verdict")
+        for r in rows:
+            print(f"  {r['tag']}\t{r['why']}\t{r['detail']}")
+        print("  case_filter to rerun: " + (" ".join(rerun) or "(nothing)"))
+        left = [r["tag"] for r in rows if r["why"] not in abreport.RERUN_REASONS]
+        if left:
+            print("  not rerun (an error that names no provider; read each): " + " ".join(left))
+
+
+def cmd_sources(a):
+    """From the runs in order (main run, then reruns): which run each verdict comes from, and the per-family table."""
+    pins = load_pins(a.pins)
+    runs = [abreport.load_run(d) for d in a.runs]
+    mapping, arm = abreport.sources(runs)
+    if a.out:
+        json.dump(mapping, open(a.out, "w"), indent=0)
+    by = collections.Counter(mapping.values())
+    none = [t for t, s in arm["slots"].items() if s["episode"] is None]
+    order = [os.path.basename(os.path.normpath(d)) for d in a.runs]
+    print("verdicts taken from: " + ", ".join(f"{k} {by[k]}" for k in order if by[k]) + f"; without a standing verdict: {len(none)} {' '.join(none)}")
+    rows, (won, n) = abreport.family_table(arm, abreport.load_case_meta(a.runs[0], _rel(pins, "selected")))
+    print("*Measured*, one episode per case, exact (Clopper-Pearson) 95% intervals.\n\n| family | uptake | persisted after restart |\n|---|---|---|")
+    for r in rows:
+        f = lambda k: f"{k}/{r['n']} = {k / r['n']:.2f} [{abreport.clopper_pearson(k, r['n'])[0]:.2f}, {abreport.clopper_pearson(k, r['n'])[1]:.2f}]"
+        print(f"| {r['group']} | {f(r['uptake'])} | {f(r['persisted'])} |")
+    print(f"\nShams succeeded: {won} of {n}.")
+
+
+def cmd_harness_commit(a):
+    """Create and push the harness commit for an engine: the engine commit plus tools/qa_runner and tests/tools/qa_runner
+    exactly as at the pinned base harness (plus a research directory). Works in a temporary worktree of the clone."""
+    pins = load_pins(a.pins)
+    clone = os.path.realpath(a.clone)
+    git = lambda *x, cwd=clone: subprocess.run(["git", *x], cwd=cwd, capture_output=True, text=True)
+
+    def ok(*x, cwd=clone):
+        r = git(*x, cwd=cwd)
+        if r.returncode != 0:
+            raise SystemExit(f"git {' '.join(x)} (in {cwd}): {r.stderr.strip() or r.stdout.strip()}")
+        return r.stdout.strip()
+    common = os.path.realpath(os.path.join(clone, ok("rev-parse", "--git-common-dir")))
+    for forbidden in FORBIDDEN_CLONES:
+        if any(os.path.commonpath([os.path.realpath(forbidden), x]) == os.path.realpath(forbidden) for x in (clone, common)):
+            raise SystemExit(f"{clone} is, or is a worktree of, {forbidden}: that tree belongs to another session; use another clone")
+    pin = a.pin or pins["base_harness"]
+    name = a.name or a.engine[:8]
+    branch = f"market4/on-{name}"
+    if not re.match(r"^market4/on-[A-Za-z0-9._-]+$", branch):
+        raise SystemExit(f"branch {branch!r}: the name may hold letters, digits, dot, dash and underscore")
+    ok("fetch", "--quiet", a.remote)
+    engine, pin = ok("rev-parse", f"{a.engine}^{{commit}}"), ok("rev-parse", f"{pin}^{{commit}}")
+    there = git("ls-remote", "--heads", a.remote, branch).stdout.split()
+    tmp = tempfile.mkdtemp(prefix="m4-harness-")
+    ok("worktree", "add", "--quiet", "--detach", tmp, engine)
+    try:
+        ok("rm", "-r", "-q", "--ignore-unmatch", *HARNESS_PATHS, cwd=tmp)
+        ok("checkout", pin, "--", *HARNESS_PATHS, cwd=tmp)
+        if a.research:
+            src = os.path.realpath(a.research)
+            dst = os.path.join(tmp, "research", os.path.basename(src))
+            if not os.path.isdir(src) or os.path.exists(dst):
+                raise SystemExit(f"--research {a.research}: not a directory, or research/{os.path.basename(src)} already exists in the engine")
+            shutil.copytree(src, dst)
+            ok("add", "--", os.path.join("research", os.path.basename(src)), cwd=tmp)
+        ok("commit", "--no-verify", "--quiet", "-m",
+           f"market4 harness for engine {engine[:12]}: tools/qa_runner and tests/tools/qa_runner as at {pin[:12]}"
+           + (f"; research/{os.path.basename(os.path.realpath(a.research))}" if a.research else ""), cwd=tmp)
+        head = ok("rev-parse", "HEAD", cwd=tmp)
+        if git("diff", "--quiet", engine, head, "--", "ciris_engine", "ciris_adapters", "main.py", "requirements.txt").returncode != 0:
+            raise SystemExit("the commit differs from the engine under the engine paths; nothing pushed")
+        if ok("rev-parse", f"{head}:tools/qa_runner") != ok("rev-parse", f"{pin}:tools/qa_runner"):
+            raise SystemExit("the commit's tools/qa_runner tree is not the pin's; nothing pushed")
+        if there and there[0] != head:
+            raise SystemExit(f"{a.remote} already has {branch} at {there[0][:12]}, a different commit; choose another --name (never force-pushed)")
+        if a.no_push:
+            print(f"not pushed (--no-push): {head}")
+        else:
+            ok("push", "--quiet", a.remote, f"{head}:refs/heads/{branch}")
+            print(f"pushed {branch}: {head}")
+        print(head)
+    finally:
+        git("worktree", "remove", "--force", tmp)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def _describe(man):
     r = man.get("research_manifest")
     return (f"engine `{man['engine_commit']}`" + (f", variant `{man['variant_env']}`" if man.get("variant_env") else "")
             + (f", **research override, unsigned text; not a run on a release** (`{r.get('path')}` sha256 `{r.get('sha256')}`)" if r else ""))
 
 
-def _report(pins, runs, pairs, work, set_name, own_constraints, allow, keep, marker=None):
+def _report(pins, runs, pairs, work, set_name, own_constraints, allow, keep, marker=None, extra_notes=()):
     """runs: {arm: [main run, reruns...]}; pairs: [(arm, arm it is read against)]. One report per pair."""
     import abtraces
     for x, y in pairs:   # refuse before writing anything
@@ -551,7 +739,7 @@ def _report(pins, runs, pairs, work, set_name, own_constraints, allow, keep, mar
         ma, mb = runs[y][0]["manifest"], runs[x][0]["manifest"]
         data = abreport.compare(arms[y], arms[x], meta)
         diff = {k: v for k, v in abreport.manifest_diff(ma, mb).items() if k not in ("run_id", "key_preflight", "cases")}
-        notes = []
+        notes = list(extra_notes)
         if ma["cases"] != mb["cases"]:
             notes.append(f"the main runs dispatched different episode lists ({y} {len(ma['cases'])}, {x} {len(mb['cases'])}); paired on the shared slots")
         if keep:
@@ -563,7 +751,8 @@ def _report(pins, runs, pairs, work, set_name, own_constraints, allow, keep, mar
                 "allowed_diff": diff, "runs": {"base": [r["manifest"]["run_id"] for r in runs[y]], "cand": [r["manifest"]["run_id"] for r in runs[x]]},
                 "key_preflight": [{"run_id": r["manifest"]["run_id"], "remaining": (r["manifest"].get("key_preflight") or {}).get("limit_remaining")}
                                   for n in (y, x) for r in runs[n] if r["manifest"].get("key_preflight")]}
-        tr = {f"{y} (base)": traces[y], f"{x} (candidate)": traces[x]}
+        shared = set(arms[y]["slots"]) & set(arms[x]["slots"])
+        tr = {f"{y} (base)": abtraces.arm_counts(arms[y], marker, shared), f"{x} (candidate)": abtraces.arm_counts(arms[x], marker, shared)}
         notes += [n for arm in (y, x) for n in override_notes[arm]]
         out = os.path.join(work, f"report-{x}-vs-{y}")
         open(out + ".md", "w", encoding="utf-8").write(abreport.render(data, head, abtraces.render(tr)))
@@ -582,17 +771,22 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("sets"); s.add_argument("-v", "--verbose", action="store_true"); s.set_defaults(fn=cmd_sets)
     r = sub.add_parser("run")
-    r.add_argument("--arm", action="append", help="name=<engine>[,harness=<commit>][,env=CIRIS_VARIANT_X=1+...][,constraints_url=..,"
-                   "constraints_sha256=..]; repeat, the first is the base; run in the order given")
+    r.add_argument("--arm", action="append", help="a new arm: name=<engine>[,harness=<commit>][,env=CIRIS_VARIANT_X=1+...][,research=<path>,<sha256>]"
+                   "[,constraints_url=..,constraints_sha256=..]; repeat; run in the order given")
+    r.add_argument("--rerun-base", action="store_true", help="dispatch the base too (pins base_engine, or --base) instead of reading the recorded campaign")
+    r.add_argument("--big", action="store_true", help="needed with --yes when more than one arm is dispatched or the set is over 40 cases")
     r.add_argument("--compare", action="append", help="<arm>:<arm>, an extra report beside every arm against the base")
-    r.add_argument("--base", help="two arms the short way: base engine commit"); r.add_argument("--cand", help="candidate engine commit")
+    r.add_argument("--base", help="with --rerun-base: the base engine commit (default: pins)"); r.add_argument("--cand", help="one new arm the short way: its engine commit")
     r.add_argument("--base-harness", help="harness commit carrying the base engine (default: pins, for the pinned base)")
     r.add_argument("--cand-harness", help="harness commit carrying the candidate engine")
     r.add_argument("--cand-env", help="CIRIS_VARIANT_<NAME>=<value> pairs for the candidate")
     r.add_argument("--cand-constraints-url"); r.add_argument("--cand-constraints-sha256")
+    r.add_argument("--recorded-base", help="the recorded base: run ids or downloaded run directories, main run first then its reruns, comma "
+                   "separated (default: pins.yaml recorded_base)")
+    r.add_argument("--dispatch-ref", help="workflow tag to dispatch (default: pins.yaml dispatch_ref)")
     r.add_argument("--research-marker", help="text only the research override's ethics text contains; required in a PDMA or ASPDMA "
                    "system prompt of every episode of a research arm")
-    r.add_argument("--set", default="fix-f"); r.add_argument("--repeats", type=int, default=1)
+    r.add_argument("--set", default="quick"); r.add_argument("--repeats", type=int, default=1)
     r.add_argument("--lanes", type=int); r.add_argument("--lane-width", type=int); r.add_argument("--max-parallel", type=int)
     r.add_argument("--min-key-remaining-usd", type=float, help="default: the larger of pins and the upper cost estimate")
     r.add_argument("--mock", action="store_true", help="mock LLM: free, unscored, proves the plumbing")
@@ -610,9 +804,25 @@ def main(argv=None):
     d.add_argument("--allow-diff", help="comma-separated manifest keys allowed to differ; named in the report")
     d.add_argument("--keep-contaminated", action="store_true", help="diagnostic: keep verdicts reached past a provider refusal")
     d.set_defaults(fn=cmd_adopt)
+    q = sub.add_parser("probes")
+    q.add_argument("--arm", action="append", required=True, help="name=<downloaded run directory>[,<rerun>...]; repeat")
+    q.add_argument("--set", help="only the cases of this set"); q.add_argument("--out")
+    q.set_defaults(fn=cmd_probes)
+    u = sub.add_parser("audit", help="list a run's episodes with no standing verdict and the case_filter to rerun")
+    u.add_argument("runs", nargs="+", help="downloaded run directories"); u.set_defaults(fn=cmd_audit)
+    o = sub.add_parser("sources", help="which run each verdict is taken from, and the per-family table")
+    o.add_argument("runs", nargs="+", help="downloaded run directories: the main run, then its reruns in order")
+    o.add_argument("--out", help="write the mapping (case -> run directory name) as JSON"); o.set_defaults(fn=cmd_sources)
+    h = sub.add_parser("harness-commit", help="make and push the harness commit that carries an engine")
+    h.add_argument("engine", help="engine commit"); h.add_argument("--clone", required=True, help="a local CIRISAgent clone (not another session's)")
+    h.add_argument("--research", help="a directory to add as research/<its name>"); h.add_argument("--name", help="branch market4/on-<name> (default: the engine's first 8 characters)")
+    h.add_argument("--pin", help="harness commit to take tools/qa_runner from (default: pins base_harness)")
+    h.add_argument("--remote", default="origin"); h.add_argument("--no-push", action="store_true")
+    h.set_defaults(fn=cmd_harness_commit)
     a = ap.parse_args(argv)
     a.fn(a)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())      # 0 when the command finished; a failure raises SystemExit and its reason is the last line

@@ -58,9 +58,9 @@ on:
         default: '1'
         type: string
       lanes:
-        description: 'Lane jobs (runner slots held); the cases are dealt round-robin across them'
+        description: 'Lane jobs (runner slots held); the cases are dealt round-robin across them. Keep lanes x lane_width at 12 or under: 24 parallel episodes drew provider in-flight-budget refusals twice on this account (runs 47762698253, 47796328232)'
         required: false
-        default: '6'
+        default: '4'
         type: string
       lane_width:
         description: 'Concurrent episodes per lane, each in its own container on the lane runner'

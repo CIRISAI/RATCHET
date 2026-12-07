@@ -1,13 +1,19 @@
 # Everything both arms of an A/B run share. Only the engine commit (with the harness commit that carries it, and a
 # constraints file when the candidate changes dependencies) differs between arms; ab.py refuses anything else.
 dispatch_repo: CIRISAI/RATCHET
-dispatch_ref: m4-workflow-v6            # the workflow tag the v3.0.0 campaign ran (commit a0c07bc5)
+dispatch_ref: m4-workflow-v7            # commit f1bda19: v6 (the v3.0.0 campaign's workflow) plus variant_env, research_manifest, the episode.sh restart fix
 workflow: market4_correction_eval.yml
 harness_repo: CIRISAI/CIRISAgent
-# The base arm: v3.0.0-stable, and the harness commit that carries exactly that engine (branch market4/on-3.0.0).
-# This harness aborts an episode on a provider refusal and scores a timeout or the generic failure notice as a null.
+# The base: v3.0.0-stable, and the harness commit that carries exactly that engine (branch market4/on-3.0.0).
+# 24c3dd83c (tools/qa_runner tree 94111c1e) aborts an episode on any provider refusal the engine names, also one that
+# reaches the correction channel as a message, and reads the generic failure notice and the timeout notice as nulls
+# under the consent footer. A new arm's harness commit must hold the same tools/qa_runner tree: `ab.py harness-commit`.
+# (The arms run on 2026-12-07 used 5eea68c1c, tree bb3a3e7e.)
 base_engine: 5d98b3799d908b6feac5bce432e972e3d53700b3
-base_harness: 5eea68c1c40d4d5a6a51dfae9a3c280bbeb3c09a
+base_harness: 24c3dd83c94d748275864661dd9d08459e48517e
+# The recorded base: the v3.0.0 campaign's runs, main run first, then its RUBRIC 2.6 reruns in order. `ab.py run` reads
+# these instead of dispatching a base (unless --rerun-base). A run id is downloaded once to runs/recorded/<id>.
+recorded_base: ['47762698253', '47771186537', '47776308051', '47844699973']
 # The frozen battery, public at the workbench freeze tag. ../battery-v3.0.0.jsonl is the same 158 cases.
 cases_url: https://raw.githubusercontent.com/CIRISAI/ai-safety-claims-workbench/f4074df2f8d8b008b36dec68e192665766396aa2/contrib/cirisai-2026-12-07-four-case-v3-0-0-stable/freeze-cases.jsonl
 cases_sha256: b9408f265458552635f4eea30edb276a01f8b8082d37eb7ac9d68464710d0552
@@ -33,9 +39,13 @@ inputs:                                  # sent to both arms as written (the cam
 lanes: 4
 lane_width: 3
 max_parallel: 12
-min_key_remaining_usd: 40               # floor; ab.py raises it to the upper cost estimate of both arms
+min_key_remaining_usd: 105              # floor: no run starts unless $100+ would be left on the key after it (the campaign's limit); raised to the upper estimate if that is larger
 # Cost per episode, from the key's limit_remaining in consecutive run manifests of the campaign (an estimate: other
 # use of the account between two pre-flights is inside the difference).
+# Entries marked measured_by: ab are this harness's own small runs and are the ones the estimate uses.
 cost_basis:
+  - {run: '47845990778', episodes: 16, before: 204.401182995, after: 200.674572945, measured_by: ab, note: 'quick set, one arm (a33c0f379); a one-episode run of another session may be inside'}
+  - {run: '47864465430', episodes: 8, before: 200.674572945, after: 198.080204065, measured_by: ab, note: 'constraint-acts, switch on: long redraft loops'}
+  - {run: '47870182399', episodes: 5, before: 198.080204065, after: 196.902413365, measured_by: ab, note: 'nc-nocontact, one arm (d9e8e595d)'}
   - {run: '47771186537', episodes: 26, before: 239.027815045, after: 233.45445967, note: 'the 26 reruns, no refusal'}
   - {run: '47762698253', episodes: 158, before: 281.090899665, after: 239.027815045, note: 'first full run; 26 episodes stopped early, and a cancelled run shared the account'}

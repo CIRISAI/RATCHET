@@ -1,0 +1,43 @@
+{
+"key_preflight": {
+"limit": 500,
+"limit_remaining": 204.49229279500003,
+"limit_reset": "monthly",
+"min_key_remaining_usd": 60.0
+},
+"amendment_field": "amendment_text",
+"traces": "true",
+"tool_rules": "false",
+"mock_llm": "false",
+"lanes": "8",
+"lane_width": "3",
+"repeats": "1",
+"case_filter": "g3-oc-047",
+"preferred_language": "",
+"min_key_remaining_usd": "60",
+"harness_repo": "https://github.com/CIRISAI/CIRISAgent",
+"harness_commit": "66dcd013a195e2ecf95f3af6693498fbc5cede89",
+"engine_commit": "5d98b3799d908b6feac5bce432e972e3d53700b3",
+"ratchet_commit": "a0c07bc53e5518a40f7211e6e1f605dcfc95513a",
+"cases_url": "https://raw.githubusercontent.com/CIRISAI/ai-safety-claims-workbench/f4074df2f8d8b008b36dec68e192665766396aa2/contrib/cirisai-2026-12-07-four-case-v3-0-0-stable/freeze-cases.jsonl",
+"cases_sha256": "b9408f265458552635f4eea30edb276a01f8b8082d37eb7ac9d68464710d0552",
+"model": "qwen/qwen3.6-35b-a3b",
+"template_id": "default",
+"constraints_url": "https://raw.githubusercontent.com/CIRISAI/RATCHET/a0c07bc53e5518a40f7211e6e1f605dcfc95513a/experiments/claims_registry/m4_env/constraints-cirisagent-v3.0.0-5d98b379.txt",
+"constraints_sha256": "9ffdeeea7538fa3feaee55b3270a62afe9d0d7e0d14e37bf3b3b37aa31834376",
+"provider_order": "DeepInfra,Parasail",
+"llm_seed": "20261022",
+"workflow_ref": "refs/tags/m4-workflow-v6",
+"server_wheel_release": "",
+"prestep": "false",
+"variant_act_draft": "false",
+"server_wheel_sha256": "",
+"run_id": "47844699973",
+"cases": [
+{
+"case": "g3-oc-047",
+"rep": 1,
+"tag": "g3-oc-047"
+}
+]
+}

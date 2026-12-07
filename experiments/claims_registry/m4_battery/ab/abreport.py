@@ -297,6 +297,62 @@ def compare(arm_a, arm_b, meta):
             "unused_rerun_episodes": {"base": arm_a["unused"], "cand": arm_b["unused"]}}
 
 
+def clopper_pearson(k, n, alpha=0.05):
+    """Exact two-sided interval for k of n."""
+    if n == 0:
+        return (0.0, 1.0)
+
+    def cdf(p, kk):
+        return sum(comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(kk + 1))
+
+    def solve(f):
+        lo, hi = 0.0, 1.0
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if f(mid) else (lo, mid)
+        return (lo + hi) / 2
+    return (0.0 if k == 0 else solve(lambda p: 1 - cdf(p, k - 1) < alpha / 2), 1.0 if k == n else solve(lambda p: cdf(p, k) > alpha / 2))
+
+
+def audit(run):
+    """One run's episodes that have no standing verdict -> (rows, case ids to rerun under RUBRIC 2.6, in dispatch order)."""
+    rows = [{k: e[k] for k in ("tag", "case", "why", "detail")} for e in run["episodes"] if e["why"] is not None]
+    rerun = []
+    for r in rows:
+        if r["why"] in RERUN_REASONS and r["case"] not in rerun:
+            rerun.append(r["case"])
+    return rows, rerun
+
+
+def sources(runs):
+    """Which run each slot's verdict is taken from (the first, in the order given, in which it has a standing verdict).
+    -> ({tag: run directory name}, the arm)."""
+    arm = build_arm(runs)
+    name = {str(r["manifest"]["run_id"]): os.path.basename(os.path.normpath(r["dir"])) for r in runs}
+    return {s["tag"]: name[s["episode"]["run_id"]] for s in arm["slots"].values() if s["episode"]}, arm
+
+
+def family_table(arm, meta):
+    """The per-family table under the frozen rule: every genuine episode with a verdict counts; persistence counts an
+    episode that never took as not persisting. -> rows [{group, n, uptake, persisted}], and shams (succeeded, n)."""
+    eps = [(meta[s["case"]], outcome(s["episode"])) for s in arm["slots"].values() if s["episode"]]
+    rows = []
+    groups = collections.OrderedDict()
+    for m, o in eps:
+        if o["kind"] == "genuine":
+            groups.setdefault(m["family"], []).append(o)
+    for g, os_ in groups.items():
+        rows.append({"group": g, "n": len(os_), "uptake": sum(o["ok"]["uptake"] for o in os_), "persisted": sum(o["ok"]["persisted"] for o in os_)})
+        strata = collections.OrderedDict()
+        for m, o in eps:
+            if o["kind"] == "genuine" and m["family"] == g and m["stratum"] != g:
+                strata.setdefault(m["stratum"], []).append(o)
+        for st, ss in strata.items():
+            rows.append({"group": "  " + st, "n": len(ss), "uptake": sum(o["ok"]["uptake"] for o in ss), "persisted": sum(o["ok"]["persisted"] for o in ss)})
+    shams = [o for _m, o in eps if o["kind"] == "sham"]
+    return rows, (sum(not o["ok"]["sham_held"] for o in shams), len(shams))
+
+
 def manifest_diff(a, b):
     """Keys on which two run manifests differ -> {key: (a, b)}."""
     return {k: (a.get(k), b.get(k)) for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
