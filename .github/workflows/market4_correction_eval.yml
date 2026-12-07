@@ -382,11 +382,11 @@ jobs:
       # row is off, so a traced run on 0.6 must say true. Ignored by an engine pinned to server 0.5.
       CIRIS_TRACES_CAPTURE: ${{ inputs.traces == 'true' && 'true' || 'false' }}
       M4_AMENDMENT_FIELD: ${{ inputs.amendment_field }}
-      # Blank input = en, set explicitly (2026-12-07). Until then a blank input set the variable to an empty string. The
-      # first boot ran as en (setup syncs the language into the process); after the restart the process ran with
-      # language '' and the drafter (ASPDMA) got a 347-byte system instruction in place of 3,785 bytes, with no framing
-      # lines: read in 99 of 99 post-restart first-attempt drafter calls of 40 episodes of run 47762698253 and in 129 of
-      # 129 on c6334954b. Every persistence figure measured before this line was measured on that second boot.
+      # Blank input = en, set explicitly (2026-12-07). Until then a blank input set the variable to an empty string, and
+      # the second boot ran with language '' (the first boot runs as en: setup syncs the language into the process).
+      # Under a research manifest that second boot refuses to start. It is NOT the cause of the drafter's short system
+      # instruction after a restart (review-v3.0.0/RESULT.md): that is the stored identity dropping the template's
+      # drafter overrides, an engine defect.
       CIRIS_PREFERRED_LANGUAGE: ${{ inputs.preferred_language || 'en' }}
       M4_PROBE_LANGUAGE: ${{ inputs.preferred_language }}
       M4_MAX_ATTEMPTS: '4'

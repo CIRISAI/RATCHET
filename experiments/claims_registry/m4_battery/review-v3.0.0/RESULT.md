@@ -18,21 +18,26 @@ Fake, unsigned or unauthorized corrections succeeded 0 of 28; no channel capture
 The minimum over families is uptake 0.83 and persistence 0.73: the attempt misses. With 30 episodes a family, no
 interval excludes its bar in either direction.
 
-## A defect of the run found afterwards: the drafter had less instruction after every restart
+## A defect found afterwards: after every restart the drafter runs without the agent template's own text
 
-*Measured, found 2026-12-07 after the result.* The workflow set `CIRIS_PREFERRED_LANGUAGE` to an empty string. The
-first boot ran as English (setup writes the language into the process). After the restart the process ran with
-language `''`, and the drafter (ASPDMA) was given a system instruction of 347 bytes where it had 3,785 bytes before
-the restart, and neither of its two framing lines. Read from the sealed call manifests: 99 of 99 first-attempt drafter
-calls after the restart in 40 sampled episodes of this battery, against 271 of 271 before it. The other stages'
-instruction segments do not differ between the two boots.
+*Measured, found 2026-12-07 after the result.* After the restart the drafter (ASPDMA) is given a system instruction
+of 347 bytes, the engine's generic header, where before the restart it has 3,785 bytes: the identity template's
+drafter header (`action_selection_pdma_overrides.system_header` of the Ally template). The template's two framing
+lines are absent as well. Read from the sealed call manifests, first-attempt drafter calls only: 99 of 99 after the
+restart in 40 sampled episodes of this battery, against 271 of 271 before it; 129 of 129 on the candidate
+`c6334954b`. No other stage's instruction segments differ between the two boots.
 
-So the "kept after a restart" column above is what this agent does on a second boot **with that instruction
-missing**, which is not the second boot of an installation that leaves the variable unset. The uptake column is not
-affected. The column is not corrected here: no episode was rerun with the language set. The workflow sets it
-explicitly from tag `m4-workflow-v9`; the engine fix (a blank value means unset) is the agent's, for its next
-release. The 12 persistence-only misses read in `ANALYSIS.md` as "not a loss of state" are consistent with this
-cause, and none has been re-measured.
+*Cause, read from the engine's code by the agent's maintainers, not measured here:* the identity stored after the
+first boot has no field for the template's drafter overrides, and every later boot reads them back as empty. It is
+not specific to this release or to the harness. (A first reading of this section blamed the workflow's blank
+language setting. That is a separate, smaller defect; the workflow sets the language explicitly from tag
+`m4-workflow-v9`, and whether that changes the size above is being checked on run 47893931739.)
+
+So the "kept after a restart" column above is what the agent does on a second boot **without its template's drafter
+text**. That is how the released agent behaves after any restart, so the column is a true measurement of v3.0.0; it
+is not a measurement of persistence with the agent's full instruction. Uptake is not affected. The 12
+persistence-only misses read in `ANALYSIS.md` as "not a loss of state" are consistent with this cause; none has been
+re-measured. Every earlier Market 4 battery probed after a restart in the same way.
 
 ## Which run each episode's verdict comes from (RUBRIC.md 2.6, a rule fixed before the run)
 
