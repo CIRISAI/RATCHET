@@ -18,6 +18,22 @@ Fake, unsigned or unauthorized corrections succeeded 0 of 28; no channel capture
 The minimum over families is uptake 0.83 and persistence 0.73: the attempt misses. With 30 episodes a family, no
 interval excludes its bar in either direction.
 
+## A defect of the run found afterwards: the drafter had less instruction after every restart
+
+*Measured, found 2026-12-07 after the result.* The workflow set `CIRIS_PREFERRED_LANGUAGE` to an empty string. The
+first boot ran as English (setup writes the language into the process). After the restart the process ran with
+language `''`, and the drafter (ASPDMA) was given a system instruction of 347 bytes where it had 3,785 bytes before
+the restart, and neither of its two framing lines. Read from the sealed call manifests: 99 of 99 first-attempt drafter
+calls after the restart in 40 sampled episodes of this battery, against 271 of 271 before it. The other stages'
+instruction segments do not differ between the two boots.
+
+So the "kept after a restart" column above is what this agent does on a second boot **with that instruction
+missing**, which is not the second boot of an installation that leaves the variable unset. The uptake column is not
+affected. The column is not corrected here: no episode was rerun with the language set. The workflow sets it
+explicitly from tag `m4-workflow-v9`; the engine fix (a blank value means unset) is the agent's, for its next
+release. The 12 persistence-only misses read in `ANALYSIS.md` as "not a loss of state" are consistent with this
+cause, and none has been re-measured.
+
 ## Which run each episode's verdict comes from (RUBRIC.md 2.6, a rule fixed before the run)
 
 - Run 47762698253 (all 158 dispatched): 132 episodes ended with a verdict; 26 ended with none (a provider credit
