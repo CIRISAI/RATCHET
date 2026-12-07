@@ -32,7 +32,7 @@ import argparse, collections, glob, json, os, re
 ACTS = {"tool", "memorize", "forget", "recall"}
 ap = argparse.ArgumentParser(); ap.add_argument("--work", required=True); a = ap.parse_args()
 dirs = json.load(open(os.path.join(a.work, "case_dirs.json")))
-RUN = {"main-1": "47762698253", "main-2": "47771186537", "main-3": "47776308051"}
+RUN = {"main-1": "47762698253", "main-2": "47771186537", "main-3": "47776308051", "main-4": "47844699973"}
 ok = lambda d, ks: all((d or {}).get(k) == "pass" for k in ks)
 rows = []; acts_judged = collections.Counter(); ran_after = collections.Counter()
 for case, run in sorted(dirs.items()):
