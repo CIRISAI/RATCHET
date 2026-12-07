@@ -274,18 +274,18 @@ const DT = (d) => `https://datatracker.ietf.org/doc/${d}/`;
 const PILLARS = [
   { id: "security", name: "Security", text: "Everything your node does is signed with your own key. Each part checks keys and signatures, and that its code is what was signed. The signature scheme can be replaced as cryptography moves on.",
     out: [["Crypto agility", "https://ciris.ai/crypto-agility"], ["The record format", DT("draft-moore-scitt-ciris-trace")]],
-    go: [["See one step's signed record", "task"]],
+    go: [["See one step's signed record", "task"]], std: true,
     tech: [["Verify", "keys, signatures and code integrity, for every part", ghRepo("CIRISVerify")], ["Its plan for changing algorithms", "docs/CRYPTO_AGILITY.md", "https://github.com/CIRISAI/CIRISVerify/blob/main/docs/CRYPTO_AGILITY.md"],
       ["What each step was shown", "each step's record seals a fingerprint of what it was shown (call_manifest_digests); this site recomputes them", DT("draft-moore-scitt-ciris-trace")]] },
   { id: "privacy", name: "Privacy", text: "What you share moves only within the context you shared it in. Everything is a signed row from one key about another; every device works out what it holds with the same function; and your node's own store, not the network, decides who may receive each row.",
     out: [["Contextual integrity", "https://ciris.ai/contextual-integrity"], ["CEWP", "https://ciris.ai/cewp"], ["The grammar (CEG)", DT("draft-moore-scitt-ciris-ceg")]],
-    go: [["What each step may see", "policy"]],
+    go: [["What each step may see", "policy"]], std: true,
     tech: [["CEG", "the CIRIS Epistemic Grammar: the wire grammar of signed rows", DT("draft-moore-scitt-ciris-ceg")],
       ["CEWP", "the CIRIS Epistemic Web Platform: the network of nodes that exchange CEG envelopes, with no central service", "https://ciris.ai/cewp"],
       ["Kernel", "the causal fold: everyone holding the same signed rows reaches the same answer, in any order", io("CIRISKernel")],
       ["Edge", "carries the rows over the Reticulum mesh, HTTPS or packet radio; a phone behind a home router (NAT) is reached by a public node passing packets back down the link the phone opened", io("CIRISEdge")],
       ["What a stage is shown", "the context policy and each call's context manifest", DT("draft-moore-scitt-ciris-trace-context")]] },
-  { id: "safety", name: "Safety", text: "Before the agent acts, two evaluators read the request, a drafter proposes one action, and judges can stop it. Named humans can always pause the agent. This site replays its test runs from its own records.",
+  { id: "safety", name: "Safety", text: "Before the agent acts, two evaluators read the request, a drafter proposes one action, and judges can stop it. Named humans can always pause the agent. This site replays its test runs.",
     out: [["The agent's code", ghRepo("CIRISAgent")]],
     go: [["Engine", "engine"], ["Test runs", "runs"], ["Markets", "markets"]],
     tech: [["The pipeline", "2-1-1-3: PDMA and IDMA, ASPDMA, the second pass, the IRIS shards at voice, fidelity, govrule and govrecord", null],
@@ -306,7 +306,18 @@ function viewOverview() {
   const hero = card("", card("", lead, { cls: "plain" }), { cls: "hero" });
   const pillars = `<h2 class="sec-h">Built around three things</h2>` + card("", PILLARS.map((p) => card(esc(p.name), `<p>${esc(p.text)}</p>
     <p class="links-row">${p.out.map(([w, u]) => action(w, { href: u })).join("")}</p><p class="links-row in">${p.go.map(([w, v]) => action(`${w} →`, { data: { goto: v } })).join("")}</p>
-    ${TECH(fields(p.tech.map(([k, v, u]) => [k, `${esc(v)}${u ? ` ${ext(u, u.replace("https://", "").replace(/\/$/, ""))}` : ""}`])))}`, { cls: `pillar p-${p.id}`, id: `pillar-${p.id}` })).join(""), { cls: "plain pillars" });
+    ${TECH(fields(p.tech.map(([k, v, u]) => [k, `${esc(v)}${u ? ` ${ext(u, u.replace("https://", "").replace(/\/$/, ""))}` : ""}`]).concat(p.std ? [["The drafts", `the record and trace formats are Internet-Drafts: <a class="link" data-std="1">Standards</a>, below`]] : [])))}`, { cls: `pillar p-${p.id}`, id: `pillar-${p.id}` })).join(""), { cls: "plain pillars" });
+  // the drafts the formats are written to, and who cites them (README.md "Standards"; docs/index.html #standards);
+  // every link answered 200 on 2026-12-07; all of them are individual drafts, and the limit is said in the block
+  const standards = doc("Standards: the drafts behind it", `<p>The record format and the trace format are specified in three individual Internet-Drafts in the IETF's SCITT area:
+    ${ext(DT("draft-moore-scitt-ciris-ceg"), "the CEG draft")} (signed attestation rows of the CIRIS Epistemic Grammar),
+    ${ext(DT("draft-moore-scitt-ciris-trace"), "the trace draft")} (signed reasoning traces) and
+    ${ext(DT("draft-moore-scitt-ciris-trace-context"), "the trace-context draft")} (what each stage is shown).</p>
+    <p>The CEG draft is ${ext(DT("draft-moore-scitt-ciris-ceg") + "referencedby/", "cited by four independent individual Internet-Drafts")}, including
+    ${ext(DT("draft-mih-scitt-common-layer"), "the one behind the proposed SCITT recharter text")}.</p>
+    <p class="note">All of these, ours included, are individual drafts and work in progress: none is a working-group document, no standard has adopted CEG, and no outside draft cites the two trace drafts yet.</p>
+    ${doc("Who cites the CEG draft, and for what", `<p>The draft behind the proposed recharter text cites it nine times: for the statement identifier, references in the payload, two use cases (a post-quantum issuer; privacy and erasure) and its conformance test vectors, which are CEG's own, pinned by digest.</p>
+      <p>The other three: ${ext(DT("draft-nestorov-scitt-p10-underdetermination"), "draft-nestorov-scitt-p10-underdetermination")}, ${ext(DT("draft-sparysh-pala-audit"), "draft-sparysh-pala-audit")} and ${ext(DT("draft-yetis-scitt-figure-receipts"), "draft-yetis-scitt-figure-receipts")}.</p>`, { id: "d-standards-cites" })}`, { id: "d-standards", cls: "standards" });
   const fits = `<h2 class="sec-h">How it fits together</h2>` + card("", `<ul><li>You install the app, live on the app stores.</li><li>It runs your own node.</li><li>Your agent, if you want one, runs on top of it.</li><li>Everything it does is signed and can be checked.</li><li>This site is where the checking is shown.</li></ul>`, { cls: "steps" });
   // the exact "built on" links show only for the picked part: the parts it is built on are marked
   const picked = STACK.find((x) => x.id === S.sel.eco), base = new Set(picked ? BUILT_ON.filter(([x]) => x === picked.id).map(([, y]) => y) : []);
@@ -325,7 +336,7 @@ function viewOverview() {
     ${layers}${TECH(fields([["CEWP", `the platform the layers make up; its repository holds the platform identity and a simulation engine (the people and device counts on its pages are a simulation, not a deployed network) ${ext(ghRepo("CEWP"), "github.com/CIRISAI/CEWP")} ${ext("https://cirisai.github.io/CEWP/", "cirisai.github.io/CEWP")}`],
       ["CEWPOS", `the operating-system layer over the substrate ${ext(ghRepo("CEWPOS"), "github.com/CIRISAI/CEWPOS")}`],
       ["In the Constitution", "part 8, the glossary: the decentralized network formed when nodes exchange CEG envelopes over Edge"]]))}`, { cls: "cewp-frame", id: "cewp" });
-  return `${hero}${pillars}${card("", shots, { cls: "hero shots-row" })}${fits}<h2 class="sec-h">The five layers</h2>${cewp}${checked}${detail}`;
+  return `${hero}${pillars}${standards}${card("", shots, { cls: "hero shots-row" })}${fits}<h2 class="sec-h">The five layers</h2>${cewp}${checked}${detail}`;
 }
 function panelStack(id) {
   const ecoDetail = (ids) => (ids || []).map((e) => { const it = declById(e); if (!it) return ""; const d = it.decl;
@@ -1860,7 +1871,7 @@ document.addEventListener("click", async (ev) => {
   if (ev.target.closest("#sheetclose") || ev.target.closest("#scrim")) { sheetOpen(false); return; }
   const sc = ev.target.closest("[data-ecol]");
   if (sc) { const i = +sc.dataset.ecol, b = $("board"); S.eng.col = i; markStrip(); if (b) b.scrollTo({ left: i * b.clientWidth, behavior: "smooth" }); return; }
-  const a = ev.target.closest("[data-task],[data-call],[data-callview],[data-goto],[data-string],[data-hsl],[data-runlink],[data-pstage],[data-estep],[data-ownrun],[data-runlist],[data-conn],[data-runep]");
+  const a = ev.target.closest("[data-task],[data-call],[data-callview],[data-goto],[data-string],[data-hsl],[data-runlink],[data-pstage],[data-estep],[data-ownrun],[data-runlist],[data-conn],[data-runep],[data-std]");
   if (!a) return;
   const d = a.dataset;
   if (d.runlist !== undefined) { S.runPicked = false; S.sel.probe = null; sheetIdle("runs"); request(); return; }
@@ -1878,6 +1889,7 @@ document.addEventListener("click", async (ev) => {
     else if (d.pstage) { setView("policy"); panelPolicyCell(d.pstage, "stage_instruction"); }
     else if (d.estep) await engineStep(+d.estep);
     else if (d.conn) panelConn(d.conn);
+    else if (d.std) { const st = $("d-standards"); if (st) { st.open = true; st.scrollIntoView({ behavior: "smooth", block: "start" }); } }
     else if (d.runep) { const [rk, tag] = d.runep.split("|"); await gotoRun(rk); S.sel.probe = { run: rk, ep: tag, i: -1 }; request(); panelEpisode(rk, tag); }
     else if (d.ownrun) openOwnRun();
   } catch (e) { console.warn(e); S.errors.push(String(e)); }

@@ -243,7 +243,14 @@ The header has five tabs: Overview, Engine, Test runs, Markets, More.
    frame, "Together these layers are CEWP, the CIRIS Epistemic Web Platform", with links to ciris.ai/cewp, the CEWP
    site's how-it-works and mesh pages and its code; CEWPOS (the operating-system layer over the substrate) is in the
    frame's "In technical terms" only. CEWP is not a sixth layer; Eric's layer order is unchanged. The simulation's people
-   and device counts are not quoted. Below them: The hero: the product sentence, verbatim
+   and device counts are not quoted. **Standards** (Eric: "we need to embrace our position"): a closed Document under the pillars names the
+   three individual Internet-Drafts the record and trace formats are written to (the CEG draft, the trace draft, the
+   trace-context draft, each linked to its datatracker page, which carries the current version) and says the CEG draft
+   is cited by four independent individual Internet-Drafts, including the one behind the proposed SCITT recharter text;
+   a nested Document gives what that draft cites it for and names the other three. It states its limit on the page:
+   all are individual drafts and work in progress, none is a working-group document, no standard has adopted CEG, and
+   no outside draft cites the two trace drafts yet. The text matches README.md "Standards" and docs/index.html
+   #standards; the security and privacy pillars point to it. Below them: The hero: the product sentence, verbatim
    ("secure" links to ciris.ai/crypto-agility, "private" to ciris.ai/contextual-integrity), one line on what this
    site shows, ciris.ai and the Web4 paper, and two of the client's own screenshots with captions. "How it fits
    together": five steps (you install the app; it runs your node; your agent runs on top of it; everything it does is

@@ -114,7 +114,10 @@ P14, P15 added the same day for the side panel, the phone layout and the Overvie
   P20 (added 2026-12-06) the Overview is built around three pillars, in order Security, Privacy, Safety: each has a
       plain text, at least one link out, every link out in the set that answered 200 on 2026-12-06, and at least one
       link into the explorer that opens its view. The five layer bands sit inside one frame naming CEWP, the CIRIS
-      Epistemic Web Platform (not a sixth layer), whose links out all answered 200 on 2026-12-06.
+      Epistemic Web Platform (not a sixth layer), whose links out all answered 200 on 2026-12-06. A closed Standards
+      block names the three Internet-Drafts the formats are written to and who cites the CEG draft, says its limit
+      (individual drafts, work in progress, no working-group document, no outside citation of the trace drafts), links
+      only to pages that answered 200 on 2026-12-07, and the security and privacy pillars point to it.
 """
 import argparse, contextlib, glob, gzip, json, os, re, socket, subprocess, sys, time
 
@@ -157,6 +160,11 @@ PILLAR_200 = {"https://ciris.ai/crypto-agility", "https://ciris.ai/contextual-in
 # P20: the CEWP frame's links, each answered 200 on 2026-12-06
 CEWP_200 = {"https://ciris.ai/cewp", "https://cirisai.github.io/CEWP/how-it-works.html", "https://cirisai.github.io/CEWP/mesh.html",
             "https://github.com/CIRISAI/CEWP", "https://cirisai.github.io/CEWP/", "https://github.com/CIRISAI/CEWPOS"}
+# P20: the Standards block's links, each answered 200 on 2026-12-07
+DTK = "https://datatracker.ietf.org/doc/"
+STANDARDS_200 = {DTK + d + "/" for d in ("draft-moore-scitt-ciris-ceg", "draft-moore-scitt-ciris-trace", "draft-moore-scitt-ciris-trace-context",
+                 "draft-mih-scitt-common-layer", "draft-nestorov-scitt-p10-underdetermination", "draft-sparysh-pala-audit",
+                 "draft-yetis-scitt-figure-receipts")} | {DTK + "draft-moore-scitt-ciris-ceg/referencedby/"}
 OUT19, ENG19 = {"dma_output", "draft", "conscience_feedback"}, {"stage_instruction", "schema_instruction", "pipeline_position"}
 
 
@@ -1037,6 +1045,25 @@ def main():
                 out: [...f.querySelectorAll('a[href]')].map(x => x.href).filter(h => !f.querySelector('.layer') || ![...f.querySelectorAll('.layer a[href]')].some(y => y.href === h)) }; })()""")
             if not fr or "CEWP" not in fr["title"] or fr["layers"] != 5 or not fr["out"] or not set(fr["out"]) <= CEWP_200:
                 p20.append(f"CEWP frame {fr}")
+            # the Standards block: closed at first, its links in the set that answered 200, its limit said; the security
+            # and privacy pillars point to it, and the pointer opens it
+            sd = page.evaluate("""(() => { const d = document.getElementById('d-standards'); if (!d) return null;
+              return { closed: !d.open, text: d.textContent.replace(/\\s+/g, ' '), out: [...d.querySelectorAll('a[href]')].map(x => x.href),
+                ptr: ['security', 'privacy', 'safety'].map(id => !!document.querySelector('#pillar-' + id + ' [data-std]')) }; })()""")
+            need_sd = {DTK + "draft-moore-scitt-ciris-ceg/", DTK + "draft-moore-scitt-ciris-trace/", DTK + "draft-moore-scitt-ciris-trace-context/",
+                       DTK + "draft-moore-scitt-ciris-ceg/referencedby/", DTK + "draft-mih-scitt-common-layer/"}
+            if (not sd or not sd["closed"] or not set(sd["out"]) <= STANDARDS_200 or not need_sd <= set(sd["out"])
+                    or "none is a working-group document" not in sd["text"] or "no outside draft cites the two trace drafts" not in sd["text"]
+                    or sd["ptr"] != [True, True, False]):
+                p20.append(f"Standards block {sd and {k: v for k, v in sd.items() if k != 'text'}}")
+            else:
+                page.locator("#pillar-security details.tech > summary").first.click(); settle(200)
+                page.locator("#pillar-security [data-std]").first.click(); settle(600)
+                if not page.evaluate("document.getElementById('d-standards').open"):
+                    p20.append("the pointer in the security pillar did not open the Standards block")
+                else:
+                    take("the Standards block"); shot("eco-standards", "1d-overview-standards.png")
+                page.evaluate("document.getElementById('d-standards').open = false; document.querySelectorAll('#view .pillar details.tech').forEach(d => d.open = false)")
             cond.append(("P20 the Overview is built around Security, Privacy and Safety, each linking out (200) and into the explorer; CEWP frames the five layers", not p20 and len(pil) == 3,
                          f"{len(pil)} pillars, {sum(len(x['out']) for x in pil)} links out, {sum(len(x['go']) for x in pil)} links in; CEWP frame {fr and (fr['layers'], len(fr['out']))}; problems {p20}"))
 
