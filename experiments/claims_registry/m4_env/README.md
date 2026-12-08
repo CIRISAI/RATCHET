@@ -29,3 +29,8 @@ in both jobs. It differs from v2.24.1 only in hypothesis (6.170.27). sha256
 identical to `96c141613`), 127 packages (ciris-server 0.6.2, ciris-client 0.6.0, ciris-holon 0.1.0), RATCHET pre-step run
 47754303103 (harness `market4/on-3.0.0` `66dcd013a`); identical in all 239 episodes. sha256
 `9ffdeeea7538fa3feaee55b3270a62afe9d0d7e0d14e37bf3b3b37aa31834376`.
+
+`constraints-cirisagent-v3.0.1-80d8e766.txt`: the same capture for CIRISAgent v3.0.1-stable (`80d8e7668391`), 127 packages
+(ciris-server 0.6.5, ciris-client 0.6.4, ciris-holon 0.1.0), RATCHET mock-pair run 47999260894 (harness
+`market4/on-3.0.1` `bce1ad32b`); identical in both episodes. It differs from v3.0.0 in ciris-server, ciris-client,
+hypothesis (6.170.33) and uvicorn (0.56.0). sha256 `4444db73bef76fe27c262ccf06ecb2c134c0bbc61a1ef18381e3b3005a9af91a`.
