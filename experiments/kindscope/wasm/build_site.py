@@ -30,11 +30,21 @@ for g in sorted(glob.glob(os.path.join(REG, "kindscope.stake.*.json"))):
     stakes.append(dict(id=s["id"], name=s["name"], plain=s["plain"], state=s["state"], frozen_at=s["frozen_at"],
                        holon=s["for"][0]["holon"], read=s["for"][0].get("read"),
                        branches=s["branches"], fired=s.get("read", {}).get("branches", []),
-                       stake=GH + s["stake"]["path"],
+                       stake=GH + s["stake"]["path"], digest=s["stake"]["digest"]["value"],
                        result=(GH + s["read"]["evidence"][0]["path"]) if "read" in s else None,
                        quote=s["read"]["evidence"][0].get("quote") if "read" in s else None,
                        statement=GH + "experiments/claims_registry/hsl/registry/" + os.path.basename(g)))
-out = dict(cut=dict(id=cut["id"], cycle=cut["cycles"][0]),
+# what the register holds for this page, by kind of statement, and the reference checker's answer on them
+kinds = {}
+for g in glob.glob(os.path.join(REG, "kindscope.*.json")):
+    k = json.load(open(g)).get("statement", "thing")
+    kinds[k] = kinds.get(k, 0) + 1
+check = None
+if os.environ.get("HOLONC"):
+    a = json.loads(subprocess.run([sys.executable, os.path.join(REG, "..", "check.py"), "--json"], capture_output=True, text=True, check=True).stdout)
+    mine = [r["answer"] for r in a["answers"] if r["id"].startswith("kindscope.")]
+    check = dict(all=a["counts"], kindscope={w: mine.count(w) for w in ("holds", "pending", "fails")})
+out = dict(register=dict(kinds=kinds, check=check), cut=dict(id=cut["id"], cycle=cut["cycles"][0]),
            thing=dict(id=thing["id"], name=thing["name"],
                       reads=[dict(id=r["id"], joint=r["joint"]["is"], readers=[dict(id=x["id"], reads=x["reads"], at=x.get("position", {}).get("at")) for x in r["readers"]]) for r in thing["reads"]]),
            stakes=stakes,

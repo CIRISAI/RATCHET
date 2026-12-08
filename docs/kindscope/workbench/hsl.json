@@ -1,4 +1,23 @@
 {
+ "register": {
+  "kinds": {
+   "stake": 21,
+   "thing": 43,
+   "cut": 3
+  },
+  "check": {
+   "all": {
+    "holds": 162,
+    "pending": 25,
+    "fails": 0
+   },
+   "kindscope": {
+    "holds": 67,
+    "pending": 0,
+    "fails": 0
+   }
+  }
+ },
  "cut": {
   "id": "kindscope.goldworm_forward",
   "cycle": {
@@ -134,6 +153,7 @@
     "pass.holds"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_CAL1.md",
+   "digest": "cc9354b71c906b4f71831e43604433a5c0031eeb273786fb64ca868b3630c474",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/CAL1_RESULTS.md",
    "quote": "The frame closes exactly (C3, C4).",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.cal1.json"
@@ -162,6 +182,7 @@
     "pass.holds"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_CALG.md",
+   "digest": "7281b79e46fd13938de92252851b643a5feac1d2537ba3d24b58131ed2cb1161",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/CALG_RESULTS.md",
    "quote": "is an instrument fault (taps summed as if the stream were additive), not a property of the model.",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.calg.json"
@@ -190,6 +211,7 @@
     "pass.holds"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_CALG_LONG.md",
+   "digest": "78f223296210b2637649de44db2dc7806f67427ef073c5dafd21f42c2226ac88",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/CALG_RESULTS.md",
    "quote": "EXIT-G may freeze on this instrument (SDPA, chunked prefill)",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.calg_long.json"
@@ -229,6 +251,7 @@
     "x2.holds"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_CROSS1.md",
+   "digest": "1bbb1c7bd2d16a2b91f051958db43d9871690c59b0b5d2f15101c9e8f88254fa",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/CROSS1_RESULTS.md",
    "quote": "By the letter: X1 holds and X2 holds",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.cross1.json"
@@ -278,6 +301,7 @@
     "p2.void"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_EDIT1.md",
+   "digest": "9cdddb2542887c7bd99d99a2062d786330aad882051536f61a129acb08a6d0ae",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md",
    "quote": "every probe-direction rank-one edit was UNREACHABLE up to 200× the write norm",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.edit1.json"
@@ -327,6 +351,7 @@
     "p2.holds"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_EDIT2.md",
+   "digest": "49f3e59fa07b10015edeb199c10c070db97af808e7967304a5729d14435acc14",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md",
    "quote": "Most of the change is held up by continued force, not settled into the weights.",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.edit2.json"
@@ -358,6 +383,7 @@
    ],
    "fired": [],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_EXITG.md",
+   "digest": "e2f81e7d824476125eb614c8c31c438b505cda3e6c9ebbba9351d1fd5d473d8e",
    "result": null,
    "quote": null,
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.exitg.json"
@@ -408,6 +434,7 @@
     "e3.holds"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_EXITG2.md",
+   "digest": "fdb030c6c3c72c59fde8b3643e16c49ed8228c0f2c4530b60893e6cfa84a4e63",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EXITG_RESULTS.md",
    "quote": "By the preregistration's own rule, E2 failing means E1 is not evidence",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.exitg2.json"
@@ -457,6 +484,7 @@
     "u2.void"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_FOLD1.md",
+   "digest": "859c714d19489403bfba0c26e73c848c4cbbec3d041ab05fb37b96d43f2a8371",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/FOLD1_RESULTS.md",
    "quote": "partial projection builds states the model never sees",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.fold1.json"
@@ -672,6 +700,7 @@
     "t2.holds"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_FOLD2.md",
+   "digest": "579c676dbc94a8dfc234c884fed5031dfae69a499846654970e978564ff70062",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/FOLD2_RESULTS.md",
    "quote": "13 of 18 lines hold (S1, N1, M1, M2, K1, D1, D3, F1, F2, P1, P3, T1, T2); 5 do not (D2, X1, X2, F3, P2).",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.fold2.json"
@@ -854,6 +883,7 @@
     "o1.fails"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_FOLD2B.md",
+   "digest": "edfa7e3e37d836a36360c187f1f243ed0f69c5bea800b46222477e03c41f5f53",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/FOLD2B_RESULTS.md",
    "quote": "13 of 15 lines hold (C1, C2, P1, P2, Q1, M1, T2, T3, T4, T1, F2, F3, S1); 2 do not (F1, O1).",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.fold2b.json"
@@ -919,6 +949,7 @@
     "p3.holds"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_MLP0_1.md",
+   "digest": "cecbbc157e637fc5c62d3a10d0172e4d792bfe17cb32293de72ee8200061af17",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/MLP0_1_RESULTS.md",
    "quote": "P2 mlp0 more context-invariant than attn0",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.mlp0_1.json"
@@ -968,6 +999,7 @@
     "p2.void"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_MLP0_2.md",
+   "digest": "dd154de155ca1426b5165d6fcfb0d0b19875aa2f456ed8674bbe0f9291defec4",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md",
    "quote": "so even a self-patch reads ~1e-9 (summation order)",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.mlp0_2.json"
@@ -1001,6 +1033,7 @@
     "p2.void"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_MLP0_3.md",
+   "digest": "b9e7d420a7422783c8cf69bd4dbe42650f697f7885bd09df186f066ea0110ab3",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md",
    "quote": "donors were matched on lower-cased forms; 2 of 71,195 had a differently cased last byte",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.mlp0_3.json"
@@ -1034,6 +1067,7 @@
     "p2.holds"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_MLP0_4.md",
+   "digest": "51476c64eeb90a4494c8773f76f65f3965a22bfd0a7946b66b13b75e58fb473d",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md",
    "quote": "H-SUFFIX holds on two independent tests",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.mlp0_4.json"
@@ -1094,6 +1128,7 @@
     "p2.holds"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_PARALLAX1.md",
+   "digest": "9e744054307f8bcdee0f71e3672bf112fa90dce1af07aa8c302686199a0ec6e1",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PARALLAX_NOTES.md",
    "quote": "the pure-category alternative is refuted",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.parallax1.json"
@@ -1143,6 +1178,7 @@
     "p2.holds"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_PARALLAX2.md",
+   "digest": "341589cdac249492db027445d78832f80f1db123667080bcd5754991b16dc540",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PARALLAX_NOTES.md",
    "quote": "H-CATEGORY-EARLY 9/9 cells: adjectives over nouns within each first-letter",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.parallax2.json"
@@ -1204,6 +1240,7 @@
     "h4.fails"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_PARALLAXH.md",
+   "digest": "1c43c57a6f99eca08860d0b100a650dc5924ee38a746b190fb08a6355363b167",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PARALLAX_NOTES.md",
    "quote": "Two mismatch directions: the probe at mlp0 is predictive but unread",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.parallaxh.json"
@@ -1331,6 +1368,7 @@
     "k2.fails"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_READ1.md",
+   "digest": "ec1192077eca7da429fd4399ffc6028f6e337b0a07f2fe6841875fd2449eaa4e",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/READ1_RESULTS.md",
    "quote": "Of the ten lines, two hold (K1, T3) and eight do not.",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.read1.json"
@@ -1362,6 +1400,7 @@
    ],
    "fired": [],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_VOCAB1.md",
+   "digest": "c5f025b40dfd140c1f85b3b6e5651b720dd71331d5c12fc686d94ae3aae76b64",
    "result": null,
    "quote": null,
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.vocab1.json"
@@ -1411,6 +1450,7 @@
     "w2.holds"
    ],
    "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_WIRE1.md",
+   "digest": "7f73409d6973b5fffd544f15732e01d493544d17183ce4f65d8b00d9cd2186f3",
    "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md",
    "quote": "h3 is one minor input among several, and its",
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.wire1.json"
