@@ -1,0 +1,15 @@
+# Axioms allowed in the default lake target RATCHET beyond propext, Classical.choice and Quot.sound.
+# Checked by scripts/check_axioms.py against the output of AxiomAudit.lean (CI: .github/workflows/lean.yml).
+#
+# One fully qualified name per line, then a reason after '#'. Each one here is a PRE-REGISTERED PREDICTION about an
+# `opaque` function that an experiment measures: the lake commits to the claim, and the data supports or refutes it.
+# They are stakes, not derivations, and no theorem should be cited as proved if it depends on one.
+# AxiomAudit.lean `stakes_satisfiable` shows that each has a model.
+#
+# To add a line, say what is measured, which experiment decides it, and why it cannot be a theorem.
+
+RATCHET.FrictionDistribution.FD_4_monotone_in_friction_rate  # FD-4 stake: expected cohort N_eff non-decreasing in friction rate (exp1b; opaque expectedNeffAtFrictionRate)
+RATCHET.Exp2.whiteness_bounded                              # engine contract: the whiteness statistic of a residual lies in [0, 1] (opaque whiteness on opaque Residual)
+RATCHET.Exp2.P2_monotone_in_rung                            # P2 stake: expected residual whiteness non-increasing in agency rung (Exp 2; opaque expectedWhiteness)
+RATCHET.Exp2.P3_low_agency_negative                         # P3 stake: pre-collapse Δρ sign <= 0 for rungs A0-A1 (Exp 2; opaque expectedDeltaRhoSign)
+RATCHET.Exp2.P3_high_agency_positive                        # P3 stake: pre-collapse Δρ sign >= 0 for rungs A3-A5 (Exp 2; opaque expectedDeltaRhoSign)

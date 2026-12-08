@@ -244,14 +244,16 @@ theorem steepness_effect (params : AdaptiveParams) :
     Higher β makes this argument larger.
     Since sigmoid is monotonically increasing (sigmoid_mono), higher β → higher α.
 
-    AXIOMATIZED: Requires handling positivity constraint on χ_threshold
-    in AdaptiveParams construction. -/
-axiom AW8_higher_beta_faster (χ : ℝ) (χ_threshold : ℝ) (h_χ_threshold_pos : χ_threshold > 0)
+    PROVED 2026-12-08 (was an axiom). -/
+theorem AW8_higher_beta_faster (χ : ℝ) (χ_threshold : ℝ) (h_χ_threshold_pos : χ_threshold > 0)
     (β₁ β₂ : ℝ) (h_β₁_pos : β₁ > 0) (h_β₂_pos : β₂ > 0)
     (h_β : β₁ < β₂) (h_χ_above : χ > χ_threshold) :
     let params₁ : AdaptiveParams := ⟨β₁, χ_threshold, h_β₁_pos, h_χ_threshold_pos⟩
     let params₂ : AdaptiveParams := ⟨β₂, χ_threshold, h_β₂_pos, h_χ_threshold_pos⟩
-    α params₁ χ < α params₂ χ
+    α params₁ χ < α params₂ χ := by
+  intro params₁ params₂
+  show sigmoid (β₁ * (χ - χ_threshold)) < sigmoid (β₂ * (χ - χ_threshold))
+  exact sigmoid_mono _ _ (mul_lt_mul_of_pos_right h_β (sub_pos.mpr h_χ_above))
 
 /-!
 # Threshold Selection

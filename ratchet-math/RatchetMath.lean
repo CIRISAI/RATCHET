@@ -1,3 +1,5 @@
+import RatchetMath.Basic
 import RatchetMath.FundamentalIdentity
 import RatchetMath.GeometricShrinkage
+import RatchetMath.TruthManifold
 import RatchetMath.VolumeDecay

@@ -91,7 +91,8 @@ theorem CI1_f_nonneg
 -/
 -- REMOVED 2026-12-08: `CI2_nested_rss` was an axiom whose two hypotheses were `True`, so it stated that every
 -- real number is at most every other, and False followed from it. Nothing used it. The true statement (OLS on a
--- nested design leaves RSS_u ≤ RSS_r) needs the projection argument above and is not formalised here.
+-- nested design leaves RSS_u ≤ RSS_r) is proved by the projection argument above in `RATCHET.Core.NestedRSS`
+-- (`rss_nested`, and `f_statistic_nonneg_of_nested` for CI-1 with the ordering discharged).
 
 /-- Cross-correlation asymmetry measure.
     Positive = X leads Y, Negative = Y leads X. -/

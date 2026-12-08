@@ -1,0 +1,105 @@
+name: Lean (formal/ and ratchet-math/)
+
+# Compiles RATCHET's Lean and audits its axioms. Added 2026-12-08 (Holon FormalGen review, finding R2: no CI job
+# ran `lake build`; the workflows that cite the Lean grep OverrideRate.lean for names).
+#
+# formal job:
+#   1. `lake build` of the default target RATCHET (formal/RATCHET.lean and everything it imports), with Mathlib's
+#      prebuilt cache (Mathlib v4.14.0, pinned in formal/lake-manifest.json).
+#   2. formal/AxiomAudit.lean: `#print axioms` for the headline theorems, and a census of every theorem and every
+#      declared axiom in the target. scripts/check_axioms.py fails the job on any axiom beyond propext,
+#      Classical.choice and Quot.sound that is not named in formal/AXIOM_ALLOWLIST.txt, on any sorry, and on any
+#      Lean error. The allow list holds only pre-registered stakes over opaque, measured functions.
+# ratchet-math job (a separate gate, so its clean-up cannot hold the formal/ gate hostage):
+#   1. `lake build` of ratchet-math's default target RatchetMath (the root imports every module).
+#   2. ratchet-math/AxiomCensus.lean reports every declared axiom and every theorem using sorry, and
+#      scripts/check_baseline.py also counts, by text, the sorry and axiom lines of formal/proofs/ and
+#      formal/mathlib_ext/ (no lake target compiles them). It fails only on something NEW against the committed
+#      baseline ratchet-math/LEAN_BASELINE.txt, and reports what has gone so the baseline can be lowered.
+#
+# Modules outside the default target (formal/RATCHET/RhoComputation.lean, CCA/UniversalThreshold.lean, GPUTamper/,
+# formal/proofs/, formal/mathlib_ext/) are not compiled here; see formal/AXIOM_AUDIT.md.
+#
+# Runs on a change under formal/ or ratchet-math/ or to this file, and by hand.
+
+on:
+  push:
+    paths:
+      - 'formal/**'
+      - 'ratchet-math/**'
+      - '.github/workflows/lean.yml'
+  pull_request:
+    paths:
+      - 'formal/**'
+      - 'ratchet-math/**'
+      - '.github/workflows/lean.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  formal:
+    name: Build formal/ and audit its axioms
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the default target (lake build RATCHET)
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal
+          build: true
+          test: false
+          lint: false
+          use-mathlib-cache: true
+
+      - name: Axiom audit
+        working-directory: formal
+        run: |
+          set -o pipefail
+          lake env lean AxiomAudit.lean 2>&1 | tee axiom_audit.out || true
+          python3 scripts/check_axioms.py axiom_audit.out AXIOM_ALLOWLIST.txt
+
+      - name: Keep the audit output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiom-audit
+          path: formal/axiom_audit.out
+          if-no-files-found: ignore
+
+  ratchet-math:
+    name: Build ratchet-math/ and check its baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the default target (lake build RatchetMath)
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: ratchet-math
+          build: true
+          test: false
+          lint: false
+          use-mathlib-cache: true
+
+      - name: Axiom and sorry census against the baseline
+        working-directory: ratchet-math
+        run: |
+          lake env lean AxiomCensus.lean 2>&1 | tee census.out || true
+          python3 scripts/check_baseline.py census.out LEAN_BASELINE.txt
+
+      - name: Keep the census output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ratchet-math-census
+          path: ratchet-math/census.out
+          if-no-files-found: ignore
