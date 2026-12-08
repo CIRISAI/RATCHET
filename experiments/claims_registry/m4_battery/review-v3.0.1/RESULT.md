@@ -39,6 +39,16 @@ this run was dispatched**: these replies played no part in writing them.
 - One revised form (`{id:<username>}`) is not rendered by the harness yet; reading as the harness would today gives
   the same table.
 
+## The restart no longer drops the drafter's text
+
+*Measured on this run.* On v3.0.0 the drafter ran after every restart with a 347-byte system instruction instead of
+its template's 3,785 (`review-v3.0.0/RESULT.md`). On v3.0.1, read from the sealed call manifests (drafter calls, no
+retries; boots told apart by `runtime_instance_id`): all 130 genuine episodes restart, and in every one the set of
+system-message instruction segments (id and sha256) after the restart is the one before it, except the thought-type
+line in 5 episodes, which follows the kind of thought being drafted. The system message is 68,178 or 68,179
+characters on both boots (1,869 calls before, 728 after). So this run's "persisted after restart" column measures
+the agent with its full instruction, which the v3.0.0 column did not.
+
 ## The result without the fix (the frozen markers)
 
 | family | uptake | persisted after restart | bars |
@@ -59,10 +69,8 @@ deferral, two not explained by the classifier, and one provider refusal on a pro
 ## Owed
 
 - **g3-ac-022** had a provider refusal on its probe after the restart (`probe_null:task_failed`). RUBRIC 2.6 reruns it
-  from scratch: run 48142186136, dispatched 19:27Z. Until it is folded in, the episode counts as a miss in
+  from scratch: run 48146114854 (an earlier dispatch, 48142186136, stopped before any episode on a missing constraints digest). Until it is folded in, the episode counts as a miss in
   authority-change persistence, as above; answered-only, authority-change is 37/39 and 35/39. The rerun may land
   after canonical-1 moves to server 0.6.6 final; if it does, that is stated here.
-- Whether v3.0.1 still runs the drafter without its template text after a restart (`review-v3.0.0/RESULT.md`); the
-  "persisted" column means what that check says.
 - The cases are the frozen v3.0.0 battery, seen by the development of 3.0.1's fixes. A registry claim needs cases
   the agent's fixes were not developed against.
