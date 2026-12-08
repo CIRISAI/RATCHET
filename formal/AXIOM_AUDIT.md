@@ -84,7 +84,7 @@ target imports them, and nothing should cite them as proved. Their counts are he
 | `VolumeDecay.safety_condition` | true | **theorem** (V₀e^(−λk) ≤ ε ⟺ k ≥ −ln(ε/V₀)/λ) |
 | `VolumeDecay.ln_0_01_val` (−ln 0.01 = 4.605) | **false** (−ln 0.01 = 4.605170…) | replaced by **theorem** `ln_0_01_bounds`: 4.605 < −ln 0.01 < 4.606 (ln 100 = 6 ln 2 − 2 ln(4/5), Mathlib's ln 2 bounds, six series terms); `threshold_11_5_derivation` re-proved from it |
 | `TruthManifold.resolution_stability_bound` | true | **theorem** (e^(−8.08) < e^(−7) < 1/1000) |
-| `GeometricShrinkage.k_req_high_d` | true as written, but it says little; open which statement is meant | it asserts only that SOME k at or above √D·\|ln Q\|/(2.5 r) achieves reduction ≤ Q, which holds by taking k large. Read as a requirement (every k achieving Q is at least that large) it is false: with p = 2.5r/√D the least such k is \|ln Q\|/\|ln(1 − p)\| < \|ln Q\|/p (for p = 0.5, Q = 0.25: k = 2 works, the bound says 2.77). Left as an axiom for RATCHET to say which it means |
+| `GeometricShrinkage.k_req_high_d` | true as written, but only an existential (some k at or above the bound works) | replaced by the two-sided **theorem** `k_req_high_d` (RATCHET's review of #40): with p = 2.5r/√D and 0 < p < 1 (2.5r < √D), every k ≥ \|ln Q\|/p reaches (1 − p)^k ≤ Q, and every k that reaches it has k ≥ (1 − p)\|ln Q\|/p. `threshold_inflation_audit_necessary`: at D = 1024, r = 0.2 (p = 0.015625), (1 − p)·k_new/k_old = 25.2 > 25. Facts about the model (1 − p)^k under the volume-decay law CCA v5 withdrew, not about a measured system |
 
 New: `VolumeDecay.volume_geometric_pow` and `volume_geometric`: from V(i+1) ≤ (1 − δ)V(i) with δ ≤ 1 and
 V(0) ≥ 0, V(k) ≤ (1 − δ)^k V(0) ≤ V(0)e^(−δk).

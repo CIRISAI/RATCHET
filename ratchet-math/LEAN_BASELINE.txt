@@ -7,7 +7,6 @@
 #   sorry <fully qualified theorem name>  # reason       a RatchetMath theorem that uses sorry, allowed for now
 #   text <path> sorry=<n> axiom=<n>       # reason       text counts for a Lean file no lake target compiles
 
-axiom RATCHET.Math.k_req_high_d   # true as written (an existential over k), but the "required k" reading is false; RATCHET to choose the statement (formal/AXIOM_AUDIT.md)
 
 text formal/proofs/DetectionPower.lean sorry=10 axiom=0            # outside every lake root
 text formal/proofs/TCGapsVerification.lean sorry=4 axiom=0         # outside every lake root
