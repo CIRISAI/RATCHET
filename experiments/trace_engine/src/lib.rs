@@ -36,7 +36,7 @@ pub struct Engine {
 }
 
 #[inline]
-fn sum_dot(a: &[f32], b: &[f32]) -> f32 {
+pub fn sum_dot(a: &[f32], b: &[f32]) -> f32 {
     let mut s = 0f32;
     for i in 0..a.len() {
         s += a[i] * b[i];
@@ -45,14 +45,14 @@ fn sum_dot(a: &[f32], b: &[f32]) -> f32 {
 }
 
 #[inline]
-fn splitmix(mut x: u64) -> u64 {
+pub fn splitmix(mut x: u64) -> u64 {
     x = x.wrapping_add(0x9E3779B97F4A7C15);
     x = (x ^ (x >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
     x = (x ^ (x >> 27)).wrapping_mul(0x94D049BB133111EB);
     x ^ (x >> 31)
 }
 
-fn ln(x: &[f32], w: &[f32], b: &[f32]) -> Vec<f32> {
+pub fn ln(x: &[f32], w: &[f32], b: &[f32]) -> Vec<f32> {
     let mut m = 0f32;
     for a in x { m += a; }
     m /= D as f32;
@@ -79,12 +79,12 @@ pub fn exp_(x: f32) -> f32 {
 
 /// tanh(y) = 1 - 2 / (exp(2y) + 1)
 #[inline]
-fn tanh_(y: f32) -> f32 {
+pub fn tanh_(y: f32) -> f32 {
     1.0 - 2.0 / (exp_(2.0 * y) + 1.0)
 }
 
 #[inline]
-fn gelu(a: f32) -> f32 {
+pub fn gelu(a: f32) -> f32 {
     0.5 * a * (1.0 + tanh_(0.797_884_6_f32 * (a + 0.044715 * a * a * a)))
 }
 
@@ -106,7 +106,7 @@ impl Engine {
     }
 
     /// the trace rule: unit n's code on `side` of block l, generated into out
-    fn trace(&self, pool: &[f32], l: usize, side: u64, n: usize, out: &mut [f32]) {
+    pub fn trace(&self, pool: &[f32], l: usize, side: u64, n: usize, out: &mut [f32]) {
         let q = self.q;
         for j in 0..4u64 {
             let h = splitmix(((l as u64) << 40) | (side << 32) | ((n as u64) << 8) | j);
