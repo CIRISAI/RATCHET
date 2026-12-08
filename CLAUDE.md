@@ -291,7 +291,7 @@ rounded up.
 | ρ_critical substrate-specific | **wager** | Per-substrate calibration; corridor measure = k_eff saturation (Gate 0) |
 | Corridor is two-sided (chaos *and* rigidity fragile) | **open** | Chaos arm measured; **rigidity arm never measured** on this substrate (C-14) |
 | Software can induce collapse | **DISPUTED** | Contradicted 3-to-1 (C-13) |
-| S3 > 13% stabilizes | **wager** | Agent mix sweep (simulation) |
+| S3 > 13% stabilizes | **refuted in the model** (2026-12-08) | Both Lean forms proved false (`high_S3_stabilizes_is_false`: at the defaults f = (0, 0.7, 0.3) gives ρ = 0.6115 > 0.43; `s3_stability_threshold_is_false`); axioms removed (#41). At the defaults f₃ ≥ 0.62 suffices: **wager** (grid search, not in Lean). `formal/AXIOM_AUDIT.md` |
 | ES predicts collapse | **open** | From literature (PNAS 2025); not locally tested |
 | 41.8% leading indicators | **wager** | Not implemented |
 
