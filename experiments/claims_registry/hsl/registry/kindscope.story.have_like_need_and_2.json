@@ -1,0 +1,284 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "kindscope.story.have_like_need_and_2",
+ "name": "a place in a story where have, like, need, run or want comes next",
+ "plain": "A kind of place in the children's stories: the next word is one of 5 words that stand after the same words and before the same words or marks (have, like, need, run or want). Its 5 choices are the word pairs the text mining joined. Each choice has one reader: the model's next byte where the two spellings part. Found from the text alone; what the model's state holds for it is for a stake to measure.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "the 192-wide state after step 12 at the byte where the two spellings part"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "kindscope.goldworm",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/kindscope/fold_scenarios.json",
+   "quote": "{\"scenario\": \"have_like_need_and_2\", \"words\": [\"have\", \"like\", \"need\", \"run\", \"want\"], \"pairs\": [\"have/need\", \"need/want\", \"like/run\", \"like/want\", \"have/want\"]}"
+  },
+  {
+   "path": "experiments/kindscope/fold_mine.py",
+   "quote": "Two words are a pair when each is"
+  }
+ ],
+ "views": [
+  {
+   "id": "have_or_need",
+   "reads": "which of the two words have and need comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "need_or_want",
+   "reads": "which of the two words need and want comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "like_or_run",
+   "reads": "which of the two words like and run comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "like_or_want",
+   "reads": "which of the two words like and want comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "have_or_want",
+   "reads": "which of the two words have and want comes next, as the state holds it where their spellings part"
+  }
+ ],
+ "reads": [
+  {
+   "id": "have or need",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.have_or_need",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "have_or_need"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "need or want",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.need_or_want",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "need_or_want"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "like or run",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.like_or_run",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "like_or_run"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "like or want",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.like_or_want",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "like_or_want"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "have or want",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.have_or_want",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "have_or_want"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "all",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.have_or_need",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "have_or_need"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.need_or_want",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "need_or_want"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.like_or_run",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "like_or_run"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.like_or_want",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "like_or_want"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.have_or_want",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "have_or_want"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "That the words of this scenario mean alike. They stand in the same places; nothing else is claimed.",
+  "Any joint among this scenario's choices or with another scenario's. Which scenarios the stories decide together is counted from the text in fold_scenarios.json and is not a reading of the model.",
+  "The place where the choice waits, before the answer's first byte. It is not measured."
+ ]
+}

@@ -1,0 +1,239 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "kindscope.story.an_lots_many_and_2",
+ "name": "a place in a story where an, lots, many, no or some comes next",
+ "plain": "A kind of place in the children's stories: the next word is one of 5 words that stand after the same words and before the same words or marks (an, lots, many, no or some). Its 4 choices are the word pairs the text mining joined. Each choice has one reader: the model's next byte where the two spellings part. Found from the text alone; what the model's state holds for it is for a stake to measure.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "the 192-wide state after step 12 at the byte where the two spellings part"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "kindscope.goldworm",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/kindscope/fold_scenarios.json",
+   "quote": "{\"scenario\": \"an_lots_many_and_2\", \"words\": [\"an\", \"lots\", \"many\", \"no\", \"some\"], \"pairs\": [\"lots/some\", \"many/some\", \"an/no\", \"many/no\"]}"
+  },
+  {
+   "path": "experiments/kindscope/fold_mine.py",
+   "quote": "Two words are a pair when each is"
+  }
+ ],
+ "views": [
+  {
+   "id": "lots_or_some",
+   "reads": "which of the two words lots and some comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "many_or_some",
+   "reads": "which of the two words many and some comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "an_or_no",
+   "reads": "which of the two words an and no comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "many_or_no",
+   "reads": "which of the two words many and no comes next, as the state holds it where their spellings part"
+  }
+ ],
+ "reads": [
+  {
+   "id": "lots or some",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.lots_or_some",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "lots_or_some"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "many or some",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.many_or_some",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "many_or_some"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "an or no",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.an_or_no",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "an_or_no"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "many or no",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.many_or_no",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "many_or_no"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "all",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.lots_or_some",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "lots_or_some"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.many_or_some",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "many_or_some"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.an_or_no",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "an_or_no"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.many_or_no",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "many_or_no"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "That the words of this scenario mean alike. They stand in the same places; nothing else is claimed.",
+  "Any joint among this scenario's choices or with another scenario's. Which scenarios the stories decide together is counted from the text in fold_scenarios.json and is not a reading of the model.",
+  "The place where the choice waits, before the answer's first byte. It is not measured."
+ ]
+}

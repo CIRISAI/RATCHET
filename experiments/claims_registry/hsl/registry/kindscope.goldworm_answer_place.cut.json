@@ -1,0 +1,59 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "cut",
+ "id": "kindscope.goldworm_answer_place",
+ "name": "GoldWorm v6 at the place where an answer is written, read after step 12 about the reader's own average state",
+ "plain": "One forward pass at the byte where two words' spellings part, grouped as the embedding and six blocks (a look-back and a rewrite each). A read under this cut is made on the state after step 12, the last look-back, and is about the average state of that reader's own places. A different step, a different place (the place where the choice waits) or a different average is a different cut.",
+ "kind": "grouping",
+ "cycles": [
+  {
+   "id": "forward",
+   "length": 13,
+   "unit": "a write to the state: 1 the embedding, then a look-back and a rewrite for each of six blocks"
+  }
+ ],
+ "groups": {
+  "cycle": "forward",
+  "parts": [
+   [
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    8,
+    9
+   ],
+   [
+    10,
+    11
+   ],
+   [
+    12,
+    13
+   ]
+  ]
+ },
+ "definition": [
+  {
+   "path": "experiments/kindscope/PREREG_FOLD2.md",
+   "digest": {
+    "alg": "sha-256",
+    "value": "579c676dbc94a8dfc234c884fed5031dfae69a499846654970e978564ff70062"
+   }
+  }
+ ],
+ "not_claimed": [
+  "That a read under this cut holds at the place where the choice waits, at another step, or about another average state. Each is another cut and is not measured here."
+ ]
+}

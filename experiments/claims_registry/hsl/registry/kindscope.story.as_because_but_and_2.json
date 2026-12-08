@@ -1,0 +1,329 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "kindscope.story.as_because_but_and_2",
+ "name": "a place in a story where as, because, but, until or when comes next",
+ "plain": "A kind of place in the children's stories: the next word is one of 5 words that stand after the same words and before the same words or marks (as, because, but, until or when). Its 6 choices are the word pairs the text mining joined. Each choice has one reader: the model's next byte where the two spellings part. Found from the text alone; what the model's state holds for it is for a stake to measure.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "the 192-wide state after step 12 at the byte where the two spellings part"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "kindscope.goldworm",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/kindscope/fold_scenarios.json",
+   "quote": "{\"scenario\": \"as_because_but_and_2\", \"words\": [\"as\", \"because\", \"but\", \"until\", \"when\"], \"pairs\": [\"but/until\", \"because/but\", \"but/when\", \"as/when\", \"because/until\", \"until/when\"]}"
+  },
+  {
+   "path": "experiments/kindscope/fold_mine.py",
+   "quote": "Two words are a pair when each is"
+  }
+ ],
+ "views": [
+  {
+   "id": "but_or_until",
+   "reads": "which of the two words but and until comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "because_or_but",
+   "reads": "which of the two words because and but comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "but_or_when",
+   "reads": "which of the two words but and when comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "as_or_when",
+   "reads": "which of the two words as and when comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "because_or_until",
+   "reads": "which of the two words because and until comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "until_or_when",
+   "reads": "which of the two words until and when comes next, as the state holds it where their spellings part"
+  }
+ ],
+ "reads": [
+  {
+   "id": "but or until",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.but_or_until",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "but_or_until"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "because or but",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.because_or_but",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "because_or_but"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "but or when",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.but_or_when",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "but_or_when"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "as or when",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.as_or_when",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "as_or_when"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "because or until",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.because_or_until",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "because_or_until"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "until or when",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.until_or_when",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "until_or_when"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "all",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.but_or_until",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "but_or_until"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.because_or_but",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "because_or_but"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.but_or_when",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "but_or_when"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.as_or_when",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "as_or_when"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.because_or_until",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "because_or_until"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.until_or_when",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "until_or_when"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "That the words of this scenario mean alike. They stand in the same places; nothing else is claimed.",
+  "Any joint among this scenario's choices or with another scenario's. Which scenarios the stories decide together is counted from the text in fold_scenarios.json and is not a reading of the model.",
+  "The place where the choice waits, before the answer's first byte. It is not measured."
+ ]
+}

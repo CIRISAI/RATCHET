@@ -1,0 +1,194 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "kindscope.story.by_in_on_and_1",
+ "name": "a place in a story where by, in, on or with comes next",
+ "plain": "A kind of place in the children's stories: the next word is one of 4 words that stand after the same words and before the same words or marks (by, in, on or with). Its 3 choices are the word pairs the text mining joined. Each choice has one reader: the model's next byte where the two spellings part. Found from the text alone; what the model's state holds for it is for a stake to measure.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "the 192-wide state after step 12 at the byte where the two spellings part"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "kindscope.goldworm",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/kindscope/fold_scenarios.json",
+   "quote": "{\"scenario\": \"by_in_on_and_1\", \"words\": [\"by\", \"in\", \"on\", \"with\"], \"pairs\": [\"in/with\", \"in/on\", \"by/in\"]}"
+  },
+  {
+   "path": "experiments/kindscope/fold_mine.py",
+   "quote": "Two words are a pair when each is"
+  }
+ ],
+ "views": [
+  {
+   "id": "in_or_with",
+   "reads": "which of the two words in and with comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "in_or_on",
+   "reads": "which of the two words in and on comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "by_or_in",
+   "reads": "which of the two words by and in comes next, as the state holds it where their spellings part"
+  }
+ ],
+ "reads": [
+  {
+   "id": "in or with",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.in_or_with",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "in_or_with"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "in or on",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.in_or_on",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "in_or_on"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "by or in",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.by_or_in",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "by_or_in"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "all",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.in_or_with",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "in_or_with"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.in_or_on",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "in_or_on"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.by_or_in",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "by_or_in"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "That the words of this scenario mean alike. They stand in the same places; nothing else is claimed.",
+  "Any joint among this scenario's choices or with another scenario's. Which scenarios the stories decide together is counted from the text in fold_scenarios.json and is not a reading of the model.",
+  "The place where the choice waits, before the answer's first byte. It is not measured."
+ ]
+}

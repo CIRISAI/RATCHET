@@ -1,0 +1,374 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "kindscope.story.always_feeling_just_and_3",
+ "name": "a place in a story where always, feeling, just, so, still or very comes next",
+ "plain": "A kind of place in the children's stories: the next word is one of 6 words that stand after the same words and before the same words or marks (always, feeling, just, so, still or very). Its 7 choices are the word pairs the text mining joined. Each choice has one reader: the model's next byte where the two spellings part. Found from the text alone; what the model's state holds for it is for a stake to measure.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "the 192-wide state after step 12 at the byte where the two spellings part"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [
+  {
+   "id": "kindscope.goldworm",
+   "relation": "context",
+   "reach": {
+    "kind": "not_stated"
+   }
+  }
+ ],
+ "source": [
+  {
+   "path": "experiments/kindscope/fold_scenarios.json",
+   "quote": "{\"scenario\": \"always_feeling_just_and_3\", \"words\": [\"always\", \"feeling\", \"just\", \"so\", \"still\", \"very\"], \"pairs\": [\"so/very\", \"feeling/still\", \"always/still\", \"still/very\", \"always/feeling\", \"always/very\", \"feeling/just\"]}"
+  },
+  {
+   "path": "experiments/kindscope/fold_mine.py",
+   "quote": "Two words are a pair when each is"
+  }
+ ],
+ "views": [
+  {
+   "id": "so_or_very",
+   "reads": "which of the two words so and very comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "feeling_or_still",
+   "reads": "which of the two words feeling and still comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "always_or_still",
+   "reads": "which of the two words always and still comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "still_or_very",
+   "reads": "which of the two words still and very comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "always_or_feeling",
+   "reads": "which of the two words always and feeling comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "always_or_very",
+   "reads": "which of the two words always and very comes next, as the state holds it where their spellings part"
+  },
+  {
+   "id": "feeling_or_just",
+   "reads": "which of the two words feeling and just comes next, as the state holds it where their spellings part"
+  }
+ ],
+ "reads": [
+  {
+   "id": "so or very",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.so_or_very",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "so_or_very"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "feeling or still",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.feeling_or_still",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "feeling_or_still"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "always or still",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.always_or_still",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "always_or_still"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "still or very",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.still_or_very",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "still_or_very"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "always or feeling",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.always_or_feeling",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "always_or_feeling"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "always or very",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.always_or_very",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "always_or_very"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "feeling or just",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.feeling_or_just",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "feeling_or_just"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "all",
+   "cut": "kindscope.goldworm_answer_place",
+   "readers": [
+    {
+     "id": "next_byte.so_or_very",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "so_or_very"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.feeling_or_still",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "feeling_or_still"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.always_or_still",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "always_or_still"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.still_or_very",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "still_or_very"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.always_or_feeling",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "always_or_feeling"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.always_or_very",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "always_or_very"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_byte.feeling_or_just",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_READ1.md",
+      "quote": "The answer is the next byte: X[k] or Y[k]."
+     },
+     "reads": [
+      "feeling_or_just"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 12
+     },
+     "acts": "none"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "That the words of this scenario mean alike. They stand in the same places; nothing else is claimed.",
+  "Any joint among this scenario's choices or with another scenario's. Which scenarios the stories decide together is counted from the text in fold_scenarios.json and is not a reading of the model.",
+  "The place where the choice waits, before the answer's first byte. It is not measured."
+ ]
+}
