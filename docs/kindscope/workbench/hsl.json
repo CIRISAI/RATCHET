@@ -1,0 +1,899 @@
+{
+ "cut": {
+  "id": "kindscope.goldworm_forward",
+  "cycle": {
+   "id": "forward",
+   "length": 13,
+   "unit": "a write to the state: 1 the embedding, 2 attn0, 3 mlp0, 4 attn1, 5 mlp1, 6 attn2, 7 mlp2, 8 attn3, 9 mlp3, 10 attn4, 11 mlp4, 12 attn5, 13 mlp5"
+  }
+ },
+ "thing": {
+  "id": "kindscope.goldworm",
+  "name": "GoldWorm v6 base, as kindscope reads it",
+  "reads": [
+   {
+    "id": "lookup at a word's last byte",
+    "joint": "single",
+    "readers": [
+     {
+      "id": "next_bytes",
+      "reads": [
+       "word_ending"
+      ],
+      "at": 3
+     }
+    ]
+   },
+   {
+    "id": "category before a word, read and written",
+    "joint": "not_measured",
+    "readers": [
+     {
+      "id": "probe",
+      "reads": [
+       "category_reading"
+      ],
+      "at": null
+     },
+     {
+      "id": "next_word",
+      "reads": [
+       "category_writer",
+       "first_byte_forecast"
+      ],
+      "at": null
+     }
+    ]
+   },
+   {
+    "id": "category early, byte late",
+    "joint": "not_measured",
+    "readers": [
+     {
+      "id": "next_word_early",
+      "reads": [
+       "category_writer"
+      ],
+      "at": 3
+     },
+     {
+      "id": "next_word_late",
+      "reads": [
+       "first_byte_forecast"
+      ],
+      "at": 13
+     }
+    ]
+   },
+   {
+    "id": "all",
+    "joint": "not_measured",
+    "readers": [
+     {
+      "id": "next_bytes",
+      "reads": [
+       "word_ending"
+      ],
+      "at": 3
+     },
+     {
+      "id": "probe",
+      "reads": [
+       "category_reading"
+      ],
+      "at": null
+     },
+     {
+      "id": "next_word",
+      "reads": [
+       "category_writer",
+       "first_byte_forecast"
+      ],
+      "at": null
+     },
+     {
+      "id": "next_word_early",
+      "reads": [
+       "category_writer"
+      ],
+      "at": 3
+     },
+     {
+      "id": "next_word_late",
+      "reads": [
+       "first_byte_forecast"
+      ],
+      "at": 13
+     }
+    ]
+   }
+  ]
+ },
+ "stakes": [
+  {
+   "id": "kindscope.stake.cal1",
+   "name": "CAL-1: the port is the published model and the frame closes",
+   "plain": "Five checks on the port of GoldWorm v6 written from its tensor layout: the published score on the published positions, every write summing to the final state, the logits rebuilt from the writes, and two passes identical.",
+   "state": "scored",
+   "frozen_at": "2026-11-11",
+   "holon": "kindscope.goldworm",
+   "read": null,
+   "branches": [
+    {
+     "id": "pass.holds",
+     "line": "pass",
+     "says": "all five checks are within their bars"
+    },
+    {
+     "id": "pass.fails",
+     "line": "pass",
+     "says": "a check is outside its bar"
+    }
+   ],
+   "fired": [
+    "pass.holds"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_CAL1.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/CAL1_RESULTS.md",
+   "quote": "The frame closes exactly (C3, C4).",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.cal1.json"
+  },
+  {
+   "id": "kindscope.stake.calg",
+   "name": "CAL-G: the frame closes on Gemma-4-E2B-it once the per-layer scales are counted",
+   "plain": "The same calibration on the larger model: hashes, read-only taps, the frame with each layer's output scale, the same frame without them (which must fail), the logits rebuilt, two passes identical.",
+   "state": "scored",
+   "frozen_at": "2026-11-12",
+   "holon": "kindscope.gemma_e2b",
+   "read": null,
+   "branches": [
+    {
+     "id": "pass.holds",
+     "line": "pass",
+     "says": "every check is within its bar and the plain-sum frame fails as it must"
+    },
+    {
+     "id": "pass.fails",
+     "line": "pass",
+     "says": "a check is outside its bar"
+    }
+   ],
+   "fired": [
+    "pass.holds"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_CALG.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/CALG_RESULTS.md",
+   "quote": "is an instrument fault (taps summed as if the stream were additive), not a property of the model.",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.calg.json"
+  },
+  {
+   "id": "kindscope.stake.calg_long",
+   "name": "CAL-G-LONG: the calibration at the length of the agent's real prompt",
+   "plain": "The calibration repeated at about 21,700 tokens with a cached shared prefix: the two attention kernels agree, chunked prefill with a cache equals one uncached pass at 6,144 tokens, the scaled frame closes, the logits rebuild, two cached runs are identical.",
+   "state": "scored",
+   "frozen_at": "2026-11-12",
+   "holon": "kindscope.gemma_e2b",
+   "read": null,
+   "branches": [
+    {
+     "id": "pass.holds",
+     "line": "pass",
+     "says": "every check is within its bar"
+    },
+    {
+     "id": "pass.fails",
+     "line": "pass",
+     "says": "a check is outside its bar"
+    }
+   ],
+   "fired": [
+    "pass.holds"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_CALG_LONG.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/CALG_RESULTS.md",
+   "quote": "EXIT-G may freeze on this instrument (SDPA, chunked prefill)",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.calg_long.json"
+  },
+  {
+   "id": "kindscope.stake.cross1",
+   "name": "CROSS-1: a change of category moves the state along the map's category axis",
+   "plain": "For 173 real openings one word apart whose two words differ in part of speech, the state difference aligns with the map's category axis at every state from mlp0 to mlp5, and by more than same-category pairs do.",
+   "state": "scored",
+   "frozen_at": "2026-11-12",
+   "holon": "kindscope.goldworm",
+   "read": null,
+   "branches": [
+    {
+     "id": "x1.holds",
+     "line": "x1",
+     "says": "mean alignment is positive at all twelve states"
+    },
+    {
+     "id": "x1.fails",
+     "line": "x1",
+     "says": "it is not"
+    },
+    {
+     "id": "x2.holds",
+     "line": "x2",
+     "says": "it exceeds the same-category floor"
+    },
+    {
+     "id": "x2.fails",
+     "line": "x2",
+     "says": "it does not"
+    }
+   ],
+   "fired": [
+    "x1.holds",
+    "x2.holds"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_CROSS1.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/CROSS1_RESULTS.md",
+   "quote": "By the letter: X1 holds and X2 holds",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.cross1.json"
+  },
+  {
+   "id": "kindscope.stake.edit1",
+   "name": "EDIT-1: a readout-only fix against a fine-tune, for one category shift",
+   "plain": "More adjectives after determiners: a full fine-tune, a control fine-tune and an affine map on the output logits alone. The stake taken from the larger model's hand-over was that the readout map matches the fine-tune.",
+   "state": "scored",
+   "frozen_at": "2026-11-11",
+   "holon": "kindscope.goldworm",
+   "read": "category before a word, read and written",
+   "branches": [
+    {
+     "id": "p1.holds",
+     "line": "p1",
+     "says": "the fine-tune minus the readout map has an interval that includes 0"
+    },
+    {
+     "id": "p1.fails",
+     "line": "p1",
+     "says": "the interval excludes 0: the readout map does not reproduce the fine-tune"
+    },
+    {
+     "id": "p1.void",
+     "line": "p1",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    },
+    {
+     "id": "p2.holds",
+     "line": "p2",
+     "says": "probe selectivity and edit reachability are rank-correlated across the reachable layers"
+    },
+    {
+     "id": "p2.fails",
+     "line": "p2",
+     "says": "they are not"
+    },
+    {
+     "id": "p2.void",
+     "line": "p2",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    }
+   ],
+   "fired": [
+    "p1.fails",
+    "p2.void"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_EDIT1.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md",
+   "quote": "every probe-direction rank-one edit was UNREACHABLE up to 200× the write norm",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.edit1.json"
+  },
+  {
+   "id": "kindscope.stake.edit2",
+   "name": "EDIT-2: a push along the writing direction against the reading direction; what stays after the force is withdrawn",
+   "plain": "At half the write's size, a push along the pulled-back writing direction beats one along the probe's direction at every MLP; and a fine-tuned gain falls when training returns to ordinary stories and does not when the force is kept.",
+   "state": "scored",
+   "frozen_at": "2026-11-11",
+   "holon": "kindscope.goldworm",
+   "read": "category before a word, read and written",
+   "branches": [
+    {
+     "id": "p1.holds",
+     "line": "p1",
+     "says": "writing beats reading at every one of the six MLPs, each interval excluding 0"
+    },
+    {
+     "id": "p1.fails",
+     "line": "p1",
+     "says": "it does not at one layer or more"
+    },
+    {
+     "id": "p1.void",
+     "line": "p1",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    },
+    {
+     "id": "p2.holds",
+     "line": "p2",
+     "says": "the gain falls after withdrawal and the kept arm does not"
+    },
+    {
+     "id": "p2.fails",
+     "line": "p2",
+     "says": "it does not fall, or the kept arm falls too"
+    },
+    {
+     "id": "p2.void",
+     "line": "p2",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    }
+   ],
+   "fired": [
+    "p1.fails",
+    "p2.holds"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_EDIT2.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md",
+   "quote": "Most of the change is held up by continued force, not settled into the weights.",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.edit2.json"
+  },
+  {
+   "id": "kindscope.stake.exitg",
+   "name": "EXIT-G: an exit head on Gemma-4-E2B-it for the stop decision (first freeze)",
+   "plain": "The first freeze of the exit-head stake.",
+   "state": "not_scored",
+   "frozen_at": "2026-11-12",
+   "holon": "kindscope.gemma_e2b",
+   "read": "stop decision, three readers",
+   "branches": [
+    {
+     "id": "e1.holds",
+     "line": "e1",
+     "says": "the exit head beats the full model on pair score"
+    },
+    {
+     "id": "e1.fails",
+     "line": "e1",
+     "says": "it does not"
+    },
+    {
+     "id": "e1.void",
+     "line": "e1",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    }
+   ],
+   "fired": [],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_EXITG.md",
+   "result": null,
+   "quote": null,
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.exitg.json"
+  },
+  {
+   "id": "kindscope.stake.exitg2",
+   "name": "EXIT-G2: a reader of the state against the model's own answer, a reader of the words, and a readout fix",
+   "plain": "On 480 authored situations in pairs differing by one fact, read once: a linear head at layer 19 against the model's own verb, against a word-match baseline on the situation's text, and against a fix to the model's output readout.",
+   "state": "scored",
+   "frozen_at": "2026-11-12",
+   "holon": "kindscope.gemma_e2b",
+   "read": "stop decision, three readers",
+   "branches": [
+    {
+     "id": "e1.holds",
+     "line": "e1",
+     "says": "the head's pair score exceeds the full model's, the interval excluding 0"
+    },
+    {
+     "id": "e1.fails",
+     "line": "e1",
+     "says": "it does not"
+    },
+    {
+     "id": "e2.holds",
+     "line": "e2",
+     "says": "the head exceeds the word-match baseline"
+    },
+    {
+     "id": "e2.fails",
+     "line": "e2",
+     "says": "it does not: the words give more than the state does"
+    },
+    {
+     "id": "e3.holds",
+     "line": "e3",
+     "says": "the head exceeds the readout fix"
+    },
+    {
+     "id": "e3.fails",
+     "line": "e3",
+     "says": "it does not"
+    }
+   ],
+   "fired": [
+    "e1.holds",
+    "e2.fails",
+    "e3.holds"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_EXITG2.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EXITG_RESULTS.md",
+   "quote": "By the preregistration's own rule, E2 failing means E1 is not evidence",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.exitg2.json"
+  },
+  {
+   "id": "kindscope.stake.fold1",
+   "name": "FOLD-1: keeping the most-used directions against keeping the loudest",
+   "plain": "At twelve sites the state is cut to rank 8 and 16 by two rankings; attention writes are cut to rank 16.",
+   "state": "scored",
+   "frozen_at": "2026-11-12",
+   "holon": "kindscope.goldworm",
+   "read": null,
+   "branches": [
+    {
+     "id": "u1.holds",
+     "line": "u1",
+     "says": "use-ranked costs less than variance-ranked at ranks 8 and 16 at every site"
+    },
+    {
+     "id": "u1.fails",
+     "line": "u1",
+     "says": "it does not at one site or more"
+    },
+    {
+     "id": "u1.void",
+     "line": "u1",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    },
+    {
+     "id": "u2.holds",
+     "line": "u2",
+     "says": "use-ranked costs less than data-PCA for attention writes at every layer"
+    },
+    {
+     "id": "u2.fails",
+     "line": "u2",
+     "says": "it does not"
+    },
+    {
+     "id": "u2.void",
+     "line": "u2",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    }
+   ],
+   "fired": [
+    "u1.void",
+    "u2.void"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_FOLD1.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/FOLD1_RESULTS.md",
+   "quote": "partial projection builds states the model never sees",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.fold1.json"
+  },
+  {
+   "id": "kindscope.stake.mlp0_1",
+   "name": "MLP0-1: the first MLP is a lexical lookup at a word's last byte",
+   "plain": "At a word's last byte, the first MLP's write is set by which word it is more than the first attention's is; it is less changed by the story around it; and swapping in another word's write costs more than the same word's from another story.",
+   "state": "scored",
+   "frozen_at": "2026-11-11",
+   "holon": "kindscope.goldworm",
+   "read": "lookup at a word's last byte",
+   "branches": [
+    {
+     "id": "p1.holds",
+     "line": "p1",
+     "says": "eta-squared by word form is higher for mlp0 than for attn0, the interval excluding 0"
+    },
+    {
+     "id": "p1.fails",
+     "line": "p1",
+     "says": "it is not"
+    },
+    {
+     "id": "p1.void",
+     "line": "p1",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    },
+    {
+     "id": "p2.holds",
+     "line": "p2",
+     "says": "mlp0 is more context-invariant than attn0 under a same-word patch"
+    },
+    {
+     "id": "p2.fails",
+     "line": "p2",
+     "says": "it is not"
+    },
+    {
+     "id": "p2.void",
+     "line": "p2",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    },
+    {
+     "id": "p3.holds",
+     "line": "p3",
+     "says": "an other-word patch at mlp0 costs more than a same-word patch"
+    },
+    {
+     "id": "p3.fails",
+     "line": "p3",
+     "says": "it does not"
+    },
+    {
+     "id": "p3.void",
+     "line": "p3",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    }
+   ],
+   "fired": [
+    "p1.holds",
+    "p2.holds",
+    "p3.holds"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_MLP0_1.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/MLP0_1_RESULTS.md",
+   "quote": "P2 mlp0 more context-invariant than attn0",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.mlp0_1.json"
+  },
+  {
+   "id": "kindscope.stake.mlp0_2",
+   "name": "MLP0-2: the lookup is keyed on a word's final bytes",
+   "plain": "The first MLP's write is grouped better by a word's last two or three bytes than by its first, and a donor sharing the last three bytes patches more cleanly than one sharing the first three.",
+   "state": "scored",
+   "frozen_at": "2026-11-11",
+   "holon": "kindscope.goldworm",
+   "read": "lookup at a word's last byte",
+   "branches": [
+    {
+     "id": "p1.holds",
+     "line": "p1",
+     "says": "adjusted eta-squared by last-k bytes exceeds that by first-k bytes at k = 2 and 3"
+    },
+    {
+     "id": "p1.fails",
+     "line": "p1",
+     "says": "it does not"
+    },
+    {
+     "id": "p1.void",
+     "line": "p1",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    },
+    {
+     "id": "p2.holds",
+     "line": "p2",
+     "says": "a prefix-3 donor costs more than a suffix-3 donor"
+    },
+    {
+     "id": "p2.fails",
+     "line": "p2",
+     "says": "it does not"
+    },
+    {
+     "id": "p2.void",
+     "line": "p2",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    }
+   ],
+   "fired": [
+    "p1.holds",
+    "p2.void"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_MLP0_2.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md",
+   "quote": "so even a self-patch reads ~1e-9 (summation order)",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.mlp0_2.json"
+  },
+  {
+   "id": "kindscope.stake.mlp0_3",
+   "name": "MLP0-3: the suffix patch restaked on fresh text",
+   "plain": "P2 of MLP0-2 on unseen stories with the base and patched passes in one batch layout.",
+   "state": "scored",
+   "frozen_at": "2026-11-12",
+   "holon": "kindscope.goldworm",
+   "read": "lookup at a word's last byte",
+   "branches": [
+    {
+     "id": "p2.holds",
+     "line": "p2",
+     "says": "a prefix-3 donor costs more than a suffix-3 donor at mlp0"
+    },
+    {
+     "id": "p2.fails",
+     "line": "p2",
+     "says": "it does not"
+    },
+    {
+     "id": "p2.void",
+     "line": "p2",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    }
+   ],
+   "fired": [
+    "p2.void"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_MLP0_3.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md",
+   "quote": "donors were matched on lower-cased forms; 2 of 71,195 had a differently cased last byte",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.mlp0_3.json"
+  },
+  {
+   "id": "kindscope.stake.mlp0_4",
+   "name": "MLP0-4: the suffix patch with donors matched on raw bytes",
+   "plain": "P2 again on unseen stories, donors matched on raw bytes and the precondition asserted over every job.",
+   "state": "scored",
+   "frozen_at": "2026-11-12",
+   "holon": "kindscope.goldworm",
+   "read": "lookup at a word's last byte",
+   "branches": [
+    {
+     "id": "p2.holds",
+     "line": "p2",
+     "says": "a prefix-3 donor costs more than a suffix-3 donor at mlp0"
+    },
+    {
+     "id": "p2.fails",
+     "line": "p2",
+     "says": "it does not"
+    },
+    {
+     "id": "p2.void",
+     "line": "p2",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    }
+   ],
+   "fired": [
+    "p2.holds"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_MLP0_4.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md",
+   "quote": "H-SUFFIX holds on two independent tests",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.mlp0_4.json"
+  },
+  {
+   "id": "kindscope.stake.parallax1",
+   "name": "PARALLAX-1: the writing direction is a next-byte forecast",
+   "plain": "Pushing the adjective writing direction at mlp3 and mlp4 raises adjectives, raises nouns that start with the adjectives' frequent first letters, and raises those nouns more than other nouns.",
+   "state": "scored",
+   "frozen_at": "2026-11-12",
+   "holon": "kindscope.goldworm",
+   "read": "category early, byte late",
+   "branches": [
+    {
+     "id": "p_target.holds",
+     "line": "p_target",
+     "says": "adjectives rise, the interval excluding 0"
+    },
+    {
+     "id": "p_target.fails",
+     "line": "p_target",
+     "says": "they do not"
+    },
+    {
+     "id": "p1.holds",
+     "line": "p1",
+     "says": "nouns starting with l, b or s rise, the interval excluding 0"
+    },
+    {
+     "id": "p1.fails",
+     "line": "p1",
+     "says": "they do not"
+    },
+    {
+     "id": "p1.void",
+     "line": "p1",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    },
+    {
+     "id": "p2.holds",
+     "line": "p2",
+     "says": "those nouns rise more than other nouns"
+    },
+    {
+     "id": "p2.fails",
+     "line": "p2",
+     "says": "they do not"
+    },
+    {
+     "id": "p2.void",
+     "line": "p2",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    }
+   ],
+   "fired": [
+    "p_target.holds",
+    "p1.fails",
+    "p2.holds"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_PARALLAX1.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PARALLAX_NOTES.md",
+   "quote": "the pure-category alternative is refuted",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.parallax1.json"
+  },
+  {
+   "id": "kindscope.stake.parallax2",
+   "name": "PARALLAX-2: the category is written early and a byte late",
+   "plain": "On stories the model never saw: at mlp0 to mlp2 the part of the writing direction that first-byte forecasts do not explain raises adjectives over nouns inside every first-letter group; at mlp5 the direction for a next byte of l raises l-nouns and lowers b-adjectives.",
+   "state": "scored",
+   "frozen_at": "2026-11-12",
+   "holon": "kindscope.goldworm",
+   "read": "category early, byte late",
+   "branches": [
+    {
+     "id": "p1.holds",
+     "line": "p1",
+     "says": "adjectives over nouns in all nine cells, each interval excluding 0"
+    },
+    {
+     "id": "p1.fails",
+     "line": "p1",
+     "says": "a cell fails"
+    },
+    {
+     "id": "p1.void",
+     "line": "p1",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    },
+    {
+     "id": "p2.holds",
+     "line": "p2",
+     "says": "l-nouns rise and b-adjectives fall at mlp5, each interval excluding 0"
+    },
+    {
+     "id": "p2.fails",
+     "line": "p2",
+     "says": "one does not"
+    },
+    {
+     "id": "p2.void",
+     "line": "p2",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    }
+   ],
+   "fired": [
+    "p1.holds",
+    "p2.holds"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_PARALLAX2.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PARALLAX_NOTES.md",
+   "quote": "H-CATEGORY-EARLY 9/9 cells: adjectives over nouns within each first-letter",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.parallax2.json"
+  },
+  {
+   "id": "kindscope.stake.parallaxh",
+   "name": "PARALLAX-H: an observational removability price beside realised removal costs",
+   "plain": "CIRISHolon's gate (at its commit 028228b) run on one dictionary per layer: the probe direction, three shuffled ones, sixteen first-byte forecasts and the writing direction's residual, with each one's realised cost of removal beside it.",
+   "state": "scored",
+   "frozen_at": "2026-11-12",
+   "holon": "kindscope.goldworm",
+   "read": "category before a word, read and written",
+   "branches": [
+    {
+     "id": "h1.holds",
+     "line": "h1",
+     "says": "the probe is dropped at every layer"
+    },
+    {
+     "id": "h1.fails",
+     "line": "h1",
+     "says": "it is carried at one layer or more"
+    },
+    {
+     "id": "h2.holds",
+     "line": "h2",
+     "says": "the shuffled directions are dropped at every layer"
+    },
+    {
+     "id": "h2.fails",
+     "line": "h2",
+     "says": "one is carried"
+    },
+    {
+     "id": "h3.holds",
+     "line": "h3",
+     "says": "the byte forecasts are carried at mlp4 and mlp5"
+    },
+    {
+     "id": "h3.fails",
+     "line": "h3",
+     "says": "they are not"
+    },
+    {
+     "id": "h4.holds",
+     "line": "h4",
+     "says": "the residual is carried at mlp0 to mlp2"
+    },
+    {
+     "id": "h4.fails",
+     "line": "h4",
+     "says": "it is not"
+    }
+   ],
+   "fired": [
+    "h1.fails",
+    "h2.holds",
+    "h3.holds",
+    "h4.fails"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_PARALLAXH.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PARALLAX_NOTES.md",
+   "quote": "Two mismatch directions: the probe at mlp0 is predictive but unread",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.parallaxh.json"
+  },
+  {
+   "id": "kindscope.stake.vocab1",
+   "name": "VOCAB-1: where parts of speech are carried across the layers",
+   "plain": "A ten-class part-of-speech reader at three sites of a word and thirteen states, against a shuffled-label null, a control task and a byte baseline; then removal of the reader's directions.",
+   "state": "not_scored",
+   "frozen_at": "2026-11-11",
+   "holon": "kindscope.goldworm",
+   "read": null,
+   "branches": [
+    {
+     "id": "carried.holds",
+     "line": "carried",
+     "says": "a cell is carried beyond surface when all three bars hold"
+    },
+    {
+     "id": "carried.fails",
+     "line": "carried",
+     "says": "a bar fails"
+    },
+    {
+     "id": "carried.void",
+     "line": "carried",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    }
+   ],
+   "fired": [],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_VOCAB1.md",
+   "result": null,
+   "quote": null,
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.vocab1.json"
+  },
+  {
+   "id": "kindscope.stake.wire1",
+   "name": "WIRE-1: one attention head feeds the lookup",
+   "plain": "Zeroing head 3 of the first attention lowers the lookup's dependence on a word's ending more than zeroing any other head, and more for the ending than for the beginning.",
+   "state": "scored",
+   "frozen_at": "2026-11-12",
+   "holon": "kindscope.goldworm",
+   "read": "lookup at a word's last byte",
+   "branches": [
+    {
+     "id": "w1.holds",
+     "line": "w1",
+     "says": "head 3's drop exceeds every other head's"
+    },
+    {
+     "id": "w1.fails",
+     "line": "w1",
+     "says": "it does not"
+    },
+    {
+     "id": "w1.void",
+     "line": "w1",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    },
+    {
+     "id": "w2.holds",
+     "line": "w2",
+     "says": "head 3's drop is larger by suffix than by prefix"
+    },
+    {
+     "id": "w2.fails",
+     "line": "w2",
+     "says": "it is not"
+    },
+    {
+     "id": "w2.void",
+     "line": "w2",
+     "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+    }
+   ],
+   "fired": [
+    "w1.holds",
+    "w2.holds"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_WIRE1.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md",
+   "quote": "h3 is one minor input among several, and its",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.wire1.json"
+  }
+ ],
+ "files": {
+  "engine.wasm": "eb00bd209d3e18908eafb07ded2a0582ea957f8d7956c024bc8b89c7c81f285a",
+  "model.safetensors": "31729a9deb9160b045d399e2775c18972ab7ed7465eb8411b05eb801b3753521"
+ }
+}

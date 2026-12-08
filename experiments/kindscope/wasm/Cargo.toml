@@ -1,0 +1,15 @@
+[package]
+name = "kindscope-engine"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "GoldWorm v6 (byte-level, 6 blocks, width 192) forward and backward pass with interventions at each of the 13 writes; no dependency; builds to wasm32"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

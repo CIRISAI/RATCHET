@@ -1,0 +1,12 @@
+case 0 T=96 ops=0: logits 1.10e-5 writes 2.92e-6 objective 1.36e-6 grad(write) 1.79e-5 grad(weight) 1.22e-5 ok
+case 1 T=204 ops=0: logits 1.05e-5 writes 2.06e-6 objective 3.90e-6 grad(write) 7.13e-5 grad(weight) 1.70e-6 ok
+case 2 T=53 ops=0: logits 1.30e-5 writes 3.45e-6 objective 2.92e-6 grad(write) 4.39e-5 grad(weight) 3.04e-6 ok
+case 3 T=96 ops=1: logits 1.51e-5 writes 1.76e-6 objective 8.89e-7 grad(write) 5.56e-5 grad(weight) 1.49e-5 ok
+case 4 T=96 ops=1: logits 1.19e-5 writes 1.92e-6 objective 2.63e-7 grad(write) 1.02e-4 grad(weight) 2.34e-4 ok
+case 5 T=96 ops=1: logits 1.30e-5 writes 1.70e-6 objective 9.25e-7 grad(write) 2.13e-5 grad(weight) 7.25e-6 ok
+case 6 T=96 ops=1: logits 1.29e-5 writes 3.08e-6 objective 3.43e-6 grad(write) 1.66e-5 grad(weight) 2.30e-5 ok
+case 7 T=96 ops=1: logits 9.80e-6 writes 3.48e-6 objective 6.14e-6 grad(write) 6.88e-5 grad(weight) 8.10e-6 ok
+case 8 T=96 ops=1: logits 1.09e-5 writes 1.96e-6 objective 2.57e-6 grad(write) 8.57e-5 grad(weight) 1.26e-5 ok
+case 9 T=53 ops=3: logits 8.50e-6 writes 3.14e-6 objective 1.98e-6 grad(write) 3.81e-3 grad(weight) 1.97e-4 ok
+worst: {"logit":0.000015064381798879367,"write":0.0000034758998217476744,"obj":0.000006139101261570801,"gw":0.0038135033651298233,"gp":0.00023383752404301488}; 0 failing of 10; 1516 ms
+forward 256 bytes 124 ms, backward 204 ms; forward 64 bytes 27 ms
