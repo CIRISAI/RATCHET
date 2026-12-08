@@ -11,11 +11,13 @@ Processor only.
 
 13 of 18 lines hold (S1, N1, M1, M2, K1, D1, D3, F1, F2, P1, P3, T1, T2); 5 do not (D2, X1, X2, F3, P2).
 
-1. **The fold does not follow the stories.** Swapping in another place's value costs a reader the same whether the
-   stories decide the two together or apart: median net harm 0.0247 against
-   0.0244 nats, a ratio of 1.01 (X1 fails). Within the pairs of places the stories hold, a
-   stronger hold does not cost more (X2 fails, 0.03).
-2. **It follows the geometry.** Across places the stories decide apart, the harm of a swap rises with how obliquely
+1. **The harm of a swap does not follow the stories.** Swapping in another place's value costs a reader the same
+   whether the stories decide the two together or apart: median net harm 0.0247 against 0.0244 nats, a ratio of
+   1.01 (X1 fails). Within the pairs of places the stories hold, a stronger hold does not cost more to remove
+   (X2 fails, 0.03). **Read this with the limit on the swap's donors in the last section**: as staked, the
+   swap also changes whether the other place is being answered. By removal, which uses no donor, the stories' joints
+   show at the median (point 3 and the Drops table).
+2. **It follows the geometry.** (Same limit.) Across places the stories decide apart, the harm of a swap rises with how obliquely
    the two spans sit (F1, 0.21), and the 209 of 496 cells whose spans overlap above chance carry
    57% of the harm (F2). The harm is not rare: 28% of those cells are over the bar (F3 fails), and a swap
    costs more than the same swap in a same-size span in 399 of 496.
@@ -175,9 +177,21 @@ fitted on the other half of the scenarios. Medians over 89 pairs.
 
 - "Fit for purpose", as staked, asked whether a reader can drop what the stories decide apart from it. It can, at the
   cost of dropping that much of any state: the scenarios the stories decide apart are not a worse thing to lose than
-  a same-size span. What the stories say is together or apart does not order the harm; the angle between spans does.
+  a same-size span. What the stories say is together or apart does not order the harm of the swap as staked; the angle
+  between spans does.
 - A linear map after step 12 that sets the overlaps to zero is not a repair. It lowers the harm of a swap and more
   than doubles the loss. Whether a patch trained against the loss, or one put in earlier, does better is open.
+- **The swap's donors** (pointed out by the CIRISHolon session after scoring; the definition is the frozen one). The
+  donor state is taken at a place where one of the other scenario's words is the answer. At the reader's place that
+  scenario is not being answered. So the swap writes "one of your words comes next" into the reader's place, as well
+  as the scenario's other value. Every scenario is loud at its own answer place, whatever the stories say about it
+  and the reader, and that alone would give harm in most cells, harm above the matched span, and no ordering by the
+  stories' joints. X1, F1, F2, F3 and P3 measure what the presence of another place's answer costs a reader. They do
+  not separate that from what its value costs. The corrected swap takes donors at places of the reader's own kind,
+  from stories where the other scenario's value, counted from the text, differs; it is owed as its own stake.
+- The lines that use no donor (D1, D2, D3, X2, K1) are not touched by this. By removal the stories' joints show at the
+  median and not in the dose: dropping the held scenarios leaves 0.41 against 0.48 for matched spans and dropping the
+  independent ones 0.88 against 0.87; a removal is loud in 10.0% of held cells and 5.8% of independent cells.
 - Net harm's level is not a finding (the swap puts more into the state than its control does); the comparisons
   between kinds of cell and against obliqueness are.
 - One model, one step, the last position. Owed: the run with whatever divides by the state's size after step 12 held

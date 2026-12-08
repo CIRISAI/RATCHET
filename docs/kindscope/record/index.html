@@ -206,7 +206,7 @@ a state forward across the last four steps better than a plain copy in 5 of 6 pa
 <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_READ1.md">PREREG_READ1.md</a>.</p>
 </details>
 
-<h3>8. Many choices share one state, and the sharing follows its geometry, not the stories</h3>
+<h3>8. Many choices share one state, and what a swap costs follows its geometry, not the stories</h3>
 <p>Finding 7 read one choice at a time. This one reads 89 at once, grouped into 31 kinds of place in a story: where
 "he", "she", "they" or "it" comes next; where "is", "was" or "lived" does. For any two kinds, the stories themselves
 say whether they are decided together (a story with more "he" than "she" also has more "his" than "her") or apart. A
@@ -217,6 +217,11 @@ decide the two together or apart. What goes with the harm is the angle between t
 that sit obliquely to each other hurt each other. The plain repair fails. One linear map that makes the places decided
 apart unreadable to each other does lower the harm, and more than doubles the model's error on the next letter, which
 is worse than the same map turned at random. <span class="lbl">measured</span></p>
+<p>One caution on the swap. The value swapped in is taken from a place where the other kind of word was the answer.
+So it brings the fact that such a word comes next, as well as which one. That alone could hurt a reader whatever the
+stories say. Taking things away, which needs no donor, does show the stories in part: losing everything decided with a
+reader leaves 41% of its choice, against 48% for a same-size part of the state. The swap with its donors taken from
+places of the reader's own kind is the next test.</p>
 <p>Two things held. Reflect a state through a reader's direction and the model gives the other word, for all 89, with
 no second sentence to copy from. And a rotation fitted between two steps carries a reader's direction forward better
 than a plain copy, on places it was not fitted on, though only part of the way.
@@ -238,7 +243,8 @@ below zero for 89 of 89, at or under &minus;0.5 for 61, short of the linear mirr
 other half of the groups: turned above plain for 72, 69, 61 and 62 of 89 from steps 4, 6, 8 and 10; medians from step
 4, 0.08 plain and 0.23 turned; from step 10, 0.46 and 0.52. Of 18 staked lines 13 hold and 5 do not. The 5 include two
 expectations stated by another session: that the harmful cells would be few, and that a patch for only the
-overlapping groups would be cheaper than its random turns. Not controlled: the scale applied after step 12.
+overlapping groups would be cheaper than its random turns. Not controlled: the scale applied after step 12, and the swap's donors, which are states at the other group's own
+answer place (presence and value are not separated).
 <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/FOLD2_RESULTS.md">FOLD2_RESULTS.md</a>,
 <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_FOLD2.md">PREREG_FOLD2.md</a>.</p>
 </details>
@@ -328,7 +334,7 @@ changed the picture.</p>
 <tr><td>Some word choices need their direction but are not carried by it alone</td><td>Fails about the average state: all 13 are carried by it alone. About zero, none is.</td></tr>
 <tr><td>A choice built by several steps needs more than one direction</td><td>Fails. One direction is enough for 12 of 13.</td></tr>
 <tr><td>One fitted rotation moves a state between steps better than every control rotation</td><td>Fails as staked, in 24% of pairs of steps. The measure was defective: a swap that only erases scores about half.</td></tr>
-<tr><td>A reader is hurt more by places the stories decide together with it than by places they decide apart</td><td>Fails. The harm of a swap is the same: 0.0247 against 0.0244.</td></tr>
+<tr><td>A reader is hurt more by places the stories decide together with it than by places they decide apart</td><td>Fails as staked. The harm of a swap is the same: 0.0247 against 0.0244. The swap also brings in the fact that the other place's word comes next, so this is to be run again with that fixed.</td></tr>
 <tr><td>Where the stories hold two places more strongly, removing one costs the other more</td><td>Fails. No relation (0.03). It had held, on its bar, on text already read.</td></tr>
 <tr><td>Dropping what the stories decide together costs a reader more than any same-size part of the state</td><td>Fails on the count: for 25 of 89 choices. By the median it does cost more (41% left against 48%).</td></tr>
 <tr><td>The harmful sharing sits in a few places</td><td>Fails. 28% of the pairs of places decided apart are over the bar.</td></tr>
@@ -397,7 +403,7 @@ named.</p>
 <h2>What comes next</h2>
 <p>The first test owed is the one the stricter form exposed: remove the reading direction and the writing direction together, against each alone, on text nobody has read, with the prediction written down first.</p>
 <p>Also owed from finding 7: the same test at the letter where the choice waits, and a second model trained separately, for the two-model form. The measure that separates giving the other answer from erasing this one is the mirror of finding 8.</p>
-<p>Owed from finding 8: the patch with the later scaling held fixed, a patch trained against the model's error in place of one solved for, and the same reading at an earlier step.</p>
+<p>Owed from finding 8: the swap with donors from places of the reader's own kind, the patch with the later scaling held fixed, a patch trained against the model's error in place of one solved for, and the same reading at an earlier step.</p>
 <p>After that, the designed step is one edit per kind of change (Facts, Rules, Manner,
 Identity, Priorities, Confidence, Circumstances, Process, Structure, Model,
 Premises), to see whether each lands in a different place and shape in the

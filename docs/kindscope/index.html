@@ -142,9 +142,11 @@ the state is set to its average. Then a whole state, moved from one step to anot
 <h2 id="fold"><span class="n">6</span>Many choices in one state</h2>
 <p class="lead" id="fold-lead">This part is measured, not live: 89 word choices at 31 kinds of place in a story, on text
 nobody had read. The model writes all of them into one state. Pick a place. The picture shows what it shares with every
-other place and what the sharing costs it. The sharing does not follow the stories: a place the stories decide apart
-from this one costs it as much as one they decide together. What costs is the angle at which the two sit in the state.
-One linear map that pulls them apart more than doubles the model's loss.</p>
+other place and what the sharing costs it. Putting another place's answer into the state costs the reader about the same whether the
+stories decide the two together or apart. What goes with the cost is the angle at which the two sit in the state. One
+linear map that pulls them apart more than doubles the model's loss. One caution: the swap takes the other place's
+answer from where it was being given, so it tests that an answer is there as well as which answer it is. The test with
+that fixed is next.</p>
 <div id="fold2" data-b="Document"><div class="state" data-b="StateBlock">Not measured yet.</div></div>
 <details class="tech"><summary>In technical terms</summary>
 <p>GoldWorm v6 base, the state after step 12 (the last look-back) at the position where the answer is written; 200
