@@ -1,0 +1,178 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.fold2b",
+ "name": "FOLD-2b: another scenario's value swapped at a reader's place, the value taken from the window",
+ "plain": "FOLD-2's swap brought in another scenario's answer from where it was being given. Here the value is the last of the scenario's words in the 128 bytes the model is shown, donors are states at the reader's own places with another value or the same value, and the swap runs in the scenario's answer span, in a span fitted where the value is remembered, and in a drawn span. Read against what the text alone says ties the two.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_FOLD2B.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "edfa7e3e37d836a36360c187f1f243ed0f69c5bea800b46222477e03c41f5f53"
+  }
+ },
+ "frozen_at": "2026-12-08",
+ "branches": [
+  {
+   "id": "c1.holds",
+   "line": "c1",
+   "says": "another scenario's window value can be read from the state at the reader's place in half the scored cells or more"
+  },
+  {
+   "id": "c1.fails",
+   "line": "c1",
+   "says": "in fewer than half"
+  },
+  {
+   "id": "c2.holds",
+   "line": "c2",
+   "says": "the scenario's answer span holds more of that value than a drawn span of its rank"
+  },
+  {
+   "id": "c2.fails",
+   "line": "c2",
+   "says": "it does not hold more than a drawn span of its rank"
+  },
+  {
+   "id": "p1.holds",
+   "line": "p1",
+   "says": "FOLD-2's swap (presence) costs more than the value swap in the answer span in two thirds of the scored cells or more"
+  },
+  {
+   "id": "p1.fails",
+   "line": "p1",
+   "says": "in fewer than two thirds"
+  },
+  {
+   "id": "p2.holds",
+   "line": "p2",
+   "says": "taking the scenario's word out of the window costs above the bar in a fifth of the scored cells or fewer"
+  },
+  {
+   "id": "p2.fails",
+   "line": "p2",
+   "says": "in more than a fifth"
+  },
+  {
+   "id": "q1.holds",
+   "line": "q1",
+   "says": "through the answer span the reader takes under a tenth of the text's dependence (median slope)"
+  },
+  {
+   "id": "q1.fails",
+   "line": "q1",
+   "says": "a tenth or more"
+  },
+  {
+   "id": "m1.holds",
+   "line": "m1",
+   "says": "through the span fitted where the value is remembered the reader takes a tenth or more, and at least twice what it takes through the answer span"
+  },
+  {
+   "id": "m1.fails",
+   "line": "m1",
+   "says": "under a tenth, or less than twice the answer span's"
+  },
+  {
+   "id": "t2.holds",
+   "line": "t2",
+   "says": "in the fitted span the model moves with the text in two thirds or more of the cells the window holds"
+  },
+  {
+   "id": "t2.fails",
+   "line": "t2",
+   "says": "in fewer than two thirds"
+  },
+  {
+   "id": "t3.holds",
+   "line": "t3",
+   "says": "and more often than in a drawn span, by 0.05 or more"
+  },
+  {
+   "id": "t3.fails",
+   "line": "t3",
+   "says": "not more often than in a drawn span by 0.05"
+  },
+  {
+   "id": "t4.holds",
+   "line": "t4",
+   "says": "in the answer span the model moves with the text in six in ten or more of the cells the window holds"
+  },
+  {
+   "id": "t4.fails",
+   "line": "t4",
+   "says": "in fewer than six in ten"
+  },
+  {
+   "id": "t1.holds",
+   "line": "t1",
+   "says": "value harm in the fitted span is at least twice as large, and above the bar 1.5 times as often, where the window holds the two as where it decides them apart"
+  },
+  {
+   "id": "t1.fails",
+   "line": "t1",
+   "says": "it is not that much larger or more frequent where the window holds the two"
+  },
+  {
+   "id": "f1.holds",
+   "line": "f1",
+   "says": "where the window decides two apart, a value swap in the fitted span is above the bar no more often than in a drawn span, plus 0.05"
+  },
+  {
+   "id": "f1.fails",
+   "line": "f1",
+   "says": "it is above the bar more often than that"
+  },
+  {
+   "id": "f2.holds",
+   "line": "f2",
+   "says": "where the window decides two apart, a value swap in the answer span is above the bar no more often than in a drawn span, plus 0.05"
+  },
+  {
+   "id": "f2.fails",
+   "line": "f2",
+   "says": "it is above the bar more often than that"
+  },
+  {
+   "id": "f3.holds",
+   "line": "f3",
+   "says": "the drawn span shows no net harm: cells above the bar are no more than 1.5 times the cells below its negative"
+  },
+  {
+   "id": "f3.fails",
+   "line": "f3",
+   "says": "the drawn span shows net harm"
+  },
+  {
+   "id": "s1.holds",
+   "line": "s1",
+   "says": "the story joints order the corrected harm: 1.5 times or more in story-held cells"
+  },
+  {
+   "id": "s1.fails",
+   "line": "s1",
+   "says": "the story joints do not order the corrected harm"
+  },
+  {
+   "id": "o1.holds",
+   "line": "o1",
+   "says": "value harm in the answer span rises with the obliqueness of the two answer spans (rank correlation 0.1 or more)"
+  },
+  {
+   "id": "o1.fails",
+   "line": "o1",
+   "says": "it does not (under 0.1)"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm"
+  }
+ ],
+ "state": "not_scored",
+ "not_claimed": [
+  "A value the model holds in a form other than the last word of a scenario in its window.",
+  "Anything at a step other than 12 or a position other than the last.",
+  "Any patch."
+ ]
+}
