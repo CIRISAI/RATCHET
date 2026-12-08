@@ -1,8 +1,8 @@
 {
  "spec": "ciris/hsl/0",
  "id": "agent3.server",
- "name": "ciris-server 0.6.0 candidate wheel 5e85048f, path-patched, as agent 3.0 runs on it",
- "plain": "The node agent 3.0 runs on in RATCHET's live runs: the 0.6.0 candidate wheel, with persist b2917703 inside, which stores the sealed traces and gates them by trace format. The release wheel is not built.",
+ "name": "ciris-server 0.6.2, as agent 3.0 (v3.0.0-stable) runs on it",
+ "plain": "The node agent 3.0 runs on: ciris-server 0.6.2 from PyPI, the version v3.0.0-stable pins and RATCHET's battery runs on that tag installed. It stores the sealed traces and gates them by trace format.",
  "status": "declared",
  "standing": "input",
  "carrier": {
@@ -14,8 +14,8 @@
  "below": [],
  "source": [
   {
-   "path": "experiments/claims_registry/m4_battery/local/smoke-sets.json",
-   "quote": "ciris-server 0.6.0 candidate 5e85048f (path-patched, persist b2917703; sha256 5a9f61bb335b0c2ceb3e0add3de940ec5766eafb14f461eebc2e4259c399a9b2)"
+   "path": "experiments/claims_registry/m4_env/README.md",
+   "quote": "127 packages (ciris-server 0.6.2, ciris-client 0.6.0, ciris-holon 0.1.0)"
   },
   {
    "path": "release/calibration/crc-v1e/README.md",
@@ -33,19 +33,20 @@
   {
    "digest": {
     "alg": "sha-256",
-    "value": "e5556119e85fb132d856bf3321eb869dc4ad906d2c6a966d6047b0168d3e2bac"
+    "value": "f44a02ef6b93c68d4859915955d35d2b1f64bf96c450d6e4fd22ea857ee80d37"
    },
    "name": "CHANGELOG.md",
    "repository": "CIRISAgent",
-   "commit": "ed1d7ac92"
+   "commit": "5d98b3799"
   }
  ],
  "not_claimed": [
-  "Whether a shared trace reached another node: CIRISAgent's CHANGELOG at ed1d7ac92 says it cannot be read on 0.6, and that delegated sessions are refused on 0.6.0 until CIRISPersist#1296 (held in CIRISAgent, cited by digest).",
-  "That shared traces are refused or doubled on 0.6 until persist 62.0.5, and that 62.0.4 and 62.0.5 rows refuse each other: relayed to this declarer, held in no RATCHET artifact. Staked in agent3.stake.trace_reach, not claimed.",
-  "That the release wheel behaves as the path-patched candidate does."
+  "Which persist, edge and verify versions the 0.6.2 wheel carries: not read by RATCHET from the wheel. The crc-v1e quotation above is about an earlier persist and is kept as the reason the 0.6 line was needed.",
+  "Whether a shared trace reached another node: nothing ships on a harness run on server 0.6 (sharing needs the owner's grant on the node, which the harness does not author), so no RATCHET run observes it. Staked in agent3.stake.trace_reach, not claimed. That a trace kept on the node is unsigned and only a shared trace is signed is read from the server's code, not observed.",
+  "The runs before the tag used other wheels: the 0.6.0 candidate 5e85048f, path-patched (smoke-sets.json; the runs on ed1d7ac92), and 0.6.0 and 0.6.1 on the way to the tag. Nothing measured on them is carried to 0.6.2 here.",
+  "ciris-server 0.6.4 is on PyPI and is the pin planned for agent 3.0.1 (with persist v62.3.0 and edge v47.1.0 inside, as its maintainers report; not read by RATCHET). No RATCHET run has used it."
  ],
  "owed": [
-  "The release wheel's digest and persist version, once built."
+  "The server pin of agent 3.0.1 and a mock pair on it, once that release is tagged."
  ]
 }

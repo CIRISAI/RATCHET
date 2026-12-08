@@ -2,7 +2,7 @@
  "spec": "ciris/hsl/0",
  "id": "eco.server",
  "name": "ciris-server 0.6, with persist, edge and verify inside",
- "plain": "The node the agent runs on. As RATCHET's runs used it: the 0.6.0 candidate wheel 5e85048f, path-patched, with persist inside. The release wheel is not built.",
+ "plain": "The node the agent runs on. As v3.0.0-stable pins it and RATCHET's battery runs on that tag used it: ciris-server 0.6.2 from PyPI.",
  "status": "declared",
  "standing": "input",
  "carrier": {
@@ -57,8 +57,8 @@
  ],
  "source": [
   {
-   "path": "experiments/claims_registry/m4_battery/local/smoke-sets.json",
-   "quote": "ciris-server 0.6.0 candidate 5e85048f (path-patched, persist b2917703; sha256 5a9f61bb335b0c2ceb3e0add3de940ec5766eafb14f461eebc2e4259c399a9b2)"
+   "path": "experiments/claims_registry/m4_env/README.md",
+   "quote": "127 packages (ciris-server 0.6.2, ciris-client 0.6.0, ciris-holon 0.1.0)"
   }
  ],
  "views": [],
@@ -70,7 +70,7 @@
  ],
  "not_claimed": [
   "Every relation in `below` is context: it is stated in RATCHET's prose, and no file of RATCHET shows one part's reading as a function of another's.",
-  "The edge and verify versions inside the 0.6 candidate are not recorded in RATCHET. verify 10.3.0 was seen on mock traces of an earlier head (d4147c059, server 0.5.255).",
+  "The persist, edge and verify versions inside 0.6.2 are not recorded in RATCHET. verify 10.3.0 was seen on mock traces of an earlier head (d4147c059, server 0.5.255).",
   "Whether a shared trace reaches another node: see agent3.stake.trace_reach."
  ]
 }

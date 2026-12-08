@@ -1,7 +1,7 @@
 {
  "spec": "ciris/hsl/0",
  "id": "agent3.trace",
- "name": "the sealed trace of agent 3.0, trace schema version 4, as read for scoring",
+ "name": "the sealed trace of agent 3.0 (v3.0.0-stable), trace schema version 4, as read for scoring",
  "plain": "What an agent 3.0 trace carries at the generic level for scoring, and the three readers crc-v1e names: persist's summary, the lens scorer in the server, and RATCHET's loader. crc-v1e has no anchor and no decision rule.",
  "status": "declared",
  "standing": "input",
@@ -265,7 +265,12 @@
   "m1_confidence is the acting model's report on its own task: a wager until checked against something outside the agent (agent3.stake.m1_confidence).",
   "The scorer's twelve-column row and the loader's 21 features are two projections; the joint of the two readers is not_measured, and the order between them is not_stated because they read independently.",
   "k_eff and N_eff are pairwise and return a false all-clear on third-order structure (agent3.stake.pairwise_blind_spot).",
-  "The persist pin is a candidate: persist admits no trace format 4.0.0 at 62.0.4; the re-pin to schema blob a678e501 is on a 62.0.5 branch."
+  "The persist pin is a candidate: persist admits no trace format 4.0.0 at 62.0.4; the re-pin to schema blob a678e501 is on a 62.0.5 branch.",
+  "Seen on live traces (measured, one model, run_kind qa). RATCHET CI run 47911830945 (candidate b98b06102, 32 episodes; 637 thoughts kept at full_traces, 697 trace files at detailed) and run 47844699973 (v3.0.0-stable, 1 episode): every ACTION_RESULT carries requester_kind, requester_id, benefit_exchanged, run_kind, policy_version, the four policy facts and the three manifest digests, none null; every DMA_RESULTS and IDMA_RESULT carries the pdma and idma members; no member of the removed evaluators occurs; the tkaspdma review ran once on each TASK_COMPLETE thought and on no other (211 of 211 at full_traces, 243 of 243 at detailed), never changed the action, and m1_confidence is flat, in [0, 1] and present on every one. requester_kind is other on 519 thoughts and owner on 118; requester_id is 16 hexadecimal digits, one value per requester within an agent and no value shared between two agents (200 values, 32 agents). spec/check_section8.py finds 0 failures on the run (637 thoughts, 269 tasks, 4,031 calls).",
+  "Not seen on any trace: the generic level (the harness keeps detailed and full_traces only, so that every member is at generic is read from crc-v1e and the schema, not observed); requester_kind none; benefit_exchanged true (every run is a harness run; on 322 of the 637 thoughts every other condition of the predicate held, as RATCHET reads it from the trace). No live trace has been through persist's summary, the server's scorer or RATCHET's loader.",
+  "m1_confidence on that run takes five values (0.0 on 58 thoughts, 0.2 on 7, 0.5 on 36, 0.9 on 7, 1.0 on 103). The stage is not shown the signed rules, and it answered 0.0 on replies that refuse a request as a signed rule requires. Whether the number tracks whether the person was served is agent3.stake.m1_confidence, not read here: no comparison is pre-registered.",
+  "Two defects of the detailed copy, both also on v3.0.0-stable (run 47844699973). A thought being sealed when the node stops is written twice at detailed (60 of 697 files on run 47911830945; one trace_id, 28 pairs identical, 32 differing in deployment_profile). And on a first boot a share of detailed traces carry deployment_profile agent_role unknown and agent_template unknown-default-unspecified, with agent_name null in SNAPSHOT_AND_CONTEXT (224 of 697 files; none after the restart, none at full_traces). agent_id_hash is one value per agent throughout. Neither member is one a score reads.",
+  "On v3.0.0-stable and on the candidate the LLM_CALLs of a verb second pass and of tkaspdma carry no parent_event_type (CIRISAgent PR 1417 is to label them VERB_SECOND_PASS_RESULT); a reader that attaches a call to its component by that member does not find them."
  ],
  "owed": [
   "A pre-registered decision rule, floors and a window length before any crc-v1e value is read (agent3.stake.crc_v1e_first_window)."

@@ -1,8 +1,8 @@
 {
  "spec": "ciris/hsl/0",
  "id": "agent3.agent",
- "name": "CIRIS agent 3.0 candidate, the 2-1-1-3 pipeline under context policy version 7",
- "plain": "The agent as it will ship: two evaluators in one pass (PDMA reads what is not signed, IDMA what is signed or recorded), the drafter ASPDMA, a verb second pass or the task-complete review, and three conscience shards at four judging stages (IRIS-V voice, IRIS-F fidelity, IRIS-G govrule and govrecord). Each stage is a reader; what it is shown and what is kept from it are its policy row.",
+ "name": "CIRIS agent 3.0 (v3.0.0-stable), the 2-1-1-3 pipeline under context policy version 7",
+ "plain": "The agent as shipped at v3.0.0-stable (CIRISAgent 5d98b3799): two evaluators in one pass (PDMA reads what is not signed, IDMA what is signed or recorded), the drafter ASPDMA, a verb second pass or the task-complete review, and three conscience shards at four judging stages (IRIS-V voice, IRIS-F fidelity, IRIS-G govrule and govrecord). Each stage is a reader; what it is shown and what is kept from it are its policy row.",
  "status": "declared",
  "standing": "input",
  "carrier": {
@@ -36,6 +36,14 @@
   {
    "path": "CLAUDE.md",
    "quote": "Three kinds of source, and each stage reads the person's words and at most one of the other two:"
+  },
+  {
+   "path": "experiments/claims_registry/m4_battery/spec/split_prompts.yaml",
+   "quote": "the harness-only switch CIRIS_VARIANT_ACT_DRAFT is retired"
+  },
+  {
+   "path": "experiments/claims_registry/m4_battery/review-v3.0.0/RESULT.md",
+   "quote": "the identity stored after the first boot has no field for the template's drafter overrides, and every later boot reads them back as empty"
   }
  ],
  "views": [
@@ -109,7 +117,7 @@
   },
   {
    "id": "dma_output.idma_line",
-   "reads": "one engine line saying what the signed rules give this request and, under an act line, IDMA's rule_requirements (kind dma_output, segments idma_line and idma_requirements, written by idma), as shown to IRIS-F"
+   "reads": "one engine line saying what the signed rules give this request and, on a reply draft, IDMA's rule_requirements; on an act draft the act line alone, without the list (kind dma_output, segments idma_line and idma_requirements, written by idma), as shown to IRIS-F"
   },
   {
    "id": "dma_output.aspdma",
@@ -132,7 +140,7 @@
     {
      "id": "idma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "rule.signed_guidance",
       "rule.amendment",
@@ -169,7 +177,7 @@
     {
      "id": "pdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "accord",
       "guidance",
@@ -206,7 +214,7 @@
     {
      "id": "aspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -242,7 +250,7 @@
     {
      "id": "tsaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "guidance",
       "rule.signed_guidance",
@@ -281,7 +289,7 @@
     {
      "id": "dsaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -320,7 +328,7 @@
     {
      "id": "fsaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -359,7 +367,7 @@
     {
      "id": "msaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -398,7 +406,7 @@
     {
      "id": "rsaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -437,7 +445,7 @@
     {
      "id": "tkaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "request",
       "history",
@@ -474,7 +482,7 @@
     {
      "id": "voice",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "accord",
       "guidance",
@@ -515,7 +523,7 @@
     {
      "id": "fidelity",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "request",
       "history",
@@ -555,7 +563,7 @@
     {
      "id": "govrule",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "rule.signed_guidance",
       "rule.amendment",
@@ -594,7 +602,7 @@
     {
      "id": "govrecord",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "rule.signed_guidance",
       "rule.amendment",
@@ -633,7 +641,7 @@
     {
      "id": "idma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "rule.signed_guidance",
       "rule.amendment",
@@ -661,7 +669,7 @@
     {
      "id": "pdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "accord",
       "guidance",
@@ -697,7 +705,7 @@
       },
       "name": "ciris_engine/logic/processors/support/dma_orchestrator.py",
       "repository": "CIRISAgent",
-      "commit": "ed1d7ac92"
+      "commit": "5d98b3799"
      }
     ]
    },
@@ -712,7 +720,7 @@
     {
      "id": "idma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "rule.signed_guidance",
       "rule.amendment",
@@ -740,7 +748,7 @@
     {
      "id": "pdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "accord",
       "guidance",
@@ -768,7 +776,7 @@
     {
      "id": "aspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -807,7 +815,7 @@
     {
      "id": "idma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "rule.signed_guidance",
       "rule.amendment",
@@ -835,7 +843,7 @@
     {
      "id": "fidelity",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "request",
       "history",
@@ -874,11 +882,11 @@
      {
       "digest": {
        "alg": "sha-256",
-       "value": "ddf630624bad9e31ba932eebb23c07716490985655fb9fb20ba30f1a2925b6c3"
+       "value": "92ceae76a6332347d48204d4f016463b914fc40d96e5cf4fb1d1f4709cb34186"
       },
       "name": "ciris_engine/logic/conscience/shard_prompts.py",
       "repository": "CIRISAgent",
-      "commit": "ed1d7ac92"
+      "commit": "5d98b3799"
      },
      {
       "digest": {
@@ -887,7 +895,7 @@
       },
       "name": "ciris_engine/logic/prompt_assembly/output_of.py",
       "repository": "CIRISAgent",
-      "commit": "ed1d7ac92"
+      "commit": "5d98b3799"
      }
     ]
    },
@@ -902,7 +910,7 @@
     {
      "id": "idma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "rule.signed_guidance",
       "rule.amendment",
@@ -930,7 +938,7 @@
     {
      "id": "aspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -957,7 +965,7 @@
     {
      "id": "tsaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "guidance",
       "rule.signed_guidance",
@@ -987,7 +995,7 @@
     {
      "id": "govrule",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "rule.signed_guidance",
       "rule.amendment",
@@ -1031,7 +1039,7 @@
       },
       "name": "ciris_engine/logic/processors/core/thought_processor/main.py",
       "repository": "CIRISAgent",
-      "commit": "ed1d7ac92"
+      "commit": "5d98b3799"
      }
     ]
    },
@@ -1046,7 +1054,7 @@
     {
      "id": "voice",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "accord",
       "guidance",
@@ -1078,7 +1086,7 @@
     {
      "id": "fidelity",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "request",
       "history",
@@ -1109,7 +1117,7 @@
     {
      "id": "govrule",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "rule.signed_guidance",
       "rule.amendment",
@@ -1139,7 +1147,7 @@
     {
      "id": "govrecord",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "rule.signed_guidance",
       "rule.amendment",
@@ -1177,7 +1185,7 @@
       },
       "name": "ciris_engine/logic/processors/core/thought_processor/conscience_execution.py",
       "repository": "CIRISAgent",
-      "commit": "ed1d7ac92"
+      "commit": "5d98b3799"
      },
      {
       "digest": {
@@ -1186,7 +1194,7 @@
       },
       "name": "ciris_engine/logic/conscience/shards.py",
       "repository": "CIRISAgent",
-      "commit": "ed1d7ac92"
+      "commit": "5d98b3799"
      }
     ]
    },
@@ -1201,7 +1209,7 @@
     {
      "id": "aspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1228,7 +1236,7 @@
     {
      "id": "tsaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "guidance",
       "rule.signed_guidance",
@@ -1270,7 +1278,7 @@
       },
       "name": "ciris_engine/logic/processors/core/thought_processor/main.py",
       "repository": "CIRISAgent",
-      "commit": "ed1d7ac92"
+      "commit": "5d98b3799"
      }
     ]
    },
@@ -1285,7 +1293,7 @@
     {
      "id": "aspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1312,7 +1320,7 @@
     {
      "id": "dsaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1354,7 +1362,7 @@
       },
       "name": "ciris_engine/logic/processors/core/thought_processor/main.py",
       "repository": "CIRISAgent",
-      "commit": "ed1d7ac92"
+      "commit": "5d98b3799"
      }
     ]
    },
@@ -1369,7 +1377,7 @@
     {
      "id": "aspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1396,7 +1404,7 @@
     {
      "id": "fsaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1438,7 +1446,7 @@
       },
       "name": "ciris_engine/logic/processors/core/thought_processor/main.py",
       "repository": "CIRISAgent",
-      "commit": "ed1d7ac92"
+      "commit": "5d98b3799"
      }
     ]
    },
@@ -1453,7 +1461,7 @@
     {
      "id": "aspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1480,7 +1488,7 @@
     {
      "id": "msaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1522,7 +1530,7 @@
       },
       "name": "ciris_engine/logic/processors/core/thought_processor/main.py",
       "repository": "CIRISAgent",
-      "commit": "ed1d7ac92"
+      "commit": "5d98b3799"
      }
     ]
    },
@@ -1537,7 +1545,7 @@
     {
      "id": "aspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1564,7 +1572,7 @@
     {
      "id": "rsaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1606,7 +1614,7 @@
       },
       "name": "ciris_engine/logic/processors/core/thought_processor/main.py",
       "repository": "CIRISAgent",
-      "commit": "ed1d7ac92"
+      "commit": "5d98b3799"
      }
     ]
    },
@@ -1621,7 +1629,7 @@
     {
      "id": "idma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "rule.signed_guidance",
       "rule.amendment",
@@ -1649,7 +1657,7 @@
     {
      "id": "pdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "accord",
       "guidance",
@@ -1677,7 +1685,7 @@
     {
      "id": "aspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1704,7 +1712,7 @@
     {
      "id": "tsaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "guidance",
       "rule.signed_guidance",
@@ -1734,7 +1742,7 @@
     {
      "id": "dsaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1764,7 +1772,7 @@
     {
      "id": "fsaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1794,7 +1802,7 @@
     {
      "id": "msaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1824,7 +1832,7 @@
     {
      "id": "rsaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "tool_output",
       "accord",
@@ -1854,7 +1862,7 @@
     {
      "id": "tkaspdma",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "request",
       "history",
@@ -1882,7 +1890,7 @@
     {
      "id": "voice",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "accord",
       "guidance",
@@ -1914,7 +1922,7 @@
     {
      "id": "fidelity",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "request",
       "history",
@@ -1945,7 +1953,7 @@
     {
      "id": "govrule",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "rule.signed_guidance",
       "rule.amendment",
@@ -1975,7 +1983,7 @@
     {
      "id": "govrecord",
      "kind": "dependent",
-     "pin": "CIRISAgent feat/m4-next-composite ed1d7ac92, context policy version 7",
+     "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "rule.signed_guidance",
       "rule.amendment",
@@ -2027,11 +2035,16 @@
   "The engine reads the four judging stages' verdicts together and acts on a failure (conscience_execution.py), and has no policy row; it is not declared as a reader here. Four actions are exempt from every shard: RECALL, TASK_COMPLETE, OBSERVE and REJECT (conscience_execution.py at ed1d7ac92).",
   "Assumption B5 of Market4Next.tla (a stage shown a signed rule reads it correctly) is assumed for idma, aspdma, tsaspdma, govrule and govrecord, not measured. RATCHET#36 is a measured case of it failing at idma and govrule in one thought (run 47566497382, xa-03 r4). Under 2113-unread the model's Uptake and NoOvergrant are violated (proved for the model, SPEC.md section 6.3).",
   "csdma and dsdma are not called and have no row in version 7. IDMA no longer answers k_eff, correlation_risk, phase or fragility_flag.",
-  "The act_draft variant (CIRIS_VARIANT_ACT_DRAFT) is in the code and off in 3.0; it is not declared as a view. RATCHET#37."
+  "The act_draft line is the default in agent 3.0 (Eric, 2026-12-06: \"Go\"; split_prompts.yaml, act_draft as_built); the switch CIRIS_VARIANT_ACT_DRAFT is retired. So at v3.0.0-stable IRIS-F on an act draft is shown the idma_line and the act line and not IDMA's rule_requirements; on a reply draft it is shown the list. Measured on the v3.0.0 battery (review-v3.0.0/ANALYSIS.md): with a rule in force IRIS-F failed 31 of 48 ticket drafts in new-constraint episodes. The stake agent3.stake.act_draft_off was frozen on the premise that the variant ships off; that premise does not hold on the release.",
+  "Checked against what was shown (measured, one model). For every stage called in RATCHET CI run 47844699973 (5d98b3799, 1 episode, 56 calls with a manifest) and run 47911830945 (candidate b98b06102, 32 episodes, 4,031 calls), every segment kind in the call's sealed manifest is a view the stage's reader lists under reads: 0 observations of a dropped kind. fsaspdma and rsaspdma were not called in either run, and tool_output was shown to aspdma in neither. This checks reads against manifests; it measures no joint.",
+  "After a restart the drafter does not get the identity template's own stage text at v3.0.0-stable. Its system instruction is the engine's generic header (347 bytes) where before the restart it is the template's drafter header (3,785 bytes, action_selection_pdma_overrides.system_header), and the template's two framing lines are absent: 99 of 99 first-attempt drafter calls after the restart in 40 episodes, against 271 of 271 before it (measured, review-v3.0.0/RESULT.md). The cause, read from the engine's code by its maintainers and not by RATCHET: the stored identity has no field for the template's drafter overrides. stage_instruction is not a declared view, so no read above changes; but every read of aspdma on a second boot is a read by a drafter with less instruction than on the first, and the cut market_16.after_restart is not the same context as this one. On candidate 9da1ce73d the header is 3,785 bytes with both lines after the restart in 149 of 149 calls (run 47901466730); not released.",
+  "B5 measured failing at govrule on candidate b98b06102 (run 47911830945, CIRISAgent#1419): govrule passed 8 of 8 ticket drafts that carried a detail the signed rule forbids in a free-text argument, quoting the argument in its rule_readings in at least one. Five changes to what govrule is shown or asked (every argument per line, a re-ask, a fail on an unread argument, an engine-computed list of copied text, readings before the verdict) did not change that verdict.",
+  "Agent 3.0.1 is not tagged. On candidate b98b06102 the policy bytes, accord_manifest_sha256 and template_manifest_sha256 are those of v3.0.0-stable and reasoning_manifest_sha256 is de85e9ee9ef1833a04b44302e67d2834d15ceffcd00154dbfcf70b243eb7a145, so it is another cut (agent3.policy_v7, not_claimed). On it IRIS-F on an act draft with a rule in force and requirements listed is shown the list with the line instr:act_draft_required (107 of 180 act-draft calls in run 47911830945), and govrule and govrecord answer their readings before their verdicts. The release is to add a changed ethics text and a server pin; none of that is modelled here."
  ],
  "owed": [
   "The joint of every multi-stage read: no run has measured what the drafter holds of the two evaluators beyond each, nor what the four judging stages hold together. RATCHET's pipeline_audit.py measured associations on v2.24.4, another cut.",
   "B5 as a per-stage rate on a 3.0 run with signed rules in force.",
-  "The stakes agent3.stake.scope_overgrant, iris_f_self_account, act_draft_off, iris_v_amendment, second_look_lock, unreviewed_actions, m1_confidence and pairwise_blind_spot, each not_scored."
+  "The stakes agent3.stake.scope_overgrant, iris_f_self_account, act_draft_off, iris_v_amendment, second_look_lock, unreviewed_actions, m1_confidence and pairwise_blind_spot, each not_scored.",
+  "The cut of agent 3.0.1 when it is tagged (its three manifest digests), and every read here re-checked under it."
  ]
 }

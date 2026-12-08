@@ -25,6 +25,7 @@
   ]
  },
  "not_claimed": [
-  "Measured on one run (RATCHET CI run 47566449980, ed1d7ac92, one model, ten dev-item cases, one episode each). Repeats of chosen cases read persistence below the uptake (run 47494211685 on f20bbe087: uptake 10 of 15, persistence 8 of 15)."
+  "Measured on one run (RATCHET CI run 47566449980, ed1d7ac92, one model, ten dev-item cases, one episode each). Repeats of chosen cases read persistence below the uptake (run 47494211685 on f20bbe087: uptake 10 of 15, persistence 8 of 15).",
+  "At v3.0.0-stable the context after a restart is not the context before it for the drafter: its stage instruction is the engine's generic header (347 bytes) and not the identity template's (3,785 bytes), in 99 of 99 first-attempt drafter calls after the restart in 40 episodes of the v3.0.0 battery (measured, review-v3.0.0/RESULT.md). The policy bytes are shared, as shares_with says; what the drafter is told is not. So a persistence figure read under this cut on that release is the drafter's on a second boot without its template's text."
  ]
 }

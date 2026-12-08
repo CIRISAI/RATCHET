@@ -1,8 +1,8 @@
 {
  "spec": "ciris/hsl/0",
  "id": "eco.agent",
- "name": "the CIRIS agent, 3.0 candidate",
- "plain": "The reasoning agent: CIRISAgent feat/m4-next-composite at ed1d7ac92, the 2-1-1-3 pipeline under context policy version 7, sealing trace schema version 4. Its stage-by-stage model is agent3.agent.",
+ "name": "the CIRIS agent, 3.0 (v3.0.0-stable)",
+ "plain": "The reasoning agent: CIRISAgent v3.0.0-stable at 5d98b3799, the 2-1-1-3 pipeline under context policy version 7, sealing trace schema version 4. Its stage-by-stage model is agent3.agent.",
  "status": "declared",
  "standing": "input",
  "carrier": {
@@ -60,6 +60,6 @@
  ],
  "not_claimed": [
   "Every relation in `below` is context: it is stated in RATCHET's prose, and no file of RATCHET shows one part's reading as a function of another's.",
-  "Agent 3.0 is not tagged. Runs on its candidate head are measured on that head and one model only (smoke-sets.json)."
+  "Agent 3.0 is tagged v3.0.0-stable (5d98b3799, on PyPI as ciris-agent 3.0.0); agent 3.0.1 is not. Runs are measured on the head they name and one model only (smoke-sets.json for the candidate heads, review-v3.0.0/RESULT.md for the tag)."
  ]
 }
