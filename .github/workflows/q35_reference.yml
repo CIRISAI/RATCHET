@@ -1,0 +1,45 @@
+name: Phone engine CAL-Q1 reference (Qwen3.5-0.8B, float32, processor)
+
+# The reference logits the Rust engine is held to. Computed here, not on a workstation, so the versions are pinned
+# and the artifact is the record. The model is fetched at a pinned revision and its file hash is checked.
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: "Qwen/Qwen3.5-0.8B revision"
+        default: "2fc06364715b967f1860aea9cf38778875588b17"
+      weights_sha256:
+        description: "sha256 of model.safetensors-00001-of-00001.safetensors at that revision"
+        required: true
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned packages (CPU torch)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.15.0"
+          python -m pip install "transformers==5.27.0" "safetensors" "numpy" "huggingface_hub" "jinja2"
+          python -m pip freeze > pip-freeze.txt
+      - name: Fetch the model at the pinned revision
+        run: |
+          mkdir -p model
+          for f in config.json tokenizer.json tokenizer_config.json chat_template.jinja model.safetensors.index.json model.safetensors-00001-of-00001.safetensors preprocessor_config.json video_preprocessor_config.json vocab.json merges.txt; do
+            curl -sfL -o model/$f "https://huggingface.co/Qwen/Qwen3.5-0.8B/resolve/${{ inputs.revision }}/$f"
+          done
+          echo "${{ inputs.weights_sha256 }}  model/model.safetensors-00001-of-00001.safetensors" | sha256sum -c -
+      - name: Compute the reference
+        run: python experiments/phone_engine/reference/make_reference.py model experiments/phone_engine/reference/prompts.json out
+      - name: Record versions
+        run: cp pip-freeze.txt out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cal-q1-reference
+          path: out/

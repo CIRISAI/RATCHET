@@ -1,0 +1,13 @@
+[package]
+name = "phone_engine"
+version = "0.0.1"
+edition = "2021"
+description = "Qwen3.5-0.8B on the processor: the f32 referee lane (CAL-Q1), then the quantised and aarch64 lanes held to it"
+license = "MIT"
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+debug = false
