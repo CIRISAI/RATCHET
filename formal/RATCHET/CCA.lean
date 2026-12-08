@@ -20,8 +20,13 @@ Key Results Formalized:
   - AW-1 to AW-10: Adaptive weighting function properties
 
 Status:
-  - Theorem statements: Complete
-  - Proofs: Partial (many marked with 'sorry')
+  - Proofs: complete (2026-12-08). The four files hold no `axiom` and no `sorry`; `formal/AxiomAudit.lean`
+    prints the axioms of each headline theorem, and they are only propext, Classical.choice and Quot.sound.
+  - SEW-2 carries its threshold (χ_threshold < χ(ρ_danger)), and `SEW2_iff` shows that condition is sharp.
+  - IP-6 is its first conjunct (`IP6_S3_dilution_raises_chi`); the old bounded-ratio conjunct was false for
+    large γ and is replaced by the exact ratio `IP6_chi_ratio`.
+  - S3-6 and AW-9 are stated as `True` (placeholders for a weighted-average bound and a threshold choice);
+    S3-5 is an identity.
   - Dependencies: Mathlib4 v4.14.0
 -/
 
@@ -37,7 +42,7 @@ namespace RATCHET.CCA
 
 ## Susceptibility Early Warning (SEW)
 - SEW-1: χ diverges as ρ → ρ_crit
-- SEW-2: χ threshold crossing precedes ρ threshold crossing
+- SEW-2: χ threshold crossing precedes ρ threshold crossing, for a threshold below χ(ρ_danger)
 - SEW-3: Peak χ occurs at ρ ≈ ρ_crit - ε
 - SEW-4: High χ predicts imminent k_eff drop
 - SEW-5: Rising variance indicates approach to critical point
@@ -48,7 +53,7 @@ namespace RATCHET.CCA
 - IP-3: Rate of ρ change affects peak χ
 - IP-4: All naive interventions decrease ρ
 - IP-5: Naive interventions in rigidity regime increase χ
-- IP-6: Gradual S3 addition reduces χ without critical spike
+- IP-6: Gradual S3 dilution toward ρ_crit from above raises χ (first conjunct); exact χ ratio
 
 ## S3 Stabilization (S3)
 - S3-1: Adding S2 agents increases system ρ
@@ -75,13 +80,20 @@ namespace RATCHET.CCA
 /-- Version of the CCA formalization module. -/
 def version : String := "0.1.0"
 
-/-- Count of theorems with complete proofs. -/
-def theorems_proved : ℕ := 15  -- Includes AW1-7, AW10, S2/S3_fdc, SEW4, SEW5
+/-- Count of numbered statements with complete proofs and content (2026-12-08): SEW1-5, IP1-6, S3_1-5, S3_7,
+    AW1-8, AW10. -/
+def theorems_proved : ℕ := 26
 
-/-- Count of theorems with sorry placeholders. -/
-def theorems_sorry : ℕ := 13  -- SEW1-3, IP1-6, S3_1-4, S3_7, AW8
+/-- Count of numbered statements stated as `True` (S3-6, AW-9). -/
+def theorems_placeholder : ℕ := 2
 
-/-- Total theorems formalized. -/
-def theorems_total : ℕ := theorems_proved + theorems_sorry  -- 28 total
+/-- Count of theorems with sorry placeholders: none. -/
+def theorems_sorry : ℕ := 0
+
+/-- Count of axioms in the four CCA files: none. -/
+def theorems_axiom : ℕ := 0
+
+/-- Total numbered statements. -/
+def theorems_total : ℕ := theorems_proved + theorems_placeholder + theorems_sorry  -- 28 total
 
 end RATCHET.CCA

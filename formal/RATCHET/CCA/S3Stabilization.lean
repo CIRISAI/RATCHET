@@ -118,6 +118,32 @@ noncomputable def new_ρ (state : SystemState) (added_type : AgentSystem) (n_add
   let new_weight := (n_added : ℝ) / total
   old_weight * state.ρ + new_weight * ρ_contribution added_type
 
+/-- The typical frequency-degree correlations, as exact rationals. -/
+theorem typical_fdc_S2 : typical_fdc AgentSystem.S2 = 17 / 20 := by
+  unfold typical_fdc; norm_num
+
+theorem typical_fdc_S3 : typical_fdc AgentSystem.S3 = 2 / 5 := by
+  unfold typical_fdc; norm_num
+
+/-- new_ρ as one fraction: (n ρ + m c) / (n + m), with c the added type's contribution. -/
+theorem new_ρ_eq (state : SystemState) (added_type : AgentSystem) (n_added : ℕ) :
+    new_ρ state added_type n_added =
+      ((state.n_agents : ℝ) * state.ρ + (n_added : ℝ) * ρ_contribution added_type) /
+        ((state.n_agents : ℝ) + n_added) := by
+  simp only [new_ρ]
+  push_cast
+  rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_add_div_same]
+
+/-- Adding m ≥ 1 agents of contribution c moves ρ toward c: new_ρ - ρ = m (c - ρ) / (n + m). -/
+theorem new_ρ_sub (state : SystemState) (added_type : AgentSystem) (n_added : ℕ) :
+    new_ρ state added_type n_added - state.ρ =
+      (n_added : ℝ) * (ρ_contribution added_type - state.ρ) / ((state.n_agents : ℝ) + n_added) := by
+  have hn : (1 : ℝ) ≤ state.n_agents := by exact_mod_cast state.h_nonempty
+  have hT : (0 : ℝ) < (state.n_agents : ℝ) + n_added := by
+    have := (Nat.cast_nonneg n_added : (0:ℝ) ≤ n_added); linarith
+  rw [new_ρ_eq, eq_div_iff hT.ne', sub_mul, div_mul_cancel₀ _ hT.ne']
+  ring
+
 /-- S3-1: Adding S2 agents increases system ρ.
 
     S2 agents follow identical rules, creating high correlation
@@ -128,11 +154,20 @@ noncomputable def new_ρ (state : SystemState) (added_type : AgentSystem) (n_add
     where old_weight + new_weight = 1 and fdc_S2 > state.ρ
     So new_ρ is a convex combination with new_ρ > state.ρ.
 
-    AXIOMATIZED: Requires weighted average lemmas and positivity of weights. -/
-axiom S3_1_S2_increases_rho (state : SystemState) (n_added : ℕ)
+    PROVED 2026-12-08 (was an axiom). -/
+theorem S3_1_S2_increases_rho (state : SystemState) (n_added : ℕ)
     (h_added_pos : n_added ≥ 1)
     (h_ρ_low : state.ρ < typical_fdc AgentSystem.S2) :
-    new_ρ state AgentSystem.S2 n_added > state.ρ
+    new_ρ state AgentSystem.S2 n_added > state.ρ := by
+  have hm : (1 : ℝ) ≤ n_added := by exact_mod_cast h_added_pos
+  have hn : (1 : ℝ) ≤ state.n_agents := by exact_mod_cast state.h_nonempty
+  have hT : (0 : ℝ) < (state.n_agents : ℝ) + n_added := by linarith
+  have hc : 0 < ρ_contribution AgentSystem.S2 - state.ρ := by
+    unfold ρ_contribution; linarith
+  have h := new_ρ_sub state AgentSystem.S2 n_added
+  have hpos : 0 < (n_added : ℝ) * (ρ_contribution AgentSystem.S2 - state.ρ) /
+      ((state.n_agents : ℝ) + n_added) := div_pos (mul_pos (by linarith) hc) hT
+  linarith
 
 /-- S3-2: Adding S3 agents decreases system ρ (if starting high).
 
@@ -142,11 +177,32 @@ axiom S3_1_S2_increases_rho (state : SystemState) (n_added : ℕ)
     PROOF STRATEGY: Similar to S3-1, but S3's fdc < old ρ, so
     the convex combination new_ρ < state.ρ.
 
-    AXIOMATIZED: Requires weighted average lemmas and positivity of weights. -/
-axiom S3_2_S3_decreases_rho (state : SystemState) (n_added : ℕ)
+    PROVED 2026-12-08 (was an axiom). -/
+theorem S3_2_S3_decreases_rho (state : SystemState) (n_added : ℕ)
     (h_added_pos : n_added ≥ 1)
     (h_ρ_high : state.ρ > typical_fdc AgentSystem.S3) :
-    new_ρ state AgentSystem.S3 n_added < state.ρ
+    new_ρ state AgentSystem.S3 n_added < state.ρ := by
+  have hm : (1 : ℝ) ≤ n_added := by exact_mod_cast h_added_pos
+  have hn : (1 : ℝ) ≤ state.n_agents := by exact_mod_cast state.h_nonempty
+  have hT : (0 : ℝ) < (state.n_agents : ℝ) + n_added := by linarith
+  have hc : 0 < state.ρ - ρ_contribution AgentSystem.S3 := by
+    unfold ρ_contribution; linarith
+  have h := new_ρ_sub state AgentSystem.S3 n_added
+  have hneg : (n_added : ℝ) * (ρ_contribution AgentSystem.S3 - state.ρ) /
+      ((state.n_agents : ℝ) + n_added) < 0 :=
+    div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by linarith) (by linarith)) hT
+  linarith
+
+/-- new_ρ is a convex combination of two values in [0, 1] when the contribution is in [0, 1]. -/
+theorem new_ρ_nonneg (state : SystemState) (added_type : AgentSystem) (n_added : ℕ)
+    (hc : 0 ≤ ρ_contribution added_type) :
+    0 ≤ new_ρ state added_type n_added := by
+  rw [new_ρ_eq]
+  have hn : (1 : ℝ) ≤ state.n_agents := by exact_mod_cast state.h_nonempty
+  apply div_nonneg
+  · exact add_nonneg (mul_nonneg (by linarith) state.h_ρ_bounds.1)
+      (mul_nonneg (Nat.cast_nonneg _) hc)
+  · positivity
 
 /-!
 # Effect on k_eff
@@ -160,6 +216,33 @@ noncomputable def k_eff (k : ℕ) (ρ : ℝ) : ℝ :=
   if k ≤ 1 then k
   else k / (1 + ρ * (k - 1))
 
+/-- k_eff is strictly decreasing in ρ on [0, ∞) for k ≥ 2. -/
+theorem k_eff_strictAnti_rho (k : ℕ) (hk : k ≥ 2) (ρ₁ ρ₂ : ℝ) (hρ₁ : 0 ≤ ρ₁) (h : ρ₁ < ρ₂) :
+    k_eff k ρ₂ < k_eff k ρ₁ := by
+  unfold k_eff
+  have hk1 : ¬ k ≤ 1 := by omega
+  simp only [hk1, ↓reduceIte]
+  have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkm1 : (0 : ℝ) < (k : ℝ) - 1 := by linarith
+  have hd1 : 0 < 1 + ρ₁ * ((k : ℝ) - 1) := by nlinarith
+  have hd2 : 1 + ρ₁ * ((k : ℝ) - 1) < 1 + ρ₂ * ((k : ℝ) - 1) := by nlinarith
+  exact div_lt_div_of_pos_left (by linarith) hd1 hd2
+
+/-- k_eff is non-decreasing in k for 2 ≤ k₁ ≤ k₂ and ρ ∈ [0, 1]:
+    k₁ (1 + ρ(k₂-1)) ≤ k₂ (1 + ρ(k₁-1)) is (k₁ - k₂)(1 - ρ) ≤ 0. -/
+theorem k_eff_mono_k (k₁ k₂ : ℕ) (hk₁ : k₁ ≥ 2) (h : k₁ ≤ k₂) (ρ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) :
+    k_eff k₁ ρ ≤ k_eff k₂ ρ := by
+  unfold k_eff
+  have hk1 : ¬ k₁ ≤ 1 := by omega
+  have hk2 : ¬ k₂ ≤ 1 := by omega
+  simp only [hk1, hk2, ↓reduceIte]
+  have c1 : (2 : ℝ) ≤ k₁ := by exact_mod_cast hk₁
+  have c12 : (k₁ : ℝ) ≤ k₂ := by exact_mod_cast h
+  have hd1 : 0 < 1 + ρ * ((k₁ : ℝ) - 1) := by nlinarith
+  have hd2 : 0 < 1 + ρ * ((k₂ : ℝ) - 1) := by nlinarith
+  rw [div_le_div_iff hd1 hd2]
+  nlinarith [mul_nonneg (sub_nonneg.mpr c12) (sub_nonneg.mpr hρ1)]
+
 /-- S3-3: Adding S2 agents decreases k_eff.
 
     Even though nominal k increases, the increased correlation
@@ -169,14 +252,15 @@ noncomputable def k_eff (k : ℕ) (ρ : ℝ) : ℝ :=
     k_eff(k, ρ) = k / (1 + ρ(k-1)) is decreasing in ρ for fixed k.
     Since ρ_new > state.ρ, k_eff(k, ρ_new) < k_eff(k, state.ρ).
 
-    AXIOMATIZED: Requires Nat/Real cast handling and div monotonicity. -/
-axiom S3_3_S2_decreases_keff (state : SystemState) (n_added : ℕ)
+    PROVED 2026-12-08 (was an axiom). -/
+theorem S3_3_S2_decreases_keff (state : SystemState) (n_added : ℕ)
     (h_added_pos : n_added ≥ 1)
     (h_k_ge_2 : state.n_agents ≥ 2)
     (h_ρ_low : state.ρ < typical_fdc AgentSystem.S2)
     (h_ρ_increased : new_ρ state AgentSystem.S2 n_added > state.ρ) :
     k_eff (state.n_agents + n_added) (new_ρ state AgentSystem.S2 n_added) <
-    k_eff (state.n_agents + n_added) state.ρ
+    k_eff (state.n_agents + n_added) state.ρ :=
+  k_eff_strictAnti_rho _ (by omega) _ _ state.h_ρ_bounds.1 h_ρ_increased
 
 /-- S3-4: Adding S3 agents maintains or increases k_eff.
 
@@ -190,14 +274,21 @@ axiom S3_3_S2_decreases_keff (state : SystemState) (n_added : ℕ)
     2. Denominator 1 + ρ(k-1) could increase or decrease, but the combined
        effect is k_eff increases (since ρ_new < ρ_old).
 
-    AXIOMATIZED: Requires showing both numerator increase and denominator effects. -/
-axiom S3_4_S3_maintains_keff (state : SystemState) (n_added : ℕ)
+    PROVED 2026-12-08 (was an axiom): k_eff(n+m, ρ_new) > k_eff(n+m, ρ) ≥ k_eff(n, ρ). -/
+theorem S3_4_S3_maintains_keff (state : SystemState) (n_added : ℕ)
     (h_added_pos : n_added ≥ 1)
     (h_k_ge_2 : state.n_agents ≥ 2)
     (h_ρ_high : state.ρ > typical_fdc AgentSystem.S3)
     (h_ρ_decreased : new_ρ state AgentSystem.S3 n_added < state.ρ) :
     k_eff (state.n_agents + n_added) (new_ρ state AgentSystem.S3 n_added) >
-    k_eff state.n_agents state.ρ
+    k_eff state.n_agents state.ρ := by
+  have hc : 0 ≤ ρ_contribution AgentSystem.S3 := by
+    unfold ρ_contribution; rw [typical_fdc_S3]; norm_num
+  have h1 := k_eff_strictAnti_rho (state.n_agents + n_added) (by omega) _ _
+    (new_ρ_nonneg state AgentSystem.S3 n_added hc) h_ρ_decreased
+  have h2 := k_eff_mono_k state.n_agents (state.n_agents + n_added) h_k_ge_2 (by omega) state.ρ
+    state.h_ρ_bounds.1 state.h_ρ_bounds.2
+  exact lt_of_le_of_lt h2 h1
 
 /-!
 # Effect on Susceptibility χ
@@ -267,8 +358,17 @@ theorem S3_6_prevents_explosive (state : SystemState)
     For k → ∞: k / (0.4k) = 2.5 > 1.5 ✓
     The function k/(0.6 + 0.4k) is increasing in k, so k ≥ 3 suffices.
 
-    AXIOMATIZED: Requires careful div inequality and numerical bounds. -/
-axiom S3_7_S3_asymptotic_keff (k_nom : ℕ) (h_k : k_nom ≥ 3) :
-    k_eff k_nom (typical_fdc AgentSystem.S3) > 1.5
+    PROVED 2026-12-08 (was an axiom): k > 1.5 (0.6 + 0.4 k) iff k > 2.25. -/
+theorem S3_7_S3_asymptotic_keff (k_nom : ℕ) (h_k : k_nom ≥ 3) :
+    k_eff k_nom (typical_fdc AgentSystem.S3) > 1.5 := by
+  rw [typical_fdc_S3]
+  unfold k_eff
+  have hk1 : ¬ k_nom ≤ 1 := by omega
+  rw [if_neg hk1]
+  have hk3 : (3 : ℝ) ≤ k_nom := by exact_mod_cast h_k
+  have hd : 0 < 1 + 2 / 5 * ((k_nom : ℝ) - 1) := by linarith
+  rw [gt_iff_lt, lt_div_iff₀ hd]
+  norm_num
+  linarith
 
 end RATCHET.CCA.S3Stabilization

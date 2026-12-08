@@ -23,6 +23,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Basic
+import Mathlib.Topology.Order.IntermediateValue
 
 namespace RATCHET.CCA.InterventionParadox
 
@@ -137,17 +138,23 @@ theorem IP1_intervention_paradox (params : CriticalParams)
     This is a topological necessity: there's no way to avoid
     the critical spike.
 
-    PROOF STRATEGY: Apply intermediate value theorem.
-    f(0) = ρ_start > ρ_crit and f(1) = ρ_target < ρ_crit.
-    Since f is continuous on [0,1], there exists t ∈ [0,1] with f(t) = ρ_crit.
+    Proved by the intermediate value theorem (`intermediate_value_Icc'`): f(0) = ρ_start > ρ_crit and
+    f(1) = ρ_target < ρ_crit, f is continuous on [0, 1], so f takes the value ρ_crit there.
 
-    AXIOMATIZED: Requires Mathlib.Topology.Order.IntermediateValueTheorem. -/
-axiom IP2_critical_transit_unavoidable (params : CriticalParams)
+    PROVED 2026-12-08 (was an axiom). -/
+theorem IP2_critical_transit_unavoidable (params : CriticalParams)
     (ρ_start ρ_target : ℝ)
     (h_start_above : ρ_start > params.ρ_crit)
     (h_target_below : ρ_target < params.ρ_crit) :
     ∀ f : ℝ → ℝ, Continuous f → f 0 = ρ_start → f 1 = ρ_target →
-      ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ f t = params.ρ_crit
+      ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ f t = params.ρ_crit := by
+  intro f hf h0 h1
+  have hmem : params.ρ_crit ∈ Set.Icc (f 1) (f 0) := by
+    rw [h0, h1]
+    exact ⟨le_of_lt h_target_below, le_of_lt h_start_above⟩
+  obtain ⟨t, ⟨ht0, ht1⟩, hft⟩ :=
+    intermediate_value_Icc' (zero_le_one : (0:ℝ) ≤ 1) hf.continuousOn hmem
+  exact ⟨t, ht0, ht1, hft⟩
 
 /-- IP-3: Rate of Change Affects Peak Susceptibility.
 
@@ -220,9 +227,10 @@ theorem IP4_naive_decreases_rho (i : NaiveIntervention) (ρ : ℝ) (hρ : ρ > 0
     For 0 < a < b and γ > 0: a^(-γ) > b^(-γ)
     (smaller distance → larger χ).
 
-    AXIOMATIZED: Requires Real.rpow_lt_rpow_of_neg_exponent. -/
-axiom rpow_neg_exp_antimono (a b γ : ℝ) (ha : 0 < a) (hab : a < b) (hγ : γ > 0) :
-    a ^ (-γ) > b ^ (-γ)
+    PROVED 2026-12-08 (was an axiom): Mathlib's `Real.rpow_lt_rpow_of_exponent_neg`. -/
+theorem rpow_neg_exp_antimono (a b γ : ℝ) (ha : 0 < a) (hab : a < b) (hγ : γ > 0) :
+    a ^ (-γ) > b ^ (-γ) :=
+  Real.rpow_lt_rpow_of_exponent_neg ha hab (neg_neg_of_pos hγ)
 
 /-- IP-5: Naive interventions in rigidity regime increase χ if they
     push ρ closer to ρ_crit. -/
@@ -272,6 +280,50 @@ structure S3AdditionRate where
 
 /-! IP-6 (gradual S3 addition keeps χ bounded) was an axiom here and is REMOVED 2026-12-08: as stated it is false
 (its upper bound χ(ρ_new) < χ(ρ)(1 + 10 r t) fails for large γ, since χ(ρ_new)/χ(ρ) = (d/d_new)^γ is unbounded in
-γ while the bound is fixed). Nothing used it. A corrected statement would need γ bounded in terms of r t. -/
+γ while the bound is fixed). Nothing used it. Its first conjunct is true and is proved below
+(`IP6_S3_dilution_raises_chi`), and the exact ratio that replaces the second conjunct is `IP6_chi_ratio`. -/
+
+/-- IP-6, first conjunct: while the diluted correlation ρ_new = ρ(1 - r t) stays above ρ_crit, gradual S3 addition
+    RAISES χ, because ρ_new is closer to ρ_crit than ρ is. This is the intervention paradox again, for the safe
+    strategy: dilution approaching ρ_crit from above still raises χ.
+
+    PROVED 2026-12-08 (the true part of the removed axiom IP6_S3_reduces_chi). -/
+theorem IP6_S3_dilution_raises_chi (params : CriticalParams) (ρ : ℝ)
+    (h_rigidity : ρ > 0.7) (h_above_crit : ρ > params.ρ_crit)
+    (s3_rate : S3AdditionRate) (t : ℝ) (ht : t > 0) :
+    let ρ_new := ρ * (1 - s3_rate.rate * t)
+    ρ_new > params.ρ_crit → χ params ρ_new > χ params ρ := by
+  intro ρ_new h_new
+  have hρ_pos : ρ > 0 := lt_trans params.h_ρ_crit_pos h_above_crit
+  have hrt : s3_rate.rate * t > 0 := mul_pos s3_rate.h_pos ht
+  have h_lt : ρ_new < ρ := by
+    show ρ * (1 - s3_rate.rate * t) < ρ
+    nlinarith [mul_pos hρ_pos hrt]
+  have h_new_ne : ρ_new ≠ params.ρ_crit := ne_of_gt h_new
+  have h_old_ne : ρ ≠ params.ρ_crit := ne_of_gt h_above_crit
+  unfold χ
+  rw [if_neg h_new_ne, if_neg h_old_ne]
+  rw [abs_of_pos (sub_pos.mpr h_new), abs_of_pos (sub_pos.mpr h_above_crit)]
+  apply mul_lt_mul_of_pos_left _ params.h_A_pos
+  exact rpow_neg_exp_antimono _ _ params.γ (sub_pos.mpr h_new) (by linarith) params.h_γ_pos
+
+/-- The exact χ ratio that the removed second conjunct of IP-6 tried to bound: off ρ_crit,
+    χ(ρ_new) = χ(ρ) · (d / d_new)^γ with d = |ρ - ρ_crit| and d_new = |ρ_new - ρ_crit|. The factor (d/d_new)^γ
+    is unbounded in γ, which is why no fixed bound such as 1 + 10 r t can hold for every CriticalParams. -/
+theorem IP6_chi_ratio (params : CriticalParams) (ρ ρ_new : ℝ)
+    (h_ne : ρ ≠ params.ρ_crit) (h_new_ne : ρ_new ≠ params.ρ_crit) :
+    χ params ρ_new =
+      χ params ρ * (|ρ - params.ρ_crit| / |ρ_new - params.ρ_crit|) ^ params.γ := by
+  unfold χ
+  rw [if_neg h_new_ne, if_neg h_ne]
+  have hd : 0 < |ρ - params.ρ_crit| := abs_pos.mpr (sub_ne_zero.mpr h_ne)
+  have hdn : 0 < |ρ_new - params.ρ_crit| := abs_pos.mpr (sub_ne_zero.mpr h_new_ne)
+  rw [Real.div_rpow hd.le hdn.le, Real.rpow_neg hd.le, Real.rpow_neg hdn.le]
+  have h1 : 0 < |ρ - params.ρ_crit| ^ params.γ := Real.rpow_pos_of_pos hd _
+  have h2 : 0 < |ρ_new - params.ρ_crit| ^ params.γ := Real.rpow_pos_of_pos hdn _
+  have h1' := h1.ne'
+  have h2' := h2.ne'
+  field_simp
+  try ring
 
 end RATCHET.CCA.InterventionParadox

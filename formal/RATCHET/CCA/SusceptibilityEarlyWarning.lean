@@ -26,6 +26,7 @@ import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Topology.Basic
 import Mathlib.Topology.Order.Basic
 import Mathlib.Order.Filter.Basic
@@ -83,16 +84,100 @@ noncomputable def χ_model (params : CriticalParams) (ρ : ℝ) (A : ℝ) : ℝ 
     Choose δ = (A/M)^(1/γ). The key inequality is:
       A × |x|^(-γ) > M  ⟺  |x|^(-γ) > M/A  ⟺  |x|^γ < A/M  ⟺  |x| < (A/M)^(1/γ)
 
-    AXIOMATIZED: Requires Real.rpow manipulation with negative exponents. -/
-axiom SEW1_susceptibility_diverges (params : CriticalParams) (A : ℝ) (hA : A > 0) :
+    PROVED 2026-12-08 (was an axiom), with δ = (A/M)^(1/γ). -/
+theorem SEW1_susceptibility_diverges (params : CriticalParams) (A : ℝ) (hA : A > 0) :
     ∀ M > 0, ∃ δ > 0, ∀ ρ : ℝ, 0 < |ρ - params.ρ_crit| → |ρ - params.ρ_crit| < δ →
-      χ_model params ρ A > M
+      χ_model params ρ A > M := by
+  intro M hM
+  have hγ : params.γ ≠ 0 := ne_of_gt params.h_γ_pos
+  have hAM : 0 < A / M := div_pos hA hM
+  refine ⟨(A / M) ^ params.γ⁻¹, Real.rpow_pos_of_pos hAM _, ?_⟩
+  intro ρ hpos hlt
+  have hne : ρ ≠ params.ρ_crit := by
+    intro h
+    rw [h, sub_self, abs_zero] at hpos
+    exact lt_irrefl 0 hpos
+  unfold χ_model
+  rw [if_neg hne]
+  set x := |ρ - params.ρ_crit| with hx
+  -- x^γ < ((A/M)^(1/γ))^γ = A/M
+  have hxγ : x ^ params.γ < A / M := by
+    have h := Real.rpow_lt_rpow hpos.le hlt params.h_γ_pos
+    rwa [Real.rpow_inv_rpow hAM.le hγ] at h
+  have hxγ_pos : 0 < x ^ params.γ := Real.rpow_pos_of_pos hpos _
+  rw [Real.rpow_neg hpos.le]
+  -- A * (x^γ)⁻¹ > M  ⟸  M * x^γ < A
+  have hMx : M * x ^ params.γ < A := by
+    rw [mul_comm]
+    exact (lt_div_iff₀ hM).mp hxγ
+  rw [gt_iff_lt, ← div_eq_mul_inv, lt_div_iff₀ hxγ_pos]
+  exact hMx
 
-/-! SEW-2 (χ threshold crossing precedes ρ threshold crossing) was an axiom here and is REMOVED 2026-12-08:
-as stated it is false. It asks for ρ_early FARTHER from ρ_crit than ρ_danger with χ above ANY positive threshold;
-χ is bounded away from ρ_crit, so a threshold above that bound has no such ρ_early. The proof strategy in its old
-docstring went the wrong way (SEW-1 gives points CLOSER to ρ_crit). Nothing used it. A true version must bound the
-threshold by χ at |ρ_danger - ρ_crit|. -/
+/-! SEW-2 (χ threshold crossing precedes ρ threshold crossing) was an axiom here and is REMOVED 2026-12-08 in
+its old form: as stated it is false. It asked for ρ_early FARTHER from ρ_crit than ρ_danger with χ above ANY positive
+threshold; χ is bounded away from ρ_crit, so a threshold above that bound has no such ρ_early. The proof strategy in
+its old docstring went the wrong way (SEW-1 gives points CLOSER to ρ_crit). Nothing used it.
+
+The true statement carries its threshold: the early warning exists exactly when the threshold sits below χ at the
+danger distance. `SEW2_chi_precedes_rho` proves that direction, and `SEW2_iff` shows the condition is also
+necessary, so the threshold stated is the sharp one. -/
+
+/-- χ_model off ρ_crit, in terms of the distance. -/
+theorem χ_model_of_ne (params : CriticalParams) (A ρ : ℝ) (h : ρ ≠ params.ρ_crit) :
+    χ_model params ρ A = A * |ρ - params.ρ_crit| ^ (-params.γ) := by
+  unfold χ_model
+  rw [if_neg h]
+
+/-- SEW-2 (with its threshold): if the warning threshold is below χ at ρ_danger, then some ρ_early strictly
+    FARTHER from ρ_crit than ρ_danger already has χ above the threshold. The warning fires before ρ reaches the
+    danger distance.
+
+    PROVED 2026-12-08 (replaces the false axiom SEW2_chi_precedes_rho; the hypothesis `h_thr` is new). -/
+theorem SEW2_chi_precedes_rho (params : CriticalParams) (A : ℝ) (hA : A > 0)
+    (χ_threshold : ℝ) (ρ_danger : ℝ) (h_danger_ne : ρ_danger ≠ params.ρ_crit)
+    (h_thr : χ_threshold < χ_model params ρ_danger A) :
+    ∃ ρ_early : ℝ, |ρ_early - params.ρ_crit| > |ρ_danger - params.ρ_crit| ∧
+                   χ_model params ρ_early A > χ_threshold := by
+  rw [χ_model_of_ne params A ρ_danger h_danger_ne] at h_thr
+  set d := |ρ_danger - params.ρ_crit| with hd_def
+  have hd : 0 < d := abs_pos.mpr (sub_ne_zero.mpr h_danger_ne)
+  -- g(t) = A t^(-γ) is continuous at t = d > 0, so it stays above the threshold just beyond d
+  have hcont : ContinuousAt (fun t : ℝ => A * t ^ (-params.γ)) d :=
+    continuousAt_const.mul (Real.continuousAt_rpow_const d (-params.γ) (Or.inl hd.ne'))
+  have hev : ∀ᶠ t in nhds d, χ_threshold < A * t ^ (-params.γ) :=
+    hcont.eventually (lt_mem_nhds h_thr)
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp hev
+  refine ⟨params.ρ_crit + (d + ε / 2), ?_, ?_⟩
+  · rw [add_sub_cancel_left, abs_of_pos (show (0:ℝ) < d + ε / 2 by linarith)]
+    linarith
+  · have hne : params.ρ_crit + (d + ε / 2) ≠ params.ρ_crit := by
+      intro h; linarith
+    rw [χ_model_of_ne params A _ hne, add_sub_cancel_left,
+      abs_of_pos (show (0:ℝ) < d + ε / 2 by linarith)]
+    apply hball
+    rw [Real.dist_eq, show d + ε / 2 - d = ε / 2 by ring, abs_of_pos (show (0:ℝ) < ε / 2 by linarith)]
+    linarith
+
+/-- SEW-2 is sharp: for ρ_danger ≠ ρ_crit, a ρ_early farther from ρ_crit with χ above the threshold exists
+    if and only if the threshold is below χ(ρ_danger). -/
+theorem SEW2_iff (params : CriticalParams) (A : ℝ) (hA : A > 0)
+    (χ_threshold : ℝ) (ρ_danger : ℝ) (h_danger_ne : ρ_danger ≠ params.ρ_crit) :
+    (∃ ρ_early : ℝ, |ρ_early - params.ρ_crit| > |ρ_danger - params.ρ_crit| ∧
+                    χ_model params ρ_early A > χ_threshold) ↔
+      χ_threshold < χ_model params ρ_danger A := by
+  constructor
+  · rintro ⟨ρ_early, hfar, hχ⟩
+    have hd : 0 < |ρ_danger - params.ρ_crit| := abs_pos.mpr (sub_ne_zero.mpr h_danger_ne)
+    have he_pos : 0 < |ρ_early - params.ρ_crit| := lt_trans hd hfar
+    have he_ne : ρ_early ≠ params.ρ_crit := by
+      intro h; rw [h, sub_self, abs_zero] at he_pos; exact lt_irrefl 0 he_pos
+    rw [χ_model_of_ne params A _ he_ne] at hχ
+    rw [χ_model_of_ne params A _ h_danger_ne]
+    have hmono : |ρ_early - params.ρ_crit| ^ (-params.γ) < |ρ_danger - params.ρ_crit| ^ (-params.γ) :=
+      Real.rpow_lt_rpow_of_exponent_neg hd hfar (neg_neg_of_pos params.h_γ_pos)
+    have := mul_lt_mul_of_pos_left hmono hA
+    linarith
+  · exact SEW2_chi_precedes_rho params A hA χ_threshold ρ_danger h_danger_ne
 
 /-- SEW-3: Peak χ occurs just before the critical point.
 
@@ -106,10 +191,21 @@ threshold by χ at |ρ_danger - ρ_crit|. -/
     At ρ = ρ_crit - 2ε: distance = 2ε, so χ = A × (2ε)^(-γ)
     Since γ > 0: ε^(-γ) > (2ε)^(-γ) ⟺ (2ε)^γ > ε^γ ⟺ 2^γ > 1 ✓
 
-    AXIOMATIZED: Requires Real.rpow monotonicity for negative exponents. -/
-axiom SEW3_peak_chi_location (params : CriticalParams) (A : ℝ) (hA : A > 0) :
+    PROVED 2026-12-08 (was an axiom). -/
+theorem SEW3_peak_chi_location (params : CriticalParams) (A : ℝ) (hA : A > 0) :
     ∀ ε > 0, ε < params.ρ_crit →
-      χ_model params (params.ρ_crit - ε) A > χ_model params (params.ρ_crit - 2*ε) A
+      χ_model params (params.ρ_crit - ε) A > χ_model params (params.ρ_crit - 2*ε) A := by
+  intro ε hε _
+  have h1 : params.ρ_crit - ε ≠ params.ρ_crit := by intro h; linarith
+  have h2 : params.ρ_crit - 2 * ε ≠ params.ρ_crit := by intro h; linarith
+  rw [χ_model_of_ne params A _ h1, χ_model_of_ne params A _ h2]
+  have a1 : |params.ρ_crit - ε - params.ρ_crit| = ε := by
+    rw [show params.ρ_crit - ε - params.ρ_crit = -ε by ring, abs_neg, abs_of_pos hε]
+  have a2 : |params.ρ_crit - 2 * ε - params.ρ_crit| = 2 * ε := by
+    rw [show params.ρ_crit - 2 * ε - params.ρ_crit = -(2 * ε) by ring, abs_neg, abs_of_pos (show (0:ℝ) < 2 * ε by linarith)]
+  rw [a1, a2]
+  apply mul_lt_mul_of_pos_left _ hA
+  exact Real.rpow_lt_rpow_of_exponent_neg hε (by linarith) (neg_neg_of_pos params.h_γ_pos)
 
 /-!
 # Connection to k_eff and System Health

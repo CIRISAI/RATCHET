@@ -25,6 +25,7 @@ import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
+import Mathlib.Algebra.Order.Chebyshev
 
 namespace RATCHET.WeightedDiversity
 
@@ -56,11 +57,16 @@ weight distributions.
 
     Proof: Σ(1/k)² = k × (1/k²) = 1/k, so D_weight = 1/(1/k) = k
 
-    AXIOMATIZED: Sum simplification over Fin k requires Finset.sum_const and
-    careful handling of the cardinality. The mathematical result is clear. -/
-axiom W1_equal_weights_full (k : ℕ) (hk : k ≥ 1) :
+    PROVED 2026-12-08 (was an axiom). -/
+theorem W1_equal_weights_full (k : ℕ) (hk : k ≥ 1) :
     let w : Fin k → ℝ := fun _ => 1 / k
-    D_weight w = k
+    D_weight w = k := by
+  intro w
+  have hk' : (k : ℝ) ≠ 0 := by
+    have : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    linarith
+  simp only [D_weight, w, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  rw [div_pow, one_pow, mul_one_div, sq, div_mul_cancel_left₀ hk', one_div, inv_inv]
 
 /-- W2: Single dominant actor (w₀ = 1, rest = 0) ⟹ D_weight = 1.
     Proof: Σwᵢ² = 1² + 0 + ... + 0 = 1, so D_weight = 1/1 = 1 -/
@@ -80,12 +86,22 @@ theorem W2_dominant_unity (k : ℕ) (hk : k ≥ 1) :
   rw [h]
   simp
 
-/-- AXIOM: Upper bound for W3 using Cauchy-Schwarz.
-    By Cauchy-Schwarz: (Σwᵢ)² ≤ n·Σwᵢ², so Σwᵢ² ≥ 1/n, hence D_weight ≤ n.
-    Full proof would require inner product space machinery. -/
-axiom W3_upper_bound_axiom {n : ℕ} (w : Fin n → ℝ) (hn : n ≥ 1)
+/-- Upper bound for W3 by Cauchy-Schwarz: (Σwᵢ)² ≤ n·Σwᵢ², so Σwᵢ² ≥ 1/n, hence D_weight ≤ n.
+
+    PROVED 2026-12-08 (was an axiom): Mathlib's `sq_sum_le_card_mul_sum_sq`. -/
+theorem W3_upper_bound_axiom {n : ℕ} (w : Fin n → ℝ) (hn : n ≥ 1)
     (hw_pos : ∀ i, 0 < w i) (hw_sum : ∑ i, w i = 1) :
-    D_weight w ≤ n
+    D_weight w ≤ n := by
+  unfold D_weight
+  have hsum_sq_pos : 0 < ∑ i, w i ^ 2 := by
+    apply Finset.sum_pos
+    · intro i _; exact pow_pos (hw_pos i) 2
+    · exact Finset.univ_nonempty_iff.mpr ⟨⟨0, by omega⟩⟩
+  have hcs : (∑ i, w i) ^ 2 ≤ (Finset.univ : Finset (Fin n)).card * ∑ i, w i ^ 2 :=
+    sq_sum_le_card_mul_sum_sq
+  rw [hw_sum, Finset.card_univ, Fintype.card_fin, one_pow] at hcs
+  rw [div_le_iff₀ hsum_sq_pos]
+  exact hcs
 
 /-- W3: D_weight ∈ [1, k] when weights are valid probability distribution.
 
@@ -93,7 +109,7 @@ axiom W3_upper_bound_axiom {n : ℕ} (w : Fin n → ℝ) (hn : n ≥ 1)
     Since wᵢ ∈ (0, 1] for all i, we have wᵢ² ≤ wᵢ.
     So Σwᵢ² ≤ Σwᵢ = 1, hence D_weight = 1/Σwᵢ² ≥ 1.
 
-    Upper bound proof (axiomatized):
+    Upper bound proof (W3_upper_bound_axiom, a theorem despite its name):
     By Cauchy-Schwarz: (Σwᵢ)² ≤ n·Σwᵢ².
     So 1 ≤ n·Σwᵢ², hence Σwᵢ² ≥ 1/n, hence D_weight ≤ n. -/
 theorem W3_bounded {n : ℕ} (w : Fin n → ℝ) (hn : n ≥ 1)
@@ -120,7 +136,7 @@ theorem W3_bounded {n : ℕ} (w : Fin n → ℝ) (hn : n ≥ 1)
         _ = 1 := hw_sum
     rw [one_le_div hsum_sq_pos]
     exact hsum_sq_le_one
-  · -- Upper bound: D_weight w ≤ n (uses Cauchy-Schwarz)
+  · -- Upper bound: D_weight w ≤ n (Cauchy-Schwarz)
     exact W3_upper_bound_axiom w hn hw_pos hw_sum
 
 -- W4: D_weight increases as weights become more equal.

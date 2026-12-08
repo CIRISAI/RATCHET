@@ -1,0 +1,18 @@
+# Baseline of known axioms and sorry, checked by scripts/check_baseline.py (CI: the ratchet-math job of
+# .github/workflows/lean.yml). A name or count NOT covered here fails the job; one that disappears is reported so
+# this file can be lowered in the same change. Lower it as things are proved; never raise it without a reason line.
+#
+# Lines:
+#   axiom <fully qualified name>          # reason       a declared axiom in RatchetMath, allowed for now
+#   sorry <fully qualified theorem name>  # reason       a RatchetMath theorem that uses sorry, allowed for now
+#   text <path> sorry=<n> axiom=<n>       # reason       text counts for a Lean file no lake target compiles
+
+axiom RATCHET.Math.k_req_high_d   # true as written (an existential over k), but the "required k" reading is false; RATCHET to choose the statement (formal/AXIOM_AUDIT.md)
+
+text formal/proofs/DetectionPower.lean sorry=10 axiom=0            # outside every lake root
+text formal/proofs/TCGapsVerification.lean sorry=4 axiom=0         # outside every lake root
+text formal/proofs/TopologicalCollapseGaps.lean sorry=13 axiom=0   # outside every lake root
+text formal/mathlib_ext/GaussianProbability.lean sorry=0 axiom=14  # outside every lake root
+text formal/mathlib_ext/GeometricProbability.lean sorry=0 axiom=10 # outside every lake root
+text formal/mathlib_ext/Independence.lean sorry=0 axiom=7          # outside every lake root
+text formal/mathlib_ext/RATCHET.lean sorry=0 axiom=0               # outside every lake root
