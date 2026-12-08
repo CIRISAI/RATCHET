@@ -179,6 +179,77 @@ void by its own rules, so these are descriptions and not verdicts.</p>
 <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/FOLD1_RESULTS.md">FOLD1_RESULTS.md</a>.</p>
 </details>
 
+<h2>Logic against training</h2>
+<div class="note"><strong>Exploratory.</strong>
+Everything in this section was formed by looking. None of it was written down
+as a prediction first, and none of it has been tested on text nobody had read.
+The numbers are measured, on the story model and its stories. The readings are
+not tested.</div>
+
+<p>A trained model holds two things at once. One is what the story in front of
+it calls for: "the dogs <em>were</em>", because there are several dogs. The
+other is what it saw most often in training: after most words, "was" is far
+commoner than "were". Usually they agree. This work looks at where they
+disagree, which one the weights follow, and whether a small change to many
+weights at once can move one without the other.</p>
+
+<h3>Where the two disagree, the story usually wins</h3>
+<p>Take the places where the counts from training favour the wrong verb form by
+more than nine to one. The model still gives the form the story needs 69% of
+its weight. After a word it never saw with either form, 87%. A character's name
+coming back is the same picture: the model gives 34% to a name it was never
+trained on, and 69% to the commonest name. One phrase goes the other way:
+"there were" follows the counts, and the model gives it about 20%.
+<span class="lbl">measured</span></p>
+
+<h3>A choice between two words is a balance, and it tips easily</h3>
+<p>Each pair of rival words ("was" and "were", "he" and "she", "a" and "the")
+pulls the weights in nearly opposite directions. Raise one and the other falls.
+The balance sits mostly in the table of letters the model reads and writes
+with, and in its last two layers. A coordinated move of about 0.2% of the
+weights' size flips "clowns were" from 99.9% to 1.1%.
+<span class="lbl">measured</span></p>
+
+<h3>Pushing grammar against the counts works on what it was fitted to, and less beyond</h3>
+<p>Forty small steps toward the story's verb form, at the places where the
+counts disagree, raised it from 72% to 86% on stories left out of the fit. On
+the fitted stories it reached 99.9%, so much of the change is the fitted word
+pairs and not the rule. It cost the model about 4% in how well it predicts
+ordinary text. <span class="lbl">measured</span></p>
+
+<h3>Some choices move as a body</h3>
+<p>Twenty-one families of two-way choices were each raised alone. They barely
+touch each other. Inside most families one word's gain was the other's loss.
+Three rose without a trade: gender, tense and his or her. Those are the choices
+an earlier part of the story fixes. <span class="lbl">measured</span></p>
+
+<h3>What the model itself is torn about</h3>
+<p>Asked where it hesitates between two words, the model names very ordinary
+pairs: "a" or "the", "her" or "the", "boy" or "girl". Half of all word starts
+are contested, and 200 word pairs account for 64% of them. Most of the grammar
+pairs chosen by hand rank low. <span class="lbl">measured</span></p>
+
+<details><summary>In technical terms</summary>
+<ul>
+<li><strong>Agreement against the counts.</strong> 7,741 verb sites (was/were, is/are, has/have). Where the previous word's training counts give the text's form under 0.1: 0.69 per distinct word pair (20 pairs, 117 sites, 95 of them "there were"). Previous word never seen with either form: 0.87 (222 pairs).</li>
+<li><strong>Names.</strong> 2,562 recurrences in 1,299 stories. Probability of the right name: 0.34 for names with no training occurrence, rising to 0.69 for names seen over 1,000 times.</li>
+<li><strong>The step.</strong> 40 steps, each 0.02% of the weights' norm. Agreement against the counts on stories outside the fit: 0.722 to 0.855, +0.133 [0.078, 0.193] (65 word pairs). Fit: 0.866 to 0.999. Bits per byte: 0.802 to 0.832. Cases asking for the plural and cases asking for the singular have mean gradients at cosine −0.83.</li>
+<li><strong>The trade.</strong> Gradients of the two words of a pair: cosine −0.58 to −0.98 over 36 hand-picked pairs, least opposed for tense. Largest shares in the tied embedding and the last two MLP layers. Raising "was" where the counts oppose it, ten steps: "clowns were" 0.999 to 0.011.</li>
+<li><strong>Families.</strong> 21 families, each raised alone for ten steps. The largest move of one family by another is 0.036.</li>
+<li><strong>Contested pairs.</strong> 24,551 word starts in 600 unread stories; 12,071 contested; 6,722 distinct pairs; the top 50 hold 0.40 and the top 200 hold 0.64.</li>
+</ul>
+<p><a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/TORQUE_NOTES.md">TORQUE_NOTES.md</a> lists every script and raw file.</p>
+</details>
+
+<p><strong>Reading, not tested.</strong> What a small coordinated step reaches
+first is the balance between two words. The choices that moved as a body are
+the ones the story has already settled, and those are the candidates for a
+change that can be made whole.</p>
+<p><strong>Not done.</strong> One step size and one parser. Some verb forms rest
+on two or three word pairs. The contested pairs are not yet placed on the map.
+Nothing here is on the larger model. A frozen test needs stories beyond the
+ones these runs have now read.</p>
+
 <h2>What did not hold</h2>
 <p>A failed prediction is kept, with its reason. These are the ones that
 changed the picture.</p>
@@ -207,7 +278,7 @@ changed the picture.</p>
 <li>One story model: 2.76 million parameters, six layers, reading and writing one letter at a time. One checkpoint, one training seed.</li>
 <li>Word classes come from an automatic tagger, and it mislabels common adjectives ("kind", "pretty") in exactly these stories.</li>
 <li>The larger-model result is on authored situations and one instruction-following model of about two billion parameters.</li>
-<li>Later exploratory work on editing weights in concert was formed by looking and has not been tested on unseen text. It is not reported above.</li>
+<li>The section on logic against training is exploratory: formed by looking, not tested on unseen text.</li>
 <li>No result here says anything about the eleven kinds of change yet.</li>
 </ul>
 
@@ -227,7 +298,7 @@ instrument.</p>
 <li>The story model is <a href="https://huggingface.co/Uuuuuuniiiiiii/goldworm-v6">GoldWorm v6</a> (MIT licence), trained by its authors on TinyStories. The larger model is Google's Gemma-4-E2B-it.</li>
 </ul>
 
-<p class="foot"><a href="../">RATCHET</a>. Labels follow the project's rule: proved, measured, open or wager, never rounded up. Everything on this page is measured, on the models named.</p>
+<p class="foot"><a href="../">RATCHET</a>. Labels follow the project's rule: proved, measured, open or wager, never rounded up. Every number on this page is measured, on the models named; the readings in the exploratory section are open.</p>
 
 </div>
 </body>
