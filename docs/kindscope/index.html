@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kindscope — what does a change do to a model?</title>
+<meta name="description" content="Kindscope reads a trained language model by what a change does to it: where categories are carried, where a change lands, and what stays.">
+<style>
+  :root{
+    --bg:#fbfaf8; --fg:#1b1a18; --muted:#5f5b55; --rule:#e2ddd5;
+    --card:#ffffff; --accent:#7a3b12; --note-bg:#fdf4e7; --note-br:#c9862f;
+    --code:#f3f0eb;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#15140f; --fg:#ece8e0; --muted:#a09a90; --rule:#332f28;
+      --card:#1d1b16; --accent:#e0a066; --note-bg:#2a2114; --note-br:#b8853a;
+      --code:#221f19;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:16px/1.68 ui-serif,Georgia,'Iowan Old Style',serif;
+       -webkit-font-smoothing:antialiased}
+  .wrap{max-width:46rem;margin:0 auto;padding:3.5rem 1.25rem 6rem}
+  .crumb{font:.86rem/1.2 ui-sans-serif,system-ui,sans-serif;margin:0 0 1.6rem}
+  h1{font-size:clamp(2rem,5.5vw,3rem);line-height:1.1;margin:0 0 .5rem;letter-spacing:-.025em}
+  .sub{color:var(--muted);font-size:1.15rem;line-height:1.5;margin:0 0 1.6rem}
+  h2{font-size:1.35rem;margin:3.25rem 0 .8rem;letter-spacing:-.01em;
+     padding-top:1.6rem;border-top:1px solid var(--rule)}
+  h3{font-size:1.08rem;margin:2.2rem 0 .45rem}
+  p{margin:0 0 1rem}
+  a{color:var(--accent)}
+  code{background:var(--code);padding:.1em .35em;border-radius:3px;
+       font:.86em ui-monospace,SFMono-Regular,Menlo,monospace}
+  .note{background:var(--note-bg);border-left:4px solid var(--note-br);
+        padding:1.1rem 1.25rem;border-radius:0 6px 6px 0;margin:0 0 2.2rem}
+  .note strong{display:block;font-size:1.05rem;margin-bottom:.35rem}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.1rem 0}
+  table{border-collapse:collapse;width:100%;font-size:.93rem;
+        font-family:ui-sans-serif,system-ui,sans-serif}
+  th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--rule);
+        vertical-align:top}
+  th{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;
+     letter-spacing:.05em}
+  .lbl{font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;
+       letter-spacing:.05em;padding:.22em .5em;border-radius:3px;
+       border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin-bottom:.45rem}
+  .foot{margin-top:4rem;padding-top:1.5rem;border-top:1px solid var(--rule);
+        color:var(--muted);font-size:.9rem}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.9rem;margin:1.2rem 0 0}
+  .facts div{border-top:2px solid var(--rule);padding-top:.55rem}
+  .facts strong{display:block;font:700 1.45rem/1.15 ui-sans-serif,system-ui,sans-serif;color:var(--accent)}
+  .facts span{display:block;color:var(--muted);font-size:.86rem;line-height:1.35;margin-top:.2rem}
+  figure{margin:1.2rem 0;background:#fcfcfa;border:1px solid var(--rule);border-radius:8px;padding:.6rem}
+  figure img{display:block;width:100%;height:auto;border-radius:4px}
+  figcaption{color:#5f5b55;font:.86rem/1.4 ui-sans-serif,system-ui,sans-serif;padding:.5rem .3rem .1rem}
+  details{border:1px solid var(--rule);border-radius:8px;background:var(--card);
+          padding:.7rem 1rem;margin:.9rem 0}
+  summary{cursor:pointer;font:600 .92rem/1.3 ui-sans-serif,system-ui,sans-serif;color:var(--accent)}
+  details[open] summary{margin-bottom:.7rem}
+  details p:last-child, details ul:last-child{margin-bottom:.2rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p class="crumb"><a href="../">RATCHET</a> / Kindscope</p>
+
+<h1>Kindscope</h1>
+<p class="sub">Reading a trained language model by what a change does to it:
+where it carries categories of words, where a change lands, and what stays
+afterwards. The purpose is a small model built for one job, the
+<a href="https://github.com/CIRISAI/CIRISAgent">CIRIS</a> agent's reasoning on a phone.</p>
+
+<div class="note"><strong>Early work, and paused.</strong>
+Almost everything here is measured on one small model that writes children's
+stories, at one checkpoint. Nothing has yet been carried to the kinds of change
+the CIRIS grammar names. That is the goal, not a result.</div>
+
+<div class="facts">
+  <div><strong>82° to 90°</strong><span>between the direction a category can be read from and the direction that changes it. Two random directions fall between 81.9° and 98.1° (measured)</span></div>
+  <div><strong>9 of 9</strong><span>tests on unseen text where an early push raised adjectives over nouns, whatever letter they start with (measured)</span></div>
+  <div><strong>0.22 of 0.28</strong><span>of a fine-tuned change gone after 400 steps of ordinary training (measured)</span></div>
+  <div><strong>0.83, 0.63, 0.03</strong><span>stop-or-go pairs right: a reader of the words, a reader of the model's inner state, the model's own answer (measured, a second and larger model)</span></div>
+</div>
+
+<h2>The idea</h2>
+<p>Training is not a designer. What a trained network holds is the residue of
+an undirected process, and what can be read in it need not be what makes its
+output useful. So nothing here is judged by how large or how readable it is. It
+is judged by intervention: what a change does, and what removing it costs.</p>
+<p>Two things are kept apart. The <strong>map</strong> charts where categories
+of words (nouns, adjectives, verbs) are carried, layer by layer. A
+<strong>kind</strong> is a type of change, not a type of word, and a change is
+traced as <strong>motion</strong> across the map. The categories are a grid laid
+over the network. They are not its own axes, and the results below show how far
+apart the two are.</p>
+
+<h2>What has been found</h2>
+
+<h3>1. Where a category can be read is not where it can be changed</h3>
+<p>A reader fitted to the model's inner state finds "an adjective comes next"
+easily. Pushing the state along that reader's direction changes almost nothing.
+The direction that does change the output is as unrelated to it as a random
+direction would be, at every layer. <span class="lbl">measured</span></p>
+<figure><img src="figs/edit2_parallax.png" alt="Left: the angle between the reading and writing directions at each of six layers, all inside the band two random directions fall in. Right: the effect of pushing along each direction, by layer and push size." loading="lazy">
+<figcaption>Left: the angle between reading and writing directions, layer by layer, inside the band for two random directions. Right: a push along the writing direction helps a little in the first three layers and breaks the model in the last three.</figcaption></figure>
+<details><summary>In technical terms</summary>
+<p>Reading direction: a linear probe for part of speech at the position before a word that follows a determiner. Writing direction: the gradient of the log-probability of adjective words, pulled back to the same state. Angles per MLP layer: 87.3°, 85.9°, 89.8°, 84.7°, 82.1°, 82.1°; the 95% band for two random unit vectors in 192 dimensions is 81.9° to 98.1°. The staked prediction that the writing direction beats the reading direction at every layer failed: it holds at the first three layers and not at the last three.
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md">EDIT_RESULTS.md</a>,
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PARALLAX_NOTES.md">PARALLAX_NOTES.md</a>.</p>
+</details>
+
+<h3>2. The category is written early and becomes a letter forecast late</h3>
+<p>In its first three layers this model writes "adjective" in a small direction
+that is not about letters. Its last layers carry only a forecast of the next
+letter. A push there lifts every word that starts with that letter, whatever
+its class. So where to make a change depends on what is being changed: a
+category early, a spelling late. <span class="lbl">measured</span></p>
+<figure><img src="figs/parallax2_locked.png" alt="Left: adjective gain over noun gain at the first three layers, for words starting with b, with l, and with other letters; all nine bars are positive. Right: a push along the 'l' direction at the last layer raises nouns and adjectives starting with l and lowers all others." loading="lazy">
+<figcaption>Left: an early push raises adjectives over nouns within every first-letter group. Right: a late push along the "l" direction raises l-words of either class and lowers everything else. Text the model never saw; directions fixed beforehand.</figcaption></figure>
+<details><summary>In technical terms</summary>
+<p>Both predictions were frozen before the text was read and both hold. Early (MLP layers 0 to 2): adjectives over nouns within each first-letter group, +0.11 to +0.29 nats, every interval excluding zero, 9 of 9 cells. Late (MLP layer 5): the "l" push lifts l-nouns +1.76 [1.70, 1.83] and drops b-adjectives −0.82 [−0.85, −0.80]. 4,000 unseen stories, 20,502 determiner-word pairs. A nat is the unit of log-probability used throughout.
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PARALLAX_NOTES.md">PARALLAX_NOTES.md</a>.</p>
+</details>
+
+<h3>3. Most of a fine-tuned change does not stay</h3>
+<p>Fine-tuning the model on adjective-rich stories raised adjectives as
+intended. When training went back to ordinary stories, most of the gain was
+gone within 400 steps. A surgical edit at the first layer was gone within 100.
+The change is held up by continued pressure. It does not settle into the
+weights. <span class="lbl">measured</span></p>
+<figure><img src="figs/edit2_withdrawal.png" alt="Three lines over 400 training steps: with adjective-rich training kept, the gain stays near 0.3; with it withdrawn, the gain falls from 0.28 to 0.06; the surgical edit falls from 0.09 to about zero." loading="lazy">
+<figcaption>The gain on adjectives with the pressure kept (top), withdrawn (middle), and for a one-layer surgical edit (bottom).</figcaption></figure>
+<details><summary>In technical terms</summary>
+<p>Three seeds. After 400 steps on ordinary stories the gain changes by −0.222 [−0.273, −0.173] nats, from +0.28 to +0.06; with the adjective-rich data kept it changes by +0.020 [−0.019, +0.056]. During the fine-tune the largest change is in late attention, where surgical pushes break the model, and the smallest is in the early layers, where they work.
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md">EDIT_RESULTS.md</a>.</p>
+</details>
+
+<h3>4. The first layer is a lookup keyed on how a word ends</h3>
+<p>Swap in what the first layer wrote for the same word in a different story,
+and the model's next letters barely move. Swap in a different word of the same
+class and length, and they move over 200 times more. A word with the same last
+three letters works nearly as well as the same word. A word with the same first
+three does not. <span class="lbl">measured</span></p>
+<figure><img src="figs/mlp0_1_patch.png" alt="For three writes (byte embedding, first attention, first MLP), the loss change after swapping in the write from the same word in another story against a different word: for the first MLP, 0.0014 against 0.32." loading="lazy">
+<figcaption>Loss change after swapping a layer's write: same word from another story (blue) against a different word of the same class and length (orange). Log scale.</figcaption></figure>
+<details><summary>In technical terms</summary>
+<p>MLP layer 0 at a word's last byte. Same-word donor 0.0014 nats over the next 8 bytes, other-word donor 0.32. On fresh text: same word 0.0014, same last three bytes 0.0023, same first three bytes 0.260; the staked difference is +0.258 [0.255, 0.261]. It holds on two independent tests.
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/MLP0_1_RESULTS.md">MLP0_1_RESULTS.md</a>,
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EDIT_RESULTS.md">EDIT_RESULTS.md</a>.</p>
+</details>
+
+<h3>5. On the agent's stop decision, the answer is in the words</h3>
+<p>The question was whether a larger model's inner state holds the decision to
+stop before its answer shows it, so that a small reader could exit early. It
+does hold more than the model says: a reader of the state gets both members of
+a pair right 63% of the time, and the model's own answer 3%. But a reader that
+only counts the words in the situation gets 83%. So the model carries the words
+forward, and nothing shows it computes the decision. An early exit is not where
+the gain is. <span class="lbl">measured</span></p>
+<details><summary>In technical terms</summary>
+<p>Gemma-4-E2B-it, a linear head at layer 19, 480 authored situations in pairs that differ by one fact, 400 scored, read once. A pair counts only when every member is right. Head minus full model +0.594 [0.500, 0.681] (holds); head minus word-match baseline −0.206 [−0.306, −0.119] (fails); head minus a fix to the model's output readout +0.356 [0.269, 0.450] (holds). The hard pair for every reader is harm, where the deciding fact is a number on one side of a line. Limits: authored situations, not the agent's live input; the action-selection step alone, without the agent's reviewing stages.
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EXITG_RESULTS.md">EXITG_RESULTS.md</a>,
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EXITG_LIMITS.md">EXITG_LIMITS.md</a>.</p>
+</details>
+
+<h3>6. What a small model could leave out</h3>
+<p>One whole attention layer of the story model can be replaced by a constant
+at almost no cost. Each attention layer's output fits in a twelfth of its width.
+A partial cut can cost more than removing everything, so every cut needs its
+own check. <span class="lbl">measured</span>, and the run that produced it was
+void by its own rules, so these are descriptions and not verdicts.</p>
+<details><summary>In technical terms</summary>
+<p>Replacing each attention layer by its average write costs +2.008, +0.016, +0.060, +0.068, +0.107, +0.133 nats per byte for layers 0 to 5. Rank 16 of 192 costs at most 0.04 nats per layer. The planted check failed at one site: collapsing the state to its mean (+2.99) cost less than keeping eight directions (+3.02), which voided the run.
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/FOLD1_RESULTS.md">FOLD1_RESULTS.md</a>.</p>
+</details>
+
+<h2>What did not hold</h2>
+<p>A failed prediction is kept, with its reason. These are the ones that
+changed the picture.</p>
+<div class="scroll"><table>
+<tr><th>Predicted</th><th>What happened</th></tr>
+<tr><td>A fix to the output table alone reproduces a fine-tune</td><td>Fails on the story model. The category spans several output letters, so a table of single letters cannot carry it.</td></tr>
+<tr><td>Pushing along the writing direction beats the reading direction at every layer</td><td>Fails. True in the first three layers only.</td></tr>
+<tr><td>A reader of the model's state beats a reader of the words</td><td>Fails: 0.63 against 0.83.</td></tr>
+<tr><td>Keeping the most-used directions beats keeping the loudest, everywhere</td><td>Run void. It would have failed in 10 of 24 cells: for hard cuts in early layers the loud directions are position and letter identity, which the model needs.</td></tr>
+<tr><td>A change of category moves the state along the map's category axis</td><td>Holds by its letter, but the pooled number was one word pair counted 94 times. For distinct pairs the alignment is small, 0.10 to 0.15.</td></tr>
+<tr><td>A layer-by-layer map of parts of speech</td><td>Provisional. The readers were stopped before they converged.</td></tr>
+<tr><td>The angle of an edit against the model's own pull says how hard it resists</td><td>Withdrawn. The pull of a trained model at rest is near zero and mostly noise, so every direction sits near 90° to it.</td></tr>
+</table></div>
+
+<h2>How it is run</h2>
+<ul>
+<li><strong>The prediction comes first.</strong> Each test is written down and hashed before its data is read. Eighteen are in the repository, with one amendment.</li>
+<li><strong>The instrument has to show both outcomes.</strong> Before a test may report "nothing there", it must find a planted signal on the same model. A plant that does not fire voids the test.</li>
+<li><strong>Unseen text is read once.</strong> Ideas formed by looking are tested on text nobody has looked at.</li>
+<li><strong>A failure becomes a rule.</strong> Each diagnosed failure of method is named and kept, with the rule every later test must meet. The registry holds 30: 17 adopted from earlier work, 10 registered here, 2 candidates and 1 recanted.</li>
+<li><strong>Calibration before any reading.</strong> The instrument reproduces the story model's published score to nine digits, and every layer's contribution sums exactly to the final state. The same check passes on the larger model once its per-layer scales are counted, and fails without them.</li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+<li>One story model: 2.76 million parameters, six layers, reading and writing one letter at a time. One checkpoint, one training seed.</li>
+<li>Word classes come from an automatic tagger, and it mislabels common adjectives ("kind", "pretty") in exactly these stories.</li>
+<li>The larger-model result is on authored situations and one instruction-following model of about two billion parameters.</li>
+<li>Later exploratory work on editing weights in concert was formed by looking and has not been tested on unseen text. It is not reported above.</li>
+<li>No result here says anything about the eleven kinds of change yet.</li>
+</ul>
+
+<h2>What comes next</h2>
+<p>The designed next step is one edit per kind of change (Facts, Rules, Manner,
+Identity, Priorities, Confidence, Circumstances, Process, Structure, Model,
+Premises), to see whether each lands in a different place and shape in the
+weights. Then 27 published fine-tunes of the same story model, read as labelled
+edits from one origin. Then back up to a larger model with the calibrated
+instrument.</p>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/GOAL.md">Goal and series</a>, and <a href="https://github.com/CIRISAI/RATCHET/issues/31">the open issue</a></li>
+<li><a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/MISFITS.md">The registry of failures and their rules</a></li>
+<li><a href="https://github.com/CIRISAI/RATCHET/tree/master/experiments/kindscope">Every preregistration, script, raw result and figure</a></li>
+<li>The story model is <a href="https://huggingface.co/Uuuuuuniiiiiii/goldworm-v6">GoldWorm v6</a> (MIT licence), trained by its authors on TinyStories. The larger model is Google's Gemma-4-E2B-it.</li>
+</ul>
+
+<p class="foot"><a href="../">RATCHET</a>. Labels follow the project's rule: proved, measured, open or wager, never rounded up. Everything on this page is measured, on the models named.</p>
+
+</div>
+</body>
+</html>
