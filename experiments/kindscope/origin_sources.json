@@ -1,0 +1,72 @@
+{
+ "spec": "kindscope/origin/0",
+ "plain": "Where a structure in a trained network comes from. Each source theory names a training condition that keeps one candidate source and removes the ones after it. A structure is credited to the first source whose condition already makes it. New theories are new entries; the measures and the rule do not change.",
+ "conditions": [
+  {
+   "id": "init",
+   "source": "architecture and starting weights",
+   "data": "none",
+   "plain": "Not trained at all: the starting weights of each seed."
+  },
+  {
+   "id": "noise",
+   "source": "training itself",
+   "data": "noise",
+   "plain": "Trained on bytes drawn uniformly and independently: the optimizer runs, but there is nothing to learn."
+  },
+  {
+   "id": "unigram",
+   "source": "how often each byte occurs",
+   "data": "unigram",
+   "plain": "Bytes drawn independently with the stories' byte frequencies."
+  },
+  {
+   "id": "byteshuf",
+   "source": "which bytes occur together",
+   "data": "byteshuf",
+   "plain": "A real 129-byte window of the stories with its bytes in a random order."
+  },
+  {
+   "id": "wordshuf",
+   "source": "words",
+   "data": "wordshuf",
+   "plain": "A real stretch of the stories with its words, spelled right, in a random order."
+  },
+  {
+   "id": "full",
+   "source": "the order of words: grammar and story",
+   "data": "full",
+   "plain": "The stories as they are."
+  },
+  {
+   "id": "full_wide",
+   "source": "starting spread (the paper's condition)",
+   "data": "full",
+   "recipe": {
+    "init_scale": 4.0
+   },
+   "plain": "The stories as they are, from starting weights four times as spread. The channel theory predicts weaker channels."
+  }
+ ],
+ "ladder": [
+  "init",
+  "noise",
+  "unigram",
+  "byteshuf",
+  "wordshuf",
+  "full"
+ ],
+ "seeds": [
+  1,
+  2
+ ],
+ "measures": {
+  "w_channel": "the correlation, over an MLP's hidden units, of each unit's share of the block's incoming weight with its share of the outgoing weight (de Jong, Meigel and Rulands 2026), averaged over the six blocks",
+  "w_channel_b0": "the same in the first block",
+  "w_resid": "the correlation, over the 192 dimensions of the state, of how much each is written with how much it is read",
+  "a_dim": "the participation ratio of the state after step 12 on real stories (how many directions the spread really uses)",
+  "a_top": "the share of that spread on its largest direction",
+  "bpb": "bits per byte on real stories (descriptive)"
+ },
+ "similarity": "linear CKA between two models' states after step 12 on the same real windows"
+}
