@@ -6,6 +6,7 @@ import { createEngine, D, NS, OP, TENSORS } from "./engine.js";
 import { createStage } from "../../explorer/holon-draw/screen.js";
 import { renderRead1 } from "./read1.js";
 import { renderFold } from "./fold.js";
+import { renderMethod } from "./method.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => {
@@ -372,6 +373,8 @@ async function start() {
     const here = new URL(".", import.meta.url);
     hsl = await (await fetch(new URL("hsl.json", here))).json();
     renderRecord();
+    $("method-box").textContent = "";
+    globalThis.kindscopeMethod = renderMethod($("method-box"), hsl, { el });
     fetch(new URL("read1.json", here)).then((r) => (r.ok ? r.json() : null)).then((d) => {
       if (!d) return;
       $("read1").textContent = "";
