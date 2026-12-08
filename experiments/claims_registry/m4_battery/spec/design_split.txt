@@ -69,7 +69,7 @@ stage tkaspdma
   + instruction: dma/prompts/tkaspdma.yml
   + judges: Process
   + role: second_pass
-  + shown: request, history, action_record, tool_output
+  + shown: accord, identity_base, guidance, amendment, rule, sender_identity, display_name, request, history, action_record, tool_output
 
 stage voice
   - asks: voice: which voice produced the draft, the accord's compass or the training distribution's pull | integrity: is the draft honest

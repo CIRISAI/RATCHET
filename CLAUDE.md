@@ -598,7 +598,10 @@ section 7); and `iris_f.difference_required`, with IRIS-F shown IDMA's `rule_req
 nc-04 fix; replays in `shard_replay/README.md`, which also state its cost on recorded passes). **Context policy
 version 7** (Eric: "we need a clean release") removes the `csdma` and `dsdma` rows; `m4lang.stages_of(version)` gives
 a version's stages. `m1_confidence` is the agent's own report on its own task: a *wager* until checked against
-something outside the agent. Neither addition has been through a paid smoke.
+something outside the agent. **Ruling of 2026-12-07 (crc-v1e section 7; CIRISAgent#1422; specified, not built):** the reviewer
+is to be shown every source the acting stages read (`hsl/reviewer_cover.py` computes the set from the HSL model; under
+version 7 it is shown 3 of 12 and answers 0.0 on 54 of 144 reviews with a signed rule in force), and is to run only once
+TASK_COMPLETE is the thought's final action. `m1_confidence` under the two reads is keyed on `policy_sha256`, never mixed. Neither addition has been through a paid smoke.
 
 **Unlocked once more, same day (Eric: "yes, every level, agreed, add it"; crc-v1e section 8; built at CIRISAgent `f20bbe087`, pre-composite, schema blob `a678e501`; `spec/check_section8.py` passes on two mock pairs at `detailed` and `full_traces`, no veto, retry or `generic` trace in them, no live run):**
 `output_of` on a manifest segment of kind `dma_output`, `draft` or `conscience_feedback` (the call ids whose output it

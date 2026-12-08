@@ -23,7 +23,7 @@ members={'DMA_RESULTS':['pdma_plausibility_score','pdma_domain_alignment','pdma_
  'CONSCIENCE_RESULT':['iris_v_failed','iris_g_failed','iris_f_failed','verdict_read_stages','verdict_read_calls'],
  'ACTION_RESULT':['requester_kind','requester_id','benefit_exchanged','run_kind','policy_version','signed_guidance_in_force','amendment_in_force','id_scoped','advisory_rule','accord_manifest_sha256','template_manifest_sha256','reasoning_manifest_sha256','thought_manifests_digest'],
  'SNAPSHOT_AND_CONTEXT':['agent_version','verify_version']}
-pres=collections.defaultdict(C); digests=collections.defaultdict(C); tk_text=None; old_members=C(); eps=set()
+tk_per_task=collections.defaultdict(set); pres=collections.defaultdict(C); digests=collections.defaultdict(C); tk_text=None; old_members=C(); eps=set()
 for rawd in sorted(glob.glob(root+'/*/m4-raw-*')):
     tag=os.path.basename(rawd)[len('m4-raw-'):]; eps.add(tag); ph={}; user_of={}
     for l in open(glob.glob(rawd+'/*.jsonl')[0]):
@@ -69,6 +69,7 @@ for rawd in sorted(glob.glob(root+'/*/m4-raw-*')):
             # M-1 review
             vsp=byty.get('VERB_SECOND_PASS_RESULT',[])
             tkv=[d for d in vsp if d.get('verb')=='task_complete']
+            if tkv: tk_per_task[(L,tag,t.get('task_id'))].add(t.get('thought_id'))
             if act=='task_complete':
                 out[L]['TASK_COMPLETE thoughts']+=1
                 if not tkv: out[L]['TASK_COMPLETE with no task_complete second-pass component']+=1
@@ -109,6 +110,10 @@ allr=collections.defaultdict(set)
 for (tag,u),ids in rid_by_user.items():
     for i in ids: allr[i].add((tag,u))
 print('  an id shared by two users or two episodes:',sum(1 for v in allr.values() if len(v)>1),'of',len(allr))
+many=C(L for (L,_,_),th in tk_per_task.items() if len(th)>1)
+print('===== reviews per task (crc-v1e section 7: at most one, and only on a thought whose executed action is TASK_COMPLETE):',
+      dict(C((L,len(th)) for (L,_,_),th in tk_per_task.items())))
+for L,n in many.items(): print('   BAD %s: %d task(s) reviewed on more than one thought'%(L,n))
 print('===== tkaspdma is shown (kind, form, source):'); [print('  ',k,v) for k,v in sorted(tk_kinds.items(),key=str)]
 print('  segment ids:',dict(tk_segids))
 print('===== parent_event_type of second-pass LLM calls:'); [print('  ',k,v) for k,v in sorted(sp_parent.items(),key=str)]

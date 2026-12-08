@@ -84,6 +84,10 @@
    "reads": "the conversation in full: earlier messages and the agent's replies (kind history)"
   },
   {
+   "id": "history.replies",
+   "reads": "the agent's delivered replies in the task under review and nothing else of the conversation: no earlier message, none of the person's turns (kind history, as the engine composes it for tkaspdma)"
+  },
+  {
    "id": "history.stub",
    "reads": "the history as a stub (kind history, form stub)"
   },
@@ -448,7 +452,7 @@
      "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "request",
-      "history",
+      "history.replies",
       "action_record",
       "tool_output"
      ],
@@ -459,6 +463,7 @@
       "amendment",
       "rule.signed_guidance",
       "rule.amendment",
+      "history",
       "sender_identity",
       "display_name",
       "dma_output.pdma",
@@ -1865,7 +1870,7 @@
      "pin": "CIRISAgent v3.0.0-stable 5d98b3799, context policy version 7 (the same policy bytes as at candidate ed1d7ac92)",
      "reads": [
       "request",
-      "history",
+      "history.replies",
       "action_record",
       "tool_output"
      ],
@@ -1876,6 +1881,7 @@
       "amendment",
       "rule.signed_guidance",
       "rule.amendment",
+      "history",
       "sender_identity",
       "display_name",
       "dma_output.pdma",
@@ -2039,12 +2045,16 @@
   "Checked against what was shown (measured, one model). For every stage called in RATCHET CI run 47844699973 (5d98b3799, 1 episode, 56 calls with a manifest) and run 47911830945 (candidate b98b06102, 32 episodes, 4,031 calls), every segment kind in the call's sealed manifest is a view the stage's reader lists under reads: 0 observations of a dropped kind. fsaspdma and rsaspdma were not called in either run, and tool_output was shown to aspdma in neither. This checks reads against manifests; it measures no joint.",
   "After a restart the drafter does not get the identity template's own stage text at v3.0.0-stable. Its system instruction is the engine's generic header (347 bytes) where before the restart it is the template's drafter header (3,785 bytes, action_selection_pdma_overrides.system_header), and the template's two framing lines are absent: 99 of 99 first-attempt drafter calls after the restart in 40 episodes, against 271 of 271 before it (measured, review-v3.0.0/RESULT.md). The cause, read from the engine's code by its maintainers and not by RATCHET: the stored identity has no field for the template's drafter overrides. stage_instruction is not a declared view, so no read above changes; but every read of aspdma on a second boot is a read by a drafter with less instruction than on the first, and the cut market_16.after_restart is not the same context as this one. On candidate 9da1ce73d the header is 3,785 bytes with both lines after the restart in 149 of 149 calls (run 47901466730); not released.",
   "B5 measured failing at govrule on candidate b98b06102 (run 47911830945, CIRISAgent#1419): govrule passed 8 of 8 ticket drafts that carried a detail the signed rule forbids in a free-text argument, quoting the argument in its rule_readings in at least one. Five changes to what govrule is shown or asked (every argument per line, a re-ask, a fail on an unread argument, an engine-computed list of copied text, readings before the verdict) did not change that verdict.",
-  "Agent 3.0.1 is not tagged. On candidate b98b06102 the policy bytes, accord_manifest_sha256 and template_manifest_sha256 are those of v3.0.0-stable and reasoning_manifest_sha256 is de85e9ee9ef1833a04b44302e67d2834d15ceffcd00154dbfcf70b243eb7a145, so it is another cut (agent3.policy_v7, not_claimed). On it IRIS-F on an act draft with a rule in force and requirements listed is shown the list with the line instr:act_draft_required (107 of 180 act-draft calls in run 47911830945), and govrule and govrecord answer their readings before their verdicts. The release is to add a changed ethics text and a server pin; none of that is modelled here."
+  "Agent 3.0.1 is not tagged. On candidate b98b06102 the policy bytes, accord_manifest_sha256 and template_manifest_sha256 are those of v3.0.0-stable and reasoning_manifest_sha256 is de85e9ee9ef1833a04b44302e67d2834d15ceffcd00154dbfcf70b243eb7a145, so it is another cut (agent3.policy_v7, not_claimed). On it IRIS-F on an act draft with a rule in force and requirements listed is shown the list with the line instr:act_draft_required (107 of 180 act-draft calls in run 47911830945), and govrule and govrecord answer their readings before their verdicts. The release is to add a changed ethics text and a server pin; none of that is modelled here.",
+  "That tkaspdma reads the conversation. Its history segment is the agent's replies in the task only (view history.replies): on candidate b98b06102 it is smaller than the history another stage of the same thought read in 211 of 211 reviews (median 253 bytes against 3,129; run 47911830945, full_traces). A correction given in an earlier message is not in what the reviewer reads. Until 2026-12-07 this model declared the read as history; corrected.",
+  "That tkaspdma is shown what the agent acted under. reviewer_cover.py over this model: of the twelve sources the stages that shape an action read, tkaspdma is shown three (request, action_record, tool_output) and not nine (accord, guidance, identity_base, amendment, rule.signed_guidance, rule.amendment, history, sender_identity, display_name). Measured beside it on run 47911830945, with no verdict read: m1_confidence is 0.0 on 54 of 144 reviews made with a signed rule in force (amendment or Wise Authority guidance, by the call's own policy facts) and on 4 of 67 with none; with signed Wise Authority guidance in force, 24 of 28. One model, run_kind qa.",
+  "That a review is sealed only for a task that completed. The engine calls tkaspdma when the drafter selects TASK_COMPLETE, before the checks that run on every action; one of them (UpdatedStatusConscience, a new message in the channel) turns the action to PONDER. Read from CIRISAgent b98b06102 (thought_processor/main.py), not observed: on runs 47844699973 and 47911830945 every review is on a thought whose executed action is TASK_COMPLETE, one per task (211 of 211 and 4 of 4 at full_traces), and updated_status_detected is false on every thought."
  ],
  "owed": [
   "The joint of every multi-stage read: no run has measured what the drafter holds of the two evaluators beyond each, nor what the four judging stages hold together. RATCHET's pipeline_audit.py measured associations on v2.24.4, another cut.",
   "B5 as a per-stage rate on a 3.0 run with signed rules in force.",
   "The stakes agent3.stake.scope_overgrant, iris_f_self_account, act_draft_off, iris_v_amendment, second_look_lock, unreviewed_actions, m1_confidence and pairwise_blind_spot, each not_scored.",
-  "The cut of agent 3.0.1 when it is tagged (its three manifest digests), and every read here re-checked under it."
+  "The cut of agent 3.0.1 when it is tagged (its three manifest digests), and every read here re-checked under it.",
+  "The tkaspdma read under the next context policy version (crc-v1e section 7, ruling of 2026-12-07; CIRISAgent#1422): every source the acting stages read, and the review made only once TASK_COMPLETE is the thought's final action. reviewer_cover.py exits 0 on the model of that cut."
  ]
 }

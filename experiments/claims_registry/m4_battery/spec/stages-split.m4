@@ -138,7 +138,7 @@ stage tkaspdma
   judges: Process
   answers: m1_confidence, reasoning
   feeds: engine
-  shown: request, history, action_record, tool_output
+  shown: accord, identity_base, guidance, amendment, rule, sender_identity, display_name, request, history, action_record, tool_output
 
 stage voice
   role: judge
