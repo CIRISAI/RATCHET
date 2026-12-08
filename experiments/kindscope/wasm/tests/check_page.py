@@ -12,9 +12,15 @@ handler.log_message = lambda *a: None
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 bad = []
+# Software rendering only. "--use-gl=swiftshader" alone is no longer honoured: the browser then draws on the machine's
+# graphics card. The renderer is checked before the page is opened.
+SOFTWARE_GL = ["--use-angle=swiftshader", "--use-gl=angle", "--enable-unsafe-swiftshader", "--disable-gpu-compositing"]
+RENDERER = """() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g && g.getExtension('WEBGL_debug_renderer_info');
+  return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'none'; }"""
 with sync_playwright() as p:
-    b = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+    b = p.chromium.launch(args=SOFTWARE_GL)
     pg = b.new_page(viewport={"width": 1000, "height": 1400})
+    _r = pg.evaluate(RENDERER); assert "SwiftShader" in _r, f"not software rendering: {_r}"
     pg.on("pageerror", lambda e: bad.append("page error: " + str(e)[:300]))
     pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/kindscope/")
     done = "globalThis.kindscope && globalThis.kindscope.R && (globalThis.kindscope.R.done.state === 1 || /almost the same|same number/.test(document.getElementById('grid-state').textContent))"
@@ -40,7 +46,7 @@ with sync_playwright() as p:
     used = set(pg.eval_on_selector_all("[data-b]", "es => es.map(e => e.dataset.b)"))
     if used - BLOCKS: bad.append(f"blocks outside the closed set: {sorted(used - BLOCKS)}")
     n = pg.locator("#record details").count()
-    if n != 18: bad.append(f"the record lists {n} stakes, not 18")
+    if n != 19: bad.append(f"the record lists {n} stakes, not 19")
     b.close()
 srv.shutdown()
 print("\n".join(bad) if bad else "page check: ok")

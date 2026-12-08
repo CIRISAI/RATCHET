@@ -1,0 +1,169 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.read1",
+ "name": "READ-1: one direction kept alone or taken away, and a state moved between steps",
+ "plain": "For 13 pairs of words the model chooses between, the one direction a reader uses to tell them apart is taken away, or kept while the rest of the state is dropped, at several strengths and against 200 control directions. Then a whole state is moved from one step to another by a fitted rotation. Text the model was not trained on.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_READ1.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "ec1192077eca7da429fd4399ffc6028f6e337b0a07f2fe6841875fd2449eaa4e"
+  }
+ },
+ "frozen_at": "2026-12-07",
+ "branches": [
+  {
+   "id": "p3c.holds",
+   "line": "p3c",
+   "says": "about the average state, one word pair or more is a thing and one or more is a shadow"
+  },
+  {
+   "id": "p3c.fails",
+   "line": "p3c",
+   "says": "the pairs are not of both kinds"
+  },
+  {
+   "id": "p3l.holds",
+   "line": "p3l",
+   "says": "about the origin, one word pair or more is a thing and one or more is a shadow"
+  },
+  {
+   "id": "p3l.fails",
+   "line": "p3l",
+   "says": "the pairs are not of both kinds"
+  },
+  {
+   "id": "p4c.holds",
+   "line": "p4c",
+   "says": "about the average state, every pair carried at two or more writes needs more than one direction"
+  },
+  {
+   "id": "p4c.fails",
+   "line": "p4c",
+   "says": "a pair carried at two or more writes saturates at one direction"
+  },
+  {
+   "id": "p4l.holds",
+   "line": "p4l",
+   "says": "about the origin, every pair carried at two or more writes needs more than one direction"
+  },
+  {
+   "id": "p4l.fails",
+   "line": "p4l",
+   "says": "a pair carried at two or more writes saturates at one direction"
+  },
+  {
+   "id": "p2.holds",
+   "line": "p2",
+   "says": "the mismatch of a moved direction rises with the spread of the map between the steps"
+  },
+  {
+   "id": "p2.fails",
+   "line": "p2",
+   "says": "it does not rise with the spread in enough pairs"
+  },
+  {
+   "id": "t1.holds",
+   "line": "t1",
+   "says": "one fitted rotation moves a state between steps better than every control rotation in 90% of step pairs"
+  },
+  {
+   "id": "t1.fails",
+   "line": "t1",
+   "says": "it does so in fewer than 90% of step pairs"
+  },
+  {
+   "id": "t2.holds",
+   "line": "t2",
+   "says": "the rotation adds 0.05 or more to the re-centred copy"
+  },
+  {
+   "id": "t2.fails",
+   "line": "t2",
+   "says": "the rotation adds less than 0.05 to the re-centred copy"
+  },
+  {
+   "id": "t3.holds",
+   "line": "t3",
+   "says": "a free linear map adds 0.05 or less to the rotation"
+  },
+  {
+   "id": "t3.fails",
+   "line": "t3",
+   "says": "a free linear map adds more than 0.05 to the rotation"
+  },
+  {
+   "id": "k1.holds",
+   "line": "k1",
+   "says": "the reading direction kept alone keeps half or more for three quarters of the pairs"
+  },
+  {
+   "id": "k1.fails",
+   "line": "k1",
+   "says": "it does so for fewer than three quarters of the pairs"
+  },
+  {
+   "id": "k2.holds",
+   "line": "k2",
+   "says": "the writing direction keeps more than the reading direction in most pairs"
+  },
+  {
+   "id": "k2.fails",
+   "line": "k2",
+   "says": "the reading direction keeps as much or more in most pairs"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm"
+  }
+ ],
+ "state": "scored",
+ "not_claimed": [
+  "That the file is the bytes first frozen: amended in place once (RATCHET 7406f526, the key-transfer measure cancelled across the two swap directions as written), before any staked pair was run.",
+  "That the key-transfer lines t1, t2 and t3 measure what they were meant to: a replacement that only erases the recipient's answer scores about one half on the staked measure. The results file says so and gives a second reading that is not staked.",
+  "Anything about two readers together. One direction is removed or kept; the reading and the writing direction are compared one at a time.",
+  "Anything at a position other than the last, where the answer is written."
+ ],
+ "read": {
+  "branches": [
+   "p3c.fails",
+   "p3l.fails",
+   "p4c.fails",
+   "p4l.fails",
+   "p2.fails",
+   "t1.fails",
+   "t2.fails",
+   "t3.holds",
+   "k1.holds",
+   "k2.fails"
+  ],
+  "at": "2026-12-07",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/READ1_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "b8c0253ce05e8ac4dd7e23a0b4e6a769cfeb7967edfdfef626efc7db194f024e"
+    },
+    "quote": "Of the ten lines, two hold (K1, T3) and eight do not."
+   },
+   {
+    "path": "experiments/kindscope/READ1_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "b8c0253ce05e8ac4dd7e23a0b4e6a769cfeb7967edfdfef626efc7db194f024e"
+    },
+    "quote": "No pair is a \"shadow\" by the staked test."
+   },
+   {
+    "path": "experiments/kindscope/read1_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "99ff23beaf1d386058e8bb8c0c94a66a33293d97c0b07d6188f51f49b13f2022"
+    }
+   }
+  ]
+ }
+}

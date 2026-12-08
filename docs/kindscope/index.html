@@ -133,7 +133,13 @@ from the changed sentence is enough to change the answer.</p>
 <p class="lead">Move the model's own numbers a little, so that the sentence goes on the other way. Then see what else moved.</p>
 <div class="card" id="edit" data-b="CardShell"><div class="state" data-b="StateBlock">Waiting for the model.</div></div>
 
-<h2><span class="n">5</span>What has been tested</h2>
+<h2 id="keep"><span class="n">5</span>Keep one direction, or move a state</h2>
+<p class="lead">This part is measured, not live: 13 pairs of words, 600 sentences each from text the model was not
+trained on. First, the one direction a reader uses to tell the two words apart: taken away, or kept while the rest of
+the state is set to its average. Then a whole state, moved from one step to another.</p>
+<div id="read1" data-b="Document"><div class="state" data-b="StateBlock">Not measured yet.</div></div>
+
+<h2><span class="n">6</span>What has been tested</h2>
 <p class="lead">What you do above is looking. These are the predictions that were written down first and then tested on
 text nobody had read. Green held, red failed, grey was void.</p>
 <div id="record" data-b="Document"></div>
@@ -142,7 +148,7 @@ text nobody had read. Green held, red failed, grey was void.</p>
 <details class="tech"><summary>In technical terms</summary>
 <p>The model is GoldWorm v6 base: a byte-level causal transformer, 6 blocks, width 192, 4 heads, 2.76 million
 parameters, trained by its authors on TinyStories (MIT licence). The page fetches the published
-<code>model.safetensors</code> unchanged and runs it with a 66 KB WebAssembly engine on the processor: no graphics
+<code>model.safetensors</code> unchanged and runs it with a 78 KB WebAssembly engine on the processor: no graphics
 card and no server. The engine was checked two ways: it reproduces the model's published score on the published
 129,429 positions to 6 in 100 million (1.007349096 against 1.007349040 bits per byte), and it matches an independent
 float64 forward pass and finite-difference gradients on ten cases, with and without interventions.</p>
@@ -151,8 +157,11 @@ block. "Where it is" copies the residual state after a step at one position from
 (activation patching). "Which step moved it" copies only that step's write. The answer is read as the log-odds of the
 first byte at which the two continuations differ. "A quick estimate" is the gradient of that log-odds times the state
 difference: a price, not a cost, and the two differ. "Keep only one direction" is the read about an axis,
-<code>v → e·v + (1−e)(d·v)d</code>; it has not been tested on this model and predictions about it were recorded
-first. The weight change is one straight step along the gradient of the log-odds, with the tied letter table kept
+<code>v → e·v + (1−e)(d·v)d</code>. On your sentences it is exploration. Part 5 is the staked test of it, at the
+position where the answer is written: about the average state the reading direction is needed and is enough for all
+13 pairs; about the origin it is not enough. The staked measure for moving a state (the share of the gap moved) turned
+out to give about one half to a swap that only erases this sentence's answer, so the second picture of part 5 shows a
+reading made afterwards: how often the sentence gives the other sentence's answer. That reading is not staked. The weight change is one straight step along the gradient of the log-odds, with the tied letter table kept
 tied. Everything you see is computed in your browser on your sentences: it is exploration, not a result.</p>
 <p>The grid is drawn with holon-draw. Its rows come from the cut statement of the register, and the list above from
 its stake statements (<a href="https://github.com/CIRISAI/RATCHET/tree/master/experiments/claims_registry/hsl/registry">kindscope.*.json</a>).

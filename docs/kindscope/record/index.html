@@ -179,6 +179,33 @@ void by its own rules, so these are descriptions and not verdicts.</p>
 <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/FOLD1_RESULTS.md">FOLD1_RESULTS.md</a>.</p>
 </details>
 
+<h3>7. One direction is needed, and is enough when the rest is set to its average</h3>
+<p>Earlier tests pushed along a direction or took one away. This one also keeps a direction and drops the rest. For 13
+pairs of words the model chooses between ("was" or "were", "he" or "she"), take the direction a reader uses to tell
+the two apart, at the place where the answer is written. Taken away, the choice breaks: between 3% and 51% of it is
+left. Kept alone, with everything else set to its average, it carries the choice: at least 90% for 12 of the 13, and
+more than any of 200 control directions at every strength. One direction is enough for 12 of the 13.
+<span class="lbl">measured</span></p>
+<p>Two things limit it. With everything else set to zero instead of its average, the same direction is not enough for
+any pair. And for eight of the 13 pairs the direction first matters one or two steps from the end, where little is
+left to compute. <a href="../#keep">The live page draws each pair, step by step.</a></p>
+<details><summary>In technical terms</summary>
+<p>GoldWorm v6 base, 300 positions per form per split from the first 16 MB of the TinyStories training file (the model
+was trained on the validation file). Reading direction: the unit difference of class means of the residual state at
+the last position; ranks above 1 by partial least squares. Read about a centre c: v → c + e(v − c) + (1 − e)P(v − c),
+doses 0.75 to 0; removal v → v − P(v − c). Share = the contrast of the log-odds between the two forms under the
+intervention over the contrast without it. Site per pair: the earliest at which removal leaves at most half on the
+fitting split. Controls: 100 random and 100 shuffled-label directions; the best shuffled-label direction keeps 0.29
+to 0.93, because at these steps the direction between the two words is the main way the sentences differ. Of ten
+staked lines two hold and eight do not, including three predictions made by another session that a "shadow" (needed
+but not enough) would be found, that more than one direction would be needed, and that a moved direction's mismatch
+would follow the spread of the map between steps. The staked measure for moving a whole state between steps was
+defective (a swap that only erases scores about half); a second reading, not staked, finds a fitted rotation carries
+a state forward across the last four steps better than a plain copy in 5 of 6 pairs of steps, and worse backward.
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/READ1_RESULTS.md">READ1_RESULTS.md</a>,
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_READ1.md">PREREG_READ1.md</a>.</p>
+</details>
+
 <h2>Logic against training</h2>
 <div class="note"><strong>Exploratory.</strong>
 Everything in this section was formed by looking. None of it was written down
@@ -261,6 +288,9 @@ changed the picture.</p>
 <tr><td>Keeping the most-used directions beats keeping the loudest, everywhere</td><td>Run void. It would have failed in 10 of 24 cells: for hard cuts in early layers the loud directions are position and letter identity, which the model needs.</td></tr>
 <tr><td>A change of category moves the state along the map's category axis</td><td>Holds by its letter, but the pooled number was one word pair counted 94 times. For distinct pairs the alignment is small, 0.10 to 0.15.</td></tr>
 <tr><td>A layer-by-layer map of parts of speech</td><td>Provisional. The readers were stopped before they converged.</td></tr>
+<tr><td>Some word choices need their direction but are not carried by it alone</td><td>Fails about the average state: all 13 are carried by it alone. About zero, none is.</td></tr>
+<tr><td>A choice built by several steps needs more than one direction</td><td>Fails. One direction is enough for 12 of 13.</td></tr>
+<tr><td>One fitted rotation moves a state between steps better than every control rotation</td><td>Fails as staked, in 24% of pairs of steps. The measure was defective: a swap that only erases scores about half.</td></tr>
 <tr><td>The angle of an edit against the model's own pull says how hard it resists</td><td>Withdrawn. The pull of a trained model at rest is near zero and mostly noise, so every direction sits near 90° to it.</td></tr>
 </table></div>
 
@@ -300,6 +330,15 @@ named.</p>
 <li><strong>Calibration before any reading.</strong> The instrument reproduces the story model's published score to nine digits, and every layer's contribution sums exactly to the final state. The same check passes on the larger model once its per-layer scales are counted, and fails without them.</li>
 </ul>
 
+<h2>What others have found</h2>
+<p>Found by search and read at the level of the abstract. All are on larger models than the story model.</p>
+<ul>
+<li><b>Reading is not writing</b> (finding 1) has been reported by others. One group finds the direction that detects a behaviour about 83° from the one that controls it (<a href="https://arxiv.org/abs/2606.24952">arXiv 2606.24952</a>). Another finds the best probe is not the best steering direction in 59 of 60 settings (<a href="https://arxiv.org/abs/2611.19499">arXiv 2611.19499</a>). A third finds directions taken from activation statistics nearly orthogonal to the direction that improves a task (<a href="https://arxiv.org/abs/2612.06690">arXiv 2612.06690</a>). So finding 1 is not new. What this page adds is the same result in a 2.76-million-parameter model, at every layer.</li>
+<li><b>Losing a behaviour is not undoing the edit</b> (finding 3). One group finds an edit loses 69% of its effect under further fine-tuning while only 0.4% of the weight change is restored (<a href="https://arxiv.org/abs/2608.24988">arXiv 2608.24988</a>). Finding 3 measured the behaviour only. Whether the weights went back was not measured here.</li>
+<li><b>Words against inner state</b> (finding 5) is contested. A study of small models reports a reader of the state beating features of the prompt on two models, with a third inside the noise (<a href="https://arxiv.org/abs/2611.01272">arXiv 2611.01272</a>). Finding 5 is one model and one authored set.</li>
+<li><b>One rotation between two models.</b> <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato's Key</a> (Cheng, Liu, Yau and Ré) fits one rotation and one scale, with no gradients, and uses it to hand one model another model's state for a fact: a median 41% of facts transfer across 20 pairs of models, against 55% for a swap inside one model. Finding 7 tried the form of this that one model allows; its staked measure was defective, and the reading made afterwards is open.</li>
+</ul>
+
 <h2>Limits</h2>
 <ul>
 <li>One story model: 2.76 million parameters, six layers, reading and writing one letter at a time. One checkpoint, one training seed.</li>
@@ -307,12 +346,14 @@ named.</p>
 <li>The larger-model result is on authored situations and one instruction-following model of about two billion parameters.</li>
 <li>The section on logic against training is exploratory: formed by looking, not tested on unseen text.</li>
 <li>Every result is one reader of one direction or one layer's write. Nothing here measures what two readers hold together.</li>
+<li>Finding 7 reads only the place where the answer is written. For most of the model's depth the choice sits at earlier letters, and nothing here says it is one direction there.</li>
 <li>The larger-model result was read on the agent's prompt as it stood then. The agent's pipeline has changed since.</li>
 <li>No result here says anything about the eleven kinds of change yet.</li>
 </ul>
 
 <h2>What comes next</h2>
 <p>The first test owed is the one the stricter form exposed: remove the reading direction and the writing direction together, against each alone, on text nobody has read, with the prediction written down first.</p>
+<p>Also owed from finding 7: the same test at the letter where the choice waits, a measure for moving a state that separates giving the other answer from erasing this one, staked, and a second model trained separately, for the two-model form.</p>
 <p>After that, the designed step is one edit per kind of change (Facts, Rules, Manner,
 Identity, Priorities, Confidence, Circumstances, Process, Structure, Model,
 Premises), to see whether each lands in a different place and shape in the

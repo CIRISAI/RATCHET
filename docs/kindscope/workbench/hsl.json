@@ -812,6 +812,133 @@
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.parallaxh.json"
   },
   {
+   "id": "kindscope.stake.read1",
+   "name": "READ-1: one direction kept alone or taken away, and a state moved between steps",
+   "plain": "For 13 pairs of words the model chooses between, the one direction a reader uses to tell them apart is taken away, or kept while the rest of the state is dropped, at several strengths and against 200 control directions. Then a whole state is moved from one step to another by a fitted rotation. Text the model was not trained on.",
+   "state": "scored",
+   "frozen_at": "2026-12-07",
+   "holon": "kindscope.goldworm",
+   "read": null,
+   "branches": [
+    {
+     "id": "p3c.holds",
+     "line": "p3c",
+     "says": "about the average state, one word pair or more is a thing and one or more is a shadow"
+    },
+    {
+     "id": "p3c.fails",
+     "line": "p3c",
+     "says": "the pairs are not of both kinds"
+    },
+    {
+     "id": "p3l.holds",
+     "line": "p3l",
+     "says": "about the origin, one word pair or more is a thing and one or more is a shadow"
+    },
+    {
+     "id": "p3l.fails",
+     "line": "p3l",
+     "says": "the pairs are not of both kinds"
+    },
+    {
+     "id": "p4c.holds",
+     "line": "p4c",
+     "says": "about the average state, every pair carried at two or more writes needs more than one direction"
+    },
+    {
+     "id": "p4c.fails",
+     "line": "p4c",
+     "says": "a pair carried at two or more writes saturates at one direction"
+    },
+    {
+     "id": "p4l.holds",
+     "line": "p4l",
+     "says": "about the origin, every pair carried at two or more writes needs more than one direction"
+    },
+    {
+     "id": "p4l.fails",
+     "line": "p4l",
+     "says": "a pair carried at two or more writes saturates at one direction"
+    },
+    {
+     "id": "p2.holds",
+     "line": "p2",
+     "says": "the mismatch of a moved direction rises with the spread of the map between the steps"
+    },
+    {
+     "id": "p2.fails",
+     "line": "p2",
+     "says": "it does not rise with the spread in enough pairs"
+    },
+    {
+     "id": "t1.holds",
+     "line": "t1",
+     "says": "one fitted rotation moves a state between steps better than every control rotation in 90% of step pairs"
+    },
+    {
+     "id": "t1.fails",
+     "line": "t1",
+     "says": "it does so in fewer than 90% of step pairs"
+    },
+    {
+     "id": "t2.holds",
+     "line": "t2",
+     "says": "the rotation adds 0.05 or more to the re-centred copy"
+    },
+    {
+     "id": "t2.fails",
+     "line": "t2",
+     "says": "the rotation adds less than 0.05 to the re-centred copy"
+    },
+    {
+     "id": "t3.holds",
+     "line": "t3",
+     "says": "a free linear map adds 0.05 or less to the rotation"
+    },
+    {
+     "id": "t3.fails",
+     "line": "t3",
+     "says": "a free linear map adds more than 0.05 to the rotation"
+    },
+    {
+     "id": "k1.holds",
+     "line": "k1",
+     "says": "the reading direction kept alone keeps half or more for three quarters of the pairs"
+    },
+    {
+     "id": "k1.fails",
+     "line": "k1",
+     "says": "it does so for fewer than three quarters of the pairs"
+    },
+    {
+     "id": "k2.holds",
+     "line": "k2",
+     "says": "the writing direction keeps more than the reading direction in most pairs"
+    },
+    {
+     "id": "k2.fails",
+     "line": "k2",
+     "says": "the reading direction keeps as much or more in most pairs"
+    }
+   ],
+   "fired": [
+    "p3c.fails",
+    "p3l.fails",
+    "p4c.fails",
+    "p4l.fails",
+    "p2.fails",
+    "t1.fails",
+    "t2.fails",
+    "t3.holds",
+    "k1.holds",
+    "k2.fails"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_READ1.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/READ1_RESULTS.md",
+   "quote": "Of the ten lines, two hold (K1, T3) and eight do not.",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.read1.json"
+  },
+  {
    "id": "kindscope.stake.vocab1",
    "name": "VOCAB-1: where parts of speech are carried across the layers",
    "plain": "A ten-class part-of-speech reader at three sites of a word and thirteen states, against a shuffled-label null, a control task and a byte baseline; then removal of the reader's directions.",
@@ -893,7 +1020,7 @@
   }
  ],
  "files": {
-  "engine.wasm": "eb00bd209d3e18908eafb07ded2a0582ea957f8d7956c024bc8b89c7c81f285a",
+  "engine.wasm": "84e8f9557a20023118f063b45f46b9188167623444776b0aa31d7540fc86b34d",
   "model.safetensors": "31729a9deb9160b045d399e2775c18972ab7ed7465eb8411b05eb801b3753521"
  }
 }

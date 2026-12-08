@@ -40,4 +40,28 @@ out = dict(cut=dict(id=cut["id"], cycle=cut["cycles"][0]),
            stakes=stakes,
            files={n: sha(os.path.join(OUT, n)) for n in ("engine.wasm", "model.safetensors")})
 json.dump(out, open(os.path.join(OUT, "hsl.json"), "w"), indent=1, ensure_ascii=False)
+
+# READ-1's measured result, cut down to what the page draws (workbench/read1.js)
+R1 = os.environ.get("KS_READ1", os.path.join(HERE, "..", "read1_result.json"))
+if os.path.exists(R1):
+    r = json.load(open(R1))
+    arms_ = ["0.75", "0.5", "0.25", "0.1", "0.0", "remove"]
+    cons = []
+    for name, c in r["contrasts"].items():
+        cells = {arm: {rk: {a: [c["map"]["cells"][f"{s}|{arm}|{rk}|{a if a == 'remove' else float(a)}"] for s in range(1, 13)]
+                           for a in arms_} for rk in ("1", "4", "16")} for arm in "CL"}
+        at = {arm: {"kept": A["rank1"]["0.0"]["own"], "ci": A["rank1"]["0.0"]["own_ci"], "ctrl_max": A["rank1"]["0.0"]["ctrl_max"],
+                    "removed": A["rank1"]["remove"]["own"], "thing": A["thing"], "shadow": A["shadow"], "r_sat": A["r_sat"]}
+              for arm, A in (c.get("at_site") or {}).items()}
+        cons.append({"name": name, "site": c["site"], "n_w": c["n_w"], "C": round(c["C_score"], 3), "cells": cells, "at": at})
+    # the second picture uses the reading made after the staked lines were scored: the share of swaps that give the
+    # donor's answer (read1_posthoc.json). The staked measure scores a swap that only erases as about one half.
+    ph = json.load(open(os.path.join(HERE, "..", "read1_posthoc.json")))["took_donor_answer"]
+    T = ph["median_over_contrasts"]
+    grid = lambda k: [[None if a == b else round(T[f"{a}>{b}"][k], 4) for b in range(1, 13)] for a in range(1, 13)]
+    swap = {"identity": grid("identity"), "shift": grid("shift"), "turn": grid("turn"), "linear": grid("linear"), "random": grid("random_median"),
+            "same": [ph["same_site"][str(s)] for s in range(1, 13)]}
+    lines = {k: {kk: vv for kk, vv in v.items() if kk in ("holds", "counts_against")} for k, v in r["lines"].items() if k != "swap_table"}
+    json.dump({"contrasts": cons, "swap": swap, "lines": lines, "status": r["status"]}, open(os.path.join(OUT, "read1.json"), "w"), separators=(",", ":"))
+    print("read1.json", os.path.getsize(os.path.join(OUT, "read1.json")), "bytes,", len(cons), "contrasts")
 print("built", OUT, {k: v[:12] for k, v in out["files"].items()}, len(stakes), "stakes")

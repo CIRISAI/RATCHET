@@ -1,13 +1,18 @@
 # kindscope-engine: GoldWorm v6 in WebAssembly, with every write exposed
 
 The engine behind the Kindscope page (`docs/kindscope/`). One Rust file, no dependency, built for
-`wasm32-unknown-unknown` (66 KB). It runs on the processor only.
+`wasm32-unknown-unknown` (78 KB). It runs on the processor only.
 
 - **Forward pass** written from the tensor layout, as `../cal1.py`'s port is. The 13 writes to the state (the
   embedding, then an attention write and an MLP write per block) and the state after each are kept.
 - **Interventions** at a write, at one position or all: zero, add a vector, replace, scale, zero one attention head,
   project a direction out of the state, and the **read** about an axis, `v -> e v + (1 - e)(d.v) d`
-  (CIRISHolon `lean/CIRISHolon/Read.lean`).
+  (CIRISHolon `lean/CIRISHolon/Read.lean`). The read also takes a span of up to 32 directions, and the read and the
+  removal can be taken about a centre (`c + e (v - c) + (1 - e) P_S (v - c)` and `v - P_S (v - c)`).
+- **Replay of the last position** from any step under an intervention there, without running the whole sentence
+  again. It gives the same answer as a full pass (the model is causal) at a hundredth of the cost.
+- **Native build** for long runs: `cargo build --release` gives a shared library that `native.py` calls from Python.
+  `tests/gate_read.py` checks the read's algebra and the replay on that build (8 gates).
 - **Reverse pass** for a sum of log-probabilities: the gradient with respect to the state after every write and with
   respect to every weight, through the interventions.
 
