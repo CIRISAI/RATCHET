@@ -36,14 +36,15 @@ theorem rss_nested {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerP
     (h : Kr ≤ Ku) (y : E) :
     ‖y - (orthogonalProjection Ku y : E)‖ ^ 2 ≤ ‖y - (orthogonalProjection Kr y : E)‖ ^ 2 := by
   have key : ‖y - (orthogonalProjection Ku y : E)‖ ≤ ‖y - (orthogonalProjection Kr y : E)‖ := by
-    rw [orthogonalProjection_minimal Ku y]
+    rw [show ‖y - (orthogonalProjection Ku y : E)‖ = ⨅ x : Ku, ‖y - (x : E)‖ from
+      orthogonalProjection_minimal y]
     have hmem : (orthogonalProjection Kr y : E) ∈ Ku := h (orthogonalProjection Kr y).2
     have hbdd : BddBelow (Set.range fun x : Ku => ‖y - (x : E)‖) := by
       refine ⟨0, ?_⟩
       rintro _ ⟨x, rfl⟩
       exact norm_nonneg _
     exact ciInf_le hbdd (⟨_, hmem⟩ : Ku)
-  exact pow_le_pow_left (norm_nonneg _) key 2
+  exact pow_le_pow_left₀ (norm_nonneg _) key 2
 
 /-- CI-1 with its RSS ordering discharged by nesting: the Granger F-statistic of nested OLS fits is non-negative. -/
 theorem f_statistic_nonneg_of_nested {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
