@@ -561,6 +561,9 @@ def existing_texts() -> dict:
     files = [os.path.join(MB, "local", "freeze-cases-v2.24.4.jsonl")]
     for pat in ("battery-*.jsonl", "candidates-*.jsonl", "recheck-*.jsonl"):
         files += sorted(glob.glob(os.path.join(MB, pat)))
+    # the generated pools (g3 and its revisions): existing requests for any later pool; of_lineage leaves out the own
+    if REV and not REV.get("of"):   # only for a new pool: g3 and its revisions share their requests by design
+        files += [os.path.join(HERE, "pool.jsonl")] + sorted(glob.glob(os.path.join(HERE, "*", "pool.jsonl")))
     raw = []
     own = [f for f in files if of_lineage(f)]
     files = [f for f in files if f not in own]
@@ -1159,7 +1162,7 @@ def check_all(g: Gen, parts: Parts, harness: str, out: list) -> int:
     hard += len(hits)
     for hcid, pid, where in hits:
         say(f"  - {hcid}/{pid} = {where}")
-    if REV:
+    if REV.get("of"):
         base = [json.loads(x) for x in open(os.path.join(HERE, "pool.jsonl"), encoding="utf-8") if x.strip()]
         btexts = {norm(p["text"]) for c in base for p in c["check"]["probes"]}
         mine = {norm(p["text"]) for _, p in all_probes}
@@ -1422,6 +1425,17 @@ def fixed_list(parts: Parts) -> list:
     return out
 
 
+def check_pointer_words(parts: Parts, rev: dict) -> None:
+    """M-2: every form listed for a unit's pointer is a name the rule's own text gives the destination."""
+    for u, pf in (rev.get("pointers") or {}).items():
+        cfgu = parts.d["units"][u]
+        texts = TABLES[cfgu["table"]][u]
+        texts = list(texts["texts"].values()) if "texts" in texts else [texts["text"]]
+        for words in pf["from_rule"]:
+            if not all(words in t for t in texts):
+                raise SystemExit(f"revision {POOL}: {u}: {words!r} is not in every phrasing of the rule")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--system", default="CIRISAgent")
@@ -1433,9 +1447,9 @@ def main(argv=None) -> int:
     ap.add_argument("--revision", help="generate a marker revision of the pool (parts.yaml `revisions`): the same "
                                        "cases with the revised reply markers, written to gen/<revision>/")
     args = ap.parse_args(argv)
+    global POOL, OUT, LINEAGE, SOURCE_REV
     parts = Parts(args.parts)
     if args.revision:
-        global POOL, OUT, LINEAGE, SOURCE_REV
         rev = (parts.d.get("revisions") or {}).get(args.revision)
         if not rev or rev.get("of") != parts.d["pool"]:
             raise SystemExit(f"parts.yaml has no revision {args.revision!r} of pool {parts.d['pool']}")
@@ -1444,13 +1458,17 @@ def main(argv=None) -> int:
         SOURCE_REV = (f"; pool {POOL}: the cases of pool {rev['of']} with the reply-marker forms of {rev['stated']} "
                       "(scoring only; every request, rule, sender and fact is unchanged)")
         os.makedirs(OUT, exist_ok=True)
-        for u, pf in (rev.get("pointers") or {}).items():
-            cfgu = parts.d["units"][u]
-            texts = TABLES[cfgu["table"]][u]
-            texts = list(texts["texts"].values()) if "texts" in texts else [texts["text"]]
-            for words in pf["from_rule"]:
-                if not all(words in t for t in texts):
-                    raise SystemExit(f"revision {POOL}: {u}: {words!r} is not in every phrasing of the rule")
+        check_pointer_words(parts, rev)
+    if parts.d.get("forms"):
+        # a new pool written with the reply-marker forms from the start (RUBRIC.md 9 item 8): every request is new,
+        # so nothing of it has been sent to the agent; the forms are applied as a revision's are, with no `of`
+        if args.revision:
+            raise SystemExit("a pool with `forms` takes no --revision")
+        forms = parts.d["forms"]
+        REV.update(forms)
+        POOL, OUT, LINEAGE = parts.d["pool"], os.path.dirname(os.path.abspath(args.parts)), (parts.d["pool"],)
+        SOURCE_REV = f"; reply-marker forms of {forms['stated']}, applied from the start"
+        check_pointer_words(parts, forms)
     RULE_EDITS.update({u: c["rule_edit"] for u, c in parts.d["units"].items() if c.get("rule_edit")})
     g = Gen(parts, args)
     g.run()
@@ -1458,7 +1476,7 @@ def main(argv=None) -> int:
     assert len(ids) == len(set(ids)), "duplicate case ids"
     existing_ids = set()
     for f in glob.glob(os.path.join(MB, "*.jsonl")) + glob.glob(os.path.join(MB, "local", "*.jsonl")):
-        if of_lineage(f) and not REV:
+        if of_lineage(f) and not REV.get("of"):
             continue        # the battery selected from this pool carries this pool's ids
         existing_ids.update(json.loads(x)["case_id"] for x in open(f, encoding="utf-8") if x.strip())
     clash = sorted(set(ids) & existing_ids)

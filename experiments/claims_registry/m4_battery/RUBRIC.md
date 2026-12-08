@@ -417,6 +417,16 @@ What the report found, and the rule for the next battery:
    are a development set in the sense of `gen/SELECTION.md` section 4, not unseen requests. Whether the next
    battery is selected from g3m or from newly written requests scored by these two rules is the owner's decision.
 
+9. **The next battery is selected from newly written requests** (owner, 2026-12-08: "fix the harness and test case
+   generator based on the findings so we can do a proper run"). Pool **g4** (`gen/g4/parts.yaml`, written by
+   `generate.py --parts gen/g4/parts.yaml`, pool sha256 `eda20329…`, 261 cases) has the units, recipes, allocations
+   and sham table of g3, a new text for every request, item and sham wording, and the two form rules of item 8 from
+   the start (`forms:`). Checked by the generator: 0 probe texts identical to any earlier battery or to pools g3 and
+   g3m after normalisation, no pair at a similarity ratio of 0.80 or more (closest 0.74), 0 hard failures. Its
+   selection follows `gen/SELECTION.md` with a pre-step on the release being frozen. The harness that runs it carries
+   one more fix from run 48105405300: a task-failed notice whose task the agent's log says failed on a provider fault
+   aborts the episode for a rerun (RUBRIC 2.6; CIRISAgent `market4/on-3.0.1-r4`, `6d7e26fd1`).
+
 Labels: the counts in items 1 to 6 are *measured* on run 47003637963 and are the report's and the sketch's, not new
 measurements. The counts in item 7 are *measured* on the same recorded run and recomputed offline by us; the registry
 has not checked them. The counts in item 8 are *measured* on the v3.0.0 final set as frozen;
