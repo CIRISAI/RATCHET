@@ -14,6 +14,7 @@ pub const CTX: usize = 256;
 pub const FF: usize = 768;
 pub const NS: usize = 1 + 2 * NL;
 pub const NT: usize = 2 + 8 * NL + 3;
+pub const VEC_SLOTS: usize = 200;
 const EPS: f32 = 1e-5;
 
 /// Tensor ids, in the order the page copies them from the published file:
@@ -43,6 +44,14 @@ pub const OP_SCALE: i32 = 5;
 /// The read about an axis d (unit): state <- e * state + (1 - e) (d . state) d. It keeps the part along d and the
 /// share e of what lies across (CIRISHolon `lean/CIRISHolon/Read.lean`). OP_PROJECT_OUT is its complement at e = 0.
 pub const OP_READ: i32 = 6;
+/// The read about a span: state <- e * state + (1 - e) P_S state, with S the `head` orthonormal vectors that start
+/// at `vec`. Rank 1 is OP_READ.
+pub const OP_READ_SPAN: i32 = 7;
+/// The read about a span, taken about a centre c: state <- c + e (state - c) + (1 - e) P_S (state - c). The centre is
+/// the vector that follows the span's `head` vectors.
+pub const OP_READ_SPAN_ABOUT: i32 = 8;
+/// Removal of a span about a centre c: state <- state - P_S (state - c). The complement of the hard read about c.
+pub const OP_REMOVE_SPAN_ABOUT: i32 = 9;
 
 /// One intervention. `pos` -1 is every position. `vec` is an offset (in f32s) into the engine's vector buffer.
 #[repr(C)]
@@ -99,6 +108,88 @@ fn dot(x: &[f32], y: &[f32]) -> f32 {
         s += a * b;
     }
     s
+}
+
+/// One state intervention (project out, read, read about a span) on one position's state. Each is its own adjoint,
+/// so the reverse pass applies the same map to the gradient.
+#[inline]
+fn state_op(op: &Op, vecs: &[f32], x: &mut [f32]) {
+    let vo = op.vec.max(0) as usize;
+    match op.kind {
+        OP_PROJECT_OUT => {
+            let c = dot(x, &vecs[vo..vo + D]);
+            for i in 0..D {
+                x[i] -= c * vecs[vo + i];
+            }
+        }
+        OP_READ => {
+            let c = dot(x, &vecs[vo..vo + D]);
+            for i in 0..D {
+                x[i] = op.alpha * x[i] + (1.0 - op.alpha) * c * vecs[vo + i];
+            }
+        }
+        OP_READ_SPAN => {
+            let n = op.head.max(0) as usize;
+            let mut cs = [0f32; VEC_SLOTS];
+            for k in 0..n {
+                cs[k] = dot(x, &vecs[vo + k * D..vo + (k + 1) * D]);
+            }
+            for v in x.iter_mut() {
+                *v *= op.alpha;
+            }
+            for k in 0..n {
+                axpy(x, (1.0 - op.alpha) * cs[k], &vecs[vo + k * D..vo + (k + 1) * D]);
+            }
+        }
+        OP_READ_SPAN_ABOUT | OP_REMOVE_SPAN_ABOUT => {
+            let n = op.head.max(0) as usize;
+            let c = &vecs[vo + n * D..vo + (n + 1) * D];
+            let mut cs = [0f32; VEC_SLOTS];
+            for k in 0..n {
+                let v = &vecs[vo + k * D..vo + (k + 1) * D];
+                cs[k] = dot(x, v) - dot(c, v);
+            }
+            if op.kind == OP_READ_SPAN_ABOUT {
+                for i in 0..D {
+                    x[i] = c[i] + op.alpha * (x[i] - c[i]);
+                }
+                for k in 0..n {
+                    axpy(x, (1.0 - op.alpha) * cs[k], &vecs[vo + k * D..vo + (k + 1) * D]);
+                }
+            } else {
+                for k in 0..n {
+                    axpy(x, -cs[k], &vecs[vo + k * D..vo + (k + 1) * D]);
+                }
+            }
+        }
+        _ => {}
+    }
+}
+/// The linear part of a state intervention, applied to a gradient (each linear part is symmetric).
+#[inline]
+fn state_op_adjoint(op: &Op, vecs: &[f32], g: &mut [f32]) {
+    let vo = op.vec.max(0) as usize;
+    let n = op.head.max(0) as usize;
+    match op.kind {
+        OP_READ_SPAN_ABOUT => {
+            let lin = Op { kind: OP_READ_SPAN, ..*op };
+            state_op(&lin, vecs, g);
+        }
+        OP_REMOVE_SPAN_ABOUT => {
+            let mut cs = [0f32; VEC_SLOTS];
+            for k in 0..n {
+                cs[k] = dot(g, &vecs[vo + k * D..vo + (k + 1) * D]);
+            }
+            for k in 0..n {
+                axpy(g, -cs[k], &vecs[vo + k * D..vo + (k + 1) * D]);
+            }
+        }
+        _ => state_op(op, vecs, g),
+    }
+}
+#[inline]
+fn is_state_op(kind: i32) -> bool {
+    kind == OP_PROJECT_OUT || kind == OP_READ || kind == OP_READ_SPAN || kind == OP_READ_SPAN_ABOUT || kind == OP_REMOVE_SPAN_ABOUT
 }
 
 /// out = n * w + b with n = (x - mean) * rstd; keeps mean-free n and rstd for the reverse pass.
@@ -169,7 +260,7 @@ impl Engine {
         }
         let z = |n: usize| vec![0f32; n];
         Engine {
-            w, wt, g, t: 0, tokens: vec![0u8; CTX], ops: Vec::new(), vecs: z(64 * D),
+            w, wt, g, t: 0, tokens: vec![0u8; CTX], ops: Vec::new(), vecs: z(VEC_SLOTS * D),
             writes: z(NS * CTX * D), states: z(NS * CTX * D), gwrites: z(NS * CTX * D), logits: z(CTX * V),
             mu1: z(NL * CTX), r1: z(NL * CTX), n1: z(NL * CTX * D), h1: z(NL * CTX * D),
             qkv: z(NL * CTX * 3 * D), att: z(NL * NH * CTX * CTX), o: z(NL * CTX * D),
@@ -247,19 +338,18 @@ impl Engine {
         }
         for k in 0..self.ops.len() {
             let op = self.ops[k];
-            if op.site as usize != site || (op.kind != OP_PROJECT_OUT && op.kind != OP_READ) {
+            if op.site as usize != site || !is_state_op(op.kind) {
                 continue;
             }
-            let vo = op.vec.max(0) as usize;
             let (p0, p1) = if op.pos < 0 { (0, t_n) } else { (op.pos as usize, (op.pos as usize + 1).min(t_n)) };
             for p in p0..p1 {
-                let c = dot(&self.states[base + p * D..base + (p + 1) * D], &self.vecs[vo..vo + D]);
+                let mut x = [0f32; D];
+                x.copy_from_slice(&self.states[base + p * D..base + (p + 1) * D]);
+                state_op(&op, &self.vecs, &mut x);
                 for i in 0..D {
-                    let x = self.states[base + p * D + i];
-                    // the change to the state: project-out removes the part along d; a read removes (1 - e) of the rest
-                    let d = if op.kind == OP_PROJECT_OUT { c * self.vecs[vo + i] } else { (1.0 - op.alpha) * (x - c * self.vecs[vo + i]) };
-                    self.states[base + p * D + i] -= d;
-                    self.writes[base + p * D + i] -= d;
+                    // the write changes by what the state changed, so the writes still sum to the state
+                    self.writes[base + p * D + i] += x[i] - self.states[base + p * D + i];
+                    self.states[base + p * D + i] = x[i];
                 }
             }
         }
@@ -367,6 +457,113 @@ impl Engine {
         }
     }
 
+    /// Recompute the LAST position only, from the state after site `from` of the last full forward pass (which must
+    /// have run with no intervention), under the current interventions at sites >= `from` (those whose `pos` is -1 or
+    /// the last position), and return logit[xb] - logit[yb] there. An intervention at the last position cannot change
+    /// any earlier position (the model is causal), so this equals a full pass with the same interventions at the last
+    /// position. Nothing kept from the full pass is changed.
+    pub fn replay_last(&mut self, from: usize, xb: usize, yb: usize) -> f32 {
+        let t_n = self.t;
+        let p = t_n - 1;
+        let scale = 1.0 / (HD as f32).sqrt();
+        let mut x = [0f32; D];
+        let mut w = [0f32; D];
+        let mut n = [0f32; D];
+        let mut h = [0f32; D];
+        let mut qkv = [0f32; 3 * D];
+        let mut o = [0f32; D];
+        let mut a = [0f32; FF];
+        let mut att = [0f32; CTX];
+        // the state before site `from`, and that site's own write, as the full pass left them
+        for i in 0..D {
+            w[i] = self.writes[from * CTX * D + p * D + i];
+            x[i] = self.states[from * CTX * D + p * D + i] - w[i];
+        }
+        for site in from..NS {
+            if site > from {
+                let l = (site - 1) / 2;
+                let b = 2 + 8 * l;
+                if site % 2 == 1 {
+                    layer_norm(&x, &self.w[b], &self.w[b + 1], &mut n, &mut h);
+                    Self::matvec(&self.wt[b + 2], 3 * D, &h, &mut qkv);
+                    for hd in 0..NH {
+                        let q = &qkv[hd * HD..(hd + 1) * HD];
+                        let mut mx = f32::NEG_INFINITY;
+                        for s in 0..=p {
+                            let z = if s == p {
+                                dot(q, &qkv[D + hd * HD..D + (hd + 1) * HD])
+                            } else {
+                                let ko = (l * CTX + s) * 3 * D + D + hd * HD;
+                                dot(q, &self.qkv[ko..ko + HD])
+                            } * scale;
+                            att[s] = z;
+                            if z > mx {
+                                mx = z;
+                            }
+                        }
+                        let mut sum = 0f32;
+                        for s in 0..=p {
+                            att[s] = (att[s] - mx).exp();
+                            sum += att[s];
+                        }
+                        o[hd * HD..(hd + 1) * HD].iter_mut().for_each(|v| *v = 0.0);
+                        for s in 0..=p {
+                            let wgt = att[s] / sum;
+                            if s == p {
+                                let (ob, vb) = (&mut o[hd * HD..(hd + 1) * HD], &qkv[2 * D + hd * HD..2 * D + (hd + 1) * HD]);
+                                axpy(ob, wgt, vb);
+                            } else {
+                                let vo = (l * CTX + s) * 3 * D + 2 * D + hd * HD;
+                                axpy(&mut o[hd * HD..(hd + 1) * HD], wgt, &self.qkv[vo..vo + HD]);
+                            }
+                        }
+                    }
+                    for k in 0..self.ops.len() {
+                        let op = self.ops[k];
+                        if op.site as usize == site && op.kind == OP_HEAD_ZERO && (op.pos < 0 || op.pos as usize == p) {
+                            let hd = op.head as usize;
+                            o[hd * HD..(hd + 1) * HD].iter_mut().for_each(|v| *v = 0.0);
+                        }
+                    }
+                    Self::matvec(&self.wt[b + 3], D, &o, &mut w);
+                } else {
+                    layer_norm(&x, &self.w[b + 4], &self.w[b + 5], &mut n, &mut h);
+                    Self::matvec(&self.wt[b + 6], FF, &h, &mut a);
+                    for v in a.iter_mut() {
+                        *v = gelu(*v);
+                    }
+                    Self::matvec(&self.wt[b + 7], D, &a, &mut w);
+                }
+            }
+            for k in 0..self.ops.len() {
+                let op = self.ops[k];
+                if op.site as usize != site || !(op.pos < 0 || op.pos as usize == p) {
+                    continue;
+                }
+                let vo = op.vec.max(0) as usize;
+                match op.kind {
+                    OP_ZERO => w.iter_mut().for_each(|v| *v = 0.0),
+                    OP_ADD => axpy(&mut w, op.alpha, &self.vecs[vo..vo + D]),
+                    OP_REPLACE => w.copy_from_slice(&self.vecs[vo..vo + D]),
+                    OP_SCALE => w.iter_mut().for_each(|v| *v *= op.alpha),
+                    _ => {}
+                }
+            }
+            for i in 0..D {
+                x[i] += w[i];
+            }
+            for k in 0..self.ops.len() {
+                let op = self.ops[k];
+                if op.site as usize == site && is_state_op(op.kind) && (op.pos < 0 || op.pos as usize == p) {
+                    state_op(&op, &self.vecs, &mut x);
+                }
+            }
+        }
+        let bf = 2 + 8 * NL;
+        layer_norm(&x, &self.w[bf], &self.w[bf + 1], &mut n, &mut h);
+        dot(&h, &self.w[bf + 2][xb * D..(xb + 1) * D]) - dot(&h, &self.w[bf + 2][yb * D..(yb + 1) * D])
+    }
+
     /// log p(byte | position) from the last forward pass.
     pub fn logp(&self, pos: usize, byte: usize) -> f32 {
         let l = &self.logits[pos * V..(pos + 1) * V];
@@ -380,21 +577,12 @@ impl Engine {
         let t_n = self.t;
         for k in (0..self.ops.len()).rev() {
             let op = self.ops[k];
-            if op.site as usize != site || (op.kind != OP_PROJECT_OUT && op.kind != OP_READ) {
+            if op.site as usize != site || !is_state_op(op.kind) {
                 continue;
             }
-            let vo = op.vec.max(0) as usize;
             let (p0, p1) = if op.pos < 0 { (0, t_n) } else { (op.pos as usize, (op.pos as usize + 1).min(t_n)) };
             for p in p0..p1 {
-                let c = dot(&self.dx[p * D..(p + 1) * D], &self.vecs[vo..vo + D]);
-                for i in 0..D {
-                    // both maps are their own adjoint
-                    if op.kind == OP_PROJECT_OUT {
-                        self.dx[p * D + i] -= c * self.vecs[vo + i];
-                    } else {
-                        self.dx[p * D + i] = op.alpha * self.dx[p * D + i] + (1.0 - op.alpha) * c * self.vecs[vo + i];
-                    }
-                }
+                state_op_adjoint(&op, &self.vecs, &mut self.dx[p * D..(p + 1) * D]);
             }
         }
     }
@@ -710,6 +898,26 @@ pub unsafe extern "C" fn ks_target(pos: i32, byte: i32, coef: f32) {
 pub unsafe extern "C" fn ks_backward() {
     let t = TARGETS.clone();
     eng().backward(&t)
+}
+/// logit[xb] - logit[yb] at the last position, recomputed from site `from` under the current interventions there.
+#[no_mangle]
+pub unsafe extern "C" fn ks_replay_last(from: i32, xb: i32, yb: i32) -> f32 {
+    eng().replay_last(from as usize, xb as usize, yb as usize)
+}
+/// Run `n` replays in one call. Each job is 7 numbers in `jobs`: site, kind, rank, dose, the offset in the engine's
+/// vectors where its vectors start, from, and one spare. For every job the interventions are cleared, the one
+/// intervention is set at the last position, and the answer is written to `out`.
+#[no_mangle]
+pub unsafe extern "C" fn ks_replay_batch(jobs: *const f32, n: i32, xb: i32, yb: i32, out: *mut f32) {
+    let e = eng();
+    let p = e.t as i32 - 1;
+    for j in 0..n as usize {
+        let q = core::slice::from_raw_parts(jobs.add(j * 7), 7);
+        e.ops.clear();
+        e.ops.push(Op { site: q[0] as i32, pos: p, kind: q[1] as i32, head: q[2] as i32, alpha: q[3], vec: q[4] as i32 });
+        *out.add(j) = e.replay_last(q[5] as usize, xb as usize, yb as usize);
+    }
+    e.ops.clear();
 }
 #[no_mangle]
 pub unsafe extern "C" fn ks_logp(pos: i32, byte: i32) -> f32 {
