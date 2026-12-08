@@ -66,8 +66,8 @@ inconsistent by design and nothing should import it.
 | axiom | file | verdict | evidence |
 |---|---|---|---|
 | `k_eff_mono_decreasing` | RhoComputation | true | `k_eff_mono_decreasing_holds` |
-| `high_S3_stabilizes` | RhoComputation | **false** | `high_S3_stabilizes_is_false`: at the file's own defaults, f = (0, 0.7, 0.3) gives ρ = 0.6115 > 0.43. At the defaults f₃ ≥ 0.62 suffices (grid search, boundary near 0.613; not in Lean) |
-| `s3_stability_threshold` | RhoComputation | **false** as stated (quantifies every AgentCorrelations); true at the defaults | `s3_stability_threshold_is_false` (ρ_S2 = 10, f = (0.2, 0.67, 0.13)) |
+| `high_S3_stabilizes` | RhoComputation | **false; removed** | `high_S3_stabilizes_is_false`: at the file's own defaults, f = (0, 0.7, 0.3) gives ρ = 0.6115 > 0.43. At the defaults f₃ ≥ 0.62 suffices (grid search, boundary near 0.613; not in Lean) |
+| `s3_stability_threshold` | RhoComputation | **false** as stated, **removed** (quantifies every AgentCorrelations); true at the defaults | `s3_stability_threshold_is_false` (ρ_S2 = 10, f = (0.2, 0.67, 0.13)) |
 | `collapse_rate_threshold` | CCA/UniversalThreshold | true, content-free (two reals, one more than twice the other) | `collapse_rate_threshold_holds` |
 | `cross_domain_universality` | CCA/UniversalThreshold | true, content-free (some real in (0.38, 0.48)) | `cross_domain_universality_holds` |
 | `s3_stabilization_threshold` | CCA/UniversalThreshold | true (maximum 0.4935 at f = (0.2, 0.67, 0.13), below 0.55; the function is convex on the region) | `s3_stabilization_threshold_holds` |

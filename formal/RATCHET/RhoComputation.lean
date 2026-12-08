@@ -184,20 +184,11 @@ theorem pure_S1_rho : system_rho defaultAgentCorr 1 0 0 = 0 := by
 These encode experimental findings that require empirical validation, not mathematical proof.
 -/
 
-/-- AXIOM: S3 ≥ 30% stabilizes system below ρ_critical.
-    Experimental basis: Monte Carlo simulations, S1/S2/S3 sweep analysis -/
-axiom high_S3_stabilizes (ac : AgentCorrelations) (params : CriticalParams)
-    (f1 f2 f3 : ℝ) (h_sum : f1 + f2 + f3 = 1)
-    (h_pos : 0 ≤ f1 ∧ 0 ≤ f2 ∧ 0 ≤ f3) (h_s3 : f3 ≥ 0.3) :
-    ¬ is_fragile params (system_rho ac f1 f2 f3)
-
-/-- AXIOM: S3 > 13% provides stability when S1 ≥ 20%.
-    Experimental basis: CCA validation showing S1 chaos + S3 bridging stabilizes -/
-axiom s3_stability_threshold (ac : AgentCorrelations) (params : CriticalParams)
-    (f1 f2 f3 : ℝ) (h_sum : f1 + f2 + f3 = 1)
-    (h_pos : 0 ≤ f1 ∧ 0 ≤ f2 ∧ 0 ≤ f3)
-    (h_s1 : f1 ≥ 0.2) (h_s3 : f3 ≥ 0.13) :
-    system_rho ac f1 f2 f3 < params.ρ_critical + 0.15
+/- REMOVED 2026-12-08: the axioms `high_S3_stabilizes` and `s3_stability_threshold` stood here. Both are false as
+   stated (they quantify over every AgentCorrelations and CriticalParams); `OutsideTargetAudit.lean` proves their
+   negations from the definitions alone (`high_S3_stabilizes_is_false`, `s3_stability_threshold_is_false`). Their
+   restricted forms at the default parameters are wagers measured by simulation, recorded in AXIOM_AUDIT.md, and
+   not stated in Lean. -/
 
 /-- For large k, k_eff → 1/ρ. CORRECTED 2026-12-08: was an axiom; now proved (for k ≥ 2,
     k_eff k ρ = 1 / (ρ + (1-ρ)/k)). `h_bound` is not needed and is kept so callers do not change. -/
