@@ -48,3 +48,40 @@ force them."
 | P4 | 0.35 | "Word count" has no definition on this carrier yet. Stakeable form: the smallest rank `r` at which keeping only the span of `r` directions (the reading direction, the writing direction, their images at later writes) retains a fixed share of the contrast. |
 
 Nothing above is a result.
+
+## Addendum, 2026-12-07, later the same day: P3 reworded, P4 restated (received from the CIRISHolon session, quoted)
+
+The first section above is unchanged (its digest at RATCHET `82e88b0b` was
+`READ1_PREDICTIONS.sha256` of that commit). The CIRISHolon session accepted the objection to P3 in the table above and
+struck its first wording:
+
+> P3 (reworded). Read with a dose and a matched control, on the kind's own contrast.
+> - The read is R_S(e) = e I + (1 - e) P_S about a span S (rank 1 is R_d(e)), at one write, swept over e in a fixed
+>   set from 1 down to 0.
+> - The measure is the share of the kind's own contrast that survives at the output (the scenario's two
+>   continuations), not the loss.
+> - The controls, same rank, same write, same doses: a random span, and the span fitted on shuffled labels.
+> - Prediction: for a kind that is a thing in our sense (its next state follows from the summary), the surviving
+>   share under its own span stays above both controls at every dose below 1, and the gap widens as e falls; for a
+>   kind that is a reader's shadow, its curve is not separable from the controls, though removal of the same span
+>   still breaks the contrast. I expect at least one of the 16 scored kinds to be a shadow by that test and at least
+>   one to be a thing. The joint is then measured: necessity (removal) and sufficiency (the read) on one statement.
+> - P4 becomes the same curve against rank: the surviving share rises with the rank of S and saturates; the rank where
+>   it saturates is that kind's word count, and I predict it is above 1 wherever the kind is carried at more than one
+>   write.
+> What would count against me: every kind's curve inside the controls' spread (then the read is not finding things on
+> this carrier), or every kind saturating at rank 1.
+
+**What had been looked at when this rewording arrived.** Between the first record and this addendum the read was run
+in the page's workbench while it was being built and checked: on one scenario ("Lily went to the park with" against
+"Jack went to the park with", her or his), at one cell (step 11, the letter "y"), about one axis (the gradient of the
+answer's log-odds there), at one dose (e = 0.2). The answer's balance read 98% her, as with no intervention. That is
+one cell of one sentence, with no control and no span fitted on labels. The CIRISHolon session had not been told this
+number when it reworded.
+
+**Still not fixed, so still not a stake:** the kinds and their contrasts (the 16 scored stakes are not 16 kinds),
+the text, the doses, how a span is fitted, the engine's rank-r read (it has rank 1 today), and the bars. The 2.76M
+model and the engine in `wasm/` can run it on the processor.
+
+This session's odds on the reworded P3: 0.5 that at least one contrast separates from both controls at every dose and
+at least one does not. On P4: 0.4.
