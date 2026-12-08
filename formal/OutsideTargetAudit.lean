@@ -11,9 +11,9 @@ Each axiom gets one of:
   * FALSE: a theorem below proves its negation from the definitions (so the axiom, as stated, makes False
     derivable in any file that imports it).
 
-The proofs below use only the definitions; `#print axioms` at the end shows none of them depends on the axioms
-being audited. Because the false ones are in scope here, this file is itself inconsistent by design: it exists to
-show the counterexamples, and nothing should import it.
+The proofs below use only the definitions; `#print axioms` at the end shows none of them depends on an axiom
+being audited. The two FALSE axioms were removed from RhoComputation.lean on 2026-12-08, so this file states each
+one's claim as a proposition and proves its negation; nothing in scope is inconsistent.
 -/
 
 import RATCHET.RhoComputation
