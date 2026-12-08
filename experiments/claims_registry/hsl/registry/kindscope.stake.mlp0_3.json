@@ -1,0 +1,62 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.mlp0_3",
+ "name": "MLP0-3: the suffix patch restaked on fresh text",
+ "plain": "P2 of MLP0-2 on unseen stories with the base and patched passes in one batch layout.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_MLP0_3.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "b9e7d420a7422783c8cf69bd4dbe42650f697f7885bd09df186f066ea0110ab3"
+  }
+ },
+ "frozen_at": "2026-11-12",
+ "branches": [
+  {
+   "id": "p2.holds",
+   "line": "p2",
+   "says": "a prefix-3 donor costs more than a suffix-3 donor at mlp0"
+  },
+  {
+   "id": "p2.fails",
+   "line": "p2",
+   "says": "it does not"
+  },
+  {
+   "id": "p2.void",
+   "line": "p2",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm",
+   "read": "lookup at a word's last byte"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "p2.void"
+  ],
+  "at": "2026-11-12",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/EDIT_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "a9eb97c5c31ef34b7019f473ba750fb5321e5625acae962e8f6d4f7e0a607e29"
+    },
+    "quote": "donors were matched on lower-cased forms; 2 of 71,195 had a differently cased last byte"
+   },
+   {
+    "path": "experiments/kindscope/mlp0_3_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "e4b738bd558395afea7a3da4173a769854045c6e2a2369ee3850c4bec44ceb24"
+    }
+   }
+  ]
+ }
+}

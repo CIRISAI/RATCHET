@@ -1,0 +1,97 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.mlp0_1",
+ "name": "MLP0-1: the first MLP is a lexical lookup at a word's last byte",
+ "plain": "At a word's last byte, the first MLP's write is set by which word it is more than the first attention's is; it is less changed by the story around it; and swapping in another word's write costs more than the same word's from another story.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_MLP0_1.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "cecbbc157e637fc5c62d3a10d0172e4d792bfe17cb32293de72ee8200061af17"
+  }
+ },
+ "frozen_at": "2026-11-11",
+ "branches": [
+  {
+   "id": "p1.holds",
+   "line": "p1",
+   "says": "eta-squared by word form is higher for mlp0 than for attn0, the interval excluding 0"
+  },
+  {
+   "id": "p1.fails",
+   "line": "p1",
+   "says": "it is not"
+  },
+  {
+   "id": "p1.void",
+   "line": "p1",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  },
+  {
+   "id": "p2.holds",
+   "line": "p2",
+   "says": "mlp0 is more context-invariant than attn0 under a same-word patch"
+  },
+  {
+   "id": "p2.fails",
+   "line": "p2",
+   "says": "it is not"
+  },
+  {
+   "id": "p2.void",
+   "line": "p2",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  },
+  {
+   "id": "p3.holds",
+   "line": "p3",
+   "says": "an other-word patch at mlp0 costs more than a same-word patch"
+  },
+  {
+   "id": "p3.fails",
+   "line": "p3",
+   "says": "it does not"
+  },
+  {
+   "id": "p3.void",
+   "line": "p3",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm",
+   "read": "lookup at a word's last byte"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "p1.holds",
+   "p2.holds",
+   "p3.holds"
+  ],
+  "at": "2026-11-11",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/MLP0_1_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "d2af6e91bd6d3036784e4dd0c76526d3baf303ae204c65a424fd86ef77b7808d"
+    },
+    "quote": "P2 mlp0 more context-invariant than attn0"
+   },
+   {
+    "path": "experiments/kindscope/mlp0_1_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "0683fac526459e4a161a905f5f3fd75a9658bbcd1b2fc252f29209c1d3f8dd34"
+    }
+   }
+  ]
+ },
+ "not_claimed": [
+  "Beyond the EXPLORE split of one checkpoint."
+ ]
+}

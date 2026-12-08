@@ -1,0 +1,71 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "cut",
+ "id": "kindscope.goldworm_forward",
+ "name": "one forward pass of GoldWorm v6 at one byte position, write by write",
+ "plain": "The thirteen writes to the model's state at one position, in the order they are made: the byte and position embedding, then the attention write and the MLP write of each of six blocks. Each write is read alone. The text a result was read on (the calibration, EXPLORE, CONFIRM and fresh slices) is not part of this cut and is named by each stake.",
+ "kind": "grouping",
+ "cycles": [
+  {
+   "id": "forward",
+   "length": 13,
+   "unit": "a write to the state: 1 the embedding, 2 attn0, 3 mlp0, 4 attn1, 5 mlp1, 6 attn2, 7 mlp2, 8 attn3, 9 mlp3, 10 attn4, 11 mlp4, 12 attn5, 13 mlp5"
+  }
+ ],
+ "groups": {
+  "cycle": "forward",
+  "parts": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ],
+   [
+    8
+   ],
+   [
+    9
+   ],
+   [
+    10
+   ],
+   [
+    11
+   ],
+   [
+    12
+   ],
+   [
+    13
+   ]
+  ]
+ },
+ "definition": [
+  {
+   "path": "experiments/kindscope/cal1.py",
+   "digest": {
+    "alg": "sha-256",
+    "value": "87099474a75be8a3847ee70e409cb466565a5a16050c34f075e0811dad4a0cbd"
+   }
+  }
+ ],
+ "not_claimed": [
+  "That a result read on one slice of text, one batch layout or one device class holds on another. Three rules of kindscope's misfit registry guard that one boundary: KS-EXACT-ZERO-ACROSS-BATCH (registered here: two batch layouts were compared against an exact zero, which voided MLP0-2's P2), and M-DEVICE-CLASS and G-SECOND-READ (adopted from earlier work; PARALLAX-1 was the CONFIRM slice's second read and says so)."
+ ]
+}

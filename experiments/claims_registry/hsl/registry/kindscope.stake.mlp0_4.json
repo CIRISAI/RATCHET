@@ -1,0 +1,62 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.mlp0_4",
+ "name": "MLP0-4: the suffix patch with donors matched on raw bytes",
+ "plain": "P2 again on unseen stories, donors matched on raw bytes and the precondition asserted over every job.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_MLP0_4.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "51476c64eeb90a4494c8773f76f65f3965a22bfd0a7946b66b13b75e58fb473d"
+  }
+ },
+ "frozen_at": "2026-11-12",
+ "branches": [
+  {
+   "id": "p2.holds",
+   "line": "p2",
+   "says": "a prefix-3 donor costs more than a suffix-3 donor at mlp0"
+  },
+  {
+   "id": "p2.fails",
+   "line": "p2",
+   "says": "it does not"
+  },
+  {
+   "id": "p2.void",
+   "line": "p2",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm",
+   "read": "lookup at a word's last byte"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "p2.holds"
+  ],
+  "at": "2026-11-12",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/EDIT_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "a9eb97c5c31ef34b7019f473ba750fb5321e5625acae962e8f6d4f7e0a607e29"
+    },
+    "quote": "H-SUFFIX holds on two independent tests"
+   },
+   {
+    "path": "experiments/kindscope/mlp0_4_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "2954da4c283dddab705524691445ceb24bf2698555dd0a123a858e04a9f40f01"
+    }
+   }
+  ]
+ }
+}

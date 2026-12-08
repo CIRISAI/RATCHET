@@ -1,0 +1,80 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.fold1",
+ "name": "FOLD-1: keeping the most-used directions against keeping the loudest",
+ "plain": "At twelve sites the state is cut to rank 8 and 16 by two rankings; attention writes are cut to rank 16.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_FOLD1.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "859c714d19489403bfba0c26e73c848c4cbbec3d041ab05fb37b96d43f2a8371"
+  }
+ },
+ "frozen_at": "2026-11-12",
+ "branches": [
+  {
+   "id": "u1.holds",
+   "line": "u1",
+   "says": "use-ranked costs less than variance-ranked at ranks 8 and 16 at every site"
+  },
+  {
+   "id": "u1.fails",
+   "line": "u1",
+   "says": "it does not at one site or more"
+  },
+  {
+   "id": "u1.void",
+   "line": "u1",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  },
+  {
+   "id": "u2.holds",
+   "line": "u2",
+   "says": "use-ranked costs less than data-PCA for attention writes at every layer"
+  },
+  {
+   "id": "u2.fails",
+   "line": "u2",
+   "says": "it does not"
+  },
+  {
+   "id": "u2.void",
+   "line": "u2",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "u1.void",
+   "u2.void"
+  ],
+  "at": "2026-11-12",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/FOLD1_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "5f89649a95b1265915e19147bb6ea0477433a7e1aa071ee7087bf3713c987e75"
+    },
+    "quote": "partial projection builds states the model never sees"
+   },
+   {
+    "path": "experiments/kindscope/fold1_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "a679c59e47277b95fae3fac6c05a03f0e286763a32e490e719886cde41b8d342"
+    }
+   }
+  ]
+ },
+ "not_claimed": [
+  "The costs it lists as verdicts: the plant P-ZERO failed at one site (collapsing to the mean cost less than keeping eight directions), which voids the run; the costs are descriptions."
+ ]
+}

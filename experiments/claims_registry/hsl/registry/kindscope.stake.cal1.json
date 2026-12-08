@@ -1,0 +1,56 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.cal1",
+ "name": "CAL-1: the port is the published model and the frame closes",
+ "plain": "Five checks on the port of GoldWorm v6 written from its tensor layout: the published score on the published positions, every write summing to the final state, the logits rebuilt from the writes, and two passes identical.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_CAL1.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "cc9354b71c906b4f71831e43604433a5c0031eeb273786fb64ca868b3630c474"
+  }
+ },
+ "frozen_at": "2026-11-11",
+ "branches": [
+  {
+   "id": "pass.holds",
+   "line": "pass",
+   "says": "all five checks are within their bars"
+  },
+  {
+   "id": "pass.fails",
+   "line": "pass",
+   "says": "a check is outside its bar"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "pass.holds"
+  ],
+  "at": "2026-11-11",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/CAL1_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "23457da764b690e0f36b3cbc8b9c6c204ec25cec05479bb2a5ec0208490113fa"
+    },
+    "quote": "The frame closes exactly (C3, C4)."
+   },
+   {
+    "path": "experiments/kindscope/cal1_result_tanh.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "11ff245798c63468c7119dea5fd808a1cfde1428a723012b37ca6965b7344d6c"
+    }
+   }
+  ]
+ }
+}

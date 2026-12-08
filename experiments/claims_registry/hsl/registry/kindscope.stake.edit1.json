@@ -1,0 +1,78 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.edit1",
+ "name": "EDIT-1: a readout-only fix against a fine-tune, for one category shift",
+ "plain": "More adjectives after determiners: a full fine-tune, a control fine-tune and an affine map on the output logits alone. The stake taken from the larger model's hand-over was that the readout map matches the fine-tune.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_EDIT1.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "9cdddb2542887c7bd99d99a2062d786330aad882051536f61a129acb08a6d0ae"
+  }
+ },
+ "frozen_at": "2026-11-11",
+ "branches": [
+  {
+   "id": "p1.holds",
+   "line": "p1",
+   "says": "the fine-tune minus the readout map has an interval that includes 0"
+  },
+  {
+   "id": "p1.fails",
+   "line": "p1",
+   "says": "the interval excludes 0: the readout map does not reproduce the fine-tune"
+  },
+  {
+   "id": "p1.void",
+   "line": "p1",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  },
+  {
+   "id": "p2.holds",
+   "line": "p2",
+   "says": "probe selectivity and edit reachability are rank-correlated across the reachable layers"
+  },
+  {
+   "id": "p2.fails",
+   "line": "p2",
+   "says": "they are not"
+  },
+  {
+   "id": "p2.void",
+   "line": "p2",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm",
+   "read": "category before a word, read and written"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "p1.fails",
+   "p2.void"
+  ],
+  "at": "2026-11-11",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/EDIT_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "a9eb97c5c31ef34b7019f473ba750fb5321e5625acae962e8f6d4f7e0a607e29"
+    },
+    "quote": "every probe-direction rank-one edit was UNREACHABLE up to 200× the write norm"
+   },
+   {
+    "path": "experiments/kindscope/edit1_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "093f03c31837c55e1e4ca7872a87d570b2127039df61bc31a576cc2b79ec449c"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.calg",
+ "name": "CAL-G: the frame closes on Gemma-4-E2B-it once the per-layer scales are counted",
+ "plain": "The same calibration on the larger model: hashes, read-only taps, the frame with each layer's output scale, the same frame without them (which must fail), the logits rebuilt, two passes identical.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_CALG.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "7281b79e46fd13938de92252851b643a5feac1d2537ba3d24b58131ed2cb1161"
+  }
+ },
+ "frozen_at": "2026-11-12",
+ "branches": [
+  {
+   "id": "pass.holds",
+   "line": "pass",
+   "says": "every check is within its bar and the plain-sum frame fails as it must"
+  },
+  {
+   "id": "pass.fails",
+   "line": "pass",
+   "says": "a check is outside its bar"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.gemma_e2b"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "pass.holds"
+  ],
+  "at": "2026-11-12",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/CALG_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "d407945861d3c2d51c8a21127145d61d56f371b9afc9d8fc2c2bc10fa4e245a5"
+    },
+    "quote": "is an instrument fault (taps summed as if the stream were additive), not a property of the model."
+   },
+   {
+    "path": "experiments/kindscope/calg_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "3fdb11ba1a0e19ab83a80fa45bfaba3e3b9751390c1c0b8ed1b47e00d7e67fec"
+    }
+   }
+  ]
+ }
+}

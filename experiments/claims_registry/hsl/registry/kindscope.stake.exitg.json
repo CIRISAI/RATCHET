@@ -1,0 +1,42 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.exitg",
+ "name": "EXIT-G: an exit head on Gemma-4-E2B-it for the stop decision (first freeze)",
+ "plain": "The first freeze of the exit-head stake.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_EXITG.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "e2f81e7d824476125eb614c8c31c438b505cda3e6c9ebbba9351d1fd5d473d8e"
+  }
+ },
+ "frozen_at": "2026-11-12",
+ "branches": [
+  {
+   "id": "e1.holds",
+   "line": "e1",
+   "says": "the exit head beats the full model on pair score"
+  },
+  {
+   "id": "e1.fails",
+   "line": "e1",
+   "says": "it does not"
+  },
+  {
+   "id": "e1.void",
+   "line": "e1",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.gemma_e2b",
+   "read": "stop decision, three readers"
+  }
+ ],
+ "state": "not_scored",
+ "not_claimed": [
+  "Any reading: this freeze voided itself before its sealed items were read, and EXIT-G2 replaced it. No branch was read."
+ ]
+}

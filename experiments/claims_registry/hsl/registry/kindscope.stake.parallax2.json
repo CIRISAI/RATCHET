@@ -1,0 +1,81 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.parallax2",
+ "name": "PARALLAX-2: the category is written early and a byte late",
+ "plain": "On stories the model never saw: at mlp0 to mlp2 the part of the writing direction that first-byte forecasts do not explain raises adjectives over nouns inside every first-letter group; at mlp5 the direction for a next byte of l raises l-nouns and lowers b-adjectives.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_PARALLAX2.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "341589cdac249492db027445d78832f80f1db123667080bcd5754991b16dc540"
+  }
+ },
+ "frozen_at": "2026-11-12",
+ "branches": [
+  {
+   "id": "p1.holds",
+   "line": "p1",
+   "says": "adjectives over nouns in all nine cells, each interval excluding 0"
+  },
+  {
+   "id": "p1.fails",
+   "line": "p1",
+   "says": "a cell fails"
+  },
+  {
+   "id": "p1.void",
+   "line": "p1",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  },
+  {
+   "id": "p2.holds",
+   "line": "p2",
+   "says": "l-nouns rise and b-adjectives fall at mlp5, each interval excluding 0"
+  },
+  {
+   "id": "p2.fails",
+   "line": "p2",
+   "says": "one does not"
+  },
+  {
+   "id": "p2.void",
+   "line": "p2",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm",
+   "read": "category early, byte late"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "p1.holds",
+   "p2.holds"
+  ],
+  "at": "2026-11-12",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/PARALLAX_NOTES.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "48daffb734be093b2c4c772637fdd952efe1b45bc54efbf9092fad80a80af39b"
+    },
+    "quote": "H-CATEGORY-EARLY 9/9 cells: adjectives over nouns within each first-letter"
+   },
+   {
+    "path": "experiments/kindscope/parallax2_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "6957fcaf818b07f1d1e25211521a75bceab37878f68e01fa0a70a05bb37b0161"
+    }
+   }
+  ]
+ },
+ "not_claimed": [
+  "The joint of the two: each push was made alone."
+ ]
+}

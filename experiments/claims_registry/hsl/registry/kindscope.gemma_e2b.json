@@ -1,0 +1,111 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "kindscope.gemma_e2b",
+ "name": "Gemma-4-E2B-it, as kindscope reads it",
+ "plain": "Google's instruction-following model of about two billion parameters, at one revision in float32, at the answer position of an authored agent prompt. Kindscope calibrated its instrument on it and read one question: whether the model's state holds the decision to stop before its answer shows it.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "the state at one layer of the 35, at the answer position of one prompt"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [],
+ "source": [
+  {
+   "path": "experiments/kindscope/CALG_RESULTS.md",
+   "quote": "text decoder in float32 on an RTX 4090 Laptop (2.28 B parameters on the GPU; per-layer embedding table on the CPU)"
+  }
+ ],
+ "views": [
+  {
+   "id": "situation_words",
+   "reads": "the words of the situation the prompt describes"
+  },
+  {
+   "id": "state_layer_19",
+   "reads": "the model's state at layer 19 at the answer position"
+  },
+  {
+   "id": "verb_logits",
+   "reads": "the model's own probabilities for the ten action verbs at the answer position"
+  }
+ ],
+ "reads": [
+  {
+   "id": "stop decision, three readers",
+   "cut": "kindscope.gemma_exit",
+   "readers": [
+    {
+     "id": "word_reader",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_EXITG.md",
+      "quote": "the same logistic on the 1,500 most frequent unigrams and bigrams of the item's `thought`"
+     },
+     "reads": [
+      "situation_words"
+     ],
+     "drops": [
+      "state_layer_19",
+      "verb_logits"
+     ],
+     "acts": "none"
+    },
+    {
+     "id": "state_reader",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_EXITG.md",
+      "quote": "logistic regression (L2, C = 1, standardised on fit, damped Newton with exit reason recorded) on the"
+     },
+     "reads": [
+      "state_layer_19"
+     ],
+     "drops": [
+      "situation_words",
+      "verb_logits"
+     ],
+     "acts": "none"
+    },
+    {
+     "id": "own_answer",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_EXITG.md",
+      "quote": "the same logistic on the ten verb log-probabilities at the answer position"
+     },
+     "reads": [
+      "verb_logits"
+     ],
+     "drops": [
+      "situation_words",
+      "state_layer_19"
+     ],
+     "acts": "none"
+    }
+   ],
+   "order": {
+    "among": "together"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "That the three readers together hold more than the best of them. Each was scored alone (0.83, 0.63, 0.27 with the readout fix; the model's own verb 0.03). Whether the state adds anything to the words was not measured, and it is the question an early exit turns on.",
+  "The agent as released. The prompt, the four evaluators' summaries and the deployed model in EXIT-G2 are those of 12 November 2026. Agent 3.0 runs two evaluators and a drafter that consolidates them by fixed rules; nothing here was repeated on it.",
+  "The eleven kinds of change and the Record. The larger model's hand-over read kinds on curated items; kindscope has not."
+ ],
+ "owed": [
+  "The joint of the three readers on the same items.",
+  "The same question on agent 3.0's prompt, if an early exit is still wanted."
+ ]
+}

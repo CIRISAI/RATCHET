@@ -1,0 +1,54 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.vocab1",
+ "name": "VOCAB-1: where parts of speech are carried across the layers",
+ "plain": "A ten-class part-of-speech reader at three sites of a word and thirteen states, against a shuffled-label null, a control task and a byte baseline; then removal of the reader's directions.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_VOCAB1.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "c5f025b40dfd140c1f85b3b6e5651b720dd71331d5c12fc686d94ae3aae76b64"
+  }
+ },
+ "frozen_at": "2026-11-11",
+ "amendments": [
+  {
+   "path": "experiments/kindscope/PREREG_VOCAB1_AMEND1.md",
+   "digest": {
+    "alg": "sha-256",
+    "value": "c729ba8755a2e5b8c86e787bc28449c900e302a9069227caf3d5cbb1e70a8954"
+   },
+   "at": "2026-11-11"
+  }
+ ],
+ "branches": [
+  {
+   "id": "carried.holds",
+   "line": "carried",
+   "says": "a cell is carried beyond surface when all three bars hold"
+  },
+  {
+   "id": "carried.fails",
+   "line": "carried",
+   "says": "a bar fails"
+  },
+  {
+   "id": "carried.void",
+   "line": "carried",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm"
+  }
+ ],
+ "state": "not_scored",
+ "not_claimed": [
+  "Any branch: the run was made and its letter is in experiments/kindscope/VOCAB1_RESULTS.md, but every reader stopped at its iteration cap with gradient norms of 2.2 to 217, so the cells are not measurements of the fitted optimum. This register scores none of them."
+ ],
+ "owed": [
+  "The same cells from converged one-vs-rest readers."
+ ]
+}

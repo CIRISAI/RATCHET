@@ -1,0 +1,92 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.parallax1",
+ "name": "PARALLAX-1: the writing direction is a next-byte forecast",
+ "plain": "Pushing the adjective writing direction at mlp3 and mlp4 raises adjectives, raises nouns that start with the adjectives' frequent first letters, and raises those nouns more than other nouns.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_PARALLAX1.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "9e744054307f8bcdee0f71e3672bf112fa90dce1af07aa8c302686199a0ec6e1"
+  }
+ },
+ "frozen_at": "2026-11-12",
+ "branches": [
+  {
+   "id": "p_target.holds",
+   "line": "p_target",
+   "says": "adjectives rise, the interval excluding 0"
+  },
+  {
+   "id": "p_target.fails",
+   "line": "p_target",
+   "says": "they do not"
+  },
+  {
+   "id": "p1.holds",
+   "line": "p1",
+   "says": "nouns starting with l, b or s rise, the interval excluding 0"
+  },
+  {
+   "id": "p1.fails",
+   "line": "p1",
+   "says": "they do not"
+  },
+  {
+   "id": "p1.void",
+   "line": "p1",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  },
+  {
+   "id": "p2.holds",
+   "line": "p2",
+   "says": "those nouns rise more than other nouns"
+  },
+  {
+   "id": "p2.fails",
+   "line": "p2",
+   "says": "they do not"
+  },
+  {
+   "id": "p2.void",
+   "line": "p2",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm",
+   "read": "category early, byte late"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "p_target.holds",
+   "p1.fails",
+   "p2.holds"
+  ],
+  "at": "2026-11-12",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/PARALLAX_NOTES.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "48daffb734be093b2c4c772637fdd952efe1b45bc54efbf9092fad80a80af39b"
+    },
+    "quote": "the pure-category alternative is refuted"
+   },
+   {
+    "path": "experiments/kindscope/parallax1_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "6d355727881b0d8852bd883dc12a9425ea9cbcaa97dccb8990f5dded5770e05c"
+    }
+   }
+  ]
+ },
+ "not_claimed": [
+  "That this was the split's first read: it was CONFIRM's second."
+ ]
+}

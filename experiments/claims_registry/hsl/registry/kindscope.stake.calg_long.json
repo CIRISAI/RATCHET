@@ -1,0 +1,60 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.calg_long",
+ "name": "CAL-G-LONG: the calibration at the length of the agent's real prompt",
+ "plain": "The calibration repeated at about 21,700 tokens with a cached shared prefix: the two attention kernels agree, chunked prefill with a cache equals one uncached pass at 6,144 tokens, the scaled frame closes, the logits rebuild, two cached runs are identical.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_CALG_LONG.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "78f223296210b2637649de44db2dc7806f67427ef073c5dafd21f42c2226ac88"
+  }
+ },
+ "frozen_at": "2026-11-12",
+ "branches": [
+  {
+   "id": "pass.holds",
+   "line": "pass",
+   "says": "every check is within its bar"
+  },
+  {
+   "id": "pass.fails",
+   "line": "pass",
+   "says": "a check is outside its bar"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.gemma_e2b"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "pass.holds"
+  ],
+  "at": "2026-11-12",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/CALG_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "d407945861d3c2d51c8a21127145d61d56f371b9afc9d8fc2c2bc10fa4e245a5"
+    },
+    "quote": "EXIT-G may freeze on this instrument (SDPA, chunked prefill)"
+   },
+   {
+    "path": "experiments/kindscope/calg_long_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "e1ba2e77a5159e3445b86fb288fe26ccd73f0ef24044169c671b723c5f47cbfc"
+    }
+   }
+  ]
+ },
+ "not_claimed": [
+  "That the file is the bytes first frozen. It was amended in place five times (RATCHET commits 392744d7, f0998a6a, 295901cb, 35e5f5c5, 366e34af); the digest here is of the file after the fifth. The first four precede the first result (0452de6b) and the fifth precedes the result on the default-template render (19e125c2), by commit order. Amendments 1 and 3 named a wrong cause, as the record says.",
+  "Cache equivalence at full length: it was checked at 6,144 tokens and rests on the mechanism above that."
+ ]
+}

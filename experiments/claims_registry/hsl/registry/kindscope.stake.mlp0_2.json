@@ -1,0 +1,81 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.mlp0_2",
+ "name": "MLP0-2: the lookup is keyed on a word's final bytes",
+ "plain": "The first MLP's write is grouped better by a word's last two or three bytes than by its first, and a donor sharing the last three bytes patches more cleanly than one sharing the first three.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_MLP0_2.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "dd154de155ca1426b5165d6fcfb0d0b19875aa2f456ed8674bbe0f9291defec4"
+  }
+ },
+ "frozen_at": "2026-11-11",
+ "branches": [
+  {
+   "id": "p1.holds",
+   "line": "p1",
+   "says": "adjusted eta-squared by last-k bytes exceeds that by first-k bytes at k = 2 and 3"
+  },
+  {
+   "id": "p1.fails",
+   "line": "p1",
+   "says": "it does not"
+  },
+  {
+   "id": "p1.void",
+   "line": "p1",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  },
+  {
+   "id": "p2.holds",
+   "line": "p2",
+   "says": "a prefix-3 donor costs more than a suffix-3 donor"
+  },
+  {
+   "id": "p2.fails",
+   "line": "p2",
+   "says": "it does not"
+  },
+  {
+   "id": "p2.void",
+   "line": "p2",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm",
+   "read": "lookup at a word's last byte"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "p1.holds",
+   "p2.void"
+  ],
+  "at": "2026-11-11",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/EDIT_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "a9eb97c5c31ef34b7019f473ba750fb5321e5625acae962e8f6d4f7e0a607e29"
+    },
+    "quote": "so even a self-patch reads ~1e-9 (summation order)"
+   },
+   {
+    "path": "experiments/kindscope/mlp0_2_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "fd3c9afe6cb99249f80c05e2a00993838f74a47f3f3b8bbf8d8c6e69711f6e9b"
+    }
+   }
+  ]
+ },
+ "not_claimed": [
+  "P2 as a verdict: the plant required an exact 0 across two batch layouts (misfit KS-EXACT-ZERO-ACROSS-BATCH). MLP0-4 restakes it."
+ ]
+}

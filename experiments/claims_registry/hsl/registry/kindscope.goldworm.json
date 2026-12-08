@@ -1,0 +1,274 @@
+{
+ "spec": "ciris/hsl/0",
+ "id": "kindscope.goldworm",
+ "name": "GoldWorm v6 base, as kindscope reads it",
+ "plain": "A published byte-level story model of 2.76 million parameters (six blocks, width 192), at one checkpoint. Kindscope reads what its state carries at word boundaries by intervention: a patch, a push or a removal, scored on the model's own next bytes. Everything below is one model, one checkpoint, English children's stories.",
+ "status": "declared",
+ "standing": "input",
+ "carrier": {
+  "state": "the 192-wide state at one byte position, after each of the thirteen writes of a forward pass"
+ },
+ "step": {
+  "kind": "declared"
+ },
+ "below": [],
+ "source": [
+  {
+   "path": "experiments/kindscope/GOAL.md",
+   "quote": "Fully specified, unquantised, published evaluation protocol with a target number"
+  },
+  {
+   "path": "experiments/kindscope/CAL1_RESULTS.md",
+   "quote": "The port written from the tensor layout *is* the published model"
+  }
+ ],
+ "views": [
+  {
+   "id": "word_ending",
+   "reads": "the last three bytes of the word that has just ended, as the first MLP's write holds them at the word's last byte"
+  },
+  {
+   "id": "category_reading",
+   "reads": "the part of speech of the word about to be written, along the direction a fitted linear reader uses (about 0.1% of the state's variance)"
+  },
+  {
+   "id": "category_writer",
+   "reads": "the part of the adjective writing direction that sixteen first-byte forecasts do not explain, at the first three MLP writes"
+  },
+  {
+   "id": "first_byte_forecast",
+   "reads": "a forecast of the next word's first byte, at the last three MLP writes"
+  }
+ ],
+ "reads": [
+  {
+   "id": "lookup at a word's last byte",
+   "cut": "kindscope.goldworm_forward",
+   "readers": [
+    {
+     "id": "next_bytes",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_MLP0_1.md",
+      "quote": "run the model forward; Δ = mean next-byte NLL over the 8 positions"
+     },
+     "reads": [
+      "word_ending"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 3
+     },
+     "acts": "none"
+    }
+   ],
+   "joint": {
+    "is": "single"
+   }
+  },
+  {
+   "id": "category before a word, read and written",
+   "cut": "kindscope.goldworm_forward",
+   "readers": [
+    {
+     "id": "probe",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_EDIT2.md",
+      "quote": "reading (probe) vs writing (pulled-back gradient)"
+     },
+     "reads": [
+      "category_reading"
+     ],
+     "drops": [
+      "category_writer",
+      "first_byte_forecast"
+     ],
+     "acts": "none"
+    },
+    {
+     "id": "next_word",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_PARALLAX2.md",
+      "quote": "base log-prob of the word after the determiner (nats; push added at the position before it)"
+     },
+     "reads": [
+      "category_writer",
+      "first_byte_forecast"
+     ],
+     "drops": [
+      "category_reading"
+     ],
+     "acts": "none"
+    }
+   ],
+   "order": {
+    "among": "together"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "category early, byte late",
+   "cut": "kindscope.goldworm_forward",
+   "readers": [
+    {
+     "id": "next_word_early",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_PARALLAX2.md",
+      "quote": "the part of the adjective writing direction NOT explained by 16 first-byte forecast"
+     },
+     "reads": [
+      "category_writer"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 3
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_word_late",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_PARALLAX2.md",
+      "quote": "the pure next-byte = 'l' direction writes a byte, not a category"
+     },
+     "reads": [
+      "first_byte_forecast"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 13
+     },
+     "acts": "none"
+    }
+   ],
+   "order": {
+    "among": "sequence",
+    "sequence": [
+     "next_word_early",
+     "next_word_late"
+    ]
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  },
+  {
+   "id": "all",
+   "cut": "kindscope.goldworm_forward",
+   "readers": [
+    {
+     "id": "next_bytes",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_MLP0_1.md",
+      "quote": "run the model forward; Δ = mean next-byte NLL over the 8 positions"
+     },
+     "reads": [
+      "word_ending"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 3
+     },
+     "acts": "none"
+    },
+    {
+     "id": "probe",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_EDIT2.md",
+      "quote": "reading (probe) vs writing (pulled-back gradient)"
+     },
+     "reads": [
+      "category_reading"
+     ],
+     "drops": [
+      "category_writer",
+      "first_byte_forecast"
+     ],
+     "acts": "none"
+    },
+    {
+     "id": "next_word",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_PARALLAX2.md",
+      "quote": "base log-prob of the word after the determiner (nats; push added at the position before it)"
+     },
+     "reads": [
+      "category_writer",
+      "first_byte_forecast"
+     ],
+     "drops": [
+      "category_reading"
+     ],
+     "acts": "none"
+    },
+    {
+     "id": "next_word_early",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_PARALLAX2.md",
+      "quote": "the part of the adjective writing direction NOT explained by 16 first-byte forecast"
+     },
+     "reads": [
+      "category_writer"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 3
+     },
+     "acts": "none"
+    },
+    {
+     "id": "next_word_late",
+     "kind": "target",
+     "stated": {
+      "path": "experiments/kindscope/PREREG_PARALLAX2.md",
+      "quote": "the pure next-byte = 'l' direction writes a byte, not a category"
+     },
+     "reads": [
+      "first_byte_forecast"
+     ],
+     "position": {
+      "cycle": "forward",
+      "at": 13
+     },
+     "acts": "none"
+    }
+   ],
+   "order": {
+    "among": "not_stated"
+   },
+   "joint": {
+    "is": "not_measured"
+   }
+  }
+ ],
+ "certificates": [
+  {
+   "kind": "none"
+  }
+ ],
+ "not_claimed": [
+  "Any joint. Every kindscope result is one reader on one direction or one write. What the reader's direction and the writing direction hold together was never measured: PARALLAX-2 made each push alone, and PARALLAX-H priced each direction in an ordered admission, which is not the set. The two reads above with two readers say not_measured for that reason, and by the language's rule neither can stand as a tier.",
+  "That a linear reader on one direction can see what three or more directions hold together. It cannot: a pairwise reader returns nothing on parity structure (RATCHET issues 9 and 10; CIRISOntology Core/Third.lean, cited by the HSL draft section 3.1). No kindscope stake has looked for content of that order.",
+  "A tier or a sector. Nothing here has a closure certificate, and the one place a price was read beside a realised cost (PARALLAX-H, CIRISHolon's gate at 028228b) the two disagreed in both directions (misfit KS-PRICE-NOT-COST): the reader's direction at mlp0 priced carried and cost +0.0001 nats to remove; the writing direction priced dropped at every layer and cost +0.006 to +0.058.",
+  "Reach. No result bounds how far along the text a write's effect comes from.",
+  "The first read's position as the only one: the lookup was read at a word's last byte. VOCAB-1's other two sites (a word's first byte, the byte before a word) are not scored.",
+  "The part-of-speech labels as ground truth: one tagger, which mislabels common adjectives in these stories (CROSS-1's exploratory re-read).",
+  "The exploratory work on moving weights in concert (experiments/kindscope/TORQUE_NOTES.md): formed by looking, no stake, not declared here."
+ ],
+ "owed": [
+  "The joint of the read 'category before a word, read and written', staked: the two directions removed together against each alone, on unseen text.",
+  "PARALLAX-H repeated on the gate as it now stands in CIRISHolon.",
+  "VOCAB-1's cells from converged readers.",
+  "One edit per kind of change (EDIT-K), not designed."
+ ]
+}

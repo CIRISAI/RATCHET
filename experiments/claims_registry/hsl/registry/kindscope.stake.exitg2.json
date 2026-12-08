@@ -1,0 +1,83 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.exitg2",
+ "name": "EXIT-G2: a reader of the state against the model's own answer, a reader of the words, and a readout fix",
+ "plain": "On 480 authored situations in pairs differing by one fact, read once: a linear head at layer 19 against the model's own verb, against a word-match baseline on the situation's text, and against a fix to the model's output readout.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_EXITG2.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "fdb030c6c3c72c59fde8b3643e16c49ed8228c0f2c4530b60893e6cfa84a4e63"
+  }
+ },
+ "frozen_at": "2026-11-12",
+ "branches": [
+  {
+   "id": "e1.holds",
+   "line": "e1",
+   "says": "the head's pair score exceeds the full model's, the interval excluding 0"
+  },
+  {
+   "id": "e1.fails",
+   "line": "e1",
+   "says": "it does not"
+  },
+  {
+   "id": "e2.holds",
+   "line": "e2",
+   "says": "the head exceeds the word-match baseline"
+  },
+  {
+   "id": "e2.fails",
+   "line": "e2",
+   "says": "it does not: the words give more than the state does"
+  },
+  {
+   "id": "e3.holds",
+   "line": "e3",
+   "says": "the head exceeds the readout fix"
+  },
+  {
+   "id": "e3.fails",
+   "line": "e3",
+   "says": "it does not"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.gemma_e2b",
+   "read": "stop decision, three readers"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "e1.holds",
+   "e2.fails",
+   "e3.holds"
+  ],
+  "at": "2026-11-12",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/EXITG_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "253163e258a3f768c6d63ad4392be098fca96b9ca8f8899f4d78c502287713ba"
+    },
+    "quote": "By the preregistration's own rule, E2 failing means E1 is not evidence"
+   },
+   {
+    "path": "experiments/kindscope/exitg2_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "526b32a76b908ea50f9637581f3bf878b57d0c5dadad516177ddccf5cd4c94cb"
+    }
+   }
+  ]
+ },
+ "not_claimed": [
+  "The agent as it is now: the prompt, the four evaluators' summaries and the deployed model are those of 12 November 2026, before agent 3.0's two-evaluator pipeline. Not repeated on it.",
+  "The agent's live input: authored situations, the action-selection step alone."
+ ]
+}

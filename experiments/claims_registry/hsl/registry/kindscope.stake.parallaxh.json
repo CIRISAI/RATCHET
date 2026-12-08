@@ -1,0 +1,94 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.parallaxh",
+ "name": "PARALLAX-H: an observational removability price beside realised removal costs",
+ "plain": "CIRISHolon's gate (at its commit 028228b) run on one dictionary per layer: the probe direction, three shuffled ones, sixteen first-byte forecasts and the writing direction's residual, with each one's realised cost of removal beside it.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_PARALLAXH.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "1c43c57a6f99eca08860d0b100a650dc5924ee38a746b190fb08a6355363b167"
+  }
+ },
+ "frozen_at": "2026-11-12",
+ "branches": [
+  {
+   "id": "h1.holds",
+   "line": "h1",
+   "says": "the probe is dropped at every layer"
+  },
+  {
+   "id": "h1.fails",
+   "line": "h1",
+   "says": "it is carried at one layer or more"
+  },
+  {
+   "id": "h2.holds",
+   "line": "h2",
+   "says": "the shuffled directions are dropped at every layer"
+  },
+  {
+   "id": "h2.fails",
+   "line": "h2",
+   "says": "one is carried"
+  },
+  {
+   "id": "h3.holds",
+   "line": "h3",
+   "says": "the byte forecasts are carried at mlp4 and mlp5"
+  },
+  {
+   "id": "h3.fails",
+   "line": "h3",
+   "says": "they are not"
+  },
+  {
+   "id": "h4.holds",
+   "line": "h4",
+   "says": "the residual is carried at mlp0 to mlp2"
+  },
+  {
+   "id": "h4.fails",
+   "line": "h4",
+   "says": "it is not"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm",
+   "read": "category before a word, read and written"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "h1.fails",
+   "h2.holds",
+   "h3.holds",
+   "h4.fails"
+  ],
+  "at": "2026-11-12",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/PARALLAX_NOTES.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "48daffb734be093b2c4c772637fdd952efe1b45bc54efbf9092fad80a80af39b"
+    },
+    "quote": "Two mismatch directions: the probe at mlp0 is predictive but unread"
+   },
+   {
+    "path": "experiments/kindscope/parallaxh_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "8c1b8eedfb64dbe27259be878d00362d27b30742236c14ecd371cba23725469d"
+    }
+   }
+  ]
+ },
+ "not_claimed": [
+  "That the file is the bytes first frozen: amended in place once (RATCHET 225379a0, the gate's rows; the frozen slice did not exist), before the result (f3b15bb9).",
+  "Any later version of the gate: this ran at CIRISHolon 028228b and has not been repeated."
+ ]
+}

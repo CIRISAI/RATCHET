@@ -1,0 +1,81 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.wire1",
+ "name": "WIRE-1: one attention head feeds the lookup",
+ "plain": "Zeroing head 3 of the first attention lowers the lookup's dependence on a word's ending more than zeroing any other head, and more for the ending than for the beginning.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_WIRE1.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "7f73409d6973b5fffd544f15732e01d493544d17183ce4f65d8b00d9cd2186f3"
+  }
+ },
+ "frozen_at": "2026-11-12",
+ "branches": [
+  {
+   "id": "w1.holds",
+   "line": "w1",
+   "says": "head 3's drop exceeds every other head's"
+  },
+  {
+   "id": "w1.fails",
+   "line": "w1",
+   "says": "it does not"
+  },
+  {
+   "id": "w1.void",
+   "line": "w1",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  },
+  {
+   "id": "w2.holds",
+   "line": "w2",
+   "says": "head 3's drop is larger by suffix than by prefix"
+  },
+  {
+   "id": "w2.fails",
+   "line": "w2",
+   "says": "it is not"
+  },
+  {
+   "id": "w2.void",
+   "line": "w2",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm",
+   "read": "lookup at a word's last byte"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "w1.holds",
+   "w2.holds"
+  ],
+  "at": "2026-11-12",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/EDIT_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "a9eb97c5c31ef34b7019f473ba750fb5321e5625acae962e8f6d4f7e0a607e29"
+    },
+    "quote": "h3 is one minor input among several, and its"
+   },
+   {
+    "path": "experiments/kindscope/wire1_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "6318d5ad7c8cb53ab2f0dd9d3bdc540a91275da287f89edb56a6e3de204ada47"
+    }
+   }
+  ]
+ },
+ "not_claimed": [
+  "That the wire matters: W2 holds in form and is negligible in size (+0.0007), and the lookup survives the loss of any one head (0.873 to 0.834 at worst)."
+ ]
+}

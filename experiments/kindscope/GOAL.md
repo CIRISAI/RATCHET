@@ -49,14 +49,22 @@ From the hand-over on Gemma-4-E2B (all *measured*, one model, one quantisation, 
 | step | name | question | state |
 |---|---|---|---|
 | 1 | **CAL-1** | Does our port reproduce the published model exactly, and does the frame close? | PASS (`CAL1_RESULTS.md`) |
-| 2 | VOCAB-1 | Where across layers are parts of speech carried in the base, against a shuffled-label null? | running |
+| 2 | VOCAB-1 | Where across layers are parts of speech carried in the base, against a shuffled-label null? | run; **provisional**: every reader stopped unconverged, so no cell is scored (`VOCAB1_RESULTS.md`) |
 | 2a | MLP0-1 | Is mlp0 a lexical lookup at a word's last byte? | P1–P3 hold (`MLP0_1_RESULTS.md`) |
-| 2b | MLP0-2 | Is that lookup keyed on the word's final bytes (H-SUFFIX vs H-PREFIX)? CONFIRM split | running |
-| 3 | EDIT-1 | One category shift (more ADJ after DET, a **Manner** change) by rank-one surgical edit at each MLP vs full fine-tune vs readout-only map — what does each change, and where? | running |
+| 2b | MLP0-2 | Is that lookup keyed on the word's final bytes (H-SUFFIX vs H-PREFIX)? CONFIRM split | P1 holds, P2 void; restaked as MLP0-3 (void) and MLP0-4 (holds) (`EDIT_RESULTS.md`) |
+| 3 | EDIT-1 | One category shift (more ADJ after DET, a **Manner** change) by rank-one surgical edit at each MLP vs full fine-tune vs readout-only map — what does each change, and where? | P1 fails, P2 void; EDIT-2: P1 fails, P2 holds (`EDIT_RESULTS.md`) |
 | 4 | EDIT-K | **One edit per kind of change** (CIRISConstitution CC 1.13.4: Facts, Rules, Manner, Identity; Priorities, Confidence, Circumstances, Process, Structure, Model, Premises) — does each kind land in a different place and shape in the weights? The theory-of-mind axis: which H3ERE reasoning stage an edit acts on | design after EDIT-1 |
 | 5 | FORK-1 | The 27 harness forks and the safety-battery green/non-green fine-tunes: predict each fork's weight change from the map, measure, register misfits | after EDIT-K |
 | 6 | IMAGE | Every series ships images of the progression (states, writes, weight trajectories during fine-tunes), each stating its frame | continuous (`figs/`) |
 | 7 | KIND-1 | Carry the instrument to the 11+1 kinds and ASPDMA verbs | fresh blind-authored set (coordinate with cirisholon-d7) |
+
+**Every stake and its read, as checked statements (2026-12-07).** The table above lists the designed steps only. All
+eighteen preregistrations, with the digest each was frozen under, the branches read and a quoted line of each result,
+are declared in the HSL register (`experiments/claims_registry/hsl/registry/kindscope.*.json`; check with
+`experiments/claims_registry/hsl/check.py`). The declarations add no measurement. They state what the record never
+measured: every result is one reader alone, and the joint of the reading direction and the writing direction is
+`not_measured`. That joint, staked on unseen text, is the first test owed when the work resumes. EXIT-G2 was read on the
+agent's prompt of 2026-11-12 (four evaluators); it has not been repeated on the two-evaluator pipeline.
 
 ## Map and motion (the owner's framing, 2026-11-12)
 

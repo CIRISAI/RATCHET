@@ -1,0 +1,81 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.edit2",
+ "name": "EDIT-2: a push along the writing direction against the reading direction; what stays after the force is withdrawn",
+ "plain": "At half the write's size, a push along the pulled-back writing direction beats one along the probe's direction at every MLP; and a fine-tuned gain falls when training returns to ordinary stories and does not when the force is kept.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_EDIT2.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "49f3e59fa07b10015edeb199c10c070db97af808e7967304a5729d14435acc14"
+  }
+ },
+ "frozen_at": "2026-11-11",
+ "branches": [
+  {
+   "id": "p1.holds",
+   "line": "p1",
+   "says": "writing beats reading at every one of the six MLPs, each interval excluding 0"
+  },
+  {
+   "id": "p1.fails",
+   "line": "p1",
+   "says": "it does not at one layer or more"
+  },
+  {
+   "id": "p1.void",
+   "line": "p1",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  },
+  {
+   "id": "p2.holds",
+   "line": "p2",
+   "says": "the gain falls after withdrawal and the kept arm does not"
+  },
+  {
+   "id": "p2.fails",
+   "line": "p2",
+   "says": "it does not fall, or the kept arm falls too"
+  },
+  {
+   "id": "p2.void",
+   "line": "p2",
+   "says": "the plant or a stated precondition did not hold, so the line is void by its letter"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm",
+   "read": "category before a word, read and written"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "p1.fails",
+   "p2.holds"
+  ],
+  "at": "2026-11-12",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/EDIT_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "a9eb97c5c31ef34b7019f473ba750fb5321e5625acae962e8f6d4f7e0a607e29"
+    },
+    "quote": "Most of the change is held up by continued force, not settled into the weights."
+   },
+   {
+    "path": "experiments/kindscope/edit2_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "8f0b226e0b444b7f30b046a645e7cc34b5aa983c0513efff2bd2e1fc09275e40"
+    }
+   }
+  ]
+ },
+ "not_claimed": [
+  "The angle of the change against the base model's gradient as a restoring force: withdrawn (misfit KS-FORCE-AT-WRONG-POINT)."
+ ]
+}

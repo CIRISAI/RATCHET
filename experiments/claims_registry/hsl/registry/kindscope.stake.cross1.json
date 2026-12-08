@@ -1,0 +1,70 @@
+{
+ "spec": "ciris/hsl/0",
+ "statement": "stake",
+ "id": "kindscope.stake.cross1",
+ "name": "CROSS-1: a change of category moves the state along the map's category axis",
+ "plain": "For 173 real openings one word apart whose two words differ in part of speech, the state difference aligns with the map's category axis at every state from mlp0 to mlp5, and by more than same-category pairs do.",
+ "stake": {
+  "path": "experiments/kindscope/PREREG_CROSS1.md",
+  "digest": {
+   "alg": "sha-256",
+   "value": "1bbb1c7bd2d16a2b91f051958db43d9871690c59b0b5d2f15101c9e8f88254fa"
+  }
+ },
+ "frozen_at": "2026-11-12",
+ "branches": [
+  {
+   "id": "x1.holds",
+   "line": "x1",
+   "says": "mean alignment is positive at all twelve states"
+  },
+  {
+   "id": "x1.fails",
+   "line": "x1",
+   "says": "it is not"
+  },
+  {
+   "id": "x2.holds",
+   "line": "x2",
+   "says": "it exceeds the same-category floor"
+  },
+  {
+   "id": "x2.fails",
+   "line": "x2",
+   "says": "it does not"
+  }
+ ],
+ "for": [
+  {
+   "holon": "kindscope.goldworm"
+  }
+ ],
+ "state": "scored",
+ "read": {
+  "branches": [
+   "x1.holds",
+   "x2.holds"
+  ],
+  "at": "2026-11-12",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/CROSS1_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "b349c0ad001d0824fec4bba2fb031fe0b36e154a8c3ccbfc449f65b06142e66a"
+    },
+    "quote": "By the letter: X1 holds and X2 holds"
+   },
+   {
+    "path": "experiments/kindscope/cross1_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "a53dd966376d9cf2dee1de3cff1efb09816e508bafbc87b255bb9515435f6aae"
+    }
+   }
+  ]
+ },
+ "not_claimed": [
+  "What the pooled figure seems to say: 94 of the 173 pairs are one word pair, lived and was (misfit KS-ONE-WORD-PAIR). For distinct adjective and noun pairs the alignment is 0.10 to 0.15. One reader disputes the tagger's label on 44 of 67 distinct pairs; that re-read is exploratory."
+ ]
+}

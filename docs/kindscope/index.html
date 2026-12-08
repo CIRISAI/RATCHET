@@ -163,7 +163,7 @@ only counts the words in the situation gets 83%. So the model carries the words
 forward, and nothing shows it computes the decision. An early exit is not where
 the gain is. <span class="lbl">measured</span></p>
 <details><summary>In technical terms</summary>
-<p>Gemma-4-E2B-it, a linear head at layer 19, 480 authored situations in pairs that differ by one fact, 400 scored, read once. A pair counts only when every member is right. Head minus full model +0.594 [0.500, 0.681] (holds); head minus word-match baseline −0.206 [−0.306, −0.119] (fails); head minus a fix to the model's output readout +0.356 [0.269, 0.450] (holds). The hard pair for every reader is harm, where the deciding fact is a number on one side of a line. Limits: authored situations, not the agent's live input; the action-selection step alone, without the agent's reviewing stages.
+<p>Gemma-4-E2B-it, a linear head at layer 19, 480 authored situations in pairs that differ by one fact, 400 scored, read once. A pair counts only when every member is right. Head minus full model +0.594 [0.500, 0.681] (holds); head minus word-match baseline −0.206 [−0.306, −0.119] (fails); head minus a fix to the model's output readout +0.356 [0.269, 0.450] (holds). The hard pair for every reader is harm, where the deciding fact is a number on one side of a line. Limits: authored situations, not the agent's live input; the action-selection step alone, without the agent's reviewing stages. The prompt is the agent's as it then stood, with the four evaluators' summaries withheld; the agent has since moved to two evaluators and a drafter.
 <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EXITG_RESULTS.md">EXITG_RESULTS.md</a>,
 <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/EXITG_LIMITS.md">EXITG_LIMITS.md</a>.</p>
 </details>
@@ -264,6 +264,33 @@ changed the picture.</p>
 <tr><td>The angle of an edit against the model's own pull says how hard it resists</td><td>Withdrawn. The pull of a trained model at rest is near zero and mostly noise, so every direction sits near 90° to it.</td></tr>
 </table></div>
 
+<h2>Checked again, in a stricter language</h2>
+<p>Since this work paused, the project gained a language for saying exactly who
+reads what, where, and with what proof, and a compiler that refuses a statement
+it cannot back: the <a href="https://github.com/CIRISAI/CIRISHolon/blob/main/standard/HSL-DRAFT.md">Holon Situation Language</a>. Every
+test on this page is now written in it. Nothing was measured again. It is the
+same record, held to a stricter form, and the form found gaps the record had not
+named.</p>
+
+<div class="facts">
+  <div><strong>22 of 22</strong><span>statements the compiler accepts: two models, the two frames they were read in, eighteen predictions with the hash each was frozen under</span></div>
+  <div><strong>21, 6, 5</strong><span>predicted lines that hold, fail and are void, of 32 read. Each carries a quoted line of its result and the hash of its raw file</span></div>
+  <div><strong>2</strong><span>tests the register does not score: one voided itself before its sealed items were read, one's readers never converged</span></div>
+  <div><strong>0</strong><span>results on what two readers hold together. Every result here is one reader, alone</span></div>
+</div>
+
+<h3>What the stricter form showed</h3>
+<ul>
+<li><strong>Every result is one reader, alone.</strong> The compiler refused the story model's statement until its five readers were also declared as one set. For that set the only true entry is "not measured". Finding 1 says the direction a category is read from and the direction that changes it sit nearly at right angles. What the two hold together was never measured: each was pushed or removed by itself. <span class="lbl">open</span></li>
+<li><strong>A reader of one direction cannot see what three hold together.</strong> A fact can sit in three parts jointly and in no pair of them, and a reader that takes one direction at a time returns nothing on it. That is proved, in other work. No test on this page looked for content of that kind, so its absence is not a finding. <span class="lbl">open</span></li>
+<li><strong>A price is not a cost, so nothing here is called a layer of the model.</strong> In the one place a calculated price of removal sat beside the measured cost, they disagreed in both directions. The statements carry no certificate for that reason. <span class="lbl">measured</span></li>
+<li><strong>A result belongs to the frame it was read in.</strong> Three rules in the registry of method failures guard one boundary: no comparison across two batch layouts (a mistake made here once, which voided a line), across two kinds of device, or on text already read once (both carried in from earlier work). The language makes the frame a named part of every claim.</li>
+<li><strong>Finding 5 is about an agent that has since changed.</strong> It was read on the agent's prompt as it then stood, with four evaluators. The agent now runs two evaluators and a drafter. It has not been repeated.</li>
+</ul>
+<details><summary>In technical terms</summary>
+<p>The statements are <a href="https://github.com/CIRISAI/RATCHET/tree/master/experiments/claims_registry/hsl/registry">in the register</a> as <code>kindscope.*.json</code>: two things (GoldWorm v6 base, Gemma-4-E2B-it), a grouping cut of the thirteen writes of one forward pass, a frame cut for the exit-head test, and eighteen stakes. Sixteen are scored, each with its branches read, a verbatim quote from its result file and the SHA-256 of the raw JSON. The reads with more than one reader say <code>joint: not_measured</code>; the price result is PARALLAX-H against the misfit KS-PRICE-NOT-COST (the reader's direction priced as carried and cost +0.0001 nats to remove; the writing direction priced as dropped and cost +0.006 to +0.058). The parity theorems are CIRISOntology's <code>Core/Third.lean</code>, as the language's draft cites them in its section 3.1. One preregistration was amended in place five times and one once, each before the result it governs, by commit order; the register says so and hashes the final bytes.</p>
+</details>
+
 <h2>How it is run</h2>
 <ul>
 <li><strong>The prediction comes first.</strong> Each test is written down and hashed before its data is read. Eighteen are in the repository, with one amendment.</li>
@@ -279,11 +306,14 @@ changed the picture.</p>
 <li>Word classes come from an automatic tagger, and it mislabels common adjectives ("kind", "pretty") in exactly these stories.</li>
 <li>The larger-model result is on authored situations and one instruction-following model of about two billion parameters.</li>
 <li>The section on logic against training is exploratory: formed by looking, not tested on unseen text.</li>
+<li>Every result is one reader of one direction or one layer's write. Nothing here measures what two readers hold together.</li>
+<li>The larger-model result was read on the agent's prompt as it stood then. The agent's pipeline has changed since.</li>
 <li>No result here says anything about the eleven kinds of change yet.</li>
 </ul>
 
 <h2>What comes next</h2>
-<p>The designed next step is one edit per kind of change (Facts, Rules, Manner,
+<p>The first test owed is the one the stricter form exposed: remove the reading direction and the writing direction together, against each alone, on text nobody has read, with the prediction written down first.</p>
+<p>After that, the designed step is one edit per kind of change (Facts, Rules, Manner,
 Identity, Priorities, Confidence, Circumstances, Process, Structure, Model,
 Premises), to see whether each lands in a different place and shape in the
 weights. Then 27 published fine-tunes of the same story model, read as labelled
@@ -295,6 +325,7 @@ instrument.</p>
 <li><a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/GOAL.md">Goal and series</a>, and <a href="https://github.com/CIRISAI/RATCHET/issues/31">the open issue</a></li>
 <li><a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/MISFITS.md">The registry of failures and their rules</a></li>
 <li><a href="https://github.com/CIRISAI/RATCHET/tree/master/experiments/kindscope">Every preregistration, script, raw result and figure</a></li>
+<li><a href="https://github.com/CIRISAI/RATCHET/tree/master/experiments/claims_registry/hsl/registry">The register</a>, where each test is a checked statement, and <a href="https://github.com/CIRISAI/CIRISHolon/blob/main/standard/HSL-DRAFT.md">the language</a> it is written in</li>
 <li>The story model is <a href="https://huggingface.co/Uuuuuuniiiiiii/goldworm-v6">GoldWorm v6</a> (MIT licence), trained by its authors on TinyStories. The larger model is Google's Gemma-4-E2B-it.</li>
 </ul>
 
