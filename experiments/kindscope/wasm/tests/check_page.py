@@ -46,10 +46,10 @@ with sync_playwright() as p:
     used = set(pg.eval_on_selector_all("[data-b]", "es => es.map(e => e.dataset.b)"))
     if used - BLOCKS: bad.append(f"blocks outside the closed set: {sorted(used - BLOCKS)}")
     n = pg.locator("#record details").count()
-    if n != 20: bad.append(f"the record lists {n} stakes, not 20")
+    if n != 21: bad.append(f"the record lists {n} stakes, not 21")
     pg.wait_for_function("globalThis.kindscopeFold !== undefined", timeout=60000)
     says = pg.locator("#fold2 p.goes").all_inner_texts()
-    if sum("Read it like this" in t for t in says) != 3: bad.append("the fold section does not read its three pictures")
+    if sum("Read it like this" in t for t in says) != 4: bad.append("the fold section does not read its four pictures")
     first = says[0] if says else ""
     pg.locator("#fold2 .chips button").nth(2).click(); pg.wait_for_timeout(300)
     if pg.locator("#fold2 p.goes").all_inner_texts()[0] == first: bad.append("picking another place does not change the fold picture's reading")

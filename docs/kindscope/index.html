@@ -142,11 +142,11 @@ the state is set to its average. Then a whole state, moved from one step to anot
 <h2 id="fold"><span class="n">6</span>Many choices in one state</h2>
 <p class="lead" id="fold-lead">This part is measured, not live: 89 word choices at 31 kinds of place in a story, on text
 nobody had read. The model writes all of them into one state. Pick a place. The picture shows what it shares with every
-other place and what the sharing costs it. Putting another place's answer into the state costs the reader about the same whether the
-stories decide the two together or apart. What goes with the cost is the angle at which the two sit in the state. One
-linear map that pulls them apart more than doubles the model's loss. One caution: the swap takes the other place's
-answer from where it was being given, so it tests that an answer is there as well as which answer it is. The test with
-that fixed is next.</p>
+other place and what the sharing costs it. Putting another place's answer into the state costs the reader, whatever the stories say
+about the two. Swapping only its value costs far less, and what it costs goes with what the text ties together: the
+model uses another place's last word where the 128 letters it sees make that word matter, and through directions that
+are mostly not the ones that place is answered in. One linear map that pulls the answer directions apart more than
+doubles the model's loss.</p>
 <div id="fold2" data-b="Document"><div class="state" data-b="StateBlock">Not measured yet.</div></div>
 <details class="tech"><summary>In technical terms</summary>
 <p>GoldWorm v6 base, the state after step 12 (the last look-back) at the position where the answer is written; 200
@@ -162,9 +162,18 @@ overlapping above chance carry 57% of it. Dropping every place decided apart lea
 for same-size spans, 0.99 with the reader's own span protected. The patch is the smallest linear map that zeroes the
 overlaps between places decided apart: at full strength it adds 0.90 nats per byte to a loss of 0.77, more than each
 of five random turns of itself (0.65 to 0.76), and 0.05 at a quarter strength. The rotation between steps is fitted on
-the other half of the places. Of 18 staked lines 13 hold and 5 do not.
+the other half of the places. Of 18 staked lines 13 hold and 5 do not. The swap above takes its donor at the other
+place's own answer position, so it varies presence with value. A second stake on a further 32 MB varies the value
+alone: the last of the other place's words in the window, donors at the reader's own places with another value or the
+same one (three each, spans fitted on one half of the reader's places and donors from the other), and the 95th
+percentile of the difference between two same-value donor sets as the bar. The value is readable at the reader's place
+in 1,036 of 1,507 cells. The presence swap costs a median 0.035 nats and the value swap in the same span 0.0010. Over
+478 cells the window ties together, the model moves with the text's log-odds in 69% through the answer span (slope
+0.04), 72% through a span fitted from the window label (slope 0.18) and 58% through a drawn span. Of 15 staked lines
+13 hold.
 <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/FOLD2_RESULTS.md">FOLD2_RESULTS.md</a>,
-<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_FOLD2.md">PREREG_FOLD2.md</a>.</p>
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_FOLD2.md">PREREG_FOLD2.md</a>,
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/FOLD2B_RESULTS.md">FOLD2B_RESULTS.md</a>.</p>
 </details>
 
 <h2><span class="n">7</span>What has been tested</h2>

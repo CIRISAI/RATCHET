@@ -188,7 +188,9 @@ fitted on the other half of the scenarios. Medians over 89 pairs.
   and the reader, and that alone would give harm in most cells, harm above the matched span, and no ordering by the
   stories' joints. X1, F1, F2, F3 and P3 measure what the presence of another place's answer costs a reader. They do
   not separate that from what its value costs. The corrected swap takes donors at places of the reader's own kind,
-  from stories where the other scenario's value, counted from the text, differs; it is owed as its own stake.
+  from the windows where the other scenario's value differs. It was staked and scored as FOLD-2b
+  (`FOLD2B_RESULTS.md`): the swap here measured presence (a median 0.035 nats, against 0.0010 for the value alone in
+  the same span).
 - The lines that use no donor (D1, D2, D3, X2, K1) are not touched by this. By removal the stories' joints show at the
   median and not in the dose: dropping the held scenarios leaves 0.41 against 0.48 for matched spans and dropping the
   independent ones 0.88 against 0.87; a removal is loud in 10.0% of held cells and 5.8% of independent cells.

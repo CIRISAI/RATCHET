@@ -169,10 +169,56 @@
    "holon": "kindscope.goldworm"
   }
  ],
- "state": "not_scored",
+ "state": "scored",
  "not_claimed": [
   "A value the model holds in a form other than the last word of a scenario in its window.",
   "Anything at a step other than 12 or a position other than the last.",
-  "Any patch."
- ]
+  "Any patch.",
+  "That line s1 shows the story joints order the harm robustly: both medians are near zero, the means differ by a factor of 1.4, and on the exploring run the medians were equal."
+ ],
+ "read": {
+  "branches": [
+   "c1.holds",
+   "c2.holds",
+   "p1.holds",
+   "p2.holds",
+   "q1.holds",
+   "m1.holds",
+   "t1.holds",
+   "t2.holds",
+   "t3.holds",
+   "t4.holds",
+   "f1.fails",
+   "f2.holds",
+   "f3.holds",
+   "s1.holds",
+   "o1.fails"
+  ],
+  "at": "2026-12-08",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/FOLD2B_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "5ea8cbf522c7ac416eaefbdb20fe7081142d027fd6a13ab5d2dc668fb766985e"
+    },
+    "quote": "13 of 15 lines hold (C1, C2, P1, P2, Q1, M1, T2, T3, T4, T1, F2, F3, S1); 2 do not (F1, O1)."
+   },
+   {
+    "path": "experiments/kindscope/FOLD2B_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "5ea8cbf522c7ac416eaefbdb20fe7081142d027fd6a13ab5d2dc668fb766985e"
+    },
+    "quote": "**FOLD-2's swap measured presence.**"
+   },
+   {
+    "path": "experiments/kindscope/fold2b_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "751dc8721e2c4299585dac0969bada6554c50fd6611436e048d18e4b698a2d95"
+    }
+   }
+  ]
+ }
 }

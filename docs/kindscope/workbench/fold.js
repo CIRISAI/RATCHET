@@ -31,7 +31,9 @@ export function renderFold(box, data, { el, cssVar, createStage }) {
   const say2 = el("p", { class: "goes", style: "font-size:.92rem;color:var(--fg);margin:.7rem 0 0" });
   const c3 = el("canvas", { height: "10", "data-b": "GraphView", "aria-label": "A direction from an earlier step kept alone at step 12" });
   const say3 = el("p", { class: "goes", style: "font-size:.92rem;color:var(--fg);margin:.7rem 0 0" });
-  let st1 = null, st2 = null, st3 = null;
+  const c4 = el("canvas", { height: "10", "data-b": "GraphView", "aria-label": "Swapping only another place's value: how much of what the text predicts the model does" });
+  const say4 = el("p", { class: "goes", style: "font-size:.92rem;color:var(--fg);margin:.7rem 0 0" });
+  let st1 = null, st2 = null, st3 = null, st4 = null;
 
   function draw1() {
     const C = colours(), W = size(c1, 0), Hh = Math.min(560, Math.max(380, W * 0.74)); size(c1, Hh);
@@ -71,7 +73,7 @@ export function renderFold(box, data, { el, cssVar, createStage }) {
     say1.textContent = `Read it like this: the centre is the place where ${words(s)} comes next. Of the ${others.length} other places, the stories decide ${cnt("held")} together with it and ${cnt("independent")} apart from it. ` +
       (di.left != null ? `With everything they decide apart dropped, ${pc(di.left)} of the choice is left (spans of the same size drawn like the state itself leave ${pc(di.control)}). ` : "") +
       (dh.left != null ? `With everything they decide together dropped, ${pc(dh.left)} is left (same-size spans: ${pc(dh.control)}). ` : "") +
-      (worst != null ? `The costliest swap among the places decided apart is with ${words(M.scenarios[worst])}: ${(M.swap_harm[h][worst] ?? 0).toFixed(3)} added loss, beside ${(M.control_swap_harm[h][worst] ?? 0).toFixed(3)} for a span of the same size.` : "");
+      (worst != null ? `Among the places decided apart, putting in the answer of ${words(M.scenarios[worst])} costs most: ${(M.swap_harm[h][worst] ?? 0).toFixed(3)} added loss, beside ${(M.control_swap_harm[h][worst] ?? 0).toFixed(3)} for a span of the same size.` : "");
   }
 
   function draw2() {
@@ -117,16 +119,40 @@ export function renderFold(box, data, { el, cssVar, createStage }) {
       `From step ${steps[0]}: ${pc(f.plain_median)}, ${pc(f.turned_median)}, ${pc(f.shuffled_median)}.`;
   }
 
-  function draw() { scenChips.sync(); draw1(); draw2(); draw3(); }
+  function draw4() {
+    const B = data.b;
+    if (!B) return;
+    const C = colours(), W = size(c4, 190);
+    st4 = st4 || stageFor(c4, C);
+    const rows = [["q", "its own answer span", C.y], ["m", "where its word is remembered", C.x], ["drawn", "a random span", C.muted]];
+    const L = 44, Rg = 10, top = 18, bot = 46, H = 190 - top - bot, cw = (W - L - Rg) / rows.length, hi = 0.3;
+    const Y = (v) => top + H * (1 - Math.max(0, Math.min(hi, v)) / hi);
+    st4.setDpr(window.devicePixelRatio || 1); st4.begin();
+    for (const g of [0, 0.1, 0.2, 0.3]) { st4.line(L, Y(g), W - Rg, Y(g), 1, C.rule); st4.text(pc(g), 0, L - 8, Y(g), C.muted, "right", "middle"); }
+    rows.forEach(([k, name, colr], i) => {
+      const v = B.slope[k], bw = Math.min(70, cw * 0.4), xm = L + (i + 0.5) * cw;
+      st4.rect(xm - bw / 2, Y(v), bw, Math.max(2, Y(0) - Y(v)), colr, 3);
+      st4.text(pc(v), 1, xm, Y(v) - 9, C.fg, "center", "middle");
+      st4.text(name, 0, xm, top + H + 14, C.muted, "center", "middle");
+      st4.text(`with the text: ${pc(B.sign[k])}`, 0, xm, top + H + 30, C.muted, "center", "middle");
+    });
+    st4.end(c4.width, c4.height);
+    say4.textContent = `Read it like this: the discs above put another place's answer into the state from where it was being given. Here only its value is swapped: the last of its words in the 128 letters the model sees, taken from another sentence at the same kind of place. ` +
+      `That costs a median ${B.value_q.toFixed(3)} added loss, against ${B.presence.toFixed(3)} for the first swap. Each bar is how much of the move the text predicts the model makes, over the ${B.held_cells} pairs of places the text ties together. ` +
+      `Through the other place's own answer span it makes ${pc(B.slope.q)} of it; through directions fitted where the word is remembered, ${pc(B.slope.m)}. Under each bar: how often the move has the direction the text gives; half would be chance.`;
+  }
+
+  function draw() { scenChips.sync(); draw1(); draw2(); draw3(); draw4(); }
   const label = (t) => el("div", { class: "goes", style: "margin:.2rem 0 .3rem" }, t);
   const key = (c, t, extra = "") => el("span", {}, el("i", { style: `background:${c};${extra}` }), t);
   box.append(
     el("div", { class: "card", "data-b": "CardShell" }, label("A place in a story: one of these words comes next"), scenChips, c1,
       el("div", { class: "legend" }, key("var(--x)", KIND.held), key("var(--y)", KIND.independent), key("var(--muted)", KIND.undeclared, "opacity:.6"),
-        el("span", {}, "thicker spoke: more of the state shared"), el("span", {}, "bigger disc: swapping it costs the centre more"), el("span", {}, "ring: shared above chance")), say1),
+        el("span", {}, "thicker spoke: more of the state shared"), el("span", {}, "bigger disc: putting its answer into the state costs the centre more"), el("span", {}, "ring: shared above chance")), say1),
     el("div", { class: "card", "data-b": "CardShell" }, c2, say2),
     el("div", { class: "card", "data-b": "CardShell" }, c3,
       el("div", { class: "legend" }, key("var(--y)", "copied as it is"), key("var(--x)", "through the fitted rotation"), key("var(--muted)", "rotation fitted on shuffled pairs", "opacity:.6")), say3));
+  if (data.b) box.append(el("div", { class: "card", "data-b": "CardShell" }, label("Swapping only the value: how much of what the text predicts the model does"), c4, say4));
   window.addEventListener("resize", draw);
   draw();
   return { S, draw };

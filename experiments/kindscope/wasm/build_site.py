@@ -69,6 +69,13 @@ F2 = os.environ.get("KS_FOLD2", os.path.join(HERE, "..", "fold2_result.json"))
 if os.path.exists(F2):
     r = json.load(open(F2))
     keep = {k: r[k] for k in ("matrix", "patch", "turn", "own", "drop", "cells", "overlap", "lines", "entered", "pairs", "scenarios", "n_per_form", "windows")}
+    F2B = os.path.join(HERE, "..", "fold2b_result.json")            # FOLD-2b: the swap with only the value varied
+    if os.path.exists(F2B):
+        b = json.load(open(F2B)); V = b["value_harm"]
+        sg = lambda k: V[k]["sign"]["with_the_text"] / V[k]["sign"]["cells"]
+        keep["b"] = {"sign": {k: sg(k) for k in ("q", "m", "drawn")}, "slope": {k: V[k]["sign"]["slope_median"] for k in ("q", "m", "drawn")},
+                     "held_cells": V["m"]["sign"]["cells"], "value_q": V["q"]["median"], "value_m": V["m"]["median"],
+                     "presence": b["presence"]["median"], "carried": b["carried"]["carried"], "scored": b["scored"], "lines": b["lines"]}
     json.dump(keep, open(os.path.join(OUT, "fold2.json"), "w"), separators=(",", ":"))
     print("fold2.json", os.path.getsize(os.path.join(OUT, "fold2.json")), "bytes,", r["scenarios"], "scenarios")
 print("built", OUT, {k: v[:12] for k, v in out["files"].items()}, len(stakes), "stakes")
