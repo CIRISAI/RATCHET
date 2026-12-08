@@ -160,3 +160,20 @@ differ.
 The per-position arrays stay outside the repository; they are rebuilt by the script from the digests above.
 
 An amendment is written here, dated, before the result it governs.
+
+## Amendment 1 (2026-12-07, before any staked pair was run)
+
+After the freeze (RATCHET `01956b72`) the smoke run's numbers on `day / night` were read to check the code, as planned
+above. They showed a defect in one measure as written. In the key transfer, half of the swaps give a donor of the X
+form to a Y recipient and half the reverse, so in "Σ(lo after − lo recipient) / Σ(lo donor − lo recipient)" the two
+halves have opposite signs and both sums cancel toward zero. **Corrected measure:** Moved = Σ o·(lo after − lo
+recipient) / Σ o·(lo donor − lo recipient), with o = +1 when the donor is the X form and −1 when it is the Y form.
+T1, T2 and T3 use the corrected measure. Nothing else changes: no contrast, split, span, dose, bar or line.
+
+Also seen in that smoke run, and stated here because it was seen before the staked run: on `day / night` (40
+positions per form, 6 + 6 controls) the contrast's site was 9, the centred hard read about the reading direction
+kept 0.61 of the contrast and was a thing by the test above, and r_sat was 16 in arm C and 1 in arm L. The odds in
+the table above were written before these were read and are not changed.
+
+A fact the design did not state: a same-site swap after a look-back step and after the rewrite step that follows it
+give the same answer exactly, because the rewrite step acts on one position alone. It is used as a check on the run.

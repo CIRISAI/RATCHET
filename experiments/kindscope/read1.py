@@ -481,8 +481,9 @@ def main():
         tasks = [(sc["ends"][rec[i:i + 5]], sc["st"][don[i:i + 5]], f["xb"], f["yb"], mpath) for i in range(0, len(rec), 5)]
         out = np.concatenate(pool.map(w_transfer, tasks, chunksize=1))
         np.save(os.path.join(outdir, f"swap{ci}.npy"), out)
-        gap = (sc["lo"][don] - sc["lo"][rec]).sum()
-        moved = (out - sc["lo"][rec][:, None]).sum(0) / gap
+        o = np.where(sc["cls"][don] == 0, 1.0, -1.0)                    # Amendment 1: +1 when the donor is the X form
+        gap = (o * (sc["lo"][don] - sc["lo"][rec])).sum()
+        moved = (o[:, None] * (out - sc["lo"][rec][:, None])).sum(0) / gap
         flip = np.sign(sc["lo"][don]) != np.sign(sc["lo"][rec])
         acc = (np.sign(out[flip]) == np.sign(sc["lo"][don][flip])[:, None]).mean(0)
         C["swap"] = {"pairs_whose_answers_differ": int(flip.sum()),
