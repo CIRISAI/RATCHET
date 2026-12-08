@@ -139,7 +139,33 @@ trained on. First, the one direction a reader uses to tell the two words apart: 
 the state is set to its average. Then a whole state, moved from one step to another.</p>
 <div id="read1" data-b="Document"><div class="state" data-b="StateBlock">Not measured yet.</div></div>
 
-<h2><span class="n">6</span>What has been tested</h2>
+<h2 id="fold"><span class="n">6</span>Many choices in one state</h2>
+<p class="lead" id="fold-lead">This part is measured, not live: 89 word choices at 31 kinds of place in a story, on text
+nobody had read. The model writes all of them into one state. Pick a place. The picture shows what it shares with every
+other place and what the sharing costs it. The sharing does not follow the stories: a place the stories decide apart
+from this one costs it as much as one they decide together. What costs is the angle at which the two sit in the state.
+One linear map that pulls them apart more than doubles the model's loss.</p>
+<div id="fold2" data-b="Document"><div class="state" data-b="StateBlock">Not measured yet.</div></div>
+<details class="tech"><summary>In technical terms</summary>
+<p>GoldWorm v6 base, the state after step 12 (the last look-back) at the position where the answer is written; 200
+positions per form from 32 MB of the TinyStories training file that nothing had read (the model was trained on the
+validation file). A place is a connected group of mined word pairs; its span is the span of its pairs' directions
+(differences of class means). Two places are decided together or apart by a count over stories: the correlation of
+[more x than y] with [more u than v], held at 0.15 or more, apart when the count rules that size out. The swap
+replaces a reader's coordinates in another place's span by a donor's; its harm is the added loss between the reader's
+two bytes, beside the same swap in a span of the same rank drawn through the states' spread. Median net harm is 0.0247
+nats where the stories hold the two and 0.0244 where they decide them apart; across the second kind it rises with
+|c|&radic;(2(1 &minus; c&sup2;)), c the largest cosine between the spans (rank correlation 0.21), and the 42% of cells
+overlapping above chance carry 57% of it. Dropping every place decided apart leaves a median 0.88 of the choice, 0.87
+for same-size spans, 0.99 with the reader's own span protected. The patch is the smallest linear map that zeroes the
+overlaps between places decided apart: at full strength it adds 0.90 nats per byte to a loss of 0.77, more than each
+of five random turns of itself (0.65 to 0.76), and 0.05 at a quarter strength. The rotation between steps is fitted on
+the other half of the places. Of 18 staked lines 13 hold and 5 do not.
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/FOLD2_RESULTS.md">FOLD2_RESULTS.md</a>,
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_FOLD2.md">PREREG_FOLD2.md</a>.</p>
+</details>
+
+<h2><span class="n">7</span>What has been tested</h2>
 <p class="lead">What you do above is looking. These are the predictions that were written down first and then tested on
 text nobody had read. Green held, red failed, grey was void.</p>
 <div id="record" data-b="Document"></div>

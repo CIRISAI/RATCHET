@@ -462,6 +462,221 @@
    "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.fold1.json"
   },
   {
+   "id": "kindscope.stake.fold2",
+   "name": "FOLD-2: many choices in one state, read per scenario, and linear patches",
+   "plain": "For the word pairs of 41 kinds of place in the stories, after step 12 of the model: what a reader loses when the places the stories decide apart from it, or together with it, are dropped or swapped; whether one linear map can make the places decided apart unreadable to each other at a bearable price; whether a rotation fitted between steps carries a reader's direction; and whether a mirror gives the other answer. Text the model was not trained on.",
+   "state": "scored",
+   "frozen_at": "2026-12-08",
+   "holon": "kindscope.goldworm",
+   "read": null,
+   "branches": [
+    {
+     "id": "s1.holds",
+     "line": "s1",
+     "says": "60 or more of the 178 word pairs enter"
+    },
+    {
+     "id": "s1.fails",
+     "line": "s1",
+     "says": "fewer than 60 enter"
+    },
+    {
+     "id": "n1.holds",
+     "line": "n1",
+     "says": "the share kept alone goes with the excess over a linear read (correlation 0.5 or more) and a third or more of pairs have an excess of 0.1 or more"
+    },
+    {
+     "id": "n1.fails",
+     "line": "n1",
+     "says": "the share kept alone does not go with the excess, or fewer than a third of pairs have one"
+    },
+    {
+     "id": "m1.holds",
+     "line": "m1",
+     "says": "the mirror passes zero for nine in ten pairs or more and reaches minus one half for half or more"
+    },
+    {
+     "id": "m1.fails",
+     "line": "m1",
+     "says": "the mirror does not pass zero for nine in ten pairs, or reaches minus one half for fewer than half"
+    },
+    {
+     "id": "m2.holds",
+     "line": "m2",
+     "says": "the mirror falls short of the linear mirror for six in ten pairs or more"
+    },
+    {
+     "id": "m2.fails",
+     "line": "m2",
+     "says": "it falls short for fewer than six in ten"
+    },
+    {
+     "id": "k1.holds",
+     "line": "k1",
+     "says": "keeping the held scenarios with the reader's own keeps more than its own alone for half the pairs or more"
+    },
+    {
+     "id": "k1.fails",
+     "line": "k1",
+     "says": "it keeps more for fewer than half the pairs"
+    },
+    {
+     "id": "d1.holds",
+     "line": "d1",
+     "says": "dropping the scenarios the stories decide apart costs the reader what a same-size span through the spread costs"
+    },
+    {
+     "id": "d1.fails",
+     "line": "d1",
+     "says": "dropping them costs more than a same-size span through the spread"
+    },
+    {
+     "id": "d2.holds",
+     "line": "d2",
+     "says": "dropping the scenarios the stories hold costs more than a same-size span through the spread"
+    },
+    {
+     "id": "d2.fails",
+     "line": "d2",
+     "says": "dropping them does not cost more than a same-size span"
+    },
+    {
+     "id": "d3.holds",
+     "line": "d3",
+     "says": "the fold's cost for independent scenarios is a tenth of the choice or more for a third of the pairs or more"
+    },
+    {
+     "id": "d3.fails",
+     "line": "d3",
+     "says": "it is a tenth or more for fewer than a third of the pairs"
+    },
+    {
+     "id": "x1.holds",
+     "line": "x1",
+     "says": "a swap's net harm in held cells is 1.5 times its net harm in independent cells or more"
+    },
+    {
+     "id": "x1.fails",
+     "line": "x1",
+     "says": "a swap's net harm is under 1.5 times as large in held cells as in independent cells"
+    },
+    {
+     "id": "x2.holds",
+     "line": "x2",
+     "says": "within held cells a removal loses more where the stories hold the two more strongly (rank correlation 0.1 or more)"
+    },
+    {
+     "id": "x2.fails",
+     "line": "x2",
+     "says": "it does not (rank correlation under 0.1)"
+    },
+    {
+     "id": "f1.holds",
+     "line": "f1",
+     "says": "across independent cells net harm rises with the obliqueness of the two spans (rank correlation 0.1 or more)"
+    },
+    {
+     "id": "f1.fails",
+     "line": "f1",
+     "says": "it does not (rank correlation under 0.1)"
+    },
+    {
+     "id": "f2.holds",
+     "line": "f2",
+     "says": "independent cells whose spans overlap above chance carry half or more of the positive net harm"
+    },
+    {
+     "id": "f2.fails",
+     "line": "f2",
+     "says": "they carry less than half"
+    },
+    {
+     "id": "f3.holds",
+     "line": "f3",
+     "says": "net harm is 0.05 nats or more in a tenth of the independent cells or fewer"
+    },
+    {
+     "id": "f3.fails",
+     "line": "f3",
+     "says": "net harm is 0.05 nats or more in more than a tenth of the independent cells"
+    },
+    {
+     "id": "p1.holds",
+     "line": "p1",
+     "says": "the exact patch is not cheaper than every one of its random turns"
+    },
+    {
+     "id": "p1.fails",
+     "line": "p1",
+     "says": "the exact patch is cheaper than every one of its random turns"
+    },
+    {
+     "id": "p2.holds",
+     "line": "p2",
+     "says": "the sparse patch is cheaper than every one of its random turns"
+    },
+    {
+     "id": "p2.fails",
+     "line": "p2",
+     "says": "the sparse patch is not cheaper than every one of its random turns"
+    },
+    {
+     "id": "p3.holds",
+     "line": "p3",
+     "says": "under the exact patch the swap's harm is lower in half the independent cells or more"
+    },
+    {
+     "id": "p3.fails",
+     "line": "p3",
+     "says": "it is lower in fewer than half"
+    },
+    {
+     "id": "t1.holds",
+     "line": "t1",
+     "says": "from each of steps 4, 6, 8 and 10 the turned copy keeps more than the plain copy for two thirds of held-out pairs or more, and the shuffled fit keeps nothing"
+    },
+    {
+     "id": "t1.fails",
+     "line": "t1",
+     "says": "at one step or more the turned copy does not beat the plain copy for two thirds of held-out pairs, or the shuffled fit keeps something"
+    },
+    {
+     "id": "t2.holds",
+     "line": "t2",
+     "says": "from each of steps 4, 6 and 8 the turned copy keeps half the choice for fewer than a third of the pairs"
+    },
+    {
+     "id": "t2.fails",
+     "line": "t2",
+     "says": "from one of those steps the turned copy keeps half the choice for a third of the pairs or more"
+    }
+   ],
+   "fired": [
+    "s1.holds",
+    "n1.holds",
+    "m1.holds",
+    "m2.holds",
+    "k1.holds",
+    "d1.holds",
+    "d2.fails",
+    "d3.holds",
+    "x1.fails",
+    "x2.fails",
+    "f1.holds",
+    "f2.holds",
+    "f3.fails",
+    "p1.holds",
+    "p2.fails",
+    "p3.holds",
+    "t1.holds",
+    "t2.holds"
+   ],
+   "stake": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_FOLD2.md",
+   "result": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/FOLD2_RESULTS.md",
+   "quote": "13 of 18 lines hold (S1, N1, M1, M2, K1, D1, D3, F1, F2, P1, P3, T1, T2); 5 do not (D2, X1, X2, F3, P2).",
+   "statement": "https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/hsl/registry/kindscope.stake.fold2.json"
+  },
+  {
    "id": "kindscope.stake.mlp0_1",
    "name": "MLP0-1: the first MLP is a lexical lookup at a word's last byte",
    "plain": "At a word's last byte, the first MLP's write is set by which word it is more than the first attention's is; it is less changed by the story around it; and swapping in another word's write costs more than the same word's from another story.",

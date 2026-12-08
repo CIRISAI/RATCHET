@@ -199,10 +199,59 @@
    "holon": "kindscope.goldworm"
   }
  ],
- "state": "not_scored",
+ "state": "scored",
  "not_claimed": [
   "Anything at a place other than where the answer is written, or at a step other than 12.",
   "That the scenarios' words mean alike, or that the joints counted from the stories are the only ones.",
-  "The run with the scale after step 12 held fixed, which the engine cannot make; it is owed."
- ]
+  "The run with the scale after step 12 held fixed, which the engine cannot make; it is owed.",
+  "That net harm's level is a finding: the swap puts more into the state than its control does. The comparisons between kinds of cell and against obliqueness are what the lines read."
+ ],
+ "read": {
+  "branches": [
+   "s1.holds",
+   "n1.holds",
+   "m1.holds",
+   "m2.holds",
+   "k1.holds",
+   "d1.holds",
+   "d2.fails",
+   "d3.holds",
+   "x1.fails",
+   "x2.fails",
+   "f1.holds",
+   "f2.holds",
+   "f3.fails",
+   "p1.holds",
+   "p2.fails",
+   "p3.holds",
+   "t1.holds",
+   "t2.holds"
+  ],
+  "at": "2026-12-08",
+  "evidence": [
+   {
+    "path": "experiments/kindscope/FOLD2_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "6a840839fde270150d4c8851f8f91bfea7890c435b11425f078226546ce9c25d"
+    },
+    "quote": "13 of 18 lines hold (S1, N1, M1, M2, K1, D1, D3, F1, F2, P1, P3, T1, T2); 5 do not (D2, X1, X2, F3, P2)."
+   },
+   {
+    "path": "experiments/kindscope/FOLD2_RESULTS.md",
+    "digest": {
+     "alg": "sha-256",
+     "value": "6a840839fde270150d4c8851f8f91bfea7890c435b11425f078226546ce9c25d"
+    },
+    "quote": "**The fold does not follow the stories.**"
+   },
+   {
+    "path": "experiments/kindscope/fold2_result.json",
+    "digest": {
+     "alg": "sha-256",
+     "value": "80c6c9a2a7c7d223130dea01636602dcb525d8627ee8d56c16f9e1b76b29b6a1"
+    }
+   }
+  ]
+ }
 }

@@ -64,4 +64,11 @@ if os.path.exists(R1):
     lines = {k: {kk: vv for kk, vv in v.items() if kk in ("holds", "counts_against")} for k, v in r["lines"].items() if k != "swap_table"}
     json.dump({"contrasts": cons, "swap": swap, "lines": lines, "status": r["status"]}, open(os.path.join(OUT, "read1.json"), "w"), separators=(",", ":"))
     print("read1.json", os.path.getsize(os.path.join(OUT, "read1.json")), "bytes,", len(cons), "contrasts")
+# FOLD-2's measured result, cut down to what the page draws (workbench/fold.js)
+F2 = os.environ.get("KS_FOLD2", os.path.join(HERE, "..", "fold2_result.json"))
+if os.path.exists(F2):
+    r = json.load(open(F2))
+    keep = {k: r[k] for k in ("matrix", "patch", "turn", "own", "drop", "cells", "overlap", "lines", "entered", "pairs", "scenarios", "n_per_form", "windows")}
+    json.dump(keep, open(os.path.join(OUT, "fold2.json"), "w"), separators=(",", ":"))
+    print("fold2.json", os.path.getsize(os.path.join(OUT, "fold2.json")), "bytes,", r["scenarios"], "scenarios")
 print("built", OUT, {k: v[:12] for k, v in out["files"].items()}, len(stakes), "stakes")

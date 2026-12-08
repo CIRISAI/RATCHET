@@ -5,6 +5,7 @@
 import { createEngine, D, NS, OP, TENSORS } from "./engine.js";
 import { createStage } from "../../explorer/holon-draw/screen.js";
 import { renderRead1 } from "./read1.js";
+import { renderFold } from "./fold.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => {
@@ -375,6 +376,11 @@ async function start() {
       if (!d) return;
       $("read1").textContent = "";
       globalThis.kindscopeRead1 = renderRead1($("read1"), d, { el, cssVar, createStage });
+    }).catch(() => {});
+    fetch(new URL("fold2.json", here)).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d) return;
+      $("fold2").textContent = "";
+      globalThis.kindscopeFold = renderFold($("fold2"), d, { el, cssVar, createStage });
     }).catch(() => {});
     const [wasm, model] = await Promise.all([fetchBytes(new URL("engine.wasm", here), () => {}),
       fetchBytes(new URL("model.safetensors", here), (f) => { status.textContent = `Loading the model: ${Math.round(f * 100)}%`; })]);

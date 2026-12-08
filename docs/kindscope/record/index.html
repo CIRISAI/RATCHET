@@ -206,6 +206,43 @@ a state forward across the last four steps better than a plain copy in 5 of 6 pa
 <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_READ1.md">PREREG_READ1.md</a>.</p>
 </details>
 
+<h3>8. Many choices share one state, and the sharing follows its geometry, not the stories</h3>
+<p>Finding 7 read one choice at a time. This one reads 89 at once, grouped into 31 kinds of place in a story: where
+"he", "she", "they" or "it" comes next; where "is", "was" or "lived" does. For any two kinds, the stories themselves
+say whether they are decided together (a story with more "he" than "she" also has more "his" than "her") or apart. A
+state that fit the stories would let a reader lose what is decided apart from it, and would be hurt most by what is
+decided with it.</p>
+<p>It does not sort that way. Swap in another place's value and the reader is hurt the same, whether the stories
+decide the two together or apart. What goes with the harm is the angle between the two places in the state: places
+that sit obliquely to each other hurt each other. The plain repair fails. One linear map that makes the places decided
+apart unreadable to each other does lower the harm, and more than doubles the model's error on the next letter, which
+is worse than the same map turned at random. <span class="lbl">measured</span></p>
+<p>Two things held. Reflect a state through a reader's direction and the model gives the other word, for all 89, with
+no second sentence to copy from. And a rotation fitted between two steps carries a reader's direction forward better
+than a plain copy, on places it was not fitted on, though only part of the way.
+<a href="../#fold">The live page draws each place and what it shares.</a></p>
+<details><summary>In technical terms</summary>
+<p>GoldWorm v6 base, the residual state after step 12 (the last look-back) at the last position, 200 positions per form
+from 32 MB of the TinyStories training file that no run or count had read. 178 word pairs mined by distribution, 89
+entered (contrast of 2.0 or more), in 31 of 41 connected groups. Joints between groups from the text alone: the
+correlation over stories of [more x than y] with [more u than v]; held at 0.15 or more with z of 5 or more, independent
+when every count rules that size out; 535 of 536 labels repeat on the fresh text. Swap: a reader's coordinates in
+another group's span replaced by a donor's, harm = added loss between the reader's two bytes, net of the same swap in
+a span of the same rank drawn through the states' spread. Median net harm 0.0247 nats in held cells and 0.0244 in
+independent cells; over independent cells the rank correlation with |c|&radic;(2(1 &minus; c&sup2;)) is 0.21, and the
+42% of cells overlapping above chance carry 57% of the harm; 28% of cells are over 0.05 nats. Dropping all independent
+groups leaves a median 0.88 of the contrast, 0.87 for matched spans, 0.99 with the reader's own span protected.
+Exact patch (smallest map that zeroes the independent blocks of the spans' Gram matrix): 0.90 nats per byte added to
+0.77, its five random turns 0.65 to 0.76; at a quarter strength 0.05; swap harm falls in 361 of 496 cells. Mirror
+below zero for 89 of 89, at or under &minus;0.5 for 61, short of the linear mirror for 69. Rotation fitted on the
+other half of the groups: turned above plain for 72, 69, 61 and 62 of 89 from steps 4, 6, 8 and 10; medians from step
+4, 0.08 plain and 0.23 turned; from step 10, 0.46 and 0.52. Of 18 staked lines 13 hold and 5 do not. The 5 include two
+expectations stated by another session: that the harmful cells would be few, and that a patch for only the
+overlapping groups would be cheaper than its random turns. Not controlled: the scale applied after step 12.
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/FOLD2_RESULTS.md">FOLD2_RESULTS.md</a>,
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/kindscope/PREREG_FOLD2.md">PREREG_FOLD2.md</a>.</p>
+</details>
+
 <h2>Logic against training</h2>
 <div class="note"><strong>Exploratory.</strong>
 Everything in this section was formed by looking. None of it was written down
@@ -291,6 +328,11 @@ changed the picture.</p>
 <tr><td>Some word choices need their direction but are not carried by it alone</td><td>Fails about the average state: all 13 are carried by it alone. About zero, none is.</td></tr>
 <tr><td>A choice built by several steps needs more than one direction</td><td>Fails. One direction is enough for 12 of 13.</td></tr>
 <tr><td>One fitted rotation moves a state between steps better than every control rotation</td><td>Fails as staked, in 24% of pairs of steps. The measure was defective: a swap that only erases scores about half.</td></tr>
+<tr><td>A reader is hurt more by places the stories decide together with it than by places they decide apart</td><td>Fails. The harm of a swap is the same: 0.0247 against 0.0244.</td></tr>
+<tr><td>Where the stories hold two places more strongly, removing one costs the other more</td><td>Fails. No relation (0.03). It had held, on its bar, on text already read.</td></tr>
+<tr><td>Dropping what the stories decide together costs a reader more than any same-size part of the state</td><td>Fails on the count: for 25 of 89 choices. By the median it does cost more (41% left against 48%).</td></tr>
+<tr><td>The harmful sharing sits in a few places</td><td>Fails. 28% of the pairs of places decided apart are over the bar.</td></tr>
+<tr><td>A patch for only the overlapping places costs less than the same map turned at random</td><td>Fails: 0.89 against 0.66 to 0.71 added error per letter.</td></tr>
 <tr><td>The angle of an edit against the model's own pull says how hard it resists</td><td>Withdrawn. The pull of a trained model at rest is near zero and mostly noise, so every direction sits near 90° to it.</td></tr>
 </table></div>
 
@@ -318,7 +360,7 @@ named.</p>
 <li><strong>Finding 5 is about an agent that has since changed.</strong> It was read on the agent's prompt as it then stood, with four evaluators. The agent now runs two evaluators and a drafter. It has not been repeated.</li>
 </ul>
 <details><summary>In technical terms</summary>
-<p>The statements are <a href="https://github.com/CIRISAI/RATCHET/tree/master/experiments/claims_registry/hsl/registry">in the register</a> as <code>kindscope.*.json</code>: two things (GoldWorm v6 base, Gemma-4-E2B-it), a grouping cut of the thirteen writes of one forward pass, a frame cut for the exit-head test, and eighteen stakes. Sixteen are scored, each with its branches read, a verbatim quote from its result file and the SHA-256 of the raw JSON. The reads with more than one reader say <code>joint: not_measured</code>; the price result is PARALLAX-H against the misfit KS-PRICE-NOT-COST (the reader's direction priced as carried and cost +0.0001 nats to remove; the writing direction priced as dropped and cost +0.006 to +0.058). The parity theorems are CIRISOntology's <code>Core/Third.lean</code>, as the language's draft cites them in its section 3.1. One preregistration was amended in place five times and one once, each before the result it governs, by commit order; the register says so and hashes the final bytes.</p>
+<p>The statements are <a href="https://github.com/CIRISAI/RATCHET/tree/master/experiments/claims_registry/hsl/registry">in the register</a> as <code>kindscope.*.json</code>: two things (GoldWorm v6 base, Gemma-4-E2B-it), a grouping cut of the thirteen writes of one forward pass, a frame cut for the exit-head test, the 41 kinds of place in the stories with the cut they are read at, and twenty stakes. Eighteen are scored, each with its branches read, a verbatim quote from its result file and the SHA-256 of the raw JSON. The reads with more than one reader say <code>joint: not_measured</code>; the price result is PARALLAX-H against the misfit KS-PRICE-NOT-COST (the reader's direction priced as carried and cost +0.0001 nats to remove; the writing direction priced as dropped and cost +0.006 to +0.058). The parity theorems are CIRISOntology's <code>Core/Third.lean</code>, as the language's draft cites them in its section 3.1. One preregistration was amended in place five times and one once, each before the result it governs, by commit order; the register says so and hashes the final bytes.</p>
 </details>
 
 <h2>How it is run</h2>
@@ -345,7 +387,8 @@ named.</p>
 <li>Word classes come from an automatic tagger, and it mislabels common adjectives ("kind", "pretty") in exactly these stories.</li>
 <li>The larger-model result is on authored situations and one instruction-following model of about two billion parameters.</li>
 <li>The section on logic against training is exploratory: formed by looking, not tested on unseen text.</li>
-<li>Every result is one reader of one direction or one layer's write. Nothing here measures what two readers hold together.</li>
+<li>Findings 1 to 7 are each one reader of one direction or one layer's write. Finding 8 drops and swaps what other readers use; it is one step of one model, at the place where the answer is written, and the size of the harm it reports is a comparison between kinds of place, not a level.</li>
+<li>In finding 8 a later step divides by the state's size, and that was not held fixed. Part of the patch's price may come from there.</li>
 <li>Finding 7 reads only the place where the answer is written. For most of the model's depth the choice sits at earlier letters, and nothing here says it is one direction there.</li>
 <li>The larger-model result was read on the agent's prompt as it stood then. The agent's pipeline has changed since.</li>
 <li>No result here says anything about the eleven kinds of change yet.</li>
@@ -353,7 +396,8 @@ named.</p>
 
 <h2>What comes next</h2>
 <p>The first test owed is the one the stricter form exposed: remove the reading direction and the writing direction together, against each alone, on text nobody has read, with the prediction written down first.</p>
-<p>Also owed from finding 7: the same test at the letter where the choice waits, a measure for moving a state that separates giving the other answer from erasing this one, staked, and a second model trained separately, for the two-model form.</p>
+<p>Also owed from finding 7: the same test at the letter where the choice waits, and a second model trained separately, for the two-model form. The measure that separates giving the other answer from erasing this one is the mirror of finding 8.</p>
+<p>Owed from finding 8: the patch with the later scaling held fixed, a patch trained against the model's error in place of one solved for, and the same reading at an earlier step.</p>
 <p>After that, the designed step is one edit per kind of change (Facts, Rules, Manner,
 Identity, Priorities, Confidence, Circumstances, Process, Structure, Model,
 Premises), to see whether each lands in a different place and shape in the

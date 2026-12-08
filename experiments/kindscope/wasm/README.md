@@ -23,7 +23,7 @@ The engine behind the Kindscope page (`docs/kindscope/`). One Rust file, no depe
 | The published score, on the published 129,429 positions, under CAL-1's windowing | 1.007349096130 bits per byte against the model card's 1.007349040026; difference 5.6e-8 | `cal_result.json` (`examples/cal.rs`) |
 | Against an independent NumPy float64 forward pass, ten cases, with and without interventions | logits within 1.6e-5, writes within 3.5e-6 | `parity_result.txt` (`tests/ref.py`, `tests/parity.mjs`) |
 | Gradients against central finite differences in float64 (13 writes at 3 positions; up to 13 weight tensors) | within 0.4% on every case | same |
-| The page: model starts and its hash is checked, every preset answers, the trace finishes, the cell actions and the weight change run, 18 stakes listed, closed block set | ok | `tests/check_page.py` |
+| The page: model starts and its hash is checked, every preset answers, the trace finishes, the cell actions and the weight change run, 20 stakes listed, the fold section reads its three pictures, closed block set | ok | `tests/check_page.py` |
 
 The corpus for the first row is `roneneldan/TinyStories` `TinyStories-valid.txt` (sha256 `94e43181…cb38b4`, the
 digest CAL-1 records); it is not kept in the repository.
