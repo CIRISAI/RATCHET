@@ -1,0 +1,10 @@
+[package]
+name = "trace_engine"
+version = "0.0.1"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3

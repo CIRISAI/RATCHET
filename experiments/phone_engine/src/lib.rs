@@ -5,6 +5,8 @@
 //! one token at a time (the recurrent form of the linear-attention layers). It is the lane every faster lane
 //! (quantised, aarch64, speculative) is held to. It is not meant to be fast.
 
+pub mod gw;
+
 use std::collections::HashMap;
 use std::fs;
 
