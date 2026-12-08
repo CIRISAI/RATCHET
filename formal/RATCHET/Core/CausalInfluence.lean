@@ -69,7 +69,7 @@ theorem CI1_f_nonneg
     -- Division of non-negative by positive is non-negative
     exact div_nonneg h_num_nonneg (le_of_lt h_denom_pos)
 
-/-- CI-2: Unrestricted model fits at least as well as restricted.
+/-! CI-2: Unrestricted model fits at least as well as restricted.
 
     This is an axiom of OLS regression: adding predictors to a linear model
     cannot increase the residual sum of squares (RSS) in-sample. This follows
@@ -89,10 +89,9 @@ theorem CI1_f_nonneg
 
     Reference: Any standard econometrics text, e.g., Greene (2018) Ch. 4
 -/
-axiom CI2_nested_rss (rss_r rss_u : ℝ)
-    (h_nested : True)  -- Models are properly nested
-    (h_ols : True) :   -- Using OLS estimation
-    rss_u ≤ rss_r
+-- REMOVED 2026-12-08: `CI2_nested_rss` was an axiom whose two hypotheses were `True`, so it stated that every
+-- real number is at most every other, and False followed from it. Nothing used it. The true statement (OLS on a
+-- nested design leaves RSS_u ≤ RSS_r) needs the projection argument above and is not formalised here.
 
 /-- Cross-correlation asymmetry measure.
     Positive = X leads Y, Negative = Y leads X. -/

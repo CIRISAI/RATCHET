@@ -124,31 +124,45 @@ theorem K4_bounded (k : ℕ) (ρ : ℝ) (hk : k ≥ 1) (hρ₁ : 0 ≤ ρ) (hρ�
       calc (k : ℝ) = k * 1 := (mul_one _).symm
         _ ≤ k * (1 + ρ * (k - 1)) := mul_le_mul_of_nonneg_left hdenom_ge_one (le_of_lt hk_pos)
 
-/-- K-5 (P5): k_eff is continuous in ρ on [0,1] for k ≥ 2.
+/-- K-5 (P5): k_eff is continuous in ρ on [0, ∞) for k ≥ 2: there the denominator 1 + ρ(k-1) ≥ 1.
 
-    PROOF STRATEGY: The function k / (1 + ρ * (k-1)) is continuous where the
-    denominator is nonzero. For ρ ≥ 0 and k ≥ 2, the denominator 1 + ρ(k-1) ≥ 1 > 0.
+    CORRECTED 2026-12-08: this was an axiom stating continuity on all of ℝ, which is false (for k = 2 the
+    denominator vanishes at ρ = -1, where Lean's division gives 0 and the function jumps). Now a theorem on the
+    domain the docstring always meant. -/
+theorem K5_continuousOn (k : ℕ) (hk : k ≥ 2) :
+    ContinuousOn (fun ρ : ℝ => k_eff k ρ) (Set.Ici 0) := by
+  have hk1 : ¬ k ≤ 1 := by omega
+  simp only [k_eff, hk1, if_false]
+  apply ContinuousOn.div continuousOn_const
+  · exact (continuous_const.add (continuous_id.mul continuous_const)).continuousOn
+  · intro ρ hρ
+    have hρ0 : (0 : ℝ) ≤ ρ := hρ
+    have hk2 : (1 : ℝ) ≤ (k : ℝ) - 1 := by
+      have : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+      linarith
+    have : 0 ≤ ρ * ((k : ℝ) - 1) := mul_nonneg hρ0 (by linarith)
+    linarith
 
-    A complete proof would require:
-    1. Restrict domain to {ρ : ℝ | ρ ≥ 0} using Subtype
-    2. Prove denominator > 0 on this restricted domain
-    3. Apply Continuous.div with the domain restriction
+/-- K-6 (P6): as k → ∞ with fixed ρ > 0, k_eff → 1/ρ. For k ≥ 2, k_eff k ρ = 1 / (ρ + (1-ρ)/k).
 
-    AXIOMATIZED: Domain restriction requires additional type machinery. -/
-axiom K5_continuous (k : ℕ) (hk : k ≥ 2) :
-    Continuous (fun ρ : ℝ => k_eff k ρ)
-
-/-- K-6 (P6): Asymptotic behavior - as k → ∞ with fixed ρ > 0, k_eff → 1/ρ.
-
-    PROOF STRATEGY:
-    k_eff k ρ = k / (1 + ρ(k-1))
-             = k / (ρk + (1-ρ))
-             = 1 / (ρ + (1-ρ)/k)
-
-    As k → ∞, (1-ρ)/k → 0, so the limit is 1/ρ.
-
-    AXIOMATIZED: Requires Filter.Tendsto manipulation for Nat → ℝ limits. -/
-axiom K6_asymptotic_limit (ρ : ℝ) (hρ_pos : 0 < ρ) :
-    Filter.Tendsto (fun k : ℕ => k_eff k ρ) Filter.atTop (nhds (1 / ρ))
+    CORRECTED 2026-12-08: was an axiom; now proved. -/
+theorem K6_asymptotic_limit (ρ : ℝ) (hρ_pos : 0 < ρ) :
+    Filter.Tendsto (fun k : ℕ => k_eff k ρ) Filter.atTop (nhds (1 / ρ)) := by
+  have h1 : Filter.Tendsto (fun k : ℕ => ρ + (1 - ρ) / (k : ℝ)) Filter.atTop (nhds (ρ + 0)) :=
+    tendsto_const_nhds.add (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop)
+  rw [add_zero] at h1
+  have h2 := h1.inv₀ hρ_pos.ne'
+  rw [← one_div] at h2
+  refine h2.congr' ?_
+  filter_upwards [Filter.eventually_ge_atTop 2] with k hk
+  have hk1 : ¬ k ≤ 1 := by omega
+  have hkpos : (0 : ℝ) < k := by
+    have : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+    linarith
+  simp only [k_eff, hk1, if_false]
+  have e : ρ + (1 - ρ) / (k : ℝ) = (1 + ρ * ((k : ℝ) - 1)) / k := by
+    field_simp
+    ring
+  rw [e, inv_div]
 
 end RATCHET.EffectiveConstraints

@@ -68,20 +68,26 @@ Moving from rigidity (high ρ) to healthy (moderate ρ) requires
 passing through the critical zone where χ peaks.
 -/
 
-/-- AXIOM: χ comparison for intervention paradox proof.
+/-- χ comparison for the intervention paradox, at ε = (ρ_start - ρ_crit)/2: the point halfway to ρ_crit has
+    the larger χ, since ε^(-γ) > (2ε)^(-γ) for γ > 0.
 
-    When ρ_start > ρ_crit and ε = (ρ_start - ρ_crit)/2,
-    χ(ρ_crit + ε) > χ(ρ_start).
-
-    PROOF SKETCH: Distance from (ρ_crit + ε) to ρ_crit is ε.
-    Distance from ρ_start to ρ_crit is 2ε.
-    Since χ ~ distance^(-γ) and γ > 0:
-      ε^(-γ) > (2ε)^(-γ) ⟺ (2ε)^γ > ε^γ ⟺ 2^γ > 1 ✓
-
-    AXIOMATIZED: Requires Real.rpow manipulation with negative exponents. -/
-axiom IP1_chi_comparison (params : CriticalParams) (ρ_start : ℝ) (ε : ℝ)
-    (h_start_above : ρ_start > params.ρ_crit) (h_start_le_one : ρ_start ≤ 1) :
-    χ params (params.ρ_crit + ε) > χ params ρ_start
+    CORRECTED 2026-12-08: this was an axiom for EVERY ε, which is false (at ε = ρ_start - ρ_crit it states
+    χ(ρ_start) > χ(ρ_start)), and IP-1 was proved from it. Now a theorem for the ε IP-1 uses. -/
+theorem IP1_chi_comparison (params : CriticalParams) (ρ_start : ℝ)
+    (h_start_above : ρ_start > params.ρ_crit) :
+    χ params (params.ρ_crit + (ρ_start - params.ρ_crit) / 2) > χ params ρ_start := by
+  have hε : 0 < (ρ_start - params.ρ_crit) / 2 := by linarith
+  have h1 : params.ρ_crit + (ρ_start - params.ρ_crit) / 2 ≠ params.ρ_crit := by linarith
+  have h2 : ρ_start ≠ params.ρ_crit := ne_of_gt h_start_above
+  unfold χ
+  rw [if_neg h1, if_neg h2]
+  have a1 : |params.ρ_crit + (ρ_start - params.ρ_crit) / 2 - params.ρ_crit| = (ρ_start - params.ρ_crit) / 2 := by
+    rw [show params.ρ_crit + (ρ_start - params.ρ_crit) / 2 - params.ρ_crit = (ρ_start - params.ρ_crit) / 2 by ring]
+    exact abs_of_pos hε
+  have a2 : |ρ_start - params.ρ_crit| = ρ_start - params.ρ_crit := abs_of_pos (by linarith)
+  rw [a1, a2]
+  apply mul_lt_mul_of_pos_left _ params.h_A_pos
+  exact Real.rpow_lt_rpow_of_exponent_neg hε (by linarith) (by linarith [params.h_γ_pos])
 
 /-- IP-1: Intervention Paradox Core Theorem.
 
@@ -121,7 +127,7 @@ theorem IP1_intervention_paradox (params : CriticalParams)
     -- Distance from ρ_transit to ρ_crit is ε
     -- Distance from ρ_start to ρ_crit is 2ε
     -- Since χ ~ distance^(-γ), smaller distance → larger χ
-    exact IP1_chi_comparison params ρ_start ε h_start_above h_start_le_one
+    exact IP1_chi_comparison params ρ_start h_start_above
 
 /-- IP-2: Path Through Critical Zone is Unavoidable.
 
@@ -264,23 +270,8 @@ structure S3AdditionRate where
   h_pos : rate > 0
   h_gradual : rate < 0.1  -- at most 10% per time unit
 
-/-- IP-6: Gradual S3 addition reduces χ without critical spike.
-
-    S3 agents dilute correlation gradually, keeping the system
-    away from the critical zone.
-
-    PROOF STRATEGY:
-    1. χ increases because ρ_new is closer to ρ_crit (uses rpow_neg_exp_antimono)
-    2. The increase is bounded because the rate is gradual (s3_rate.rate < 0.1)
-       and the derivative of χ is finite away from ρ_crit
-
-    AXIOMATIZED: Requires modeling the gradual dynamics with bounded derivatives. -/
-axiom IP6_S3_reduces_chi (params : CriticalParams) (ρ : ℝ)
-    (h_rigidity : ρ > 0.7) (h_above_crit : ρ > params.ρ_crit)
-    (s3_rate : S3AdditionRate) (t : ℝ) (ht : t > 0) :
-    let ρ_new := ρ * (1 - s3_rate.rate * t)
-    ρ_new > params.ρ_crit →
-    χ params ρ_new > χ params ρ ∧
-    χ params ρ_new < χ params ρ * (1 + s3_rate.rate * t * 10)
+/-! IP-6 (gradual S3 addition keeps χ bounded) was an axiom here and is REMOVED 2026-12-08: as stated it is false
+(its upper bound χ(ρ_new) < χ(ρ)(1 + 10 r t) fails for large γ, since χ(ρ_new)/χ(ρ) = (d/d_new)^γ is unbounded in
+γ while the bound is fixed). Nothing used it. A corrected statement would need γ bounded in terms of r t. -/
 
 end RATCHET.CCA.InterventionParadox

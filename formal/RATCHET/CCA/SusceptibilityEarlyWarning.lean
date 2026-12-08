@@ -88,24 +88,11 @@ axiom SEW1_susceptibility_diverges (params : CriticalParams) (A : ℝ) (hA : A >
     ∀ M > 0, ∃ δ > 0, ∀ ρ : ℝ, 0 < |ρ - params.ρ_crit| → |ρ - params.ρ_crit| < δ →
       χ_model params ρ A > M
 
-/-- SEW-2: χ threshold crossing precedes ρ threshold crossing.
-
-    If χ_threshold < M (divergence bound), then χ > χ_threshold
-    while ρ is still safely away from ρ_crit.
-
-    This provides early warning: χ spikes before ρ crosses danger zone.
-
-    PROOF STRATEGY: By SEW1, for any χ_threshold, there exists δ such that
-    |ρ - ρ_crit| < δ implies χ > χ_threshold. Choose ρ_early with
-    |ρ_danger - ρ_crit| < |ρ_early - ρ_crit| < δ. Then χ(ρ_early) > χ_threshold
-    while ρ_early is further from critical than ρ_danger.
-
-    AXIOMATIZED: Requires combining SEW1 with interval existence arguments. -/
-axiom SEW2_chi_precedes_rho (params : CriticalParams) (A : ℝ) (hA : A > 0)
-    (χ_threshold : ℝ) (hχ : χ_threshold > 0)
-    (ρ_danger : ℝ) (hρ_danger : |ρ_danger - params.ρ_crit| < |params.ρ_crit| / 2) :
-    ∃ ρ_early : ℝ, |ρ_early - params.ρ_crit| > |ρ_danger - params.ρ_crit| ∧
-                   χ_model params ρ_early A > χ_threshold
+/-! SEW-2 (χ threshold crossing precedes ρ threshold crossing) was an axiom here and is REMOVED 2026-12-08:
+as stated it is false. It asks for ρ_early FARTHER from ρ_crit than ρ_danger with χ above ANY positive threshold;
+χ is bounded away from ρ_crit, so a threshold above that bound has no such ρ_early. The proof strategy in its old
+docstring went the wrong way (SEW-1 gives points CLOSER to ρ_crit). Nothing used it. A true version must bound the
+threshold by χ at |ρ_danger - ρ_crit|. -/
 
 /-- SEW-3: Peak χ occurs just before the critical point.
 

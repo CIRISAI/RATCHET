@@ -199,10 +199,27 @@ axiom s3_stability_threshold (ac : AgentCorrelations) (params : CriticalParams)
     (h_s1 : f1 ≥ 0.2) (h_s3 : f3 ≥ 0.13) :
     system_rho ac f1 f2 f3 < params.ρ_critical + 0.15
 
-/-- AXIOM: For large k, k_eff → 1/ρ.
-    Mathematical limit, requires Filter.Tendsto formalization -/
-axiom k_eff_limit (ρ : ℝ) (h_pos : 0 < ρ) (h_bound : ρ < 1) :
-    Filter.Tendsto (fun k : ℕ => k_eff k ρ) Filter.atTop (nhds (1 / ρ))
+/-- For large k, k_eff → 1/ρ. CORRECTED 2026-12-08: was an axiom; now proved (for k ≥ 2,
+    k_eff k ρ = 1 / (ρ + (1-ρ)/k)). `h_bound` is not needed and is kept so callers do not change. -/
+theorem k_eff_limit (ρ : ℝ) (h_pos : 0 < ρ) (_h_bound : ρ < 1) :
+    Filter.Tendsto (fun k : ℕ => k_eff k ρ) Filter.atTop (nhds (1 / ρ)) := by
+  have h1 : Filter.Tendsto (fun k : ℕ => ρ + (1 - ρ) / (k : ℝ)) Filter.atTop (nhds (ρ + 0)) :=
+    tendsto_const_nhds.add (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop)
+  rw [add_zero] at h1
+  have h2 := h1.inv₀ h_pos.ne'
+  rw [← one_div] at h2
+  refine h2.congr' ?_
+  filter_upwards [Filter.eventually_ge_atTop 2] with k hk
+  have hk0 : k ≠ 0 := by omega
+  have hk1 : k ≠ 1 := by omega
+  have hkpos : (0 : ℝ) < k := by
+    have : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+    linarith
+  simp only [k_eff, hk0, hk1, if_false]
+  have e : ρ + (1 - ρ) / (k : ℝ) = (1 + ρ * ((k : ℝ) - 1)) / k := by
+    field_simp
+    ring
+  rw [e, inv_div]
 
 /-! # Phase Classification -/
 
