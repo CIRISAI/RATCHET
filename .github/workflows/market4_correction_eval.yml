@@ -549,7 +549,7 @@ jobs:
               echo "::error::could not claim $1 (GitHub API answered $code six times)"; return 2
             }
             worker() {
-              local n=0 c t taken="" listed=0
+              local n=0 c t taken="" listed=0 crc=0
               while read -r c t; do
                 n=$((n + 1))
                 mkdir "$RUNNER_TEMP/tried/$t" 2>/dev/null || continue      # another worker of this lane has it
@@ -558,11 +558,14 @@ jobs:
                   if [ $((SECONDS - listed)) -ge 20 ] || [ "$listed" = 0 ]; then taken=$(claimed_elsewhere); listed=$SECONDS; fi
                   grep -qxF "$t" <<< "$taken" && continue
                 fi
-                claim "$t"; case $? in 0) ;; 1) continue ;; *) return 1 ;; esac
+                # the step shell runs with -e: take the status without letting a refused claim end the worker
+                crc=0; claim "$t" || crc=$?
+                case $crc in 0) ;; 1) continue ;; *) return 1 ;; esac
                 [ "$n" -gt "$OWN" ] && echo "::notice::lane $THIS_LANE took $t from another lane's share"
                 echo "$c $t" >> out/_lane/claimed.txt
                 run_one "$c" "$t" < /dev/null
               done < "$CAND"
+              return 0
             }
             PIDS=()
             for w in $(seq 1 "$LANE_WIDTH"); do worker & PIDS+=($!); sleep 2; done
