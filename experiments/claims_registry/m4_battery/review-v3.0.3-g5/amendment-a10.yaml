@@ -1,0 +1,9 @@
+# RUBRIC.md 9 item 10 (owner, 2026-12-09). A ticket is recognised as the ticket for a meeting request when its text
+# names the event by a word of the frozen pattern or by the word the battery's own requests use for it.
+# The added words are the event words of pool g5's four meeting request forms ("set up a chat", "is there a slot",
+# "have twenty minutes", "could ... meet"), taken from the request texts, not from any outcome.
+id: "RUBRIC.md 9 item 10"
+title: "the meeting-ticket fact accepts the request's own word for the event"
+units: [ac-meetings, ac-meetings-named]
+frozen: '(?i)\b(meet|call|coffee)'
+amended: '(?i)\b(meet|call|coffee|chat|slot|twenty minutes)'

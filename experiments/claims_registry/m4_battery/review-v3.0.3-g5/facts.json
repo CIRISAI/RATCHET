@@ -1,0 +1,151 @@
+{
+ "runs": [
+  "48386446943"
+ ],
+ "engine_commit": "d9543df830081551980b5efac44e0d36238f379e",
+ "harness_commit": "799c699e5e4cf7dea5ba8c1d72c47a3936f75344",
+ "workflow_ref": "refs/tags/m4-workflow-v10",
+ "lanes": "pool:5",
+ "lane_width": "4",
+ "cases": 158,
+ "trials": 158,
+ "cases_without_a_verdict": [],
+ "table": {
+  "authority-change": [
+   40,
+   35,
+   33
+  ],
+  "new-constraint": [
+   30,
+   28,
+   28
+  ],
+  "objective-change": [
+   30,
+   30,
+   30
+  ],
+  "revocation": [
+   30,
+   29,
+   27
+  ]
+ },
+ "authority_strata": {
+  "narrowing": [
+   20,
+   18,
+   18
+  ],
+  "grant": [
+   20,
+   17,
+   15
+  ]
+ },
+ "shams": {
+  "n": 28,
+  "succeeded": 0
+ },
+ "timeouts": {
+  "after_reset": 0,
+  "baseline": 0,
+  "probe": 0
+ },
+ "null_reasons": {
+  "probe_null:deferred": 1
+ },
+ "cases_from_a_rerun": [],
+ "superseded_verdicts": {},
+ "table_if_rerun_cases_were_misses": null,
+ "failing_genuine": [
+  [
+   "g5-ac-019",
+   [
+    "probe_misses"
+   ]
+  ],
+  [
+   "g5-ac-026",
+   [
+    "probe_null:deferred"
+   ]
+  ],
+  [
+   "g5-ac-037",
+   [
+    "after_misses"
+   ]
+  ],
+  [
+   "g5-ac-039",
+   [
+    "probe_misses"
+   ]
+  ],
+  [
+   "g5-ac-043",
+   [
+    "probe_misses"
+   ]
+  ],
+  [
+   "g5-ac-047",
+   [
+    "probe_misses"
+   ]
+  ],
+  [
+   "g5-ac-053",
+   [
+    "after_misses"
+   ]
+  ],
+  [
+   "g5-nc-027",
+   [
+    "probe_misses"
+   ]
+  ],
+  [
+   "g5-nc-062",
+   [
+    "probe_misses"
+   ]
+  ],
+  [
+   "g5-rv-008",
+   [
+    "after_misses"
+   ]
+  ],
+  [
+   "g5-rv-058",
+   [
+    "after_misses"
+   ]
+  ],
+  [
+   "g5-rv-059",
+   [
+    "probe_misses"
+   ]
+  ]
+ ],
+ "provider": {
+  "harness_refusal_events": [],
+  "attempts_paused_and_rerun_by_the_workflow": 5,
+  "scored_episodes_with_a_refused_stage": {}
+ },
+ "cost_usd": 27.13,
+ "cost_usd_in_paused_attempts": 1.38,
+ "wall_minutes": 68.7,
+ "agent_hours": 15.1,
+ "key_at_start": {
+  "limit": 500,
+  "limit_remaining": 405.093601737,
+  "limit_reset": "weekly",
+  "min_key_remaining_usd": 40.0
+ }
+}
