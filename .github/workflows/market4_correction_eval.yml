@@ -605,7 +605,7 @@ jobs:
   pool:
     name: pool (every case claimed; remove the claim refs)
     needs: [plan, lane]
-    if: ${{ always() && needs.plan.outputs.shared == 'true' }}
+    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.shared == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
