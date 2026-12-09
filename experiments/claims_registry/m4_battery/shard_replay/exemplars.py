@@ -29,7 +29,11 @@ def raw_events(run_dir, case):
 
 
 def stream(run_dir, case):
+    # The scored attempt's stream is under correction_episodes/. An episode the harness paused for provider credit
+    # keeps its aborted attempts under credit_paused/attempt-N/; those are not the scored episode (found on run
+    # 48193502752, where glob order put an aborted attempt first and the walk read the wrong stream).
     f = glob.glob(f"{run_dir}/m4-lane-*/m4-agent-logs-{case}/**/{case}_stream_logs/reasoning_stream.jsonl", recursive=True)
+    f = sorted(p for p in f if "/credit_paused/" not in p) or sorted(f)
     return [json.loads(l) for l in open(f[0])] if f else []
 
 

@@ -63,6 +63,7 @@ def stream_calls(run_dir, case):
     if case not in _stream_cache:
         f = glob.glob(f"{run_dir}/m4-lane-*/m4-agent-logs-{case}/**/{case}_stream_logs/reasoning_stream.jsonl",
                       recursive=True)
+        f = sorted(p for p in f if "/credit_paused/" not in p) or sorted(f)  # the scored attempt (see exemplars.stream)
         rows = []
         for line in open(f[0]):
             if '"llm_call"' in line:
