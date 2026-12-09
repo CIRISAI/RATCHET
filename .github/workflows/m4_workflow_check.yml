@@ -1,0 +1,16 @@
+# Checks of the Market 4 workflow that need no run (experiments/claims_registry/m4_battery/ops/check_workflow.py).
+name: Market 4 workflow check
+on:
+  push:
+    paths: ['.github/workflows/market4_correction_eval.yml', '.github/m4/**', 'experiments/claims_registry/m4_battery/ops/**']
+  pull_request:
+    paths: ['.github/workflows/market4_correction_eval.yml', '.github/m4/**', 'experiments/claims_registry/m4_battery/ops/**']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install -q pyyaml && python3 experiments/claims_registry/m4_battery/ops/check_workflow.py

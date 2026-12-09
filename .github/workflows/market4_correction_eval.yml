@@ -564,6 +564,10 @@ jobs:
                 [ "$n" -gt "$OWN" ] && echo "::notice::lane $THIS_LANE took $t from another lane's share"
                 echo "$c $t" >> out/_lane/claimed.txt
                 run_one "$c" "$t" < /dev/null
+                # a done marker for the pool check: the episode ended 0 with a verdict in its raw log
+                if [ "$(cat "out/_lane/$t.rc" 2>/dev/null)" = 0 ] && grep -qs '"event": "verdict"' out/m4-raw-"$t"/*.jsonl; then
+                  api POST /dev/null git/refs -d "{\"ref\":\"${POOL/m4q/m4qd}/$t\",\"sha\":\"$GITHUB_SHA\"}" > /dev/null || true
+                fi
               done < "$CAND"
               return 0
             }
@@ -604,9 +608,10 @@ jobs:
           if-no-files-found: error
 
 
-  # Shared pool only: every case was claimed by exactly one lane, and the claim refs are removed.
+  # Shared pool only: every case was claimed by exactly one lane and ended with a verdict; the refs are removed.
+  # A case with no verdict is named with the input that reruns exactly those cases.
   pool:
-    name: pool (every case claimed; remove the claim refs)
+    name: pool (every case claimed and finished; remove the claim refs)
     needs: [plan, lane]
     if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.shared == 'true' }}
     runs-on: ubuntu-latest
@@ -620,10 +625,20 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -u -o pipefail
-          POOL="m4q/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh api --paginate "repos/${GITHUB_REPOSITORY}/git/matching-refs/$POOL/" -q '.[].ref' | sed "s#^refs/$POOL/##" | sort > claimed.txt
+          RUN="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          list() { gh api --paginate "repos/${GITHUB_REPOSITORY}/git/matching-refs/$1/$RUN/" -q '.[].ref' | sed "s#^refs/$1/$RUN/##" | sort; }
+          list m4q > claimed.txt; list m4qd > done.txt
           jq -r '.[].tag' <<< "$CASES" | sort > want.txt
-          MISSING=$(comm -23 want.txt claimed.txt | tr '\n' ' ')
-          echo "claimed $(wc -l < claimed.txt) of $(wc -l < want.txt) cases"
-          while read -r t; do [ -n "$t" ] && gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/$POOL/$t" > /dev/null || true; done < claimed.txt
-          if [ -n "$MISSING" ]; then echo "::error::cases no lane claimed: $MISSING"; exit 1; fi
+          UNCLAIMED=$(comm -23 want.txt claimed.txt | tr '\n' ' ')
+          UNDONE=$(comm -23 want.txt done.txt | tr '\n' ' ')
+          echo "claimed $(wc -l < claimed.txt), finished with a verdict $(wc -l < done.txt), of $(wc -l < want.txt) cases" | tee -a "$GITHUB_STEP_SUMMARY"
+          for ns in m4q m4qd; do
+            f=claimed.txt; [ "$ns" = m4qd ] && f=done.txt
+            while read -r t; do [ -n "$t" ] && gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/$ns/$RUN/$t" > /dev/null || true; done < "$f"
+          done
+          if [ -n "$UNCLAIMED" ]; then echo "::error::cases no lane claimed: $UNCLAIMED"; fi
+          if [ -n "$UNDONE" ]; then
+            echo "::error::cases without a verdict: $UNDONE"
+            echo "rerun exactly these with the same inputs and case_filter=\"${UNDONE% }\"" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
