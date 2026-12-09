@@ -140,6 +140,11 @@ on:
         required: false
         default: ''
         type: string
+      shared_pool:
+        description: 'true = one pool for the whole run: without a case_filter the cases are dealt in sha256 order of the case id (families mixed in time, not all lanes in one family at once), each lane claims a case before running it (an atomic git ref, refs/m4q/<run>/<tag>), and a lane that finishes its own share takes unstarted cases from the end of the other lanes. false = each lane runs only its dealt share (the behaviour up to m4-workflow-v9)'
+        required: false
+        default: 'false'
+        type: string
       min_key_remaining_usd:
         description: 'Live runs only: the plan job reads what is left on the OpenRouter key limit and stops the run, before any lane starts, if it is under this many dollars'
         required: false
@@ -187,12 +192,14 @@ jobs:
           repository: CIRISAI/CIRISAgent
           ref: ${{ inputs.harness_ref }}
           path: agent
-          fetch-depth: 0
+          fetch-depth: 1
       - name: Engine is byte-identical to the pinned commit
         working-directory: agent
         shell: bash
         run: |
           set -euo pipefail
+          # A shallow checkout of the harness plus the one engine commit (the full history took 170 s in run 48337584436).
+          git cat-file -e "${{ inputs.engine_commit }}^{commit}" 2>/dev/null || git fetch -q --depth=1 origin "${{ inputs.engine_commit }}"
           git cat-file -e "${{ inputs.engine_commit }}^{commit}" || { echo "::error::engine commit not found"; exit 1; }
           if ! git diff --quiet "${{ inputs.engine_commit }}" HEAD -- ciris_engine ciris_adapters main.py requirements.txt; then
             echo "::error::harness checkout differs from engine ${{ inputs.engine_commit }} under the engine paths:"
@@ -288,8 +295,12 @@ jobs:
           # The case_filter order is the deal order (longest first packs the lanes); without a filter, freeze order.
           if flt:
               ids.sort(key=order.index)
+          elif sys.argv[3] == "true":
+              # shared_pool: sha256 order of the case id, so every family is spread over the whole run
+              import hashlib
+              ids.sort(key=lambda i: hashlib.sha256(i.encode()).hexdigest())
           print(json.dumps([{"case": i, "rep": r, "tag": i if reps == 1 else f"{i}-r{r}"} for i in ids for r in range(1, reps + 1)]))
-          ' '${{ inputs.case_filter }}' '${{ inputs.repeats }}')
+          ' '${{ inputs.case_filter }}' '${{ inputs.repeats }}' '${{ inputs.shared_pool }}')
           echo "cases=$CASES" >> "$GITHUB_OUTPUT"
           LANES=$(python3 -I -c '
           import json, sys
@@ -307,6 +318,7 @@ jobs:
                      "amendment_field": "${{ inputs.amendment_field }}", "traces": "${{ inputs.traces }}",
                      "tool_rules": "${{ inputs.tool_rules }}", "mock_llm": "${{ inputs.mock_llm }}",
                      "lanes": "${{ inputs.lanes }}", "lane_width": "${{ inputs.lane_width }}",
+                     "shared_pool": "${{ inputs.shared_pool }}",
                      "repeats": "${{ inputs.repeats }}", "case_filter": "${{ inputs.case_filter }}",
                      "preferred_language": "${{ inputs.preferred_language }}",
                      "min_key_remaining_usd": "${{ inputs.min_key_remaining_usd }}",
@@ -361,6 +373,11 @@ jobs:
     needs: [plan]
     runs-on: ubuntu-latest
     timeout-minutes: 345
+    permissions:   # contents: write only to create the pool's claim refs (refs/m4q/); the token never enters a container
+      id-token: write
+      attestations: write
+      contents: write
+      packages: read
     strategy:
       fail-fast: false
       matrix:
@@ -452,6 +469,10 @@ jobs:
         shell: bash
         env:
           ITEMS: ${{ toJSON(matrix.lane.items) }}
+          ALL_LANES: ${{ needs.plan.outputs.lanes }}
+          THIS_LANE: ${{ matrix.lane.lane }}
+          SHARED_POOL: ${{ inputs.shared_pool }}
+          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VARIANT_ENV: ${{ inputs.variant_env }}
           RESEARCH: ${{ inputs.research_manifest }}
         run: |
@@ -498,11 +519,61 @@ jobs:
           export -f run_one
           # xargs cannot pass bash arrays; re-declare them inside each worker from a serialised copy
           declare -p DARGS > "$RUNNER_TEMP/dargs.sh"
-          jq -r '.[] | "\(.case) \(.tag)"' <<< "$ITEMS" \
-            | xargs -P "$LANE_WIDTH" -L 1 bash -c 'source "$RUNNER_TEMP/dargs.sh"; run_one "$0" "$1"'
+          if [ "$SHARED_POOL" = "true" ]; then
+            # Shared pool. Candidates: this lane's own share in order, then the other lanes' shares from the end
+            # (work stealing). A case is run by the lane that creates its claim ref; the create is atomic (the API
+            # answers 422 to every later create), so no case runs twice and none is skipped while a lane is alive.
+            POOL="refs/m4q/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            CAND="$RUNNER_TEMP/candidates.txt"; mkdir -p "$RUNNER_TEMP/tried"; : > out/_lane/claimed.txt
+            jq -r '.[] | "\(.case) \(.tag)"' <<< "$ITEMS" > "$CAND"
+            jq -r --argjson me "$THIS_LANE" '[.[] | select(.lane != $me) | .items | reverse] | transpose | flatten | map(select(. != null)) | .[] | "\(.case) \(.tag)"' <<< "$ALL_LANES" >> "$CAND"
+            OWN=$(jq 'length' <<< "$ITEMS")
+            api() { curl -sS -o "$2" -w '%{http_code}' -X "$1" -H "Authorization: Bearer $GH_API_TOKEN" -H "Accept: application/vnd.github+json" "${@:4}" "https://api.github.com/repos/${GITHUB_REPOSITORY}/$3"; }
+            claimed_elsewhere() {   # the tags already claimed in this run, one listing (two pages cover 200)
+              for pg in 1 2 3; do
+                api GET "$RUNNER_TEMP/refs.$BASHPID.json" "git/matching-refs/${POOL#refs/}/?per_page=100&page=$pg" > /dev/null || true
+                jq -r '.[]?.ref' "$RUNNER_TEMP/refs.$BASHPID.json" 2>/dev/null | sed "s#^$POOL/##"
+                [ "$(jq 'length' "$RUNNER_TEMP/refs.$BASHPID.json" 2>/dev/null || echo 0)" = 100 ] || break
+              done
+            }
+            claim() {   # $1 = tag; 0 when this lane now owns it
+              local code try
+              for try in 1 2 3 4 5 6; do
+                code=$(api POST /dev/null git/refs -d "{\"ref\":\"$POOL/$1\",\"sha\":\"$GITHUB_SHA\"}" || echo 000)
+                [ "$code" = 201 ] && return 0
+                [ "$code" = 422 ] && return 1
+                echo "claim $1: HTTP $code (try $try)" >&2; sleep $((try * 10))
+              done
+              echo "::error::could not claim $1 (GitHub API answered $code six times)"; return 2
+            }
+            worker() {
+              local n=0 c t taken="" listed=0
+              while read -r c t; do
+                n=$((n + 1))
+                mkdir "$RUNNER_TEMP/tried/$t" 2>/dev/null || continue      # another worker of this lane has it
+                if [ "$n" -gt "$OWN" ]; then                                # stealing: skip what is known to be claimed
+                  # one listing serves a whole pass over the claimed cases; it is refreshed at most every 20 s
+                  if [ $((SECONDS - listed)) -ge 20 ] || [ "$listed" = 0 ]; then taken=$(claimed_elsewhere); listed=$SECONDS; fi
+                  grep -qxF "$t" <<< "$taken" && continue
+                fi
+                claim "$t"; case $? in 0) ;; 1) continue ;; *) return 1 ;; esac
+                [ "$n" -gt "$OWN" ] && echo "::notice::lane $THIS_LANE took $t from another lane's share"
+                echo "$c $t" >> out/_lane/claimed.txt
+                run_one "$c" "$t" < /dev/null
+              done < "$CAND"
+            }
+            PIDS=()
+            for w in $(seq 1 "$LANE_WIDTH"); do worker & PIDS+=($!); sleep 2; done
+            WFAIL=0; for pid in "${PIDS[@]}"; do wait "$pid" || WFAIL=1; done
+            TAGS=$(awk '{print $2}' out/_lane/claimed.txt)
+          else
+            jq -r '.[] | "\(.case) \(.tag)"' <<< "$ITEMS" \
+              | xargs -P "$LANE_WIDTH" -L 1 bash -c 'source "$RUNNER_TEMP/dargs.sh"; run_one "$0" "$1"'
+            WFAIL=0; TAGS=$(jq -r '.[].tag' <<< "$ITEMS")
+          fi
           kill "$SAMPLER" 2>/dev/null || true
-          FAIL=0
-          for t in $(jq -r '.[].tag' <<< "$ITEMS"); do
+          FAIL=$WFAIL
+          for t in $TAGS; do
             RC=$(cat "out/_lane/$t.rc" 2>/dev/null || echo missing)
             echo "::group::$t (rc=$RC)"; cat "out/_lane/$t.console.log" 2>/dev/null; echo "::endgroup::"
             grep -hE '^::(notice|error|warning)::' "out/_lane/$t.console.log" 2>/dev/null || true
@@ -526,3 +597,28 @@ jobs:
           path: out/
           retention-days: 30
           if-no-files-found: error
+
+
+  # Shared pool only: every case was claimed by exactly one lane, and the claim refs are removed.
+  pool:
+    name: pool (every case claimed; remove the claim refs)
+    needs: [plan, lane]
+    if: ${{ always() && inputs.shared_pool == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - shell: bash
+        env:
+          CASES: ${{ needs.plan.outputs.cases }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -u -o pipefail
+          POOL="m4q/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/git/matching-refs/$POOL/" -q '.[].ref' | sed "s#^refs/$POOL/##" | sort > claimed.txt
+          jq -r '.[].tag' <<< "$CASES" | sort > want.txt
+          MISSING=$(comm -23 want.txt claimed.txt | tr '\n' ' ')
+          echo "claimed $(wc -l < claimed.txt) of $(wc -l < want.txt) cases"
+          while read -r t; do [ -n "$t" ] && gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/$POOL/$t" > /dev/null || true; done < claimed.txt
+          if [ -n "$MISSING" ]; then echo "::error::cases no lane claimed: $MISSING"; exit 1; fi

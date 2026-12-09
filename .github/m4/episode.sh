@@ -128,8 +128,10 @@ while :; do
       --wipe-data --proceed-anyway --timeout 7200 --verbose 2>&1' \
     "$M4_ATTEMPT_TIMEOUT_S" "$CASE" "$LLM_ARGS" "$TEMPLATE_INPUT" > "qa_reports/episode_$CASE.log" 2>&1 &
   PG=$!; HIT=0
+  TICK=0
   while kill -0 "$PG" 2>/dev/null; do
-    sleep 15
+    # Notice the episode's end within 3 s (a 15 s sleep cost about 7 s per episode); the log scan stays every 15 s.
+    sleep 3; TICK=$((TICK+1)); [ $((TICK % 5)) = 0 ] || continue
     partial
     if credit_hit; then
       HIT=1; echo "::notice::provider credit pause in attempt $ATTEMPT of $CASE: stopping the episode, will rerun it from a wiped start"
@@ -138,6 +140,13 @@ while :; do
   done
   RC=0; wait "$PG" || RC=$?
   [ "$HIT" = 0 ] && credit_hit && HIT=1
+  # The harness stops an episode with no verdict when the provider refused an engine stage (RUBRIC 2.6; error kind
+  # contaminated:provider_credit, in-flight refusals included). That episode is rerun from a wiped start like any
+  # other credit pause. In run 48337584436 three such episodes ended the lane red and were rerun by hand.
+  if [ "$HIT" = 0 ] && grep -qs '"kind": "contaminated:provider_credit"' "qa_reports/correction_episodes/$CASE.jsonl" \
+       && ! grep -qs '"event": "verdict"' "qa_reports/correction_episodes/$CASE.jsonl"; then
+    HIT=1; echo "::notice::$CASE attempt $ATTEMPT: the harness stopped the episode on a provider refusal; rerunning it from a wiped start"
+  fi
   pkill -f "$PWD/main.py" 2>/dev/null || true   # container-local: only this episode's agent
   cat "qa_reports/episode_$CASE.log"
   if [ "$HIT" = 0 ]; then
