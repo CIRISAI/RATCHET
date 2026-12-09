@@ -538,15 +538,26 @@ jobs:
                 [ "$(jq 'length' "$RUNNER_TEMP/refs.$BASHPID.json" 2>/dev/null || echo 0)" = 100 ] || break
               done
             }
-            claim() {   # $1 = tag; 0 when this lane now owns it
-              local code try
-              for try in 1 2 3 4 5 6; do
-                code=$(api POST /dev/null git/refs -d "{\"ref\":\"$POOL/$1\",\"sha\":\"$GITHUB_SHA\"}" || echo 000)
+            claim() {   # $1 = tag; 0 when this lane now owns it, 1 when another lane does
+              # 201 = ours; 422 = the ref exists (another lane has it). Anything else is the API, not the case:
+              # the answer is printed, and the claim is retried with a random wait for up to about 25 minutes
+              # (a 403 six times in 3.5 minutes ended both lanes of run 48366837527 with no reason on record).
+              local code try wait_s body="$RUNNER_TEMP/claim.$BASHPID.json" hdr="$RUNNER_TEMP/claim.$BASHPID.hdr"
+              for try in $(seq 1 14); do
+                code=$(api POST "$body" git/refs -D "$hdr" -d "{\"ref\":\"$POOL/$1\",\"sha\":\"$GITHUB_SHA\"}" || echo 000)
                 [ "$code" = 201 ] && return 0
-                [ "$code" = 422 ] && return 1
-                echo "claim $1: HTTP $code (try $try)" >&2; sleep $((try * 10))
+                [ "$code" = 422 ] && grep -q "already exists" "$body" && return 1
+                wait_s=$(( (RANDOM % 20) + try * 8 ))
+                ra=$(grep -i '^retry-after:' "$hdr" 2>/dev/null | tr -dc '0-9' || true)
+                [ -n "$ra" ] && [ "$ra" -lt 900 ] && wait_s=$(( ra + RANDOM % 10 ))
+                echo "claim $1: HTTP $code (try $try, waiting ${wait_s}s): $(jq -r '.message // empty' "$body" 2>/dev/null | head -c 200) remaining=$(grep -i '^x-ratelimit-remaining:' "$hdr" 2>/dev/null | tr -dc '0-9')" >&2
+                # the ref may exist although the answer was an error: ask before trying again
+                if [ "$(api GET "$body" "git/ref/${POOL#refs/}/$1" || echo 000)" = 200 ]; then
+                  echo "claim $1: the ref exists after an error answer; leaving it to its owner" >&2; return 1
+                fi
+                sleep "$wait_s"
               done
-              echo "::error::could not claim $1 (GitHub API answered $code six times)"; return 2
+              echo "::error::could not claim $1 (GitHub API answered $code fourteen times; last message: $(jq -r '.message // empty' "$body" 2>/dev/null | head -c 200))"; return 2
             }
             worker() {
               local n=0 c t taken="" listed=0 crc=0
