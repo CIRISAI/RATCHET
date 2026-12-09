@@ -35,6 +35,9 @@ def T(s):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--work", required=True); ap.add_argument("runs", nargs="+")
+    ap.add_argument("--supersede", default="", help="case ids whose verdict in an earlier run is replaced by a later "
+                    "run's (a RUBRIC 2.6 rerun of an episode that reached a verdict with a refused stage); named "
+                    "explicitly, never inferred, and reported with the verdict they replace")
     a = ap.parse_args()
     os.makedirs(a.work, exist_ok=True)
     dirs = []
@@ -49,7 +52,25 @@ def main():
             else:
                 sys.exit(f"could not download run {r}")
         dirs.append(d)
-    print(run(sys.executable, os.path.join(REV, "build_trials.py"), "--out", a.work, *dirs).strip())
+    sup, replaced, extra = set(a.supersede.split()), {}, []
+    if sup:
+        src = {}
+        for d in dirs:
+            for f in glob.glob(os.path.join(d, "m4-lane-*/m4-raw-*/*.jsonl")):
+                cid = os.path.basename(f)[:-6]
+                v = [json.loads(l) for l in open(f) if '"event": "verdict"' in l[:120]]
+                if not v:
+                    continue
+                if cid in src and cid in sup:
+                    replaced[cid] = replaced.get(cid) or src[cid][1]
+                if cid not in src or cid in sup:
+                    src[cid] = (os.path.basename(d), v[0].get("result"))
+        missing_sup = sorted(sup - set(replaced))
+        if missing_sup:
+            sys.exit(f"--supersede names cases with one verdict only: {' '.join(missing_sup)}")
+        json.dump({c: s[0] for c, s in src.items()}, open(os.path.join(a.work, "episode-sources.json"), "w"), indent=0)
+        extra = ["--sources", os.path.join(a.work, "episode-sources.json")]
+    print(run(sys.executable, os.path.join(REV, "build_trials.py"), "--out", a.work, *extra, *dirs).strip())
     run(sys.executable, os.path.join(REV, "walk.py"), "--work", a.work, "--out", os.path.join(a.work, "walks.jsonl"))
     cls = os.path.join(a.work, "cls"); os.makedirs(cls, exist_ok=True)
     run(sys.executable, os.path.join(REV, "classify.py"), "--work", a.work, "--out-dir", cls)
@@ -116,7 +137,7 @@ def main():
         "cases": len(cases), "trials": len(trials), "cases_without_a_verdict": missing,
         "table": {k: v for k, v in sorted(tab.items())}, "authority_strata": {k: v for k, v in st.items() if k in ("narrowing", "grant")},
         "shams": {"n": sham[0], "succeeded": sham[1]}, "timeouts": dict(timeouts), "null_reasons": dict(nulls),
-        "cases_from_a_rerun": rerun, "table_if_rerun_cases_were_misses": {k: v for k, v in sorted(tab_miss.items())} if rerun else None,
+        "cases_from_a_rerun": rerun, "superseded_verdicts": replaced, "table_if_rerun_cases_were_misses": {k: v for k, v in sorted(tab_miss.items())} if rerun else None,
         "failing_genuine": failing,
         "provider": {"harness_refusal_events": refusal_events, "attempts_paused_and_rerun_by_the_workflow": paused,
                      "scored_episodes_with_a_refused_stage": {c: {"lines": n, "failed": c in failed_ids} for c, n in sorted(stage.items())}},
@@ -134,7 +155,8 @@ def main():
     md += [f"| authority, {k} | {v[1]}/{v[0]} | {v[2]}/{v[0]} |" for k, v in facts["authority_strata"].items()]
     md += [f"| shams succeeded | {sham[1]} of {sham[0]} | |", "",
            f"Timeouts: {dict(timeouts)}. Null reasons: {dict(nulls) or 'none'}.",
-           f"Cases from a rerun: {' '.join(rerun) or 'none'}." + (f" If scored as misses: {dict(tab_miss)}." if rerun else ""), "",
+           f"Cases from a rerun: {' '.join(rerun) or 'none'}." + (f" If scored as misses: {dict(tab_miss)}." if rerun else ""),
+           f"Verdicts replaced by a rerun (the first attempt reached a verdict with a refused stage): {replaced or 'none'}.", "",
            "## Provider audit",
            f"- harness refusal events: {len(refusal_events)} {refusal_events[:12]}",
            f"- attempts the workflow paused and reran: {paused}",

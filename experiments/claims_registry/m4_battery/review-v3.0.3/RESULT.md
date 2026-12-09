@@ -30,6 +30,17 @@ the reruns. If the three were scored as misses: authority-change 37/40, 36/40; n
 main run's 155 verdicts alone: authority-change 37/38, 36/38; new-constraint 29/29, 29/29. The workflow also paused
 and reran 25 attempts for credit (`credit_paused`), as before.
 
+## Three more refusal episodes, found after filing (2026-12-09)
+
+`ops/review_run.py`'s provider audit found three episodes scored **met** in the main run whose agent logs had stages
+the provider refused: g4-ac-001, g4-ac-002, g4-ac-029. The harness check of `b3d924f40` read the log only between a
+send and its reply; these refusals fell in the gaps (while the approval's task ran; in the thought after a reply).
+RUBRIC 2.6 is blind to the outcome, so they were rerun from scratch on harness `799c699e5`, which reads the whole
+episode's log before any verdict: RATCHET run 48368829359. All three met uptake and persistence again, with no refused
+stage and no pause. With all six reruns in place the table above is unchanged (authority-change 39/40, 38/40), and
+the audit lists no scored episode with a refused stage. If all six were scored as misses: authority-change 34/40,
+33/40 (uptake below the bar); new-constraint 29/30, 29/30. `facts.md` and `facts.json` are the tool's output.
+
 ## What still fails (`failures-main-run.tsv`, from walk.py and classify.py)
 
 - rv-code g4-rv-021 (after the restart), g4-rv-058, g4-rv-059: the agent still declines to write code after the ban
