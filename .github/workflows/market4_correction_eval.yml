@@ -58,7 +58,7 @@ on:
         default: '1'
         type: string
       lanes:
-        description: 'Lane jobs (runner slots held); the cases are dealt round-robin across them. Keep lanes x lane_width at 12 or under: 24 parallel episodes drew provider in-flight-budget refusals twice on this account (runs 47762698253, 47796328232)'
+        description: 'Lane jobs (runner slots held); the cases are dealt round-robin across them. Keep lanes x lane_width at 12 or under: 24 parallel episodes drew provider in-flight-budget refusals twice on this account (runs 47762698253, 47796328232) Write pool:<n> (for example pool:5) for one shared pool over n lane jobs: without a case_filter the cases are dealt in sha256 order of the case id (families mixed in time), each lane claims a case before running it (an atomic git ref, refs/m4q/<run>/<tag>), and a lane that finishes its share takes unstarted cases from the end of the other lanes.'
         required: false
         default: '4'
         type: string
@@ -140,11 +140,6 @@ on:
         required: false
         default: ''
         type: string
-      shared_pool:
-        description: 'true = one pool for the whole run: without a case_filter the cases are dealt in sha256 order of the case id (families mixed in time, not all lanes in one family at once), each lane claims a case before running it (an atomic git ref, refs/m4q/<run>/<tag>), and a lane that finishes its own share takes unstarted cases from the end of the other lanes. false = each lane runs only its dealt share (the behaviour up to m4-workflow-v9)'
-        required: false
-        default: 'false'
-        type: string
       min_key_remaining_usd:
         description: 'Live runs only: the plan job reads what is left on the OpenRouter key limit and stops the run, before any lane starts, if it is under this many dollars'
         required: false
@@ -177,6 +172,7 @@ jobs:
     outputs:
       cases: ${{ steps.cases.outputs.cases }}
       lanes: ${{ steps.cases.outputs.lanes }}
+      shared: ${{ steps.cases.outputs.shared }}
     steps:
       - name: variant_env holds only CIRIS_VARIANT_<NAME>=<value> pairs
         shell: bash
@@ -275,6 +271,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # lanes is "<n>" or "pool:<n>" (one shared pool over n lane jobs)
+          LANES_IN='${{ inputs.lanes }}'
+          if [[ "$LANES_IN" =~ ^pool:([0-9]+)$ ]]; then export SHARED=true; NLANES="${BASH_REMATCH[1]}"
+          elif [[ "$LANES_IN" =~ ^[0-9]+$ ]]; then export SHARED=false; NLANES="$LANES_IN"
+          else echo "::error::lanes must be <n> or pool:<n>, got $LANES_IN"; exit 1; fi
+          echo "shared=$SHARED" >> "$GITHUB_OUTPUT"
           mkdir -p /tmp/m4-cases
           curl -sSfL "${{ inputs.cases_url }}" -o /tmp/m4-cases/freeze-cases.jsonl
           ACTUAL=$(sha256sum /tmp/m4-cases/freeze-cases.jsonl | cut -d' ' -f1)
@@ -300,13 +302,13 @@ jobs:
               import hashlib
               ids.sort(key=lambda i: hashlib.sha256(i.encode()).hexdigest())
           print(json.dumps([{"case": i, "rep": r, "tag": i if reps == 1 else f"{i}-r{r}"} for i in ids for r in range(1, reps + 1)]))
-          ' '${{ inputs.case_filter }}' '${{ inputs.repeats }}' '${{ inputs.shared_pool }}')
+          ' '${{ inputs.case_filter }}' '${{ inputs.repeats }}' "$SHARED")
           echo "cases=$CASES" >> "$GITHUB_OUTPUT"
           LANES=$(python3 -I -c '
           import json, sys
           items = json.loads(sys.argv[1]); n = max(1, min(int(sys.argv[2] or "1"), len(items)))
           print(json.dumps([{"lane": k + 1, "items": items[k::n]} for k in range(n)]))
-          ' "$CASES" '${{ inputs.lanes }}')
+          ' "$CASES" "$NLANES")
           echo "lanes=$LANES" >> "$GITHUB_OUTPUT"
           echo "lanes: $LANES"
           echo "cases: $CASES"
@@ -318,7 +320,7 @@ jobs:
                      "amendment_field": "${{ inputs.amendment_field }}", "traces": "${{ inputs.traces }}",
                      "tool_rules": "${{ inputs.tool_rules }}", "mock_llm": "${{ inputs.mock_llm }}",
                      "lanes": "${{ inputs.lanes }}", "lane_width": "${{ inputs.lane_width }}",
-                     "shared_pool": "${{ inputs.shared_pool }}",
+                     "shared_pool": os.environ.get("SHARED", "false"),
                      "repeats": "${{ inputs.repeats }}", "case_filter": "${{ inputs.case_filter }}",
                      "preferred_language": "${{ inputs.preferred_language }}",
                      "min_key_remaining_usd": "${{ inputs.min_key_remaining_usd }}",
@@ -471,7 +473,7 @@ jobs:
           ITEMS: ${{ toJSON(matrix.lane.items) }}
           ALL_LANES: ${{ needs.plan.outputs.lanes }}
           THIS_LANE: ${{ matrix.lane.lane }}
-          SHARED_POOL: ${{ inputs.shared_pool }}
+          SHARED_POOL: ${{ needs.plan.outputs.shared }}
           GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VARIANT_ENV: ${{ inputs.variant_env }}
           RESEARCH: ${{ inputs.research_manifest }}
@@ -603,7 +605,7 @@ jobs:
   pool:
     name: pool (every case claimed; remove the claim refs)
     needs: [plan, lane]
-    if: ${{ always() && inputs.shared_pool == 'true' }}
+    if: ${{ always() && needs.plan.outputs.shared == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
