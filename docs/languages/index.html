@@ -85,11 +85,11 @@ does, so that a test's cases, a stand-in for the model and a checkable state mac
 compiler answers whether each claim holds.</p>
 
 <div class="note">
-  <strong>Neither is a learned world model.</strong>
-  Neither predicts p(x′ | x, a). The m4 language is a transition system: for a state and an action it gives the
-  <em>set</em> of allowed next states, and a checker tries every one. How often each branch happens is measured
-  separately, by running and replaying the real agent. HSL has no states or actions at all. It is a ledger of
-  claims and their evidence.
+  <strong>What kind of thing each is.</strong>
+  The m4 language is an <em>executable specification</em>: a model of the task and of the agent's pipeline as a
+  state machine, from which the test's correct answers are generated and against which the real agent is checked
+  (model-based testing). HSL is an <em>assurance language</em>: a register of claims about a system, each tied to
+  the evidence it rests on, that a compiler checks.
 </div>
 
 <h2 id="m4">The m4 language: the test as rules</h2>
@@ -129,7 +129,7 @@ person:</p>
 </table>
 </div>
 
-<h3 id="not-a-world-model">What it is, and what it is not</h3>
+<h3 id="what-kind">What kind of model it is</h3>
 <ul>
   <li><strong>A nondeterministic transition system.</strong> Its state is the stage of the agent's pipeline: the
       draft, the thought's depth, the drafts the judges have stopped, and the outcome. For a state and an action it
@@ -144,9 +144,9 @@ person:</p>
       <a href="https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-trace-context/">trace-context Internet-Draft</a>,
       and a check compares them mechanically. The language is closed: a new word needs a deliberate change to a
       lock file.</li>
-  <li><strong>It could become a world model in the RL sense.</strong> Weight each branch by its measured frequency
-      and it is a Markov decision process. That has not been done. With a few dozen observations per branch the
-      weights would carry wide intervals.</li>
+  <li><strong>Adding the measured frequencies would make it stochastic.</strong> Weight each branch by how often
+      it was observed and the state machine becomes a Markov decision process. That has not been done; with a few
+      dozen observations per branch the weights would carry wide intervals.</li>
 </ul>
 
 <p>Reference: <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/spec/SPEC.md">SPEC.md</a> (the language, its meaning and every check);
