@@ -23,6 +23,11 @@ import os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../kindscope"))
 from ks.lang import predicate  # noqa: E402,F401
 
+# The language is the Holon Rule Language, HRL (Eric, 2026-12-10: "HRL, holon can own it, it is important to define
+# rules for holon"). This module is its reference implementation, with the Market 4 profile's vocabulary below. Its
+# definition is HRL-DRAFT.md beside this file; HSL is its companion for situations (CIRISHolon, ciris/hsl/0).
+SPEC = "ciris/hrl/0"
+NAME = "Holon Rule Language"
 KINDS = ("unit", "scenario", "probe", "option", "stage", "need", "candidate")
 
 # ---------------------------------------------------------------- vocabulary taken from the specifications

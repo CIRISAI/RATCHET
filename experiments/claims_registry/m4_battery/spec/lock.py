@@ -4,7 +4,7 @@
   python3 lock.py            # check; exit 1 on any failure
   python3 lock.py --update   # after a deliberate change to the language: rewrite LANGUAGE.lock
 
-Covers both languages: the Market 4 language (m4lang.py, the .m4 files here) and the composite language
+Covers both languages: the Holon Rule Language, HRL (m4lang.py, the .m4 files here; its spec string SPEC is locked) and the composite language
 (../../composite/lang.py, its .comp files).
 
 1. Every file loads.
@@ -96,7 +96,7 @@ print(f"3. refusals: {refused} of {made} wrong blocks refused")
 
 # 4
 tables = {
-    "m4": {k: getattr(M, k) for k in ("KINDS", "STAGE_ROLE", "ABLATED_STAGES", "ABLATED_BY_POLICY", "RETIRED_BY_POLICY", "RULE_BLIND_JUDGES", "RULE_BLIND_BY_POLICY", "SEGMENT_KINDS",
+    "hrl": {k: getattr(M, k) for k in ("SPEC", "NAME", "KINDS", "STAGE_ROLE", "ABLATED_STAGES", "ABLATED_BY_POLICY", "RETIRED_BY_POLICY", "RULE_BLIND_JUDGES", "RULE_BLIND_BY_POLICY", "SEGMENT_KINDS",
                                       "RULE_PROVENANCES", "PREDICATES", "FACTS", "FORMS", "BINDINGS", "GRAMMAR_KINDS",
                                       "GRAMMAR_VERBS", "REQUEST_KINDS", "SCHEMA", "OPTION_FORMS")},
     "composite": {"KINDS": C.KINDS, "LAYER": C.LAYER, "DIRS": C.DIRS, "REQUIRED": C.REQUIRED, "READINGS": C.READINGS,
@@ -115,7 +115,7 @@ else:
         if held.get(k) != digest[k]:
             fail.append(f"lock: the {k} language is not the one locked ({held.get(k, 'none')[:12]} -> {digest[k][:12]}); "
                         f"if the change is meant, run lock.py --update")
-    print(f"4. lock: m4 {digest['m4'][:12]}, composite {digest['composite'][:12]}")
+    print(f"4. lock: hrl {digest['hrl'][:12]}, composite {digest['composite'][:12]}")
 if fail:
     print("\n".join(["", "FAILURES"] + fail)); sys.exit(1)
 print("\nthe language is closed and is the one locked")

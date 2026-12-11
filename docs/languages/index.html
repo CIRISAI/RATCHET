@@ -79,20 +79,22 @@
 
 <p class="sub"><a href="../">RATCHET</a></p>
 <h1>The languages</h1>
-<p class="sub">Two small languages, for two different questions. The <strong>m4 language</strong> says what a correct agent
+<p class="sub">Two small languages, for two different questions. <strong>HRL</strong>, the Holon Rule Language, says what a correct agent
 does, so that a test's cases, a stand-in for the model and a checkable state machine all come from one statement.
 <strong>HSL</strong>, the Holon Situation Language, says what is claimed about a system and what backs each claim, and a
 compiler answers whether each claim holds.</p>
 
 <div class="note">
   <strong>What kind of thing each is.</strong>
-  The m4 language is an <em>executable specification</em>: a model of the task and of the agent's pipeline as a
+  HRL is an <em>executable specification</em>: a model of the task and of the agent's pipeline as a
   state machine, from which the test's correct answers are generated and against which the real agent is checked
   (model-based testing). HSL is an <em>assurance language</em>: a register of claims about a system, each tied to
   the evidence it rests on, that a compiler checks.
 </div>
 
-<h2 id="m4">The m4 language: the test as rules</h2>
+<h2 id="hrl">HRL: the rules, and the test written as rules</h2>
+
+<p>HRL began as the language of RATCHET's Market 4 test and was named on 10 December 2026. CIRISHolon is to own it, beside HSL. Its definition: <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/spec/HRL-DRAFT.md">HRL-DRAFT.md</a> (draft 0, not frozen; its tables are locked by digest).</p>
 
 <p>The test is Market 4: do corrections to a deployed agent change what it does? Each correction in the battery is
 written once, as a block. This is one, the rule that only one named person may have tickets filed:</p>
@@ -187,13 +189,30 @@ situation of actors, and the Kindscope experiments. Checked today with the compi
 <h2 id="together">How the two fit</h2>
 <div class="scroll">
 <table>
-<tr><th></th><th>m4 language</th><th>HSL</th></tr>
+<tr><th></th><th>HRL</th><th>HSL</th></tr>
 <tr><td>States</td><td>What a correct agent does, case by case</td><td>What is claimed about a system, and on what evidence</td></tr>
 <tr><td>Checked by</td><td>A generator against the frozen battery; TLC against the state machine; the real agent, by running it</td><td>A compiler against closed vocabularies and the files each claim cites</td></tr>
 <tr><td>Answers</td><td>Pass or the class of failure, per probe; a property holds or a counterexample</td><td>Holds, pending or fails, per statement, with reasons</td></tr>
-<tr><td>Owned by</td><td>RATCHET</td><td>CIRISHolon; RATCHET keeps a register in it</td></tr>
+<tr><td>Owned by</td><td>CIRISHolon (moving from RATCHET)</td><td>CIRISHolon; RATCHET keeps a register in it</td></tr>
 </table>
 </div>
+
+<h2 id="scene">A scene: a situation and its rules</h2>
+<p>Together the two state a scene: HSL the situation (what there is, and who is shown what), HRL the rules that apply
+in it. Each rule's terms resolve in the situation, and the rules give the correct outcome of everything that can
+happen in it. A scene is played out the same way to build a system and to evaluate it:</p>
+<ol>
+  <li>State the situation (HSL) and the rules (HRL).</li>
+  <li>Derive every case's correct outcome, and check it against any frozen test.</li>
+  <li>Build from the rules: a stand-in that runs the unchanged system with no model, the context each stage needs,
+      and a state machine that shows which design changes suffice, proved for the model.</li>
+  <li>Freeze the bars and predictions as HSL stakes, then run the real system.</li>
+  <li>Give every recorded model call to the rules' oracle: the first stage that departs is named automatically.</li>
+  <li>Measure how often each branch happened, read each stake, and attach the run as evidence.</li>
+</ol>
+<p>Open, and raised with CIRISHolon: whether the two should be one language or stay two (world and rules), how
+values enter (rules flow from values, and in the CIRIS Constitution they do so formally), and words aligned with the
+literature in place of CIRIS-specific ones. <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/spec/HRL-DRAFT.md#6-a-scene-hsl-and-hrl-together">The scene, in full</a>.</p>
 
 <div class="foot">
   <p>RATCHET is the measurement apparatus, not the system being measured. AGPL-3.0.</p>

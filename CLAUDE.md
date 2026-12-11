@@ -519,7 +519,9 @@ RATCHET's last substantive local commit predates several load-bearing developmen
 
 `experiments/claims_registry/m4_battery/spec/`. **Read `SPEC.md` there before changing anything in it**; `README.md`
 carries the results. In one paragraph: the Market 4 battery (corrections to a deployed agent, then probes of uptake
-and persistence) is written as rules in a block language (`units.m4`, parsed by `m4lang.py`). From those rules come
+and persistence) is written as rules in a block language (`units.m4`, parsed by `m4lang.py`). The language is **HRL,
+the Holon Rule Language** (`ciris/hrl/0`, Eric 2026-12-10; CIRISHolon is to own it; `spec/HRL-DRAFT.md`): HSL states a
+situation, HRL the rules that apply in it, and together they state a scene. From those rules come
 the scenarios (`gen_scenarios.py`, cross-checked against the frozen battery), a logic model that answers every engine
 LLM call by rule so the unchanged engine runs with no LLM (`logic_llm.py`), and a TLA+ model (`gen_tla.py` →
 `Market4.tla`) that TLC checks exhaustively. `gen_context.py` adds what each stage is shown, from the engine's

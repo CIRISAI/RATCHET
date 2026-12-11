@@ -31,6 +31,10 @@ run manifests ────┴─ gen_context.py ─> context-v2.24.4.m4 / .json 
 
 ## 2. The language
 
+The language is **HRL, the Holon Rule Language** (spec string `ciris/hrl/0`, named 2026-12-10; CIRISHolon is to own
+it). `HRL-DRAFT.md` defines it and how it joins HSL in a scene; this section is its reference for the Market 4
+profile.
+
 ### 2.1 Syntax
 
 The syntax is the kindscope block language (`experiments/kindscope/ks/lang.py`), as `m4lang.parse` implements it:
