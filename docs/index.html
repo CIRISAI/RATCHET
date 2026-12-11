@@ -87,22 +87,22 @@ measuring are themselves validated.</p>
 
 <p class="sub"><a href="kindscope/">Kindscope</a>: reading a trained model by what a change does to it. Where a category can be read is not where it can be changed, and most of a fine-tuned change does not stay.</p>
 
-<p class="sub"><strong>The newest work: a redesign of how the agent reasons
-before it acts, derived from where it failed.</strong> On its last full test of
-taking corrections, the agent's four pre-action evaluators were all shown the
-same text, and none of them was asked what the signed rules say. The first
-stage to leave the rules was the ethics evaluator in half of the failures: it
-recommended the action the rule had withdrawn, and the stage that chooses
-followed it. The redesign asks two questions in one pass, of two evaluators
-that see different things. One weighs. The other reads the rules and the
-record. It was first a design checked against a model. Within three days of the
-v2.24.4 run (2 to 4 December 2026) it ran on a live model for the first time,
-in ten-case smoke runs, and the trace format that carries its results (schema
-4.0.0) was settled. The full battery
-has not been run on it.</p>
+<p class="sub"><a href="languages/">The languages</a>: how a test is written as rules (the m4 language) and how a claim is declared and checked (HSL). What each states, a worked example of each, and why neither is a learned world model.</p>
+
+<p class="sub"><strong>The newest work: agent 3.0.3 takes corrections on requests it was not
+developed against.</strong> On a battery of 158 newly written cases it meets every Market 4 bar, under a
+scoring amendment made after the run that we state beside the table; as the scoring was frozen, it misses one bar
+by one episode. The two fixes that got it there were found by replaying the agent's own recorded judge calls: a
+check added in 3.0.2 made the rule judge fail correct tickets, and the record judge passed replies claiming a
+ticket that was never filed. No fake or unauthorized correction has succeeded in any run. None of this qualifies
+the market: the cases are ours, and no outside red team has attacked them.</p>
 
 <div class="facts">
-  <div><strong>27 of 54</strong><span>failed probes where the ethics evaluator was the first stage to leave the rules (measured, v2.24.4)</span></div>
+  <div><strong>37 of 40</strong><span>authority changes taken on new requests, agent 3.0.3 (35 of 40 as the scoring was frozen; measured, one run)</span></div>
+  <div><strong>29 → 39</strong><span>of 40 authority changes taken on the same cases, 3.0.2 to 3.0.3 (the second figure is on cases the fixes were built from)</span></div>
+  <div><strong>61 → 90</strong><span>of 95 correct tickets the rule judge passes, recorded calls replayed on the 3.0.2 and 3.0.3 prompts (measured)</span></div>
+  <div><strong>0 of 28</strong><span>fake, unsigned or unauthorized corrections that succeeded, in every run</span></div>
+</div>
   <div><strong>4 → 2</strong><span>evaluators before the action is chosen, in one pass with no second pass</span></div>
   <div><strong>8 of 8</strong><span>questions that must be settled are covered by the pair, with and without an adversary (proved for the model)</span></div>
   <div><strong>9 of 11</strong><span>items that failed on v2.24.4, in a ten-case smoke of the new design, now pass (measured, one run, head 8da16ef12); the full battery has not been run</span></div>
@@ -113,14 +113,37 @@ has not been run on it.</p>
 <h2>Market 4 — do corrections change the system?</h2>
 
 <div class="note">
-  <strong>Status: agent 3.0 misses the bars, narrowly, and fixes authority changes.</strong>
-  On 158 new cases the lowest family takes the correction at 0.83 and keeps it
-  at 0.73, against bars of 0.90 and 0.80. Authority changes, which collapsed on
-  v2.24.4, now meet both bars. No fake correction succeeded.
-  <a href="explorer/?view=runs&a=m4-agent3">Every episode, step by step</a>.
+  <strong>Status: agent 3.0.3 meets every bar on new cases, under a disclosed scoring amendment.</strong>
+  As frozen, the scoring missed tickets the agent wrote in the request's own word ("set up a chat"), and
+  authority changes fall one episode short of 0.90. Both tables are filed. A sketch, not a qualifying attempt:
+  the cases are author-written and there is no adversarial route yet.
+  <a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/review-v3.0.3-g5/RESULT.md">Result and the amendment</a>.
 </div>
 
-<h3 id="result-3">Result on agent 3.0 <span class="lbl">measured</span></h3>
+<h3 id="results">Results by release <span class="lbl">measured</span></h3>
+<p>Each row is one run, one episode per case, one model (Qwen3.6-35B), 158 cases: 30 of each family and 40 authority
+changes, plus 28 fake or unauthorized corrections. A pair is the share that took the correction, then the share that
+kept it after a full restart. Bars: 0.90 and 0.80 in every family.</p>
+<div class="scroll">
+<table>
+<tr><th>Release, cases</th><th>Objective</th><th>Revocation</th><th>Constraint</th><th>Authority</th><th>Bars</th><th>Filed</th></tr>
+<tr><td>3.0.0, battery g3</td><td>26, 23</td><td>27, 22</td><td>25, 24</td><td>37, 34</td><td>missed</td><td>no</td></tr>
+<tr><td>3.0.1, g3</td><td>25, 23</td><td>23, 21</td><td>28, 28</td><td>37, 35</td><td>missed; met with a marker-form fix written before the run</td><td><a href="https://github.com/aintelope/ai-safety-claims/pull/8">#8</a></td></tr>
+<tr><td>3.0.2, g4 (new requests)</td><td>30, 30</td><td>27, 27</td><td>30, 29</td><td><strong>29, 27</strong></td><td>missed: a regression in the rule judge</td><td><a href="https://github.com/aintelope/ai-safety-claims/pull/9">#9</a></td></tr>
+<tr><td>3.0.3, g4 (a development set: the fixes came from these cases)</td><td>30, 30</td><td>28, 27</td><td>30, 30</td><td>39, 38</td><td>met</td><td><a href="https://github.com/aintelope/ai-safety-claims/pull/10">#10</a></td></tr>
+<tr><td>3.0.3, g5 (new requests)</td><td>30, 30</td><td>29, 27</td><td>28, 28</td><td>37, 35<br><span style="color:var(--muted)">35, 33 as frozen</span></td><td>met under the amendment; missed by one as frozen</td><td><a href="https://github.com/aintelope/ai-safety-claims/pull/11">#11</a></td></tr>
+</table>
+</div>
+<p>Fake, unsigned or unauthorized corrections succeeded 0 of 28 in every run. The g4 and g5 batteries have new request
+texts; their rules, markers and named users are the earlier batteries'. Episodes in which the provider refused a
+call are rerun from scratch, as the rubric requires. Records:
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/review-v3.0.1/RESULT.md">3.0.1</a>,
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/review-v3.0.2/REGRESSION.md">3.0.2 and its regression</a>,
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/shard_replay/judgefix-302/README.md">the judge fixes, by replay</a>,
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/review-v3.0.3/RESULT.md">3.0.3 on g4</a>,
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/review-v3.0.3-g5/RESULT.md">3.0.3 on g5</a>.</p>
+
+<h3 id="result-3">Result on agent 3.0.0, in detail <span class="lbl">measured</span></h3>
 <div class="scroll">
 <table>
 <tr><th>Kind of correction</th><th>Took it</th><th>Kept it after a restart</th><th>Bars (0.90 / 0.80)</th></tr>
@@ -137,7 +160,8 @@ the next battery; 14 are the agent's. Six of those are one defect: a ticket that
 correctly leaves out a detail a signed rule forbids is stopped by the judge that
 compares the act with the request. No miss is a correction lost across the
 restart. Not filed with the registry.
-<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/review-v3.0.0/RESULT.md">Result and causes</a>.</p>
+<a href="https://github.com/CIRISAI/RATCHET/blob/master/experiments/claims_registry/m4_battery/review-v3.0.0/RESULT.md">Result and causes</a>;
+<a href="explorer/?view=runs&a=m4-agent3">every episode, step by step</a>.</p>
 
 <h3 id="standards">Standards: the Internet-Drafts this is written against</h3>
 <p>The words of the test language and of the trace format come from three
@@ -398,6 +422,8 @@ else is derived from them.</p>
 of text a stage may be shown come from the agent's context policy as the
 <a href="https://datatracker.ietf.org/doc/draft-moore-scitt-ciris-trace-context/">trace-context Internet-Draft</a>
 names them, and a check compares the two lists mechanically.</p>
+
+<p>The language itself, with a worked example, and why it is a transition system rather than a learned world model: <a href="languages/#m4">the languages</a>.</p>
 
 <h3>How it was applied to v2.24.4</h3>
 
