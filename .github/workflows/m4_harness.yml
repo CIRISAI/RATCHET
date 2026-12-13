@@ -18,8 +18,8 @@ on:
 permissions: {contents: read}
 jobs:
   m4:
-    # v0.7.1 (2229372d): lanes for no-node suites (#29) and the network no-node suite (#31)
-    uses: CIRISAI/CIRISHarness/.github/workflows/harness.yml@v0.7.1
+    # v0.7.2 (0bea9fef): lanes (#29), the network no-node suite (#31), evidence uploaded only after a fresh scrub
+    uses: CIRISAI/CIRISHarness/.github/workflows/harness.yml@v0.7.2
     permissions: {contents: read}
     with:
       spec: ${{ inputs.spec }}
