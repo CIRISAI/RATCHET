@@ -18,8 +18,8 @@ on:
 permissions: {contents: read}
 jobs:
   m4:
-    # TODO(RATCHET#42): pin to the CIRISHarness release that carries H13 and the network suite (case c), by tag.
-    uses: CIRISAI/CIRISHarness/.github/workflows/harness.yml@h13-lanes
+    # v0.7.1 (2229372d): lanes for no-node suites (#29) and the network no-node suite (#31)
+    uses: CIRISAI/CIRISHarness/.github/workflows/harness.yml@v0.7.1
     permissions: {contents: read}
     with:
       spec: ${{ inputs.spec }}
