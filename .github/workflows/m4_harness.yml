@@ -1,0 +1,34 @@
+# Market 4 on CIRISHarness (RATCHET#42). The battery is a suite that starts no node: CIRISHarness resolves and pins
+# the agent, deals the cases over `lanes` heaviest first (the suite's `cases` file), runs
+# experiments/claims_registry/m4_battery/harness/lane.py once per lane and merges one verdict. Every setting of a
+# battery is a file in this repository, named by the run spec (`spec`); nothing here but the lane count and the model
+# is typed at dispatch. server: none and an empty topology are passed as INPUTS so the run takes a group of its own
+# and does not wait in the repository's mesh group (CIRISHarness#23).
+#
+# Dispatch through ops/dispatch.py (its preflight: cases and constraints hashes, the key's limit, mesh load).
+name: Market 4 on CIRISHarness
+on:
+  workflow_dispatch:
+    inputs:
+      spec:  {type: string, default: m4_g5_v303, description: "a run spec in experiments/claims_registry/m4_battery/harness/runs"}
+      model: {type: string, default: "openrouter:qwen/qwen3.6-35b-a3b", description: "mock | openrouter:<the settings' model>"}
+      lanes: {type: string, default: "5", description: "lanes (1-32); the deal is the harness's, heaviest first"}
+permissions: {contents: read}
+jobs:
+  m4:
+    # TODO(RATCHET#42): pin to the CIRISHarness release that carries H13 (static lanes), by tag.
+    uses: CIRISAI/CIRISHarness/.github/workflows/harness.yml@h13-lanes
+    permissions: {contents: read}
+    with:
+      spec: ${{ inputs.spec }}
+      mode: suite
+      target: all
+      server: none
+      topology: ""
+      agent: v3.0.3
+      client: none
+      edge: none
+      model: ${{ inputs.model }}
+      lanes: ${{ inputs.lanes }}
+    secrets:
+      OPENROUTER_API_KEY: ${{ secrets.RATCHET_OPENROUTER_KEY }}

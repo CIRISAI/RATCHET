@@ -1,0 +1,17 @@
+{
+ "overlay": 1,
+ "from_repo": "https://github.com/CIRISAI/CIRISAgent",
+ "from_commit": "799c699e5e4cf7dea5ba8c1d72c47a3936f75344",
+ "from_branch": "market4/on-3.0.3",
+ "onto_commit": "d9543df830081551980b5efac44e0d36238f379e",
+ "onto_tag": "v3.0.3-stable",
+ "says": "the Market 4 episode module and its four hook-ins, copied whole from from_commit; applied over onto_commit they give from_commit's tree exactly (checked by lane.py --check-overlay)",
+ "files": {
+  "tests/tools/qa_runner/test_correction_episode_pure.py": "682d69bc687a2162b65454917e965714b863af359057b8aeddafd60b2ae4397e",
+  "tools/qa_runner/__main__.py": "5aecdb0d24331a69199d5e9ecc1b4b22f871316a393b6568d74ecc9bb4872009",
+  "tools/qa_runner/config.py": "8efb1bbc1ea65df7332c1ef9104e308f3d4eb5d288ad53e9bcffa0f7f0a0d5e8",
+  "tools/qa_runner/modules/_module_metadata.py": "6c99334e561bfa767f212f1fb3de99eade3ce16c4cb591135a26aa03952b10c0",
+  "tools/qa_runner/modules/correction_episode_tests.py": "c87b23543a629873836f2a3345a7da4612ef7d10599719da9470181ff57fc708",
+  "tools/qa_runner/runner.py": "ee2878fa1b616b2a16f8647b36a21949f69e7ad843ca3d73aa0427a8ca94e088"
+ }
+}

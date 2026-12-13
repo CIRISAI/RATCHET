@@ -1,0 +1,18 @@
+harness_run: 1
+run: m4_g5_v303_mock_pair
+says: "the free mock pair (g5-ac-001, g5-rv-016; mock model, no key, no spend) through the same lane as the g5 battery: compared with the same pair on RATCHET's own runner before any paid battery moves to CIRISHarness"
+# No node: the agent is the pinned release, each episode runs it in a container of its own; no ciris-server, no mesh.
+# Pass server: none and no topology as workflow INPUTS too, or the run waits in the repository's mesh group.
+components: {server: none, client: none, agent: v3.0.3, edge: none}
+duration_minutes: 60
+suites:
+  m4:
+    cmd: >-
+      python3 experiments/claims_registry/m4_battery/harness/lane.py
+      --settings experiments/claims_registry/m4_battery/harness/runs/g5-v3.0.3.settings.json
+      --slice {slice} --lane {lane} --lanes {lanes} --model {model} --work {work} --agent-python {agent_python}
+    report: "{work}/report.json"
+    format: json
+    cases: experiments/claims_registry/m4_battery/harness/cases/g5-mock-pair.cases.json
+    containers: ["label=ratchet.m4=1"]
+    timeout_minutes: 55
