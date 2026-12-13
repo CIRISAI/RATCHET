@@ -2,8 +2,10 @@
 # the agent, deals the cases over `lanes` heaviest first (the suite's `cases` file), runs
 # experiments/claims_registry/m4_battery/harness/lane.py once per lane and merges one verdict. Every setting of a
 # battery is a file in this repository, named by the run spec (`spec`); nothing here but the lane count and the model
-# is typed at dispatch. server: none and an empty topology are passed as INPUTS so the run takes a group of its own
-# and does not wait in the repository's mesh group (CIRISHarness#23).
+# is typed at dispatch. Each episode's agent is a node that dials the canonical (canonical-1), so the run passes
+# `reach: canonical`: a network no-node suite (Eric, 2026-12-13): the repository's mesh group (one battery at a time),
+# its own cap of up to 330 minutes, node identities that lapse soon after it, and the spec's `nodes_at_once` at the
+# top of the summary. Send that run size to the Bridge session (canonical-1) before dispatching.
 #
 # Dispatch through ops/dispatch.py (its preflight: cases and constraints hashes, the key's limit, mesh load).
 name: Market 4 on CIRISHarness
@@ -16,7 +18,7 @@ on:
 permissions: {contents: read}
 jobs:
   m4:
-    # TODO(RATCHET#42): pin to the CIRISHarness release that carries H13 (static lanes), by tag.
+    # TODO(RATCHET#42): pin to the CIRISHarness release that carries H13 and the network suite (case c), by tag.
     uses: CIRISAI/CIRISHarness/.github/workflows/harness.yml@h13-lanes
     permissions: {contents: read}
     with:
@@ -25,6 +27,7 @@ jobs:
       target: all
       server: none
       topology: ""
+      reach: canonical
       agent: v3.0.3
       client: none
       edge: none

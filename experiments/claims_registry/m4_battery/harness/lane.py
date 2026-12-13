@@ -166,6 +166,12 @@ def episode(case: str, s: dict, out: Path, key_file: Path | None, mock: bool) ->
     args = ["docker", "run", "--rm", "--name", f"m4-{case}", "--label", LABEL, "--shm-size=1g",
             "-v", f"{out / 'cases'}:/tmp/m4-cases:ro", "-v", f"{out}:/out",
             "-v", f"{ROOT / s['episode_script']}:/m4/episode.sh:ro"]
+    # The node identity's end, which CIRISHarness derives from the run's cap: each episode's agent is a node that dials
+    # the canonical, so its identity must lapse soon after the run (the network rule). Episodes last minutes; the TTL
+    # is hours, so no episode reaches it.
+    ttl = os.environ.get("CIRIS_NODE_IDENTITY_TTL_S", "").strip()
+    if ttl:
+        env["CIRIS_NODE_IDENTITY_TTL_S"] = ttl
     for k, v in env.items():
         args += ["-e", f"{k}={v}"]
     if key_file is not None:
