@@ -18,4 +18,6 @@ Before any paid battery moves to CIRISHarness, the same two episodes run on both
 - In the first CIRISHarness run, [49057347349](https://github.com/CIRISAI/RATCHET/actions/runs/49057347349), both episodes ran, but the lanes ended `error`: the containers write as root, and the scrub runs as the runner's user. lane.py now hands evidence back to the runner's user.
 - That run also uploaded evidence unscrubbed after teardown crashed. That is a CIRISHarness defect, fixed in 0.7.2. Until 0.7.2, no live key goes into a lane container.
 
+**After the fix (CIRISHarness v0.7.2, 0bea9fef):** run [49062083107](https://github.com/CIRISAI/RATCHET/actions/runs/49062083107) passes in the same way: identical event counts and members, key in 0 files. Each lane's evidence scrub reports `ok`, with nothing it could not scrub and nothing left behind. It removed two files per lane, the agent's `*_latest.log` symlinks; the logs they point to are in the artifact.
+
 **Not shown by this:** anything about a live model. A mock pair checks the runner, not the agent's behaviour. The first live battery on CIRISHarness will be read with ops/review_run.py, like every battery before it.
