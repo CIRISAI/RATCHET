@@ -190,6 +190,19 @@ def episode(case: str, s: dict, out: Path, key_file: Path | None, mock: bool) ->
     return row
 
 
+def give_back(ev: Path) -> None:
+    """The episode containers run as root, so what they wrote under evidence/ is root's, some of it mode 600 (the
+    agent's sqlite incident logs). CIRISHarness reads and scrubs evidence as the runner's user before the upload
+    (CIRISHarness mock pair run 49057347349 stopped there with PermissionError), so hand it back: owner the runner's
+    user, readable and writable by it. Done from a container of the same image, since only root may chown."""
+    uid, gid = os.getuid(), os.getgid()
+    r = subprocess.run(["docker", "run", "--rm", "--label", LABEL, "-v", f"{ev}:/out", "--entrypoint", "sh", IMAGE,
+                        "-c", f"chown -R {uid}:{gid} /out && chmod -R u+rwX /out"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        print(f"could not hand evidence back to uid {uid}: {r.stderr.strip()[:300]}", file=sys.stderr)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--settings", required=True)
@@ -268,6 +281,7 @@ def main(argv=None) -> int:
     finally:
         if key_file is not None:
             key_file.unlink(missing_ok=True)
+        give_back(ev)
     order = {c: i for i, c in enumerate(slice_names)}
     rows.sort(key=lambda r: order[r["name"]])
     manifest["ended"] = time.strftime("%FT%TZ", time.gmtime())
