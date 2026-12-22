@@ -1,0 +1,35 @@
+{
+ "about": "What tools/evidence needs to know that is true of RATCHET and its three CIRISStudy field stores. The code is CIRISHolon's (see tools/evidence/PROVENANCE.md); everything named here is a choice of this repository.",
+ "store_default": "../CIRISStudy/fields/models/ratchet",
+ "also": [
+  "../../conduct/ratchet",
+  "../../agreement/ratchet"
+ ],
+ "task_pattern": "(?:^|RATCHET\\s+)((?:RT|Q)\\d+[a-z]?|#\\d+)\\b",
+ "questions": "../../../../RATCHET/study/questions.json",
+ "focus": {
+  "group": "RT",
+  "words": "RT, the reasoning tier on the walk, and the tasks it needs"
+ },
+ "group_order": [
+  "RT"
+ ],
+ "disputed": [],
+ "luck": 0.05,
+ "forward_default": "study/forward",
+ "graph_file": "graph.jsonl",
+ "task_lists": [],
+ "goals": {
+  "study_mission": "ratchet"
+ },
+ "runs": {
+  "about": "RATCHET's file names: a plan is PREREG_* or *_PREREG or *STAKE*, a report is *_RESULTS.md or RESULT.md",
+  "roots": [
+   "experiments",
+   "release",
+   "study"
+  ],
+  "results": "RESULTS?",
+  "plan": "STAKE|PREREG"
+ }
+}
