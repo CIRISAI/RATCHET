@@ -466,7 +466,7 @@ RATCHET's last substantive local commit predates several load-bearing developmen
    Blocking: hold the abstract rewrite (C-16/C-17); resolve Exp 103 (C-13).
    Also active: **Market 4 runnable spec** (`experiments/claims_registry/m4_battery/spec/`, section below) and
    **agent 3.0** (2-1-1-3 pipeline, trace schema 4, the crc-v1e scoring projection; section below).
-   Also: **milestone RT, the reasoning tier on the walk** (`study/milestones/REASONING_TIER.md`, DRAFT; section below).
+   Also: **milestone RT, the reasoning tier on the walk** (`study/milestones/REASONING_TIER.md`, DRAFT 2; section below).
 2. **Thermal Auto-Tuning** - ACF feedback loop for dt adjustment (Ossicle handles this)
 3. **Fat-Tail Statistics** - Use Student-t, not Gaussian, for inference
 4. **Lean 4 Proofs** - EnvironmentalCoherence.lean (1790 lines, builds successfully)
@@ -546,13 +546,29 @@ Rules for work with it:
   `287bbbbb`. No RATCHET plan carries a stake block yet, and no experiment has run under this process. Freezes and paid
   runs are Eric's call: CIRISHolon's standing approval of 2026-12-19 is CIRISHolon's.
 
-**Milestone RT: the reasoning tier on the walk** (`study/milestones/REASONING_TIER.md`, DRAFT; tasks `RT0` to `RT8` in
-`study/questions.json`). It builds on CIRISHolon's S5a (rigid TIP3P water and its fluid element on the kernel, branch (g),
-*measured* on a branch at `3d04d6d5`, not on CIRISHolon's `main`) and on a new CIRISHolon branch with the water cube on
-the kernel. A tier carries totals upward, banks the rest and posts each hand-over to a ledger that closes. **The walk's
-beat is not passed up to a model as a period** (Eric, 2026-12-22: it is the remainder at level 4 or 5): KEY-BEAT-1, which
-looks for a literal 15-step period in GoldWorm's states, is not a task of the milestone. The milestone is met by an
-answer to the remainder read whichever answer it is. The hold on GoldWorm and object work (2026-12-08) was lifted by Eric on 2026-12-22 and `experiments/kindscope/HOLD.md` deleted; where each held piece stood is in that file at `8e05d076`.
+**Milestone RT: the reasoning tier on the walk** (`study/milestones/REASONING_TIER.md`, DRAFT 2; tasks `RT0` to `RT10`
+in `study/questions.json`, `RT2` withdrawn). It stands on CIRISHolon's S5a (rigid TIP3P water and its fluid element on the
+kernel, branch (g), *measured* on a branch at `6c08664b`, not on CIRISHolon's `main`; run again in a RATCHET container,
+`study/milestones/rt0_rerun/`) and on CIRISHolon's water-cube milestone (campaigns 149 to 152, on the same branch). Rules
+for work on it:
+
+- **The reasoning row is not a tier on CIRISHolon's register.** It is `recorded`: its closure is *measured* once (8.90
+  times above its null on 444 parent-to-child transitions, after a first read that was void), and that it is carried is
+  **not established** (price `+0.0164 ± 0.0081`: 2.2 standard errors from its permutation null and level with its
+  time-shifted null, which the record rules out on two-row chains; kept at budgets up to 0.01, dropped at 0.02). The milestone names the row
+  tier, sector or neither, and is met by any of the three.
+- **Its certificate is a statistic with a floor stated first, not a ledger row.** S5a's hand-over closes within a
+  rounding bound because its bank is a list of kept members. Reasoning chains conserve nothing. Do not ask a bit-exact
+  "coarsen then refine" of a recorded trace: only the reader is pinned by bits.
+- **The block CIRISHolon measured is the 2.x agent's.** Its four columns (`csdma_plausibility_score`,
+  `dsdma_domain_alignment`, `idma_k_eff`, `idma_correlation_risk`) have no source on agent 3.0. CIRISHolon calls the block
+  "the conscience sector"; in the agent's vocabulary they are evaluator outputs. A read on schema-4 chains is a new block
+  on a new carrier, comparable with no earlier number.
+- **The walk's beat is not passed up to a model as a period** (Eric, 2026-12-22: it is the remainder at level 4 or 5).
+  KEY-BEAT-1, which looks for a literal 15-step period in GoldWorm's states, is not a task of the milestone. Which object
+  "the remainder at level 4 or 5" names is Eric's to confirm: the draft gives two readings, both **wagers**.
+
+The hold on GoldWorm and object work (2026-12-08) was lifted by Eric on 2026-12-22 and `experiments/kindscope/HOLD.md` deleted; where each held piece stood is in that file at `8e05d076`.
 
 ## Market 4 runnable spec (Dec 2026)
 

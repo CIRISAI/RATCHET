@@ -8,7 +8,8 @@ is the process; this page says what is here, what was run, and what does not wor
 | `CHECKLIST.md` | one page of yes and no: before a freeze, during a run, after it | CIRISStudy `forward/CHECKLIST.md` at `287bbbbb`, byte for byte (sha-256 `b016a66b…c3ca82`) |
 | `templates/` | a plan and a report that Study's reader accepts | written here; checked by `tools/study/check_stake.py` |
 | `questions.json` | DRAFT: the tasks findings are tied to. One group so far, the milestone `RT` | written here; the lead decides what goes in |
-| `milestones/REASONING_TIER.md` | DRAFT: the milestone for the reasoning tier on the walk | written here |
+| `milestones/REASONING_TIER.md` | DRAFT 2: the milestone for the reasoning tier on the walk | written here |
+| `milestones/rt0_rerun/` | CIRISHolon's S5a kernel run again in a RATCHET container on 2026-12-22: the note and seven logs | written here |
 | `forward/` | RATCHET's own Study records, one folder for each experiment | empty: no experiment has run under this process yet |
 | `workflows/study-forward.js` | the eleven steps as a workflow in four stages (plan, run, conclude, learn) | CIRISHolon `study/workflows/` at `5c405b3f`, byte for byte (sha-256 `6004012f…d0dc7`). **Not run here.** It names `GANTT.md` tasks in its text |
 | `../tools/study/` | `setup.sh` (Study beside this repository at a pinned commit), `check_stake.py`, `PIN` | written here |
