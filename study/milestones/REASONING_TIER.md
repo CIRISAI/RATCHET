@@ -10,6 +10,62 @@ Read at CIRISHolon `worktree-water-cube-relational-kernel` `6c08664b` (the same 
 `claude/laughing-heisenberg-jrdlp6`), CIRISHolon `main` `5c405b3f`, CIRISHolon `forward/key-beat1` `4ebff411`,
 CIRISStudy `287bbbbb` and RATCHET `d794ea8c`. Paths below are CIRISHolon's unless they start with a RATCHET folder.
 
+## 0. The goal, and why
+
+This section is this session's statement, written on 2026-12-22 after the research lead asked what the goal is. It
+was added to draft 2 after that draft was pushed. The lead can overrule any line.
+
+**The goal is RATCHET's own question, answered with CIRISHolon's instrument.** RATCHET's `README.md` puts the
+question as: "does the ethics pipeline an AI agent runs on actually change what it decides — and do the specific
+values in it matter, or only the scaffolding that carries them?" CIRISHolon's test of a tier is that question made
+exact. A view is closed when it predicts its own next state. It is carried when its consumer loses more than a stated
+budget once the view is taken away. With what the ethics pipeline writes as the view and the agent's decision as the
+consumer, the three names this milestone gives the row are three answers:
+
+- **tier**: the decision needs what the pipeline wrote;
+- **sector**: what the pipeline wrote holds together and the decision does not need its content, which is
+  scaffolding at most. Telling scaffolding that matters from none takes the intervention: the realised cost that
+  `TIERS.md` section 6 owes beside every price, and RATCHET's own "what does varying this break?";
+- **neither**: what the pipeline wrote does not hold together.
+
+Any of the three meets the milestone, because the milestone is a question. Only the first supports its title.
+
+**Why this instrument.** On the kernel a hand-over between levels is certified with a referee, pins and a planted
+fault for every gate, and what the coarse level leaves out is counted (in S5a: the bank, the ledger's rows, the
+refusals). No judge sits in that certificate. Reasoning has no such check from outside the agent. `m1_confidence` is
+the agent's report on its own task, "a wager until checked against something outside the agent" (`CLAUDE.md`);
+`crc-v1e` has no anchor and no decision rule; a judge "must now clear measured floors against human labels before a
+new number it produces is allowed to count" (`README.md`); and that ρ predicts fragility in any real system is open
+and has never been tested.
+
+**Why it matters.** CIRISStudy's index (`docs/data/index.json` at the pin) gives the meta-goal M-1 as "Promote
+sustainable adaptive coherence enabling diverse sentient beings to pursue flourishing", and the reason for
+coherence-ratchet as "one sector of reality goes unaudited by physics: arrangement, meaning, honesty. Keeping books
+there is what conscience is." A conscience that the decision does not carry is decoration, and a claim of safety
+that rests on it rests on nothing. One that is carried has a price, a window and a stated remainder, and someone
+outside the agent can check all three from the trace.
+
+**Why the remainder.** RATCHET's +1 is the Record: "who said what, to whom, with what standing, and what is already
+on the books" (`README.md`). CIRISHolon's +1 is "the remainder the local pieces do not generate, counted once"
+(`TIERS.md` section 3). The known blind spots are statements about what a view cannot see: `k_eff` reads its safest
+value on third-order structure (issues #9 and #10), and L-01 shows that an undetectable class exists and gives it
+no size. A view that states its remainder gives the blind spot a size.
+
+**The consumer.** Draft 2 left the consumer open (section 8, item 3). The README names it: what the agent decides.
+Which member of a trace is "the decision" (the selected action, the action after the conscience, the task's
+outcome) is `RT4`'s to state.
+
+**What this session expects of `RT5`.** A wager, on record before any plan; `RT5`'s own stake sets its chances.
+Sector 0.45, tier 0.25, neither 0.15, void 0.15. The ground: the one price on record sits level with its
+time-shifted null, which the record rules out on two-row chains; and the four columns are scores an evaluator
+writes about a task, which this session expects to stay much the same down a chain. That last is not checked.
+
+**Where Plato's Key and the beat sit.** They are instruments and a stronger claim, not the goal. The Key hands one
+model another model's state with no training, so it is a way to vary one thing and see what breaks. The beat belongs
+to the strong form of the title: that the ladder from the walk to a thought is one construction, so that the walk
+leaves a mark in what the higher levels drop. Water does not have that either: "the water is a declared model with
+no checked relation from the walk" (`CAMPAIGNS.md`). The strong form is a **wager**, and `RT6` is where it is asked.
+
 ## 1. The milestone, in one paragraph
 
 A tier, in CIRISHolon's record, is "a closed view of the tier below that its consumer carries" (`TIERS.md` section 0).
@@ -187,7 +243,8 @@ waits on the coding convention.
    then agent 3.0's chains when live traces exist (RT9). CIRISHolon's notes put the kinds in the first contract. Two
    other carriers are open: the pipeline under RATCHET's logic model, whose step is computed and whose results are
    proved for the model only; and a model's forward pass on lane GW, where rule 18 says a price is not a cost.
-3. The consumer the price is for. On record it is the next thought's process block (REPLACE-1, G3b).
+3. The consumer the price is for. Section 0 proposes the agent's decision, from the README's question. On record the
+   only price is toward the next thought's process block (REPLACE-1, G3b).
    `conformance/replace1/TIER_TREND0_REVIEW.md` (section 1) says "a real target needs a level above the chains, which
    the record does not have", and names a task-level target from the traces as the lead's word only (section 4).
 4. Which stake is written first: campaign 149's, which CIRISHolon's notes make the template, or RT5's. The only
@@ -253,3 +310,7 @@ parity.
 3. The notes certify the row on the four columns as measured. Agent 3.0 emits none of them (section 3).
 4. The route takes the agent's chains as the carrier and does not read the GoldWorm lane. The lead's question about
    the beat was put to GoldWorm. This draft keeps the two apart: RT5 names the row on chains; RT6 carries the question.
+
+**Missing from draft 2, added the same day.** The goal. Draft 2 said how the row is named and did not say what the
+naming answers, so no outcome could count against anything. It also listed the consumer as open when RATCHET's
+README names it. Section 0 states the goal, the reasons, the consumer and what this session expects.
