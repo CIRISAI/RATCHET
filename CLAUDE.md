@@ -367,6 +367,11 @@ release/calibration/
   crc-v2/                    # axis family
 experiments/claims_registry/composite/  # a whole system as parts, routes, changes, claims; words from CC and the holon draft only; README.md first
 experiments/kindscope/ks/    # the block language the .m4 and .ks files are written in
+PROCESS.md                   # how work is run from 2026-12-22: the eleven steps, the stake block, the report
+study/                       # CIRISStudy's process here: CHECKLIST.md, templates/, questions.json (DRAFT), milestones/, forward/ (records)
+tools/study/                 # setup.sh (CIRISStudy beside this repository at a pin), check_stake.py
+tools/evidence/              # CIRISHolon's evidence tool on RATCHET's three Study stores (PROVENANCE.md says what changed)
+Audit/prereview_check.py     # a draft's own arithmetic, before readers are asked
 ```
 
 ### Sister Projects
@@ -461,6 +466,7 @@ RATCHET's last substantive local commit predates several load-bearing developmen
    Blocking: hold the abstract rewrite (C-16/C-17); resolve Exp 103 (C-13).
    Also active: **Market 4 runnable spec** (`experiments/claims_registry/m4_battery/spec/`, section below) and
    **agent 3.0** (2-1-1-3 pipeline, trace schema 4, the crc-v1e scoring projection; section below).
+   Also: **milestone RT, the reasoning tier on the walk** (`study/milestones/REASONING_TIER.md`, DRAFT; section below).
 2. **Thermal Auto-Tuning** - ACF feedback loop for dt adjustment (Ossicle handles this)
 3. **Fat-Tail Statistics** - Use Student-t, not Gaussian, for inference
 4. **Lean 4 Proofs** - EnvironmentalCoherence.lean (1790 lines, builds successfully)
@@ -514,6 +520,39 @@ RATCHET's last substantive local commit predates several load-bearing developmen
 | 6 | B9-B12 | Multi-sensor (variation, spatial, SNR scaling) |
 | 7 | B13-B16 | Workload fingerprinting |
 | 8 | C5-C8 | Advanced collapse dynamics (if needed) |
+
+## Process and Study tooling (Dec 2026)
+
+`PROCESS.md` is how work is run from 2026-12-22 (issue #44). **Read it before drafting a plan.** In short: a plan is
+committed alone before any code and opens with a **stake block** code can read (`task:`, `rule.NAME.answers:`, `expected:`,
+a chance for each answer, `runs:`, `rerun:`, `frozen at:`); three reviews, a mend, an independent read that says freeze,
+then a freeze commit that changes only the status lines; a second instrument or second judge made from a sheet with no
+value in it; every gate with a planted fault; a report with one line `rule.NAME: ANSWER` for each rule, the full commit,
+the command and two times; an independent read before any headline; Study records in `study/forward/`.
+
+Rules for work with it:
+
+- **Study's tools read RATCHET and never write to it.** `tools/study/setup.sh` puts CIRISStudy at `../CIRISStudy` at the
+  pinned commit. Nothing is pushed to CIRISStudy or CIRISHolon from here; both are read only.
+- **Never run `gather.py` on a folder inside CIRISStudy**: every record there loses its row. Use a scratch copy.
+- **A harvested statement is not a prediction.** Only a comparison marked `sealed: before` shows a rule on record before
+  its result. `holds` from the checker says a record is well formed, never that the claim is true.
+- **A frozen plan is not edited to add a block.** The block is for plans not yet frozen. Keep the branch a plan was
+  frozen on, and keep the files a report's numbers come from.
+- **Check a plan and its report**: `python3 tools/study/check_stake.py PLAN.md [REPORT.md]`. Look up what is on record:
+  `node tools/evidence/graph.mjs --no-write --tree . --record ID` (also `--falls`, `--task`, `--predictions`, `--counts`).
+  A full clone is needed: a shallow one gives wrong answers about what was on record first.
+- **Labels.** What `study/README.md` says the tools printed is *measured* on 2026-12-22 at `8e3ae80b` and CIRISStudy
+  `287bbbbb`. No RATCHET plan carries a stake block yet, and no experiment has run under this process. Freezes and paid
+  runs are Eric's call: CIRISHolon's standing approval of 2026-12-19 is CIRISHolon's.
+
+**Milestone RT: the reasoning tier on the walk** (`study/milestones/REASONING_TIER.md`, DRAFT; tasks `RT0` to `RT8` in
+`study/questions.json`). It builds on CIRISHolon's S5a (rigid TIP3P water and its fluid element on the kernel, branch (g),
+*measured* on a branch at `3d04d6d5`, not on CIRISHolon's `main`) and on a new CIRISHolon branch with the water cube on
+the kernel. A tier carries totals upward, banks the rest and posts each hand-over to a ledger that closes. **The walk's
+beat is not passed up to a model as a period** (Eric, 2026-12-22: it is the remainder at level 4 or 5): KEY-BEAT-1, which
+looks for a literal 15-step period in GoldWorm's states, is not a task of the milestone. The milestone is met by an
+answer to the remainder read whichever answer it is. `experiments/kindscope/HOLD.md` still holds GoldWorm work here.
 
 ## Market 4 runnable spec (Dec 2026)
 
