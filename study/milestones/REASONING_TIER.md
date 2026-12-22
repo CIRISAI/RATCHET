@@ -112,8 +112,9 @@ All of these, each checked by code where code can:
   reasoning carrier's be.
 - Not a test of `k_eff`, which is an identity, and not a reading of any corridor.
 - Not a paid run. A live schema-4 run is on a tagged release only, and paid steps are the lead's call.
-- Not a lifting of `experiments/kindscope/HOLD.md` (2026-12-08), which holds GoldWorm and object work in RATCHET. If RT4
-  names GoldWorm as the carrier, the hold is the lead's to lift first.
+- The hold on GoldWorm and object work (`experiments/kindscope/HOLD.md`, 2026-12-08) was lifted by the research lead on
+  2026-12-22 and the file deleted. Its table of where each held piece stood (PATH-2, GEN-1, ABG-1, lane GW) is in git
+  history at `8e05d076`. GoldWorm can be named as RT4's carrier.
 
 ## 8. The lead's to decide
 

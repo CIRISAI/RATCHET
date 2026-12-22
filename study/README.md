@@ -26,7 +26,7 @@ All **measured**, on this repository at `8e3ae80b` with CIRISStudy at `287bbbbb`
 - `--falls torque.review.design.s9_2`: 0 records rest on it.
 - `--orphans`: all 778 statements are tied to no task, because Study holds no use record for RATCHET.
 - `--predictions`: 10 frozen plans under `experiments/kindscope/` with no report found by name, among them
-  `PREREG_PATH2.md` and `PREREG_ABG1.md`, which `experiments/kindscope/HOLD.md` says are frozen and not scored; 1
+  `PREREG_PATH2.md` and `PREREG_ABG1.md`, which `experiments/kindscope/HOLD.md` (at `8e05d076`; deleted 2026-12-22 when the hold was lifted) said are frozen and not scored; 1
   sealed plan (`PREREG_EXITG2.md`), listed from its head only. The list is by file name: a report under another name is
   missed.
 - `retie.py against` on the three stores: the four statements issue #44 lists in 3a.

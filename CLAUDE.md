@@ -552,7 +552,7 @@ Rules for work with it:
 the kernel. A tier carries totals upward, banks the rest and posts each hand-over to a ledger that closes. **The walk's
 beat is not passed up to a model as a period** (Eric, 2026-12-22: it is the remainder at level 4 or 5): KEY-BEAT-1, which
 looks for a literal 15-step period in GoldWorm's states, is not a task of the milestone. The milestone is met by an
-answer to the remainder read whichever answer it is. `experiments/kindscope/HOLD.md` still holds GoldWorm work here.
+answer to the remainder read whichever answer it is. The hold on GoldWorm and object work (2026-12-08) was lifted by Eric on 2026-12-22 and `experiments/kindscope/HOLD.md` deleted; where each held piece stood is in that file at `8e05d076`.
 
 ## Market 4 runnable spec (Dec 2026)
 
