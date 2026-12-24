@@ -7,13 +7,16 @@ reader of mend 1 left open (`study/forward/beat.quality/reviews/BEATQ1_READ_1.md
 (`study/forward/beat.quality/reviews/BEATQ1_READ_2.md`) is mapped to its fix in the section "Mend 3". Mend 4: every point the independent reader of mend 3 left open
 (`study/forward/beat.quality/reviews/BEATQ1_READ_3.md`) is mapped to its fix in the section "Mend 4". Mend 5: every point the independent reader of mend 4 left open
 (`study/forward/beat.quality/reviews/BEATQ1_READ_4.md`) is mapped to its fix or kept, with the reason, in the section "Mend 5". Mend 6: every point the independent reader of mend 5 left open
-(`study/forward/beat.quality/reviews/BEATQ1_READ_5.md`) is mapped to its fix in the section "Mend 6". Draft 1 is kept unchanged at `experiments/kindscope/drafts/PREREG_BEATQ1.draft1.md` (commit
+(`study/forward/beat.quality/reviews/BEATQ1_READ_5.md`) is mapped to its fix in the section "Mend 6". Mend 7: every point the independent reader of mend 6 left open
+(`study/forward/beat.quality/reviews/BEATQ1_READ_6.md`) is mapped to its fix in the section "Mend 7", with the
+ledger of section 0. Draft 1 is kept unchanged at `experiments/kindscope/drafts/PREREG_BEATQ1.draft1.md` (commit
 19af3e0e06169a7784f0e3789c810d0b1ea981d9) with the three reviews in `study/forward/beat.quality/reviews/`; draft 2
 (mend 1 as the reader read it) at `experiments/kindscope/drafts/PREREG_BEATQ1.draft2.md`; draft 3 (mend 2 as the
 second reader read it) at `experiments/kindscope/drafts/PREREG_BEATQ1.draft3.md`; draft 4 (mend 3 as the third reader
 read it) at `experiments/kindscope/drafts/PREREG_BEATQ1.draft4.md`; draft 5 (mend 4 as the fourth reader read it) at
 `experiments/kindscope/drafts/PREREG_BEATQ1.draft5.md`; draft 6 (mend 5 as the fifth reader read it) at
-`experiments/kindscope/drafts/PREREG_BEATQ1.draft6.md`. Written from
+`experiments/kindscope/drafts/PREREG_BEATQ1.draft6.md`; draft 7 (mend 6 as the sixth reader read it) at
+`experiments/kindscope/drafts/PREREG_BEATQ1.draft7.md`. Written from
 `study/templates/PREREG_TEMPLATE.md`, in the form of `experiments/kindscope/PREREG_ORIGIN1.md` where the template is
 silent. Step 2's reading of what is on record, which this plan stands on, is `study/forward/beat.quality/READ.md`, git
 blob 1ba566b4aa657ed95db8e02bf26ee4d2d230216f, first committed at RATCHET commit
@@ -72,8 +75,8 @@ empty plants (both slots the same files, every `d_s` exactly 0) read LEVEL.
 
 **What is fixed by this text, and when.** The quantities, forms, classes, bars, chances and expected answers are those
 of this text, and of the research lead's rulings on section 9's items, taken before the freeze. The instruments are
-built after the freeze (`PROCESS.md`, a registration's life, steps 6 and 7), so nothing staked is printed on any model
-before then. What the instruments print on the exploring pair when they are built is listed in the results as looked
+built after the freeze (`PROCESS.md`, a registration's life, steps 6 and 7), so no instrument of this side prints a
+staked quantity on any model before then; what CIRISHolon's side prints is on the ledger (section 0). What the instruments print on the exploring pair when they are built is listed in the results as looked
 at before the staked read. A change after the freeze is an amendment and names the value seen.
 
 ## 0. What is on record, read first
@@ -148,24 +151,43 @@ at before the staked read. A change after the freeze is an amendment and names t
 - Steele, Lea and Flood (2014) for SplitMix64, the trainer's window stream, which the instrument ports to recompute
   the drawn windows (gate R6a).
 
-**Looked at before this plan, exactly** (the context file's list, "The models and what has been looked at"):
+**The ledger.** `study/forward/beat.quality/SEEN_LEDGER.md` lists every text output under /home/user/runs, where
+CIRISHolon's side writes, with its last write (UTC), bytes, sha256 and the first line in it that states a total. It
+was made at 2026-12-24 23:17:09 UTC by `python3 -I /home/user/briefs/tools/seen_ledger.py` (106 files) and committed
+alone (4b17ebc89ffd12c08d08c6e6a576671565f5a307). This plan's writers treat every file it lists as seen, whether or
+not a writer opened it. The stake block's chances and expected answers are draft 1's: commit
+276edfd6d121dc0a5f94b6d72b366c98d9fd81d1, committed 2026-12-24 19:42:32 UTC (git log); the kept copy of draft 1 and
+drafts 2 to 7 carry the same chance and expected lines, and the block differs from draft 1's only in `rerun:` (mend 1).
+Of the 106 files, 2 were written before 19:42:32 (the two timed 25-step logs under /home/user/runs/eq, 18:50:11 and
+18:50:50, which this section's export cost reads) and 104 after; the first after is `/home/user/runs/kd/pair.txt`,
+21:28:33. Immediately before the research lead is asked for the freeze, the ledger is made again by the same command
+and committed alone; the freeze commit itself changes only the status lines. No instrument of this side prints on the
+exploring pair before the freeze.
+
+**Looked at before this plan, exactly** (the context file's list, "The models and what has been looked at", and every
+file on the ledger):
 - Seed 1 on the lead's first machine: 1.6291 for (a) and 1.6760 for (b).
 - F2 on five seeds on this session's machine (REASON.md part 6.2, "F2 on a second machine"; the context file's section
   "What CIRISHolon has read since round 2", 22:13 UTC; logs with digests under /home/user/runs/f2/worker-logs/), 1,500
   steps, ORIGIN-1's 400 scoring windows, bits a character, seeds 1 to 5: arm (a) 1.6291, 1.6245, 1.6221, 1.6259,
   1.6486; arm (b) 1.6760, 1.6729, 1.6158, 1.6563, 1.6717; the paired difference (b) less (a) 0.0285, standard error
   0.0099, 2.87 standard errors, (a) lower on four seeds of five. Totals only, read from the trainer's printed score
-  lines; no weights file, state or per-position file of seeds 1 to 5 was opened by this side. No chance, expected
-  answer or bar of this plan was moved by them: the stake block's answers, chances and expected answers are those of
-  draft 1 (the five kept drafts carry the same lines), and no bar moved at any mend.
-- The other totals of that context section, seen and not used for any chance, expected answer or bar: the counted
-  tables (KN; bits at 0 to 8 bytes of context, the 5-byte table under arm (a) at seed 9, 1.6379, by 0.1258), bits by
-  place (KP), the kernel's process alone (KD) and arm (f) at seed 9 (1.8376 at 500 steps). Arm (a) at seed 9, 1.6379,
-  is a total of the exploring pair, printed by CIRISHolon's side; no file of the pair was opened by this side.
-- The exploring pair, arms (a) and (b) on seed 9. At mend 6 both files exist:
-  /home/user/runs/explore/arm_a.s9.1500.bin (written 2026-12-24 19:50) and arm_b.s9.1500.bin (written 20:41).
-  Neither has been opened by this side. No instrument exists yet; the instruments are built and gated on this pair
-  after the freeze.
+  lines; no weights file, state or per-position file of seeds 1 to 5 was opened by this side before mend 7 (23:17
+  UTC). No chance, expected answer or bar of this plan was moved by them: the stake block's answers, chances and
+  expected answers are those of draft 1 (the seven kept drafts carry the same lines), and no bar moved at any mend.
+- The other totals of that context section and of its next ("What CIRISHolon has read since round 3 began", 23:12
+  UTC), seen and not used for any chance, expected answer or bar: the counted tables (KN; bits at 0 to 8 bytes of
+  context, the 5-byte table under arm (a) at seed 9, 1.6379, by 0.1258); bits by place (KP) of arms (a) and (b) at
+  seed 9, the exploring pair (`/home/user/runs/kn/place.txt`, lane/kn 90236eef), whose line 5 also holds arm (b) at
+  seed 9, 1.6734; the kernel's process alone (KD); arm (f) at seed 9 (1.8376 at 500 steps, 1.5379 at 1,500); F2's
+  totals of arms (d) and (e), of arm (b) at exploring seeds 11 and 12, and of arms (a) and (b) at 375 steps on seed 1
+  (`/home/user/runs/f2/scores.tsv`); how the counts are read (KE), a match beside the table (KC), KG's bar side; and
+  every other file on the ledger. Arm (a) at seed 9, 1.6379, KP's bits by place and any other ledger line that reads
+  the pair are prints of CIRISHolon's side; no file of the pair was opened by this side before mend 7 (23:17 UTC).
+- The exploring pair, arms (a) and (b) on seed 9: /home/user/runs/explore/arm_a.s9.1500.bin (written 2026-12-24
+  19:50) and arm_b.s9.1500.bin (written 20:41). Neither had been opened by this side at mend 7 (23:17 UTC). No
+  instrument of this side prints on the exploring pair before the freeze; the instruments are built and gated on this
+  pair after it.
 - Seeds 1 to 5 of (a) and (b) on this machine: read for their scores alone until the research lead freezes this plan.
   No instrument of this side opens them before the freeze.
 - ORIGIN-1's seed-9 exploration and every ORIGIN-1 number above.
@@ -355,7 +377,7 @@ arm (a) saves more at a seen name than arm (b). FAR-A-LESS when `t < −2`. FAR-
 **Why the bar sits where it does.** Twice the standard error of the paired difference is CIRISHolon's part 6.2 bar
 and the issue's; it is set from no reading. What it can see is section 2's H-POWER. As a scale, not a bar: the
 seed spread of overall bits in ORIGIN-1 was 0.006 (1.6569 against 1.6509, VOID as frozen); the spread of `F` across
-seeds is unread.
+seeds is printed by no instrument of this side before the freeze.
 
 **Printed beside the answer, as description (no rule).**
 - Draft 1's name-blind form, `F` matched by bin only, for every model and as a paired difference with its `t`.
@@ -594,7 +616,7 @@ LEVEL. Plant sizes vary over the five made seeds as `1 + 0.25 e_s`,
 | C2 rows sum to one | all | for every row of every full `logp.f32` and `logp64.f32`, `|Σ_v exp(logp) − 1| ≤ 2.0e-5`. Derived: the f32 sum of 256 terms inside the log-softmax is off by at most 255 u relative (u = 2⁻²⁴), which shifts every logp alike; rounding of each logp adds at most 40 u (entries under e⁻⁴⁰ add nothing); `295 u = 1.76e-5` | one window's logp multiplied by 1.001 (the row sum moves by about 0.001 times the row's entropy); logits written in place of logp |
 | C3 bits match the trainer | all | on every trained model (seeds 1 to 5 and the exploring pair, each with the trainer's printed score line kept: section 9), the instrument's bits a character on `score400` equals the trainer's printed four-decimal score within `5.2e-5` (half a unit of the fourth decimal, plus `2e-6` for f32 rounding of each target logp summed in f64); and on every model, the starts included, the target-only file equals the full file's target column bit for bit. No trainer prints a score for a start, so a start's first half is not read here: a start's files are tied by C1 (its weights sha256 equals the start file's, its windows equal the text), C6 (the drawn-again start equals the trainer's own step-0 file, seed 9) and R7f (its stage 15 read out gives its logp) | the row read as the distribution over byte p instead of p + 1 (off by one position) |
 | C3b the target-only rules sit on their windows | FAR, MEM | for each of the stride, T and H rules of every model: the target-only file's first 64 windows equal `logp64.f32`'s target column bit for bit; and on those 64 windows, over rows 0 to 126 for all three offsets, the mean bits read against `win[p + 1 + o]` for `o` in −1, 0, +1 is smallest at `o = 0` (a model predicts the byte after its row, not its neighbours) | a made copy of the exploring (a) stride export with each window's logp rows moved one row on (row p written at p + 1): the smallest mean moves off `o = 0` |
-| C4 identity floor (M-FLOOR-UNSTAKED) | FAR, MEM, AGREE, CHANNEL, CAL, CALNULL | each paired rule run with arm (a)'s files as both arms gives `|d_s| ≤ 1e-12` for every seed (for AGREE, `|G| ≤ 1e-12` and every `|G_(i)| ≤ 1e-12`) | one plant a rule, each an error in one slot: FAR, in the (b) slot each first- or second-mention letter at index j is read at index j + 1: its bits, its label and name, and the bin of j + 1 (a mention's letters lie at indices 1 to 127, so j + 1 lies inside the window and no letter is dropped); MEM, the (b) slot's T read at draws 1 to 23,999, draw 0 left out (a set of 23,999 windows, so its mean moves); AGREE, the (b) slot's starts read at stage 11; CHANNEL, the (b) slot skipping its last feed-forward set; CAL, the (b) slot's null drawn with the seed formula of the other arm |
+| C4 identity floor (M-FLOOR-UNSTAKED) | FAR, MEM, AGREE, CHANNEL, CAL, CALNULL | each paired rule run with arm (a)'s files as both arms gives `|d_s| ≤ 1e-12` for every seed (for AGREE, `|G| ≤ 1e-12` and every `|G_(i)| ≤ 1e-12`); CALNULL through CAL's floor and null, which it shares | one plant a rule, each an error in one slot: FAR, in the (b) slot each first- or second-mention letter at index j is read at index j + 1: its bits and the bin of j + 1, keeping its own label and name (a mention's letters lie at indices 1 to 127, so j + 1 lies inside the window and no letter is dropped); MEM, the (b) slot's T read at draws 1 to 23,999, draw 0 left out (a set of 23,999 windows, so its mean moves); AGREE, the (b) slot's starts read at stage 11; CHANNEL, the (b) slot skipping its last feed-forward set; CAL, the (b) slot's null drawn with the seed formula of the other arm |
 | C5 the models learned | all | every trained model reads below 3.0 bits a character on `score400` (ORIGIN-1's G2; the byte-pair table counted on TinyStories-valid reads 3.311 on the whole scoring text, section 0) | a start's files offered as a trained model's (it reads near 8 bits) |
 | C6 the starts are the trainer's | all (AGREE and CHANNEL read the starts; every rule through C1, which ties each start file to it) | the start of seed 9 drawn again from the "init" stream, for each arm, has the same sha256 as the trainer's own step-0 HRT1 file for that seed and arm | a start drawn from the "windows" key in place of "init" |
 | R5a classes partition | FAR | the three classes, each formed from its own definition, are disjoint and their counts sum to N × 128 | "other" defined as "not a letter" (letters after punctuation fall in no class; the sum falls short) |
@@ -668,7 +690,7 @@ once S1 holds; gate G-RULE checks that step.
 | M-FLOOR-UNSTAKED | every difference has an identity floor on the same instrument | gate C4, with a plant for each paired rule |
 | KS-NULL-EXPECTATION | a null's expected value is derived before it is staked | AGREE's null is the starts' agreement, staked inside `G`; CKA's isotropic floor `p/(n+p)` checks the formula (R7b); `E0` for the calibration null (R8c); the jackknife's rate simulated (3.3) |
 | KS-ONE-WORD-PAIR | a pooled effect can be one pair counted many times | FAR matches within a name and prints the distinct names, the name-weighted `F` and `F` without Lily |
-| G-SECOND-READ | a test set read twice is not a test | seeds 1 to 5 opened once by the staked run; reads counted in a log; nothing is printed on the exploring pair before the freeze |
+| G-SECOND-READ | a test set read twice is not a test | seeds 1 to 5 opened once by the staked run; reads counted in a log; no instrument of this side prints on the exploring pair before the freeze; the totals and bits by place CIRISHolon's side printed on it are listed in section 0 and on the ledger |
 | M-DEVICE-CLASS | the device class is part of the artifact | the results record the machine, the dtype (f32 files, f64 arithmetic) and the exporter's commit |
 | KS-EXACT-ZERO-ACROSS-BATCH | an exact-zero bar across batch layouts reads summation noise | C4's floor is 1e-12, not 0, and S1's, R5c's, R7f's and R8c's tolerances are derived from rounding and sampling |
 | KS-DIRECT-ONLY, KS-PRICE-NOT-COST, G-REBUILT-AFTER-REMOVAL | causal claims need the full network and a realised intervention | this plan makes no causal claim and removes nothing; row 2's removal is BEATQ-2's |
@@ -1078,3 +1100,30 @@ tolerance was set: each gate keeps its stated one.
 | 5b (nit). No command writes the H lists, and R6a does not compare them with the recomputed ones | section 9 names the maker, `python3 experiments/kindscope/beatq1.py --hlists --seeds 1,2,3,4,5,9 --out /home/user/runs/beatq1/hlists`, the first line of `experiments/kindscope/beatq1_exports.sh`; R6a requires each seed's H list file equal, element for element, to the list recomputed from the seed's draws by section 3.2's rule. Formed with 24,000 made draws standing in for a seed's (`default_rng(20261224 + 61)`, the port of rng.rs not exercised): 109,777 candidates qualify (the plan's 0.728 gives about 109,700); the list written and read back as u64 equals the recomputed one with no start within 129 bytes of a draw, green; R6a's plant (the list built against another seed's draws) is not equal and holds 6,487 starts within 129 bytes of a draw, red | 6 (R6a); 9 (what is kept) |
 | 5c (nit). `rerun:` does not name `experiments/kindscope/beatq1_b.py` | the reader's second option, so the stake block stays as it is: section 9 says `experiments/kindscope/beatq1.py`, the second half of `rerun:`, runs `experiments/kindscope/beatq1_b.py` on the same exports for gate S1 and reads its JSON | 9 (what is kept) |
 | 5d (nit). R5d's (b) slot does not say "on the same 2,000 windows" | R5d's (b) slot reads "the unplanted files on the same 2,000 windows". The gate's arithmetic is unchanged; no made data is needed for the words | 6 (R5d) |
+
+## Mend 7: every point the sixth independent read left open, and its fix
+
+Reader: `study/forward/beat.quality/reviews/BEATQ1_READ_6.md` (verdict "fix first"). Draft 7, the plan as that reader
+read it, is kept unchanged at `experiments/kindscope/drafts/PREREG_BEATQ1.draft7.md` (byte for byte, checked by
+`cmp`). No rule was weakened: the stake block is byte-identical to draft 7's (`cmp` of the two blocks, each the lines
+from the first fence to the second), no bar, chance or expected answer moved, no answer or gate was dropped, no
+predictor was added. The ledger was made by `python3 -I /home/user/briefs/tools/seen_ledger.py` at 23:17:09 UTC and
+committed alone before this mend. No model, weights file or export was opened; line 5 of
+`/home/user/runs/kn/place.txt` was read to state its arm (b) total.
+
+| point left open | fix | where |
+|---|---|---|
+| 1. Section 8's G-SECOND-READ says "nothing is printed on the exploring pair before the freeze", which section 0 and `/home/user/runs/kn/place.txt` contradict; section 0's KP line has no domain (blocks a freeze) | G-SECOND-READ reads the reader's words: "no instrument of this side prints on the exploring pair before the freeze; the totals and bits by place CIRISHolon's side printed on it are listed in section 0 and on the ledger". Section 0's ledger paragraph and its exploring-pair line state the same fact in the same words, "No instrument of this side prints on the exploring pair before the freeze". Section 0's KP line: "bits by place (KP) of arms (a) and (b) at seed 9, the exploring pair (`/home/user/runs/kn/place.txt`, lane/kn 90236eef), whose line 5 also holds arm (b) at seed 9, 1.6734" | 8 (G-SECOND-READ); 0 (the ledger, looked at) |
+| 2 (nit). C4 serves CALNULL with no CALNULL clause | C4's criterion adds "CALNULL through CAL's floor and null, which it shares". CALNULL's answer under a red C4 is unchanged: C4 is in its `-VOID` list | 6 (C4) |
+| 3 (nit). "its label and name" in C4's FAR plant reads two ways | the plant reads "its bits and the bin of j + 1, keeping its own label and name". Evidence that it convicts: read 6 found that either reading moves the bits, so `d_s ≠ 0`; on mend 6's made file 1 each byte's probability is drawn from its own uniform law, so the bits at j + 1 differ from those at j at every mention letter, and on made file 2 they differ at each mention's first letter (4 bits against 0.5), so the reading kept moves `F` in the (b) slot | 6 (C4) |
+| the ledger (this mend's brief) | section 0 gains the paragraph "The ledger": where it is, the tool and its time, that every file it lists is treated as seen, that the chances and expected answers are draft 1's (276edfd6d121dc0a5f94b6d72b366c98d9fd81d1, 2026-12-24 19:42:32 UTC), that 2 ledger files were written before that time and 104 after (the first after `/home/user/runs/kd/pair.txt`, 21:28:33), that the ledger is made again by the same command and committed alone immediately before the freeze is asked, and that the freeze commit changes only the status lines. The "Looked at" heading names the ledger | 0 |
+| sentence: "so nothing staked is printed on any model before then" | "so no instrument of this side prints a staked quantity on any model before then; what CIRISHolon's side prints is on the ledger (section 0)" | opening, "What is fixed by this text" |
+| sentence: "no weights file, state or per-position file of seeds 1 to 5 was opened by this side" | "... was opened by this side before mend 7 (23:17 UTC)" | 0 |
+| sentence: "(the five kept drafts carry the same lines)" | "(the seven kept drafts carry the same lines)"; the chance and expected lines of drafts 1 to 7 have one md5 | 0 |
+| sentence: "The other totals of that context section, seen and not used ... no file of the pair was opened by this side" (it named only the round-2 totals) | names the round-3 totals as well (arm (f) at 1,500 steps 1.5379, arms (d) and (e), arm (b) at seeds 11 and 12, the 375-step totals, KE, KC, KG's bar side) and "every other file on the ledger"; ends "no file of the pair was opened by this side before mend 7 (23:17 UTC)" | 0 |
+| sentence: "At mend 6 both files exist ... Neither has been opened by this side. No instrument exists yet" | "Neither had been opened by this side at mend 7 (23:17 UTC). No instrument of this side prints on the exploring pair before the freeze; the instruments are built and gated on this pair after it" | 0 |
+| sentence: "the spread of `F` across seeds is unread" | "the spread of `F` across seeds is printed by no instrument of this side before the freeze" | 3.1 |
+| sentence: G-SECOND-READ's "nothing is printed on the exploring pair before the freeze" | point 1 above | 8 |
+
+The mend tables of mends 1 to 6 are the record of what each reader read and are not changed; their sentences that
+name a state at that mend ("says seed 1 is being trained again") describe the drafts they answered.
