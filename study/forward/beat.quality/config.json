@@ -1,0 +1,40 @@
+{
+ "about": "The evidence tool's settings for the plan of issue 45 (study/forward/beat.quality/plan/GANTT.md). tools/evidence/config.json with a path block added and task ids of one letter and digits.",
+ "store_default": "../CIRISStudy/fields/models/ratchet",
+ "also": [
+  "../../conduct/ratchet",
+  "../../agreement/ratchet"
+ ],
+ "task_pattern": "(?:^|RATCHET\\s+)((?:RT|Q)\\d+[a-z]?|#\\d+)\\b",
+ "questions": "../../../../RATCHET/study/questions.json",
+ "focus": {
+  "group": "Issue 45",
+  "words": "issue 45's eight questions on what the beat changes in what a model learns"
+ },
+ "group_order": [
+  "Issue 45"
+ ],
+ "disputed": [],
+ "luck": 0.05,
+ "forward_default": "study/forward",
+ "graph_file": "graph.jsonl",
+ "task_lists": [],
+ "goals": {
+  "study_mission": "ratchet"
+ },
+ "runs": {
+  "about": "RATCHET's file names: a plan is PREREG_* or *_PREREG or *STAKE*, a report is *_RESULTS.md or RESULT.md",
+  "roots": [
+   "experiments",
+   "release",
+   "study"
+  ],
+  "results": "RESULTS?",
+  "plan": "STAKE|PREREG"
+ },
+ "path": {
+  "plan": "GANTT.md",
+  "target": "M1",
+  "id_letters": "Q"
+ }
+}
