@@ -4,10 +4,12 @@ DRAFT, not frozen. Committed alone, before any code (`PROCESS.md`, a registratio
 every hole the three readers found is mapped to its fix in the section "Mend 1". Mend 2: every point the independent
 reader of mend 1 left open (`study/forward/beat.quality/reviews/BEATQ1_READ_1.md`) is mapped to its fix in the section
 "Mend 2". Mend 3: every point the independent reader of mend 2 left open
-(`study/forward/beat.quality/reviews/BEATQ1_READ_2.md`) is mapped to its fix in the section "Mend 3". Draft 1 is kept unchanged at `experiments/kindscope/drafts/PREREG_BEATQ1.draft1.md` (commit
+(`study/forward/beat.quality/reviews/BEATQ1_READ_2.md`) is mapped to its fix in the section "Mend 3". Mend 4: every point the independent reader of mend 3 left open
+(`study/forward/beat.quality/reviews/BEATQ1_READ_3.md`) is mapped to its fix in the section "Mend 4". Draft 1 is kept unchanged at `experiments/kindscope/drafts/PREREG_BEATQ1.draft1.md` (commit
 19af3e0e06169a7784f0e3789c810d0b1ea981d9) with the three reviews in `study/forward/beat.quality/reviews/`; draft 2
 (mend 1 as the reader read it) at `experiments/kindscope/drafts/PREREG_BEATQ1.draft2.md`; draft 3 (mend 2 as the
-second reader read it) at `experiments/kindscope/drafts/PREREG_BEATQ1.draft3.md`. Written from
+second reader read it) at `experiments/kindscope/drafts/PREREG_BEATQ1.draft3.md`; draft 4 (mend 3 as the third reader
+read it) at `experiments/kindscope/drafts/PREREG_BEATQ1.draft4.md`. Written from
 `study/templates/PREREG_TEMPLATE.md`, in the form of `experiments/kindscope/PREREG_ORIGIN1.md` where the template is
 silent. Step 2's reading of what is on record, which this plan stands on, is `study/forward/beat.quality/READ.md`, git
 blob 1ba566b4aa657ed95db8e02bf26ee4d2d230216f, first committed at RATCHET commit
@@ -56,7 +58,8 @@ frozen at: not frozen
 ```
 
 A red gate means no rule it serves is read. That rule's answer is then its `-VOID` word, recorded as
-`rule.NAME: NAME-VOID` with the gate's id and the number that failed (section 6 maps gates to rules). In every rule
+`rule.NAME: NAME-VOID` with the gate's id and the number that failed. Each rule of section 3 lists its gates one by
+one, and section 6's column "serves" names the same sets; the two are one map. In every rule
 of section 3 the `-VOID` condition is checked first; the other answers are read only when it does not hold. Each
 rule's `-VOID` condition also holds when any value it reads (a per-model value, `d_s`, `m`, `SE`, `t` when it is
 formed, or for CALNULL an `ECE` or a 95th percentile) is not a finite number (section 2, common terms). `t` is formed
@@ -228,7 +231,10 @@ says so). The directory layout this plan reads is `/home/user/runs/beatq1/<arm>.
 exporter options this plan needs that the context file does not list are in section 9.
 
 **Window rules.**
-- `score400`: ORIGIN-1's 400 scoring windows. Rows 7 and 8, and gates C3, C5, R7f, R8a to R8e.
+- `score400`: ORIGIN-1's 400 scoring windows, the starts drawn as `experiments/kindscope/origin_measure.py` lines 69
+  and 70 draw them: `numpy.random.default_rng(20261208).choice(len − 128 − 2, 400, replace=False)`, `len` the scoring
+  text's 2,000,000 bytes, each start an offset into that text and each window its 129 bytes from there. Rows 7 and 8,
+  and gates C3, C5, R7f, R8a to R8e.
 - `stride:0:129:15503`: the 15,503 non-overlapping windows that tile the scoring text from byte 0 (15,503 × 129 =
   1,999,887 bytes). Row 5. Chosen so the class of second mentions is large enough: on the 400 scoring windows the
   text count gives about 3,296 × 400 / 15,503 = 85 second mentions, on this rule 3,296.
@@ -246,7 +252,7 @@ are REASON.md part 6.2's terms. AGREE follows the same two branches with `G` for
 pair's CKA, `G`, a `G_(i)` or `SE`) is not a finite number (NaN or an infinity), the rule reads its `-VOID` word, with
 the model or seed and the quantity named; this is checked with the gates. Then the branch on `SE`: when `SE > 0`, `t`
 is formed, and a `t` that is not finite also reads `-VOID`, so a non-finite `t` never falls to LEVEL; when `SE = 0`,
-the `SE = 0` sentence decides. The empty plants of gates R5d, R6c, R7g and R8d (both slots the same files, every
+the `SE = 0` sentence decides. The empty plants of gates R5d, R6c, R7g, R7h and R8d (both slots the same files, every
 `d_s` or every `G_(i)` exactly 0, `SE = 0`) therefore read LEVEL, as those gates require. Gate G-RULE holds each
 branch.
 
@@ -326,8 +332,8 @@ is cheap at either); the matching by bin removes what position in the window giv
 the earlier mention gives, plus a position effect inside a bin: second mentions sit later inside a bin than first
 mentions, by 0.26 to 2.19 indices on the scoring text (one reviewer's count), and that stays in `F`.
 
-**The rule.** `d_s = F_a(s) − F_b(s)`, the common terms of section 2. FAR-VOID when a gate it serves is red (C1 to
-C6, R5a to R5d, G-RULE, S1) or fewer than five seed pairs have files that pass C1. Otherwise FAR-A-MORE when `t > 2`:
+**The rule.** `d_s = F_a(s) − F_b(s)`, the common terms of section 2. FAR-VOID when a gate it serves is red (C1,
+C2, C3, C3b, C4, C5, C6, R5a, R5b, R5c, R5d, R7f, G-RULE, S1) or fewer than five seed pairs have files that pass C1. Otherwise FAR-A-MORE when `t > 2`:
 arm (a) saves more at a seen name than arm (b). FAR-A-LESS when `t < −2`. FAR-LEVEL otherwise.
 
 **Why the bar sits where it does.** Twice the standard error of the paired difference is CIRISHolon's part 6.2 bar
@@ -368,7 +374,7 @@ the trainer's own form of the score.
 
 **The quantities.** The memorisation gap `M_X(s) = b_X(H) − b_X(T)`. The shift `b_X(S) − b_X(H)` (printed).
 
-**The rule.** `d_s = M_a(s) − M_b(s)`. MEM-VOID when a gate it serves is red (C1 to C6, R6a to R6c, G-RULE, S1) or
+**The rule.** `d_s = M_a(s) − M_b(s)`. MEM-VOID when a gate it serves is red (C1, C2, C3, C3b, C4, C5, C6, R6a, R6b, R6c, R7f, G-RULE, S1) or
 fewer than five seed pairs pass. Otherwise MEM-A-MORE when `t > 2`: arm (a)'s gap is larger. MEM-A-LESS when
 `t < −2`. MEM-LEVEL otherwise. A difference cannot be put on the sharing, the turn or the count of numbers apart
 (section 2); MEM is the rule most open to the count of numbers, since (b) has three times as many to hold windows in.
@@ -425,7 +431,7 @@ times the standard deviation of `G` when nothing differs, `t > 2` comes with cha
 0.53, 0.82, 0.95 (0.02, 0.005); 0.24, 0.49, 0.74 (0, 0.01); 0.54, 0.81, 0.96 (0.01, 0); and 0.68, 0.84, 0.92 with an
 outlying seed. These are measured on the named made noise models, not on states.
 
-**The rule.** AGREE-VOID when a gate it serves is red (C1 to C6, R7a, R7b, R7f, R7g, G-RULE, S1) or fewer than five
+**The rule.** AGREE-VOID when a gate it serves is red (C1, C2, C3, C4, C5, C6, R7a, R7b, R7f, R7g, G-RULE, S1) or fewer than five
 seed pairs and their starts pass. Otherwise AGREE-A-MORE when `t > 2`: training makes the seeds of (a) agree more
 than the seeds of (b). AGREE-A-LESS when `t < −2`. AGREE-LEVEL otherwise.
 
@@ -458,8 +464,8 @@ and `channel` = the Pearson correlation of `in` and `out` over the 768 units, as
 with every array cast to f64 first. An arm's value `c_X(s)` is the mean over its feed-forward sets: (a) has two
 (sets 1 and 3, each used in three frames), (b) has six (sets 1, 3, 6, 8, 11 and 13).
 
-**The rule.** `d_s = c_a(s) − c_b(s)`. CHANNEL-VOID when a gate it serves is red (C1, C4, C6, R7c, R7d, R7e, R7h,
-G-RULE, S1) or fewer than five seed pairs pass. Otherwise CHANNEL-A-MORE when `t > 2`. CHANNEL-A-LESS when `t < −2`.
+**The rule.** `d_s = c_a(s) − c_b(s)`. CHANNEL-VOID when a gate it serves is red (C1, C2, C3, C4, C5, C6, R7c,
+R7d, R7e, R7h, G-RULE, S1) or fewer than five seed pairs pass. Otherwise CHANNEL-A-MORE when `t > 2`. CHANNEL-A-LESS when `t < −2`.
 CHANNEL-LEVEL otherwise. A difference cannot be put on the sharing, the turn or the count of numbers apart (section
 2): (a)'s two sets are each trained by the sum of three uses, (b)'s six by one each.
 
@@ -503,7 +509,7 @@ sum is a sum of independent Bernoulli outcomes, one a position; the normal law f
 `E[K_X] = 0` whatever its sharpness (section 0); a raw `ECE` would carry the difference of the two arms' floors,
 which differ in every seed because the arms differ in bits.
 
-**CAL.** `d_s = K_b(s) − K_a(s)`. CAL-VOID when a gate it serves is red (C1 to C6, R8a to R8e, G-RULE, S1) or fewer
+**CAL.** `d_s = K_b(s) − K_a(s)`. CAL-VOID when a gate it serves is red (C1, C2, C3, C4, C5, C6, R7f, R8a, R8b, R8c, R8d, R8e, G-RULE, S1) or fewer
 than five seed pairs pass. Otherwise CAL-A-BETTER when `t > 2`: arm (a) is calibrated better than arm (b). CAL-A-WORSE
 when `t < −2`. CAL-LEVEL otherwise.
 
@@ -512,7 +518,9 @@ byte of largest `P`, the lowest byte on a tie; fifteen equal-width bins; `ECE_to
 share correct_k|`, Guo and co-authors' form); the reliability tables of both forms for every model.
 
 **CALNULL.** `k` = the count of the ten trained models whose `ECE` is over its own null's 95th percentile.
-CALNULL-VOID as CAL. Otherwise CALNULL-ALL-OVER when `k = 10`, CALNULL-ALL-UNDER when `k = 0`, CALNULL-SPLIT when
+CALNULL-VOID when a gate it serves is red (C1, C2, C3, C4, C5, C6, R7f, R8a, R8b, R8c, R8d, R8e,
+G-RULE, S1, the same gates as CAL), when fewer than ten trained models pass, or when an `ECE` or a 95th percentile
+is not finite. Otherwise CALNULL-ALL-OVER when `k = 10`, CALNULL-ALL-UNDER when `k = 0`, CALNULL-SPLIT when
 `1 ≤ k ≤ 9`. If every model were calibrated, each would land under its 95th percentile with chance 0.95, and all ten
 with chance `0.95^10 = 0.60`: CALNULL-ALL-UNDER is then the likeliest answer, not a certainty, and the results say so.
 
@@ -557,7 +565,7 @@ Every array is cast to f64 before any arithmetic, in both instruments.
 from the exploring pair's real files, puts a difference of known sign one state below what the rule reads, pushes it
 through the rest of the instrument (the read-out of gate R7f, CKA, the channel formula, the null), and requires the
 rule to return A-MORE, its mirror (the planted slot swapped) A-LESS, and the empty plant (both slots the same files)
-LEVEL where the slots can be the same. Plant sizes vary over the five made seeds as `1 + 0.25 e_s`,
+LEVEL. Plant sizes vary over the five made seeds as `1 + 0.25 e_s`,
 `e = (−1, −0.5, 0, 0.5, 1)`, so the standard error is not zero.
 
 | gate | serves | numeric criterion | the planted fault it must catch, by an error in what it breaks |
@@ -566,9 +574,9 @@ LEVEL where the slots can be the same. Plant sizes vary over the five made seeds
 | C2 rows sum to one | all | for every row of every full `logp.f32` and `logp64.f32`, `|Σ_v exp(logp) − 1| ≤ 2.0e-5`. Derived: the f32 sum of 256 terms inside the log-softmax is off by at most 255 u relative (u = 2⁻²⁴), which shifts every logp alike; rounding of each logp adds at most 40 u (entries under e⁻⁴⁰ add nothing); `295 u = 1.76e-5` | one window's logp multiplied by 1.001 (the row sum moves by about 0.001 times the row's entropy); logits written in place of logp |
 | C3 bits match the trainer | all | on every trained model (seeds 1 to 5 and the exploring pair, each with the trainer's printed score line kept: section 9), the instrument's bits a character on `score400` equals the trainer's printed four-decimal score within `5.2e-5` (half a unit of the fourth decimal, plus `2e-6` for f32 rounding of each target logp summed in f64); and on every model, the starts included, the target-only file equals the full file's target column bit for bit. No trainer prints a score for a start, so a start's first half is not read here: a start's files are tied by C1 (its weights sha256 equals the start file's, its windows equal the text), C6 (the drawn-again start equals the trainer's own step-0 file, seed 9) and R7f (its stage 15 read out gives its logp) | the row read as the distribution over byte p instead of p + 1 (off by one position) |
 | C3b the target-only rules sit on their windows | FAR, MEM | for each of the stride, T and H rules of every model: the target-only file's first 64 windows equal `logp64.f32`'s target column bit for bit; and on those 64 windows the mean bits read against `win[p + 1 + o]` for `o` in −1, 0, +1 is smallest at `o = 0` (a model predicts the byte after its row, not its neighbours) | a made copy of the exploring (a) stride export with each window's logp rows moved one row on (row p written at p + 1): the smallest mean moves off `o = 0` |
-| C4 identity floor (M-FLOOR-UNSTAKED) | all paired | each paired rule run with arm (a)'s files as both arms gives `|d_s| ≤ 1e-12` for every seed | one plant a rule, each an error in one slot: FAR, the (b) slot's class map taken at index j + 1; MEM, the (b) slot's T read at draw indices shifted by one; AGREE, the (b) slot's starts read at stage 11; CHANNEL, the (b) slot skipping its last feed-forward set; CAL, the (b) slot's null drawn with the seed formula of the other arm |
+| C4 identity floor (M-FLOOR-UNSTAKED) | FAR, MEM, AGREE, CHANNEL, CAL, CALNULL | each paired rule run with arm (a)'s files as both arms gives `|d_s| ≤ 1e-12` for every seed (for AGREE, `|G| ≤ 1e-12` and every `|G_(i)| ≤ 1e-12`) | one plant a rule, each an error in one slot: FAR, the (b) slot's class map taken at index j + 1; MEM, the (b) slot's T read at draws 1 to 23,999, draw 0 left out (a set of 23,999 windows, so its mean moves); AGREE, the (b) slot's starts read at stage 11; CHANNEL, the (b) slot skipping its last feed-forward set; CAL, the (b) slot's null drawn with the seed formula of the other arm |
 | C5 the models learned | all | every trained model reads below 3.0 bits a character on `score400` (ORIGIN-1's G2; the byte-pair table counted on TinyStories-valid reads 3.311 on the whole scoring text, section 0) | a start's files offered as a trained model's (it reads near 8 bits) |
-| C6 the starts are the trainer's | AGREE, CHANNEL, and every rule through C1 | the start of seed 9 drawn again from the "init" stream, for each arm, has the same sha256 as the trainer's own step-0 HRT1 file for that seed and arm | a start drawn from the "windows" key in place of "init" |
+| C6 the starts are the trainer's | all (AGREE and CHANNEL read the starts; every rule through C1, which ties each start file to it) | the start of seed 9 drawn again from the "init" stream, for each arm, has the same sha256 as the trainer's own step-0 HRT1 file for that seed and arm | a start drawn from the "windows" key in place of "init" |
 | R5a classes partition | FAR | the three classes, each formed from its own definition, are disjoint and their counts sum to N × 128 | "other" defined as "not a letter" (letters after punctuation fall in no class; the sum falls short) |
 | R5b mention finder | FAR | on a made text of 40 windows with planted names (first and second mentions, a name cut at the window's end, a name at index 0, a partial earlier occurrence), the counts of first and second mentions and their letters equal the planted counts exactly | a finder that counts a token ending at index 128 (cut at the window's end) as whole |
 | R5c matching | FAR | two made target files (f32) on the stride windows' real mentions. First: every first-mention letter costs `1 + k` bits and every second-mention letter `k` bits, `k` its bin, whatever the name: `|F − 1| ≤ 1e-6`. Second: every mention letter costs 1 bit for the four commonest names and 4 bits for every other, first or second alike: `|F| ≤ 1e-6`. Derived: f32 rounding of a log-probability up to `8 ln 2` nats is at most `2⁻²⁴ × 5.55 = 3.3e-7` nats (`4.8e-7` bits), and `F` is a weighted difference of two means, so `9.5e-7` | the instrument without the bin matching (on the first file it reads `F ≠ 1`, since the two kinds of mention sit at different indices); the instrument without the name matching, draft 1's form (on the second file it reads −0.0376, section 0) |
@@ -578,16 +586,16 @@ LEVEL where the slots can be the same. Plant sizes vary over the five made seeds
 | R6c carried plant | MEM | on the exploring (a)'s first 500 T and first 500 H windows (stage 15 exported for them), the (a) slot's stage-15 rows of T windows are moved as in R5d at every position, and the log-probabilities formed again by R7f's read-out; `M` is formed on those 500 + 500 windows; the (b) slot is the unplanted files. The rule returns MEM-A-MORE; swapped, MEM-A-LESS; both unplanted, MEM-LEVEL | `M` formed as `b(T) − b(H)` (the plant reads MEM-A-LESS) |
 | R7a CKA identity | AGREE | for X the exploring arm (a)'s staked state set, `CKA(X, X)` and `CKA(X, 3 X Q + 1 mᵀ)` (Q a seeded random orthogonal 192 × 192, m a seeded constant row) equal 1 within 1e-9 | CKA without column centring (the shifted copy reads under 1) |
 | R7b CKA floor | AGREE | 20 pairs of independent seeded normal sets of 800 × 192: mean CKA within 0.01 of `p/(n + p) = 0.1935` | the numerator not squared (`||AᵀB||_F` in place of its square) |
-| R7f the read-out | AGREE, and the read-out of R5d, R6c, R8d | on the `score400` files of every model, the starts included, the instrument's own read-out (`ln_f` and the tied byte table, in f64) on stage 15 gives the exporter's logp in every row within the row's own f32 bound, `2 (γ_192 + γ_400 + γ_256) max_v Σ_i |wte_{v,i}| |o_i|`, `o` the row after `ln_f`, `γ_n = n u / (1 − n u)`, u = 2⁻²⁴ (Higham chapter 3: a dot product of 192 terms; the norm's mean, variance, root and division over 192 numbers counted as 400 operations; the log-sum-exp over 256) | stage 14 offered as stage 15 |
+| R7f the read-out | AGREE; FAR, MEM and CAL (the read-out of their carried plants R5d, R6c, R8d) | on the `score400` files of every model, the starts included, the instrument's own read-out (`ln_f` and the tied byte table, in f64) on stage 15 gives the exporter's logp in every row within the row's own f32 bound, `2 (γ_192 + γ_400 + γ_256) max_v Σ_i |wte_{v,i}| |o_i|`, `o` the row after `ln_f`, `γ_n = n u / (1 − n u)`, u = 2⁻²⁴ (Higham chapter 3: a dot product of 192 terms; the norm's mean, variance, root and division over 192 numbers counted as 400 operations; the log-sum-exp over 256) | stage 14 offered as stage 15 |
 | R7g carried plant | AGREE | made sets from the exploring (a)'s stage 15: each made trained model of slot X is the trained set plus `σ_{X,s}` times seeded normal noise (in units of the set's root-mean-square entry), `σ_{a,s} = 0.5 (1 + 0.25 e_s)`, `σ_{b,s} = 1.5 (1 + 0.25 e_s)`; each made start of both slots is the exploring (a) start's set plus noise of `σ = 1.0`, with the same draws in both slots; all through the staked state set and CKA. The rule returns AGREE-A-MORE; swapped, AGREE-A-LESS; both slots with the same `σ` and draws, AGREE-LEVEL | the rule's two slots read in reverse order (the plant reads AGREE-A-LESS) |
 | R7c channel null and plant | CHANNEL | on each arm's seed-9 start: the null of 200 draws (a random feed-forward set, every element of fc and of proj permuted) has the 95th percentile of `|channel|` below 0.1 (ORIGIN-1's G3); the plant (76 units, fc rows × 3 and proj columns × 3, in every set) reads at least 0.3 (on paper 0.985: section 10) | out-share taken from fc in place of proj (the null reads 1) |
 | R7d starts near zero | CHANNEL | the mean channel over the ten starts is within ±0.1 of zero (ORIGIN-1's G4) | R7c's planted-channel weights (reading about 0.985 by construction) offered as the starts |
 | R7e tensor map | CHANNEL | each HRT1 file's tensor count and lengths equal beat.rs `tensors` for its arm: (a) 25 tensors, 1,100,035 numbers; (b) 64 tensors, 3,201,024 numbers; and the sets read as feed-forward have lengths 147,456 and 147,456 | a reader whose set index is off by one (it reads an attention table as fc; the length check fails) |
-| R7h carried plant | CHANNEL | the (a) slot is the exploring (a)'s trained weights with a planted channel in each of its feed-forward sets (`round(76 (1 + 0.25 e_s))` units, fc rows × 5 and proj columns × 5); the (b) slot is the exploring (b)'s trained weights unplanted. The rule returns CHANNEL-A-MORE; the plant put in every one of (b)'s six sets and (a) unplanted, CHANNEL-A-LESS | the rule's two slots read in reverse order (the plant reads CHANNEL-A-LESS) |
+| R7h carried plant | CHANNEL | the (a) slot is the exploring (a)'s trained weights with a planted channel in each of its feed-forward sets (`round(76 (1 + 0.25 e_s))` units, fc rows × 5 and proj columns × 5); the (b) slot is the same exploring (a)'s trained weights unplanted, as R5d, R6c and R8d use the unplanted (a) files, so the plant does not rest on the other arm's unread channel level. The rule returns CHANNEL-A-MORE; the slots swapped, CHANNEL-A-LESS; both slots unplanted, CHANNEL-LEVEL | the rule's two slots read in reverse order (the plant reads CHANNEL-A-LESS) |
 | R8a calibrated made model | CAL, CALNULL | 20 made sets, each the exploring arm (a)'s `score400` probabilities with outcomes drawn from them (seeded): at least 15 of 20 read under their null's 95th percentile (if the instrument is right, fewer than 15 has chance 0.0003 by the binomial law) | the outcome read at `win[p]` instead of `win[p + 1]` |
 | R8b planted temperature | CAL, CALNULL | the same made outcomes with the probabilities at temperature 1.5 (logp / 1.5, normalised again): all 20 read over their null's 95th percentile | an ECE over one bin (it reads zero for every model: section 0) |
 | R8c null expectation | CAL, CALNULL | on every model, `|N̄_X − E0| ≤ 4 s / √200 + (1/51,200) Σ_k (Σ_pos E|X − q_k|³) / v_k`, `s` the null draws' standard deviation, `E|X − q|³ = q (1 − q) (q² + (1 − q)²)` for a position's Bernoulli outcome. Derived: four standard errors of a mean of 200 draws (false red about 6e-5 under the normal law) plus Goldstein's bound for each bin | the null drawn from the uniform law over 256 bytes in place of the model's |
-| R8d carried plant | CAL | on the exploring (a)'s `score400` stage 15, the (a) slot's `ln_f` weight and bias are multiplied by `κ_s` (logits times `κ_s`, a temperature of `1/κ_s`), the log-probabilities formed by R7f's read-out and the slot's null drawn from them; the (b) slot is the unplanted (a) files through the same read-out. It is planted in both directions: `κ_s = 4 (1 + 0.1 e_s)` (far over-sure) and `κ_s = (1/4) (1 + 0.1 e_s)` (far under-sure), so the plant does not rest on where the exploring model's own calibrating temperature lies unless it lies outside 1/4 to 4. Each direction returns CAL-A-WORSE; swapped, CAL-A-BETTER; both unplanted, CAL-LEVEL | `K` formed without the floor, raw `ECE`, and the sign of `d_s` flipped together (the plant reads CAL-A-BETTER) |
+| R8d carried plant | CAL, CALNULL | on the exploring (a)'s `score400` stage 15, the (a) slot's `ln_f` weight and bias are multiplied by `κ_s` (logits times `κ_s`, a temperature of `1/κ_s`), the log-probabilities formed by R7f's read-out and the slot's null drawn from them; the (b) slot is the unplanted (a) files through the same read-out. It is planted in both directions: `κ_s = 4 (1 + 0.1 e_s)` (far over-sure) and `κ_s = (1/4) (1 + 0.1 e_s)` (far under-sure), so the plant does not rest on where the exploring model's own calibrating temperature lies unless it lies outside 1/4 to 4. Each direction returns CAL-A-WORSE; swapped, CAL-A-BETTER; both unplanted, CAL-LEVEL | `K` formed without the floor, raw `ECE`, and the sign of `d_s` flipped together (the plant reads CAL-A-BETTER) |
 | R8e the draw on a short row | CAL, CALNULL | on a made copy of the exploring (a)'s `score400` logp with every row shifted by the f32 value of `ln(1 − 2.0e-5)` (each row's f64 sum then about `1 − 2.0e-5`, C2's edge: the row's own sum, within C2's `2.0e-5` of one, times `1 − 2.0e-5`, with the f32 rounding of each shifted entry) and every `u` set to `1 − 1e-6`. The plant needs only that a shifted row's f64 sum is under `u = 1 − 1e-6`; that holds for every row whose own f64 sum is under `(1 − 1e-6) / (1 − 2.0e-5) − 2.4e-6 = 1 + 1.66e-5` (the last term C2's `40 u` for the rounding of the shifted entries), so for every row C2 passes with a margin of `3.4e-6` or more. The gate prints the count of shifted rows whose f64 sum is under `u` and is red if that count is zero. On the made copy each instrument's draw returns a byte at every position, it is the byte section 3.5's rule gives on the normalised row, and the two instruments' 51,200 bytes are equal | the draw taken on the unnormalised row (no byte's cumulative reaches `u`; the draw returns no byte, or the two instruments settle it apart) |
 | G-RULE the rule step | all | every plant of section 10 (P-FAR-UP, P-FAR-DOWN, P-FAR-ZERO, P-MEM-UP, P-MEM-DOWN, P-AGREE-UP, P-AGREE-DOWN, P-CHANNEL-UP, P-CHANNEL-DOWN, P-CAL-UP, P-CAL-DOWN, P-CAL-FLOOR, P-CALNULL-TEMP), entered as per-model values, run through the instrument's own pairing, sign, `t` and answer code, returns the answer it must; a set with one gate red returns the `-VOID` word; and a set with one per-model value NaN, and a set with one an infinity, each return the `-VOID` word for every rule that reads it ; and for each of FAR, MEM, CHANNEL and CAL, five `d_s` all equal to 0 return the LEVEL word and five `d_s` all equal to one positive number (0.02) return the A-MORE word (CAL-A-BETTER for CAL), each with `SE = 0`; for AGREE, every pair of each of the four sets at one value with `A = A0 = B = B0 = 0.50` returns AGREE-LEVEL, and (a)'s trained pairs all 0.80, (a)'s starts 0.50, (b)'s trained 0.70, (b)'s starts 0.50 (`G = 0.10`, every `G_(i) = 0.10`, `SE = 0`) returns AGREE-A-MORE | CAL's `d_s` taken as `K_a − K_b` (P-CAL-UP reads CAL-A-WORSE); `t` formed as `m / SE` (for AGREE `G / SE`) without the `SE = 0` branch (the zero sets then read the `-VOID` word) |
 | S1 two instruments | all | the second instrument (section 7) agrees on every per-model number: bits, class means, `F`, `M`, CKA, channel, `ECE`, `N̄` and `E0` within 1e-8 absolute (f64 sums over the same f32 inputs differ by order of summation, at most about `10⁷ × 1.1e-16 × the sum`), the null's 95th percentile within 1e-6, and every class, cell and mention count exactly | the second instrument fed the exploring pair's files for one model (the counts agree and the bits do not) |
@@ -606,7 +614,9 @@ answer word, no `t`, no expected value. It holds:
 - **File formats.** `manifest.json` fields; `win.u8` (N × 129 u8); `starts.u64`; full `logp.f32` and `logp64.f32` (N
   × 128 × 256 f32 LE, row p over byte p + 1); target-only form (N × 128 f32 LE); `stage_SS.f32` (N × 128 × 192 f32 LE);
   HRT1 ("HRT1", u32 count, then u32 length and f32s for each tensor) with the tensor order and names of beat.rs
-  `tensors`; the window rules `score400`, `stride:START:STRIDE:COUNT`, `train:SEED:FIRST:COUNT`, and a list of starts.
+  `tensors`; the window rules `score400` (the starts
+  `numpy.random.default_rng(20261208).choice(len − 128 − 2, 400, replace=False)`, `len` the scoring text's length),
+  `stride:START:STRIDE:COUNT`, `train:SEED:FIRST:COUNT`, and a list of starts.
 - **Quantities, as formulas.** Bits of a prediction; the three classes; the name rule and the list it gives; tokens,
   whole tokens, first and second mentions; the (name, bin) cells and `F` with the cell rule, and the bin-only form;
   the window-mean bits of a set; the H-candidate rule and its permutation seed; `M` and the shift; `ln_f` as beat.rs
@@ -724,7 +734,8 @@ dictionary control is to be read, D1's T and H exports (section 3.2).
   another shape, VOID as frozen.
 - Any period, chart, key or law.
 - Anything about the fast predictors (CIRISHolon's kernel process, alone or with the model's chart handed over, and
-  arm (f)): they are read by BEATQ-3, a plan of their own, and this plan adds no predictor.
+  arm (f)): they are left to BEATQ-3, a plan of their own, and this plan adds no predictor. The goal of 2026-12-24
+  points the judging at them; their reads get their rules and their freeze in BEATQ-3, not here.
 
 ## 10. The draft's own arithmetic (read by `Audit/prereview_check.py`)
 
@@ -981,3 +992,20 @@ gained four sets and one plant, R8e gained one red condition, and no predictor w
 | R8e says each shifted row's f64 sum is "`1 − 2.0e-5`", exactly; in f32 the shift is rounded and the rows already differ from one by up to C2's bound | "about `1 − 2.0e-5`", with the reason; the condition the plant needs is written: a shifted row's f64 sum under `u = 1 − 1e-6`, which holds for every row whose own sum is under `1 + 1.66e-5` (a margin of `3.4e-6` inside C2's bound, after `2.4e-6` for the rounding of the shifted entries); the gate prints the count of such rows and is red if it is zero | 6 (R8e) |
 | The calibration null's seed `20261224 + 1000 × arm + seed` holds C4 and R8d green only if `arm` is the model's own arm, not the slot it is read in | stated: `arm` and `seed` are read from the model's export's manifest.json, never from the slot; so a model's null is the same draw in either slot, in C4 and in R8d's empty plants. The same in the sheet's parameters | 3.5 (the sampling null); 7 (the sheet) |
 | The goal of 2026-12-24 points the judging at the fast predictors (CIRISHolon's kernel process, arm (f)) | not added here: they are BEATQ-3's, a plan of its own; one sentence in "what is not claimed" says so | 9 (what is not claimed) |
+
+## Mend 4: every point the third independent read left open, and its fix
+
+Reader: `study/forward/beat.quality/reviews/BEATQ1_READ_3.md` (verdict "fix first"). Draft 4, the plan as that reader
+read it, is kept unchanged at `experiments/kindscope/drafts/PREREG_BEATQ1.draft4.md`. No rule was weakened: the stake
+block's 24 answers, the chances, the expected answers and the `t = ±2` bars are unchanged; no gate was removed; every
+rule's `-VOID` list is the stricter union of the two maps, so it voids on more red gates and on none fewer; R7h gained
+an empty plant; no predictor was added.
+
+| point left open | fix | where |
+|---|---|---|
+| The gate table and the rules' `-VOID` lists name different gates, so a red C2, C3, C5, R7f or C3b, or a red C4 or R8d for CALNULL, gives two answers from one set of numbers | each rule lists its gates one by one, no range, and the table's column "serves" names the same sets. The stricter union is taken: CHANNEL adds C2, C3, C5; FAR, MEM and CAL add R7f; C3b is named for FAR and MEM in both places and for AGREE and CAL in neither (it reads only the stride, T and H target-only files, which AGREE and CAL do not read); CALNULL has its own list, CAL's gates, and the table's C4 and R8d rows name CALNULL; C6's row reads "all", as every list holds it; R7f's row names FAR, MEM and CAL. The paragraph after the stake block says the two are one map. Resulting sets: FAR C1, C2, C3, C3b, C4, C5, C6, R5a to R5d, R7f, G-RULE, S1; MEM C1, C2, C3, C3b, C4, C5, C6, R6a to R6c, R7f, G-RULE, S1; AGREE C1 to C6 without C3b, R7a, R7b, R7f, R7g, G-RULE, S1; CHANNEL C1 to C6 without C3b, R7c, R7d, R7e, R7h, G-RULE, S1; CAL and CALNULL C1 to C6 without C3b, R7f, R8a to R8e, G-RULE, S1 | the paragraph after the stake block; 3.1 to 3.5; 6 (C4, C6, R7f, R8d) |
+| Nit: C4's floor `|d_s| ≤ 1e-12` has no `d_s` for AGREE | "for AGREE, `|G| ≤ 1e-12` and every `|G_(i)| ≤ 1e-12`" (with (a)'s files in both slots `A = B` and `A0 = B0`, so `G` and every `G_(i)` are zero up to rounding) | 6 (C4) |
+| Nit: C4's MEM plant (draws shifted by one) is not caught if the shift is cyclic | "draws 1 to 23,999, draw 0 left out": a set of 23,999 windows, so its mean moves | 6 (C4) |
+| Nit: R7h's two slots are two different trained models, so its catch rests on the other arm's unread channel level | the (b) slot is the unplanted exploring (a) weights, as R5d, R6c and R8d use the unplanted (a) files; swapped gives CHANNEL-A-LESS; the empty plant (both slots unplanted) must read CHANNEL-LEVEL; the general sentence on carried plants drops "where the slots can be the same", since every carried plant now has an empty plant; section 2's sentence on the empty plants names R7h | 6 (R7h, carried plants) |
+| Nit: the rule that draws the `score400` starts is not given, though C1 recomputes them | `numpy.random.default_rng(20261208).choice(len − 128 − 2, 400, replace=False)` on the 2,000,000-byte scoring text, as `origin_measure.py` lines 69 and 70 draw them (`T = 128`, `origin_train.py` line 21); in section 2 and in the sheet | 2 (window rules); 7 (the sheet) |
+| Nit: the fast predictors "are read by BEATQ-3", and the reader found no BEATQ-3 plan in the worktrees | "are left to BEATQ-3", with one sentence that the goal of 2026-12-24 points the judging at them and that their reads get their rules and freeze in BEATQ-3; this plan adds no predictor | 9 (what is not claimed) |
