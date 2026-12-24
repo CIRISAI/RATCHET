@@ -83,7 +83,8 @@ added an answer or a rule (section "Mend 1" says which). Two were carried across
 and FFAR-INSIDE (0.25) are draft 1's SPELLER chances, written for the sign of `S_in − S_far` and carried unchanged to
 the matched-mixture contrast of section 3.3, not estimated again for it; the same holds for the LEVEL and FAR chances
 of those two rules. No total of the KD or RF lanes had been printed when the chances were written or moved (section
-0); mend 2 looked at KD's first totals (section 0) and moved no chance. Any later change to a chance or an expected
+0); mend 2 looked at KD's first totals and mend 3 at every total printed since (section 0), and neither moved a
+chance or an expected answer. Any later change to a chance or an expected
 answer goes to the research lead with the number seen. One item is named by CIRISHolon's side before the freeze and
 goes into this text before the freeze, not after it: the cell of the process K (mode, `k`, `p_K`, `n`, rate, steps),
 chosen by the rule of section 2 from KD's eight cells on the exploring seed 9. The instruments are built after the freeze, so no
@@ -128,6 +129,12 @@ run on the phone: far context (row 5), memorisation (row 6) and calibration (row
   confused with the floor P. What it can hold of a name 100
   bytes back is what a 30-number linear state carries through 100 to 1,500 sub-steps. Nothing here proves it holds
   none; the reading measures it.
+- A counted table of `c` bytes (CIRISHolon's line KN, holon-reason-train's ntable.rs at lane/kn 90236eef2) gives at each place a
+  distribution that is a function of the `min(c, j)` bytes of the window before index `j` alone:
+  `p_l(x | s) = (n(s, x) + u(s) p_{l−1}(x | s′)) / (n(s) + u(s))`, `p_{−1} = 1/256`, a context never counted passing
+  `p_{l−1}` on, counted on training windows from place 1 with contexts inside the window (Cleary and Witten 1984;
+  Witten and Bell 1991). So it carries nothing from more than `c` bytes back, and every (context, byte) of a window
+  it counted has `n(s, x) ≥ 1`. Gates T5-FAR and T5-MEM (section 6) read these two facts on a real table.
 
 **Measured, and on which domain.**
 - ORIGIN-1 (`experiments/kindscope/PREREG_ORIGIN1.md`) is VOID as frozen: its gradient gate fired
@@ -193,6 +200,33 @@ run on the phone: far context (row 5), memorisation (row 6) and calibration (row
   42.4 s (train_m0_k30_P5_n1.1500.log). These are totals. None is a class split, a share, `F`, `M` or `Q`, and no
   chance or expected answer was moved after they were seen. The other seven cells and the eight held-out scores of
   section 2's rule had not been printed at 21:38.
+- **Looked at by mend 3 (2026-12-24, 22:11 to 22:45 UTC), every total printed since mend 2, each with its file.** All
+  are totals on seed 9 unless named; none is a class split, a share, `F`, `M` or `Q` of a staked predictor, and no
+  chance or expected answer was moved after they were seen. In /home/user/runs/kd/, each on the 400 scoring windows by
+  KD's twin: mode 0 `k` 30 `n` 5 rate 3e-2 at 1,500 steps 2.8688, 12,180 multiply-adds a byte
+  (score_m0_k30_P5_n5.1500.txt, 3dda8263…8d12d); `n` 15 rate 1e-2 at 1,500 steps 2.9508, 21,180
+  (score_m0_k30_P5_n15.1500.txt, d56c6747…6b546); mode 1 `k` 32 `n` 1 rate 1e-1 at 1,500 steps 2.7242, 17,728 numbers,
+  9,216 multiply-adds a byte (score_m1_k32_P1_n1.1500.txt, 75c35675…8a727); mode 0 `n` 1 at 6,000 steps 2.7478
+  (score_m0_k30_P5_n1.6000.txt, 12d052dc…4024c); mode 0 `n` 5 at 6,000 steps 2.8382 (score_m0_k30_P5_n5.6000.txt,
+  fda428e7…fa705, written 22:09). The names of KD's tables files and training logs were listed; the logs were not
+  opened. CIRISHolon's line KN (/home/user/runs/kn/score.txt, 4caa4ae4…41513): counted tables at 0 to 8 bytes of
+  context on the 400 scoring windows, counted on the first 3,072,000 bytes of TinyStories-valid 4.4619, 3.3107, 2.4482,
+  1.8838, 1.6231, 1.5121, 1.4735, 1.4842, 1.5253; counted on the 24,000 windows arm (a) draws at seed 9 4.4614, 3.3094,
+  2.4463, 1.8805, 1.6195, 1.5124, 1.4794, 1.4954, 1.5431; counted on the whole file 4.4613, 3.3090, 2.4428, 1.8689,
+  1.5855, 1.4402, 1.3591, 1.3237, 1.3194; arm (a) seed 9 1.6379 beside them. Line KP (/home/user/runs/kn/place.txt,
+  ae78c19f…1f9b): mean bits in places 1 to 8, 9 to 32, 33 to 64, 65 to 128 of arms (a) and (b) at seed 9 and of the 3-
+  and 5-byte tables (arm (a) 2.1069, 1.6332, 1.6104, 1.5948; arm (b) 2.1344, 1.6720, 1.6413, 1.6324; 3-byte 2.1111,
+  1.8683, 1.8788, 1.8638; 5-byte 1.8962, 1.4753, 1.5040, 1.4820), `G(a) − G(5-byte)` 0.0451 with standard error 0.0187.
+  F2 on five seeds of this machine (the logs /home/user/runs/f2/worker-logs/f2-{a,b}-s{1..5}.log, read through the
+  context file's list): arm (a) 1.6291, 1.6245, 1.6221, 1.6259, 1.6486; arm (b) 1.6760, 1.6729, 1.6158, 1.6563, 1.6717;
+  these are scores of seeds 1 to 5 and no state of those seeds was opened. Arm (f) seed 9 at 500 steps 1.8376
+  (/home/user/sched/logs/x9-f-500.log, 9d99c096…4ec); the last three lines of x9-f-1500.log, running training bits at
+  steps 975 to 1,025 (1.620 to 1.652 bits a byte, training lines, not a score). Mend 3's own computations, on made
+  inputs, on texts, and on seed 9's counted table: the swap builder run again (its counts and both sha256 reproduce);
+  the made data of gates C4, D2, D4, T5-FAR and T5-MEM (section 6, each with its numbers there); and, for T5-MEM, the
+  5-byte table counted on arm (a)'s 24,000 seed-9 draws read on those draws and on 24,000 held-out windows of
+  TinyStories-valid built against arm (a)'s seed-9 draws alone (`M` 0.1777, `O` 0.1543, `se_D` 0.0027; its score on
+  the 400 scoring windows, 1.5124, reproduces KN's printed total). That table is a gate's predictor, not a staked one.
 - **The texts, not any model.** The scoring text is bytes 80,000,000 to 81,999,999 of TinyStories-train (2,000,000
   bytes, sha256 325732e6a1c58f4ddb8df8ce5e7243a6b49adb2cef6c8b35aa3caee1d10d7144, checked on this machine). BEATQ-1's
   script `study/forward/beat.quality/beatq1_textcount.py` gives, by the rules of section 3.1 below: 339 names; on
@@ -370,12 +404,15 @@ law of a chart on arm (a). Neither bears on this plan.
   so that none shares a byte with any window the seed-9 trainings draw (the sweep's set at 300 steps excludes only
   300 steps' draws, so it is not this set), scored with each of the eight seed-9 tables (a request to CIRISHolon's
   side, section 9); on a tie, the cell with fewer multiply-adds a byte, then
-  fewer steps. The scoring windows are not read in this choice. Seeds 1 to 5 are trained at that cell: its shape, the
+  fewer steps. A cell whose held-out score is not a finite number (a training that diverged) is no candidate. The
+  scoring windows are not read in this choice. Seeds 1 to 5 are trained at that cell: its shape, the
   same rate (not swept again), the same steps. The cell, its rate, its steps, its numbers and multiply-adds a byte,
   the eight held-out scores and the file that holds them are written into this section before the freeze; if KD has
   not printed them by then, the plan does not go to freeze (section 9, "What stops the freeze"). **K's cell, as it
-  stands at mend 2 (21:38 UTC):** not named. KD has printed the four sweeps and one of the eight cells (section 0);
-  the other seven cells and the eight scores on the 6,000-step held-out set had not been printed. The slot to be
+  stands at mend 3:** not named. The file of the eight held-out scores, /home/user/runs/kd/heldout_6000.txt (written by
+  CIRISHolon's lane/kg), did not exist when mend 3 looked for it at 22:11, 22:16, 22:28, 22:34, 22:35 and 22:45 UTC.
+  KD has printed the four sweeps and six of the eight cells' scores on the 400 scoring windows (section 0); the
+  scoring windows play no part in the choice. The slot to be
   filled before the freeze: mode `_`, `k` `_`, `p_K` `_`, `n` `_`, rate `_`, steps `_`, `_` numbers, `_` multiply-adds
   a byte, training seconds on seed 9 `_`, the eight held-out scores `_` in file `_` (sha256 `_`). This rule also names the cell when no cell
   reads under the pair table (section 9, item 5). Read by the kernel's own calls: at each window `r_reset`, then for
@@ -414,6 +451,12 @@ law of a chart on arm (a). Neither bears on this plan.
 - **P, the floor**: the byte-pair table counted on TinyStories-valid, each count plus one half, each row divided by its
   sum (CIRISHolon's K0). Row `p` of a window is `log P(· | win[p])`. The instrument forms P from the text; P has no
   seed. The byte table (each count plus one half) is formed the same way and printed beside P.
+- **T5, a gate's predictor, no rule**: the counted table of 5 bytes of context (section 0's rule) counted on the
+  24,000 windows of 129 bytes arm (a)'s stream draws at seed 9 in 1,500 steps (`ntable::count_mode` with
+  `Mode::Windows { seed: 9, steps: 1500 }`, `cmax` 5, CIRISHolon lane/kn 90236eef2; 372,375 entries). It is a real
+  predictor with two answers known by its construction, read by gates T5-FAR and T5-MEM (section 6): nothing from more
+  than 5 bytes back, and every (context, byte) of its training windows counted. The instrument also forms T5 itself
+  from TinyStories-valid at the seed-9 starts, as it forms P. T5 enters no rule's answer and no share.
 - **Printed references, no rule.** A16: arm (a) of seeds 1 to 5 with attention masked to the last 16 bytes before
   each position (the one thing removed: memory past 16 bytes, numbers and training held fixed), on the stride rule,
   an export requested from CIRISHolon's side at the lead's order; its shares `S_in`, `S_far` and `F` by distance
@@ -448,7 +491,7 @@ transformer of 1,100,035); an answer says where K's bits are lost, not why.
 
 **The files** (written by CIRISHolon's exporter for each predictor; the context file's section "The files the two
 sides meet in"). For a predictor, a seed and a window rule, a directory `/home/user/runs/beatq3/<pred>.s<seed>/<rule>/`
-(`<pred>` one of `K`, `F1500`, `F500`, `A16`, `A` for the rules BEATQ-1 does not export) holds `manifest.json` (the predictor, its seed and steps, its weights' or tables'
+(`<pred>` one of `K`, `F1500`, `F500`, `A16`, `T5`, `A` for the rules BEATQ-1 does not export) holds `manifest.json` (the predictor, its seed and steps, its weights' or tables'
 sha256, for K the kernel module's sha256, the trainer's commit and K's cell (the mode, `k`, `p_K`, `n`, the rate, the
 steps, the reset from `c0` in training), the text's sha256, the window rule, N, the command,
 every file's sha256), `win.u8` (N × 129 bytes), `starts.u64`, and either `logp.f32` (N × 128 × 256 f32, natural log,
@@ -457,11 +500,15 @@ with the full form of the rule's first 64 windows (`logp64.f32`). All numbers li
 /home/user/runs/beatq1/a.s<seed>/<rule>/.
 
 **Window rules** (the same starts as A's in every rule but T, where each predictor reads its own run's draws).
-- `score400`: ORIGIN-1's 400 scoring windows, full logp. Row 8 and gates C2, C3, C3k, R8a to R8f.
+- `score400`: ORIGIN-1's 400 scoring windows, full logp. Row 8 and gates C2, C3, C3k, R8a to R8f. The starts are
+  `numpy.random.default_rng(20261208).choice(len(text) − 128 − 2, 400, replace=False)` on the 2,000,000-byte scoring
+  text, in the order returned (`origin_measure.py` lines 70 and 71; CIRISHolon's `train::score_starts` ports it); mend
+  3 checked that this gives the 400 starts of /home/user/runs/kn/starts.txt, in order, the windows KD and KN score on
+  (sha256 de937a05…e89d29).
 - `stride:0:129:15503`: the 15,503 non-overlapping windows that tile the scoring text from byte 0, target-only. Row 5.
 - `swap`: the 2,629 stride windows of section 2's swap ablation, with their replaced bytes, target-only. Printed.
 - `train:SEED:0:24000`: for A and F1500 the 24,000 draws of arm (a)'s stream of the seed (1,500 steps × 16 slots),
-  each the first 129 bytes of the drawn window, target-only; for K the draws of its own stream ("kd windows"), all
+  each the first 129 bytes of the drawn window, target-only (for T5, seed 9, the windows it counted); for K the draws of its own stream ("kd windows"), all
   24,000 at 1,500 steps, or every fourth draw index (0, 4, 8, …, 95,996) at 6,000 steps. Row 6's set T.
 - `list:H3.s<seed>`: this plan's held-out list for seed `s` (section 3.6), the same list for A, K and F1500,
   target-only. Row 6's set H. It is not BEATQ-1's list.
@@ -598,9 +645,11 @@ read. Then `F_X` moves by at most `2 c_max 2⁻²⁴` (a weighted mean of `b1` l
 `S_far(M_λs)` by at most `r_s` times that, `r_s = |ΔS_far(M) / ΔS_in(M)|` by central differences at `λ_s ± 1e-6`,
 taken twice for the change of the slope and the difference quotient; the bisection adds at most `1e-12`. So
 `τ_s = c_max 2⁻²⁴ (2 / D_far(s) + 2 r_s / D_in(s)) + 1e-12`, and a made mixture passes when `|d_s| ≤ τ_s` on every
-seed. On D2's made costs `τ_s` is 5.10e-7 to 5.27e-7 (`r_s` = 1.00, `c_max` 4.125 bits) and the five `|d_s|` are
-2.7e-9 to 7.8e-8, at most 0.147 of `τ_s` (computed by mend 2 on D2's costs with X stored as f32; the rule step on
-those five reads `t = 2.70`, which is why the gates read `τ_s` and not the word LEVEL).
+seed. On D2's made costs, with `c_max` from this definition (the IN rows and the letters of first and second
+mentions in the cells that enter), `c_max` is 3.667 to 3.793 bits, `r_s` 0.924 to 0.758 and `τ_s` 4.88e-7 to 4.54e-7
+by seed, and the five `|d_s|` are 2.7e-9 to 7.8e-8, at most 0.171 of `τ_s` (computed by mend 3 on D2's costs with X
+stored as f32, reproducing the independent read 2; the rule step on those five reads `t = 2.70`, which is why the
+gates read `τ_s` and not the word LEVEL).
 
 **The rule** (written for K; FFAR is the same with F1500 in place of K). `d_s = S_far(M_λs(s)) − S_far(K_s)`, the
 common terms of section 2. KFAR-VOID when a gate of its column in table 6.1 is red, when fewer than five seed pairs
@@ -623,7 +672,7 @@ split of section 2 on `t` (or on `m` when `SE = 0`). So each far rule returns ex
 
 **Why the bar sits where it does.** Twice the standard error of the paired difference is CIRISHolon's part 6.2 bar and
 BEATQ-1's, set from no reading. A share of 1 is arm (a)'s and 0 is the pair table's, so `d_s` is in units of arm
-(a)'s own gain at a seen name, and it reads alike on any predictor whatever its total bits.
+(a)'s own gain at a seen name.
 
 **Printed beside the answer, as description (no rule).** For every predictor and seed: `B_IN`, `B_ST`, `B_OT`, the
 mean bits of first- and second-mention letters, `F`, every share with its jackknife standard error, every denominator
@@ -638,8 +687,10 @@ window index then start index; for shuffle `r = 0 .. 199`, for each name in orde
 call `rng.permutation(n)` reorders that name's labels over its `n` mentions; `F` is formed again from the shuffled
 labels with the cells and weights formed again; the 95th percentile is `numpy.percentile(values, 95)` with NumPy's
 default linear method, over the 200 values, in both instruments), its mean and 95th percentile beside `F_X` (where
-every letter of a name's mentions costs the same, `F` and every shuffle are exactly 0, gate R5c's second file; the
-null's mean on a real predictor is printed, not staked); the rotated null, KFAR run with A of seed `s + 1` (seed 5
+every letter of a name's mentions costs the same, `F` and every shuffle are exactly 0 when the costs enter the
+instrument as f64 values, gate D4, and within 9.5e-7 through an f32 file of natural logs, gate R5c's second file; mend
+3 measured 0.0 for `F` and for 20 shuffles in f64, and −1.3e-15 for `F` through the f32 file; the null's mean on a real
+predictor is printed, not staked); the rotated null, KFAR run with A of seed `s + 1` (seed 5
 with seed 1) in the X slot against A of seed `s`, its answer printed (as a gate it would void a correct run with
 chance 0.1161 under the 4-degree law, so it is printed, not gated); and each predictor's total bits on `score400` and
 on the stride windows, so the reader sees the split beside the total.
@@ -778,6 +829,12 @@ difference). F500 has no T and H export (section 9) and is not printed here.
   from a Poisson approximation; the instrument prints the count.
 - The count 15 of 20 in gate R8f is a **wager** (no chance of a false red is derived for it). The rounding bound
   `τ_s` of section 3.3 is **proved** for f32 storage of a made mixture.
+- That a counted table of 5 bytes gives the same distribution wherever the 5 bytes before are the same, and so the
+  zeros of gate T5-FAR, is **proved** by its construction (section 0). The identity `M − O = b(H) − b_−(T)` of gate
+  T5-MEM is **proved**; its false red of about 3.2e-5 is a **wager** that the windows of T and H are read alike;
+  that every window's own counts lower its bits (`b_−w(w) > b(w)`) is **measured** on seed 9 (24,000 of 24,000
+  windows) and not proved. That the far rule's answer on a 5-byte reader is not fixed is **proved** by the two made
+  readers of gate T5-FAR.
 - That a denominator at four jackknife standard errors is at or under zero with chance under 3.2e-5 is a **wager**
   that the jackknife's error is the window-sampling error of the denominator; gate D4 shows the floor acting, not that
   wager.
@@ -785,12 +842,12 @@ difference). F500 has no T and H export (section 9) and is not printed here.
 
 ## 6. Gates and their plants
 
-Every gate runs on made inputs and on the exploring seed 9 (A's, K's and F1500's seed-9 files, all three required
-before the staked run starts: section 9) before any read of seeds 1 to 5, and again in the staked run where it reads
+Every gate runs on made inputs and on the exploring seed 9 (A's, K's, F1500's and T5's seed-9 files, all four
+required before the staked run starts: section 9) before any read of seeds 1 to 5, and again in the staked run where it reads
 the staked files (C1, C2, C3, C3b, C3k, C5a, C7, R5a, R6a, R-P, R8c, S1). A plant is caught when its gate is red. A
 gate that does not convict its plant is a missing test, and the run does not start. Made inputs have stated seeds,
 `default_rng(20261224 + 90 + i)` for the i-th made set listed (D1 `+ 91`, D2 `+ 92`, R5b `+ 94`, R8a, R8b and R8f
-`+ 95`). Every array is cast to f64 before any arithmetic, in both instruments. Made five-seed sets vary as
+`+ 95`, C4 `+ 97`, D4 `+ 98`). Every array is cast to f64 before any arithmetic, in both instruments. Made five-seed sets vary as
 `1 + 0.25 e_s` or add `σ e_s`, `e = (−1, −0.5, 0, 0.5, 1)`, so the standard error is not zero unless a gate means it to
 be.
 
@@ -810,6 +867,8 @@ printout alone.
 | D4 | x | x | x | | |
 | D5 | | x | x | | |
 | R6a, R6b, R6c | | | | | x |
+| T5-FAR | x | x | | | |
+| T5-MEM | | | | | x |
 | R8a, R8b, R8c, R8d, R8e, R8f | | | | x | |
 
 **6.2 The gates.**
@@ -821,7 +880,7 @@ printout alone.
 | C3 bits match the producer | on every predictor of seeds 1 to 5 and 9, the instrument's bits a character on `score400` equals the producer's printed four-decimal score (KD's host for K, the trainer for F) within `5.2e-5`; the target-only file equals the full file's target column bit for bit on each rule's first 64 windows | the row read as the distribution over byte p instead of p + 1 |
 | C3k the kernel's own numbers | for K of every seed, RATCHET's replay `experiments/kindscope/beatq3_kreplay.mjs` instantiates the module by its sha256 in Node, loads the seed's tables file (its sha256 the manifest's) by the module's layout in CIRISHolon's kproc.rs file format, runs `r_reset`, `r_step` and `r_logits` on the first 64 `score400` windows, forms the log-softmax in f64, and every logp equals the export's within `4.8e-6` nats (C7's bound, twice the f32 rounding of a logp of up to 40 nats) | a copy of the tables with one entry of `W` changed after the export was written (the replay differs from the export) |
 | C3b target on its window | on each target-only rule's first 64 windows, with rows `p = 0 .. 126` (so that `p + 1 + o` stays inside the 129-byte window), the mean bits read against `win[p + 1 + o]`, `o` in −1, 0, +1, is smallest at `o = 0` | a made copy of an export with each window's rows moved one row on |
-| C4 identity floor | each rule run with A's files in the X slot (labelled A, A's null seed): `|d_s| ≤ 1e-12` for every seed of every paired rule, `λ_s = 1`, `S_in(A) = S_far(A) = 1` within 1e-12, and KHALF and KIN count 5; P's files in the X slot give `S_in = S_far = 0` within 1e-12, `λ_s = 0` and KFAR-NONE | one plant a rule, each an error in one slot: FAR, the X slot's `F` formed without the bin matching while the A slot's keeps it; HALF, the X slot's shares formed with seed `s + 1`'s denominators; IN, the X slot's class map taken at index `j + 1`; CAL, the X slot's null drawn with the seed formula of another code; MEM, the X slot's T read at draw indices shifted by one |
+| C4 identity floor | each rule run with A's files in the X slot (labelled A, A's null seed): the X slot and the A slot hold the same f64 array, the one the reader makes from A's f32 files, bit for bit; `|d_s| ≤ 1e-12` for every seed of every paired rule, `λ_s = 1`, `S_in(A) = S_far(A) = 1` within 1e-12, and KHALF and KIN count 5. P in the X slot is the instrument's own f64 array of P, the one every floor uses, bit for bit, never a file (as section 3.3 takes the mixture at `λ = 0`): `S_in = S_far = 0` within 1e-12, `λ_s = 0` and KFAR-NONE. The five seeds of C4 are made: on the exploring seed, A's seed-9 files taken five times (both slots) and P's array; on made inputs, a made A written as f32 files and a made P array in f64 (`default_rng(20261224 + 97)`). Mend 3 formed it: with P's array in the X slot `S_in = S_far = 0.0` and `λ = 0.0` exactly; with P written as an f32 file and read back, `S_in = 9.5e-12`, `S_far = 6.4e-8` and `λ = 5.7e-12` (the independent read 2 measured 1.3e-8 and 3e-10 on the real table), red at 1e-12, which is why P is never a file here (such a file would need the bound `c_max 2⁻²⁴ / D_in` on `S_in` and `2 c_max 2⁻²⁴ / D_far` on `S_far`, 5.3e-7 and 2.1e-4 on the made data); A's files in both slots give `S − 1 = 0.0` and `λ = 1.0` | one plant a rule, each an error in one slot: FAR, the X slot's `F` formed without the bin matching while the A slot's keeps it; HALF, the X slot's two denominators multiplied by 1.01 (`S_in(A) = S_far(A) = 0.990`, 9.9e-3 from 1, measured on the made data); IN, the X slot's class map taken at index `j + 1`; CAL, the X slot's null drawn with the seed formula of another code; MEM, the X slot's `b(T)` formed over windows 1 to 23,999, window 0 dropped (`d_s = 2.2e-7` on the made data; the independent read 2 showed that a cyclic shift of draw indices leaves `b(T)` within 4.4e-16, so that plant was replaced) |
 | C5a the staked predictors learned | every K and F1500 file of seeds 1 to 5 and 9 reads under 4.4466 bits a character on the stride windows (the byte table counted on TinyStories-valid reads 4.446643 there, section 0) | an export of uniform rows (8 bits a character) offered as K |
 | C5b F500 learned (printout only) | every F500 file reads under 4.4466 on the stride windows; when red, F500's printout is withheld and no rule reads VOID | an export of uniform rows offered as F500 |
 | C7 a fresh reader a window | on every predictor's `score400/logp.f32` (400 windows) and on its stride rule's `logp64.f32` (the first 64 stride windows, the only stride windows with full rows), for every pair of windows of one file with the same first byte, row 0's 256 log-probabilities agree within `4.8e-6` nats (twice the f32 rounding of a logp of up to 40 nats, `2 × 40 × 2⁻²⁴`) | a made K export whose chart is carried from the end of window `w − 1` into window `w` (row 0 then depends on the window before) |
@@ -830,9 +889,9 @@ printout alone.
 | R5b mention finder | BEATQ-1's made text of 40 windows with planted names (first and second mentions, a name cut at the window's end, a name at index 0, a partial earlier occurrence): the counts of first and second mentions and their letters equal the planted counts; on the stride windows the second mentions by distance count 844, 1,546 and 906 | a finder that counts a token ending at index 128 as whole |
 | R5c matching | BEATQ-1's two made target files on the stride windows' real mentions. First: every first-mention letter costs `1 + k` bits and every second-mention letter `k`, `k` its bin: `|F − 1| ≤ 1e-6`. Second: every mention letter costs 1 bit for the four commonest names and 4 for every other: `|F| ≤ 1e-6` and every one of the 200 shuffles gives `|F| ≤ 1e-6` (f32 bound 9.5e-7, BEATQ-1 section 6) | `F` without the bin matching; `F` without the name matching (the second file reads −0.0376) |
 | D1 a made speller and a made carrier | five made seed sets of target files on the stride windows, P, A and X each costed by class. P costs 3 bits on IN, 4 on ST and OT, 3.5 on every MN letter (first, second and neither); A costs 1.5 on IN, 2.5 on ST and OT, 3 on first-mention and neither-mention letters and 1 on second-mention letters (`F_A = 2`, `F_P = 0`, `D_far = 2` with `se = 0`, `D_in = 1.5`; these files are written in f32 like every target file). The speller X equals A on IN, ST, OT, first- and neither-mention letters and costs on a second-mention letter its first-mention cost less `2 x_s`, `x_s = 0.1 + 0.05 e_s`: `S_in = 1`, `λ_s = 1`, `S_far(M) = 1`, `S_far = x_s`, `d_s = 0.9 − 0.05 e_s`, `t = 50.9`, INSIDE. The carrier X costs on IN P's cost less `x_s` of P's less A's (`3 − 1.5 x_s`) and A's cost on every other byte (ST, OT, and every mention letter): `S_in = x_s`, `S_far = 1`; the matched `λ_s` are 0.0292 to 0.0923, `S_far(M)` 0.0833 to 0.2309, `d_s` from −0.9167 to −0.7691, `t = −32.25`, FAR | `d_s` formed as `S_far(X) − S_far(M)` (the speller reads FAR) |
-| D2 a made name prior | P and A as D1 (f32 files); X is formed by the instrument in f64 from those A and P files as the mixture `M_λs` at every byte (`λ_s = 0.5 (1 + 0.25 e_s)`), with every letter of every mention (first, second, neither) costing `δ_s = 0.5 (1 + 0.25 e_s)` bits more, and written as an f32 target file. In exact arithmetic `F_X = F_M` and `S_in(X) = S_in(M)`, so `d_s = 0`; the gate requires `|d_s| ≤ τ_s` on every seed, `τ_s` the rounding bound of section 3.3 (5.10e-7 to 5.27e-7 here; the five `|d_s|` are 2.7e-9 to 7.8e-8, and the rule step on them would read `t = 2.70`, so the word LEVEL is not the criterion). On the raw share of second-mention letters `(3.5 − b2) / 2.5` in place of `S_far`, `d_s = δ_s / 2.5 = 0.2 (1 + 0.25 e_s)`, `t = 11.31`, INSIDE, and every `|d_s|` (0.15 to 0.25) is over `τ_s` | `S_far` formed from the raw mean bits of second-mention letters in place of `F` (the name prior reads `|d_s|` far over `τ_s`, and INSIDE) |
+| D2 a made name prior | P and A as D1 (f32 files); X is formed by the instrument in f64 from those A and P files as the mixture `M_λs` at every byte (`λ_s = 0.5 (1 + 0.25 e_s)`), with every letter of every mention (first, second, neither) costing `δ_s = 0.5 (1 + 0.25 e_s)` bits more, and written as an f32 target file. In exact arithmetic `F_X = F_M` and `S_in(X) = S_in(M)`, so `d_s = 0`; the gate requires `|d_s| ≤ τ_s` on every seed, `τ_s` the rounding bound of section 3.3 (4.88e-7 to 4.54e-7 here, `c_max` 3.667 to 3.793 bits, `r_s` 0.924 to 0.758; the five `|d_s|` are 2.7e-9 to 7.8e-8, at most 0.171 of `τ_s`, and the rule step on them would read `t = 2.70`, so the word LEVEL is not the criterion; mend 3's computation, reproducing the independent read 2). On the raw share of second-mention letters `(3.5 − b2) / 2.5` in place of `S_far`, `d_s = δ_s / 2.5 = 0.2 (1 + 0.25 e_s)`, `t = 11.31`, INSIDE, and every `|d_s|` (0.15 to 0.25) is 3.07e5 times `τ_s` or more | `S_far` formed from the raw mean bits of second-mention letters in place of `F` (the name prior reads `|d_s|` far over `τ_s`, and INSIDE) |
 | D3 zero spread | five identical made seeds with `d_s = 0` return LEVEL; five with `d_s = 0.3` return the positive side (INSIDE, OVER, MORE) | the rule step without the `SE = 0` branch (`t` is not finite and the rule reads VOID on a set that is not void) |
-| D4 small denominator | made A files whose second-mention costs give `D_far` equal to 3 jackknife standard errors on one seed (the jackknife computed by the instrument on made per-group costs) read VOID; at 5 standard errors on every seed they read an answer that is not VOID; made A equal to P at mentions (`D_far = 0`) reads VOID; made A equal to P on IN (`D_in = 0`) reads KIN-VOID; made A whose mention costs are R5c's second file (`F_A` at its shuffle null) reads KFAR-VOID and KHALF-VOID | the floor test removed (the share is formed from a zero or small denominator and an answer is read) |
+| D4 small denominator | the made costs enter the instrument as f64 arrays of bits after the file reader (the reader is held by C1 to C3); every case is formed in memory, so the sums are exact where the costs are equal: made A whose second-mention costs give `D_far` equal to 3 jackknife standard errors on one seed (the jackknife computed by the instrument on made per-group costs) reads VOID; at 5 standard errors on every seed it reads an answer that is not VOID; made A whose mention costs are copies of P's array (`D_far = 0` and `se = 0` exactly) reads VOID; made A whose IN costs are copies of P's array (`D_in = 0`, `se = 0` exactly) reads KIN-VOID; made A whose mention letters cost 1.0 bit (the four commonest names) and 4.0 bits (every other name) as f64 values (`F_A = 0` and every shuffle 0 exactly, so `F_A` is not over its null's 95th percentile) reads KFAR-VOID and KHALF-VOID. A zero denominator with `se = 0` passes `D ≥ 4 se` (0 ≥ 0) and gives a share that is not a finite number (0/0 or ±∞), so the rule reads VOID by the non-finite clause; the floor is `D ≥ 4 se`, unchanged. Mend 3 formed the three exact cases on the stride windows' real classes and mentions: `D_far = 0.0`, `se = 0.0`, share NaN; `D_in = 0.0`, `se = 0.0`, share ∞; `F_A = 0.0` and the largest `|F|` over 20 shuffles 0.0 (through an f32 file the same costs give `F_A = −1.3e-15`, the independent read 2's case) | the floor test removed (the 3-standard-error case is formed from a small denominator and reads an answer) |
 | D5 the half edge | made per-seed shares (0.5, 0.5, 0.9, 0.9, 0.9), where 0.5 is exactly representable, give `n = 5`, MOST; (0.1, 0.2, 0.3, 0.4, 0.45) give `n = 0`, LESS; (0.6, 0.7, 0.2, 0.3, 0.4) give `n = 2`, SPLIT; the same for KIN's count | the count taken with `> 1/2` in place of `≥ 1/2` (the first set reads `n = 3`, SPLIT) |
 | D6 the NONE test | five made X seeds with `S_in = S_far = 0.02 + 0.01 e_s` read NONE; with `S_in = 0.2 + 0.01 e_s` and `S_far = 0.02 + 0.01 e_s` they read a word that is not NONE | the NONE test removed (the first set reads LEVEL or a side) |
 | R5d carried plant, far | on the exploring A's stride target file (seed 9, BEATQ-1's export), made X files for five made seeds: every row that predicts a second-mention letter replaced by `log(λ_s exp(logp_A) + (1 − λ_s) exp(logp_P))`, `λ_s = 0.5 (1 + 0.25 e_s)`, every other row A's; the A slot is the exploring A's file for every made seed. The rule, through the file reader, the classes, the cells, the floors, the matched mixture and `t`, returns INSIDE (`S_in(X) = 1`, so `λ_s = 1`, the mixture is A bit for bit and `d_s = 1 − S_far(X_s) > 0`); the rows of IN bytes mixed in place of second-mention rows, FAR; X equal to A (A's own file in the X slot), LEVEL, through `S_in(X) = 1`, `λ_s = 1`, the mixture taken as A bit for bit (section 3.3) and so `d_s = 0` exactly on every seed. Run again with K's seed-9 and F1500's seed-9 stride files as the base (M-PLANT-OBS, on each predictor's own carrier), a saving planted from the base's own rows: five made X files, the base with the target probability of every row that predicts a second-mention letter replaced by `(1 − w_s) p_base + w_s` (R6c's form), `w_s = 0.05 (1 + 0.25 e_s)`, every other row the base's; A slot the exploring A. This lowers the bits of every second-mention letter and of no other byte, so `S_in` and `λ_s` do not move and `S_far` rises from the base's on every made seed, whatever the base's own far share is beside A's; the five differences `d(base) − d_s(planted) = S_far(planted) − S_far(base)` read the positive side by the rule step (`t` about 11.3 when the rise is linear in `w_s`, `1 / (0.25 × 0.35355)`) | the rule's shares read from the A slot for both (every set reads LEVEL) |
@@ -848,6 +907,8 @@ printout alone.
 | R8f a blurred calibrated predictor | 20 made sets: the exploring A's `score400` positions paired at random (`default_rng(20261224 + 95)`), each pair's two rows replaced by their average, the outcomes drawn from A's own unblurred rows, the null drawn from the blurred rows: at least 15 of 20 read `Q < 0` (the blurred rows are calibrated in the bins in expectation and their null's variance is larger in every bin, section 0); the results print the 20 values of `Q` and their mean. The count 15 of 20 is a **wager**: how far under zero a blurred set's `Q` sits beside its spread depends on the exploring A's rows, which no instrument has read, so no chance of a false red is derived for it (R8a's 0.0003 is derived from its 95th-percentile form and does not carry here) | the null drawn from the outcome rows in place of the blurred rows (`Q` centres on zero and about half the sets read under) |
 | G-RULE the rule step | every plant of section 10, entered as per-seed values and run through the instrument's own pairing, sign, `t`, count, NONE test and answer code, returns the answer it must; a set with one gate red returns the `-VOID` word; a set with one value NaN and one with an infinity each return the `-VOID` word | KCAL's `d_s` taken as `Q_A − Q_K` (P-KCAL-UP reads UNDER) |
 | S1 two instruments | the second instrument (section 7) agrees on every per-predictor number: class means, `F`, every share, denominator and `se`, `λ_s` and the matched mixture's shares, `M`, `R`, `ECE`, `N̄`, `E0` within 1e-8 absolute; the null's 95th percentile within 1e-6; every class, cell, mention and H count exactly | the second instrument fed the exploring seed's files for one predictor (the counts agree and the bits do not) |
+| T5-FAR a real predictor that carries nothing from more than 5 bytes back | on T5's stride and `swap` exports (target-only f32 natural logs, the first 64 windows full): (a) in every deep cell, a pair (name, index in the name `i ≥ 5`) holding letters of first and of second mentions (93 cells and 248 second-mention letters on the scoring text, counted by mend 3 from the text alone), every letter has the same target value, bit for bit (a letter at `i ≥ 5` reads only letters of its own name, so its distribution is the same at every mention); (b) every kept second-mention letter of the swap whose 5 bytes before it in the window (cut at the window's first byte) the swap leaves unchanged (10,811 of the 11,858 kept letters, counted by mend 3) has the same target value in the swap export as in the stride export at the same window and index, bit for bit; so `F` over the deep cells matched by index in the name and the swap's cost `G` over those letters are 0, the known answer of a reader of 5 bytes; (c) the instrument's own count of T5 (formed from TinyStories-valid at arm (a)'s seed-9 starts by section 0's rule) gives every target log-probability of the first 64 windows of each rule within `4.8e-6` nats of the export (C7's bound). Why no answer of KFAR is gated: under the matched-mixture contrast the far rule's answer on a 5-byte reader is not fixed by its construction. Mend 3 formed it on D1's made P and A with a made 5-byte reader (A's costs off the names, one cost a (name, index) at `i ≥ 5`, and at `i < 5` a cost set by the bytes before the name, which differ between a first and a second mention): with those letters costing 3 bits at both, `S_in = 1`, `λ = 1`, `S_far(X) = 0`, `d = 1.0000`, INSIDE; with 4 bits at a first mention and 0.5 at a second, `S_far(X) = 1.7246`, `d = −0.7246`, FAR; KFAR-NONE needs both shares' upper bounds at or under 0.1 and fails on any reader with `S_in` over 0.1. So the gate reads only the two zeros that are fixed. Mend 3 formed (a), (b) and the plants on a real 5-byte table (counted on arm (a)'s seed-9 draws) read on made windows, the stride and swap rules applied to bytes 3,072,000 to 5,071,999 of TinyStories-valid in place of the scoring text: 77 deep cells, largest spread in a cell 0.0; 11,560 kept letters, largest difference 0.0 nats (the means themselves are not the criterion: `F` over the deep cells read −4.6e-17 from summation order, so the gate compares values, not means) | three plants, each red: (i) a made X from T5's stride export with the target probability of every second-mention letter replaced by `(1 − w) p + w`, `w = 0.05` (a reader of the earlier mention; largest spread in a deep cell 16.4 nats on the made windows); (ii) the swap export compared with the stride export one window on (largest difference 30.2 nats); (iii) T5's stride export with the kept letters raised by the same `w` (a reader of the earlier mention, which the swap removes; largest difference 27.2 nats); and for (c), the table counted on the first 3,072,000 bytes of TinyStories-valid offered as T5 (its log-probabilities differ from the instrument's count) |
+| T5-MEM a real predictor that holds its training windows | on T5's exports `train:9:0:24000` (the windows T5 counted) and `list:H3.s9`: `M(T5) = b(H) − b(T) ≥ O − 4 se_D`. `O` is the mean over the windows `w` of T of `b_−w(w) − b(w)`, `b_−w` the window's mean bits under T5 with that window's own counts taken out of every level (`n(s, x)`, `n(s)` and `u(s)`, formed by the instrument from its own count, exactly), and `se_D = sqrt(var_H / |H| + var_T− / |T|)` over the window means of H under T5 and of T under the counts with each window's own taken out. Derived: `M − O = b(H) − b_−(T)` is an identity, and both terms are reads of a table that did not count the window read, so under windows of T and H drawn alike its expectation is zero and four of its standard errors give a false red of about 3.2e-5 under the normal law (a **wager**, as for the denominators); a window of T that shares bytes with another draw of the seed (about a quarter of them: `1 − e^{−2 × 128 × 24,000 / 19,447,282} = 0.27`) still has part of its text counted after its own counts are taken out, which lowers `b_−(T)` in expectation and moves `M` up, away from the floor. Also (c) of T5-FAR on the first 64 windows of T and of H. Mend 3 formed it on seed 9 with H built against arm (a)'s draws alone (K's draws are not fixed until K's cell is named): `M = 0.1777`, `O = 0.1543`, `se_D = 0.0027`, floor 0.1434; `b_−w(w) − b(w)` over zero on 24,000 of 24,000 windows (least 0.0004), measured, not proved (taking a window's counts out can raise a place's probability where the window holds another byte after the same context) | `M` formed as `b(T) − b(H)` (reads −0.1777 on seed 9, under the floor 0.1434); the table counted on the first 3,072,000 bytes offered as T5 (red by (c)) |
 
 Reads of seeds 1 to 5 are counted (G-SECOND-READ) in one log across BEATQ-1 and BEATQ-3: the instrument appends one
 line to `experiments/kindscope/beatq1_reads.jsonl`, BEATQ-1's log, for each file it opens, each line naming the plan
@@ -872,6 +933,16 @@ no `t`, no floor's factor, no expected value. It holds:
   `G`; the H3 list's construction from the two draw streams; the window-mean bits of a set, `M`, its window-sampling
   error and `R`; the normalisation of each row; `ECE` over all outcomes with twenty bins; `ECE_top` with fifteen; the
   null's draw rule and seeds; `N̄`, `E0` and `Q`.
+- **Streams.** A training stream's seed is `seed · 2³² + key`, `key` the sum of the bytes of its name ("windows",
+  "kd windows", "kd held out"); SplitMix64: the state adds `0x9e3779b97f4a7c15`, then `z = (z ⊕ (z ≫ 30)) ·
+  0xbf58476d1ce4e5b9`, `z = (z ⊕ (z ≫ 27)) · 0x94d049bb133111eb`, `z ⊕ (z ≫ 31)`, all mod 2⁶⁴; `below(n)` is the high
+  64 bits of the 128-bit product of the next draw and `n`; a draw of arm (a)'s stream is the start
+  `below(len − 4 × 129)` and its 129 bytes (CIRISHolon holon-reason-train's rng.rs and `train::draw_full`, rng.rs last changed at
+  6eb8df140cf951ccee296ad64f9c1291c33f24d7 on branch claude/reason-tier-537). T, H and gate R6a rest on it.
+- **The counted table T5.** Section 0's back-off rule, counted on windows from place 1 with contexts inside the window,
+  read with the context cut at the window's first byte; its count with one window's own counts taken out of `n(s, x)`,
+  `n(s)` and `u(s)` at every level; the deep cells (name, index in the name `i ≥ 5`) and the kept letters with 5 bytes
+  before them unchanged by the swap.
 - **Parameters.** Seeds 1 to 5 and 9; the null codes 0, 2, 3, 4, 5, 6, 7, 8; 200 draws; the seeds 20261224,
   `20261224 + 93`, `20261224 + 96`, `20261224 + 1000 × code + seed` and `[20261224, 95, code, s]`; the order of the swap's
   draws and of the label shuffle's (section 2 and section 3.3); `numpy.percentile(values, 95)`; the bin edges; the stream keys "windows" and
@@ -880,7 +951,7 @@ no `t`, no floor's factor, no expected value. It holds:
   `B1` without a seed), with the fields `bits_score400`, `bits_stride`, `class_bits.{IN,ST,MN,OT,first,second}`,
   `class_counts`, `cell_counts`, `F`, `F_bin8`, `F_dist.{1-19,20-63,64-127}`, `F_raw2`, `F_null_mean`, `F_null_p95`,
   `S_in`, `S_in_se`, `S_st`, `S_ot`, `S_far`, `S_far_se`, `S_raw2`, `D_in`, `D_in_se`, `D_far`, `D_far_se`, `lambda`,
-  `S_in_M`, `S_far_M`, `G`, `H_count`, `bits_T`, `bits_H`, `M`, `M_se`, `R`, `ece_all`, `ece_top`, `null_mean`,
+  `S_in_M`, `S_far_M`, `G`, `H_count`, `T5_deep_spread`, `T5_swap_diff`, `T5_replay_diff`, `T5_O`, `T5_se_D`, `bits_T`, `bits_H`, `M`, `M_se`, `R`, `ece_all`, `ece_top`, `null_mean`,
   `null_p95`, `E0`, `Q`.
 
 The pairing, `t`, the counts `n` and `i`, the NONE test, the floor tests and the answers are formed by the first
@@ -890,7 +961,7 @@ instrument alone from these numbers, once S1 holds; gate G-RULE checks that step
 
 | misfit | what it says | what in this plan stops it |
 |---|---|---|
-| M-PLANT-OBS | plant on this carrier before reporting absence | R5d, R6c and R8d carry a difference of known sign through the file reader, the classes and cells, the floors, the matched mixture, the null and `t` on the exploring seed's real files, A's and also K's and F1500's own seed-9 files as the base, and the rule must return each side and LEVEL; the staked run does not start without K's and F1500's seed-9 exports. D1, D2 and D6 do it on made files built to separate the speller from the carrier, the share on `F` from the raw share, and NONE from LEVEL. K and F export no state RATCHET reads, so no plant here is one state below the read-out; that is said, not hidden |
+| M-PLANT-OBS | plant on this carrier before reporting absence | R5d, R6c and R8d carry a difference of known sign through the file reader, the classes and cells, the floors, the matched mixture, the null and `t` on the exploring seed's real files, A's and also K's and F1500's own seed-9 files as the base, and the rule must return each side and LEVEL; the staked run does not start without K's and F1500's seed-9 exports. D1, D2 and D6 do it on made files built to separate the speller from the carrier, the share on `F` from the raw share, and NONE from LEVEL. K and F export no state RATCHET reads, so no plant here is one state below the read-out; that is said, not hidden. T5-FAR and T5-MEM read a real predictor whose two answers are known by its construction (nothing from more than 5 bytes back; its training windows counted), so the far quantities and `M` are checked on a carrier that is not made data |
 | H-PLANT-BY-CONSTRUCTION | a plant put where the rule reads it recovers itself | the carried plants mix whole distributions at a class of rows (or, on K's and F1500's bases, raise the target probability of that class of rows) and pass through the cells, the jackknife floor, the matched mixture and the null; section 10's plants are rule-step checks (G-RULE) and are named so |
 | M-ONE-MODEL-DELTA | beating one baseline earns "beats that baseline" | every answer is "K (or F) against arm (a)"; the floor P only scales the shares and enters the matched mixture |
 | H-POWER | a null at the real sample size must return the other outcome | the power table; the carried plants and G-RULE show each rule returning each answer at n = 5; D3 holds the zero-spread case; the rotated null (A of seed `s + 1` against A of seed `s`) is run at the real five seeds and printed beside KFAR and FFAR (gated it would void a correct run with chance 0.1161; for CAL and MEM a cyclic rotation telescopes to `m = 0` exactly and says nothing, so it is not run there); MEM prints its window-sampling error |
@@ -908,15 +979,17 @@ instrument alone from these numbers, once S1 holds; gate G-RULE checks that step
 
 **What stops the run.** A red gate stops the rules of its column in table 6.1; the failure is mended only by an
 amendment committed alone before any rerun, saying what had been seen. Fewer than five seed pairs with passing files
-stops every rule of that predictor. The staked run does not start until K's and F1500's seed-9 exports exist in every
-rule and every gate has run on them. A result that is not one of the answers written here goes to the lead before
+stops every rule of that predictor. The staked run does not start until K's, F1500's and T5's seed-9 exports exist in
+every rule they are named for and every gate has run on them. A result that is not one of the answers written here goes to the lead before
 anything is written.
 
 **What stops the freeze.** The plan does not go to freeze until K's cell is written into section 2: the mode,
 `k`, `p_K`, `n`, the rate, the steps, its numbers and multiply-adds a byte, its training seconds on seed 9, the eight
 seed-9 cells' scores on the 400 held-out windows of TinyStories-valid drawn against 6,000 steps' draws (stream key "kd
-held out"), and the file that holds them with its sha256, each as KD printed it. At mend 2 (21:38 UTC) the slot in
-section 2 is empty: KD had printed its four sweeps and one of the eight cells, and no held-out score of the rule.
+held out"), and the file that holds them with its sha256, each as KD printed it. At mend 3 the slot in section 2 is
+empty: /home/user/runs/kd/heldout_6000.txt did not exist at any of mend 3's looks (22:11 to 22:45 UTC, section 2), so
+no held-out score of the rule had been printed; KD had printed its four sweeps and six cells' scores on the scoring
+windows.
 Writing the cell in is a change to this text before the freeze, made with the numbers KD printed and listed in
 section 0 as looked at; it moves no chance, answer or bar.
 
@@ -996,6 +1069,21 @@ as `study/forward/beat.quality/beatq3_swapcount.py` and the swap's builder as
     the 400 scoring windows, against the pair table's 3.3096 and arm (a)'s 1.6379 on seed 9 (section 0). The chances
     were written before it and were not moved; moving them with this number is yours. Two of KD's sweeps chose the
     largest rate tried (1e-1) and one read NaN there; whether KD sweeps further is CIRISHolon's, at your order.
+13. **What a freeze of this plan as staked buys for the goal, and what it does not.** The goal is high speed reasoning
+    on a phone. Frozen as it stands, BEATQ-3 reads two fast predictors against arm (a), on three questions: does it keep
+    a name read up to 127 bytes back or only the next letter of a word, does it hold its training windows, and does it
+    say how sure it is honestly. The two are K, the kernel's process alone, and F, arm (f). Since this plan was staked
+    the fast predictors that matter have moved. A table of counts with 5 bytes of context costs no multiply-adds and
+    reads 1.5121 bits a character, under arm (a)'s 1.6379. K reads 2.7242 to 2.9508 on its six scored cells, over the
+    table of 2 bytes (2.4482, 50,816 bytes held) at 162 KB of tables. F's only score is 1.8376 at 500 steps. So a
+    freeze buys a clean reading of where K and F lose their bits, gated on a real counted table with known answers;
+    it does not read any predictor on or near the frontier: not the counted table itself (T5 checks the instrument
+    and enters no rule), not the process on a counted table (KT) and not the map chosen by the byte (KG), which have
+    no read yet. Three courses are yours: freeze it as it stands once K's cell is named (K and F read, KT and KG left
+    to a later plan, section "What is not claimed"); hold it until KT and KG are read, and then name the predictors
+    again before the freeze (the rules and their words stay; the predictor in the K slot, its cell rule and its
+    chances would be restaked, which is your ruling); or re-point it now to the counted table and to KT and KG as
+    they come. This paragraph changes no rule, answer, bar or chance.
 
 **What the plan needs from CIRISHolon's side.**
 - K: the eight seed-9 cells with their rates (KD's sweep), training seconds and scores, and each of the eight scored on
@@ -1008,6 +1096,11 @@ as `study/forward/beat.quality/beatq3_swapcount.py` and the swap's builder as
 - F1500 and F500: exports in the same rules (F500 without T and H); F1500's seed-9 exports in every rule.
 - A: arm (a)'s exports on `list:H3.s<seed>` and on `swap` for seeds 1 to 5 and 9; A16's stride exports for seeds 1 to
   5 at the lead's order; the framed process's stride export on seed 9 where it exists.
+- T5 (section 2): the 5-byte counted table on arm (a)'s 24,000 seed-9 draws (`Mode::Windows { seed: 9, steps: 1500 }`,
+  `cmax` 5, lane/kn 90236eef2), with its packed file and its sha256 in the manifest; target-only log-probabilities
+  (f32 natural logs, the first 64 windows full) on the rules `stride:0:129:15503`, `swap`, `train:9:0:24000` and
+  `list:H3.s9`, in the exchange layout, under `/home/user/runs/beatq3/T5.s9/<rule>/`. It is read by gates T5-FAR and
+  T5-MEM alone; the reading costs counts and lookups, seconds a rule.
 - Two exporter rules on request: windows read from a file of `N × 129` bytes (for `swap`, whose windows hold replaced
   bytes) and starts read from a file (for H3, which RATCHET writes).
 
@@ -1023,6 +1116,12 @@ as `study/forward/beat.quality/beatq3_swapcount.py` and the swap's builder as
   `S(H)` by `H` with its bar written before the read; the reader's own share of the bits separated from the chart's (a
   reader fitted on a random chart of the same size as control); and gates holding the hand-over to the kernel's
   `r_set`.
+- **KT and KG.** The kernel's process on a counted table (CIRISHolon's line KT) and the process with its map chosen by
+  the byte (line KG) are being built, have no read, and are not read by this plan. A later plan would read them only
+  once each has its cell named by a rule on held-out windows of TinyStories-valid written before its scores are seen
+  (as section 2 names K's), with seeds 1 to 5 trained at that cell; and once each has exports in the exchange layout
+  of section 2 (`score400` full, stride, `swap`, its own T and `list:H3`), its manifest naming the table it reads, so
+  the quantities here apply to it unchanged.
 - Anything against any reference but arm (a); F500, A16, the swap and the framed process are printed, not tested.
 - Anything at another cell, recipe, step count, text or machine, or on a phone: the cost figures are this machine's.
 - That a LEVEL answer shows two predictors alike, or that KCAL-UNDER shows a predictor better calibrated.
@@ -1036,8 +1135,8 @@ crossing a bar. The plants below are rule-step plants run by G-RULE. Paired plan
 `d_s = δ + σ e_s`, `e = (−1, −0.5, 0, 0.5, 1)`: `sd = 0.7906 σ`, `SE = 0.35355 σ`, and `σ = 0.01`, `δ = 0.02` gives
 `t = 5.657`. D1's speller: `d_s = 0.9 − 0.05 e_s`, `SE = 0.017678`, `t = 50.9`. D1's carrier: the matched mixture's
 far share less 1, `d_s` from −0.9167 to −0.7691, mean −0.8415, `SE = 0.02609`, `t = −32.25`. D2's name prior: `d_s` within
-the rounding bound `τ_s` on `F` (at most 0.147 of it), and on the raw share `d_s = 0.2 (1 + 0.25 e_s)`, `SE = 0.017678`,
-`t = 11.31`, each `|d_s|` about 2.9e5 times `τ_s` or more. The NONE quantity is the larger
+the rounding bound `τ_s` on `F` (at most 0.171 of it), and on the raw share `d_s = 0.2 (1 + 0.25 e_s)`, `SE = 0.017678`,
+`t = 11.31`, each `|d_s|` 3.07e5 times `τ_s` or more (the largest, 0.25 over 4.544e-7, 5.5e5). The NONE quantity is the larger
 of the two shares' upper bounds; P reads 0, arm (a) 1, D6's first set `0.02 + 2 × 0.01 × 0.7906 / √5 = 0.027` for
 each share, under 0.04. The half and inside rules count seeds; D5's sets give 5, 0 and 2.
 
@@ -1057,8 +1156,8 @@ each share, under 0.04. The half and inside rules count seeds; D5's sets give 5,
 {"kind": "stake", "id": "FNONEQ", "quantity": "max(mean S_in + 2 SE, mean S_far + 2 SE) over five seeds, F1500", "margin": 0.05, "margin_reason": "the table's cells sit at 0, 0.04 and 1; 0.05 is under the 0.06 between 0.04 and the edge 0.1", "regions": [{"name": "FFAR-NONE", "hi": 0.1}], "separates": [["keeps neither", "keeps a share"]], "table": [{"hypothesis": "keeps neither", "label": "the pair table P in the X slot", "reads": 0.0, "expect": "FFAR-NONE"}, {"hypothesis": "keeps neither", "label": "gate D6's first set", "reads": 0.04, "expect": "FFAR-NONE"}, {"hypothesis": "keeps a share", "label": "arm (a) in the X slot", "reads": 1.0, "expect": "BETWEEN"}]},
 {"kind": "plant", "id": "P-FNONE-P", "stake": "FNONEQ", "lands": 0.0, "must": "FFAR-NONE"},
 {"kind": "plant", "id": "P-FNONE-A", "stake": "FNONEQ", "lands": 1.0, "must": {"lo": 0.2}},
-{"kind": "stake", "id": "D2-RAW", "quantity": "the largest over the five seeds of |d_s| / tau_s on gate D2's made name prior, tau_s the rounding bound of section 3.3", "margin": 0.5, "margin_reason": "the staked form reads 0.147 and the bar sits at 1, so 0.85 lies between them; the raw form reads over 2e5", "regions": [{"name": "CONVICTED", "lo": 1.0}], "separates": [["share on F", "share on raw bits"]], "table": [{"hypothesis": "share on F", "label": "the staked form, X stored as f32", "reads": 0.147, "expect": "BETWEEN"}, {"hypothesis": "share on raw bits", "label": "the planted fault, |d_s| 0.15 to 0.25 over tau_s near 5.2e-7", "reads": 470000.0, "expect": "CONVICTED"}]},
-{"kind": "plant", "id": "P-D2-RAW", "stake": "D2-RAW", "lands": 470000.0, "must": "CONVICTED"},
+{"kind": "stake", "id": "D2-RAW", "quantity": "the largest over the five seeds of |d_s| / tau_s on gate D2's made name prior, tau_s the rounding bound of section 3.3", "margin": 0.5, "margin_reason": "the staked form reads 0.171 and the bar sits at 1, so 0.83 lies between them; the raw form reads over 3e5", "regions": [{"name": "CONVICTED", "lo": 1.0}], "separates": [["share on F", "share on raw bits"]], "table": [{"hypothesis": "share on F", "label": "the staked form, X stored as f32", "reads": 0.171, "expect": "BETWEEN"}, {"hypothesis": "share on raw bits", "label": "the planted fault, |d_s| 0.15 to 0.25 over tau_s 4.54e-7 to 4.88e-7", "reads": 550000.0, "expect": "CONVICTED"}]},
+{"kind": "plant", "id": "P-D2-RAW", "stake": "D2-RAW", "lands": 550000.0, "must": "CONVICTED"},
 {"kind": "stake", "id": "KHALF", "quantity": "count of the five seeds with S_far(K_s) at or over one half", "margin": 0.4, "margin_reason": "the count is a whole number; an edge half way between two counts is 0.5 from both, and 0.4 is under that", "regions": [{"name": "KHALF-LESS", "hi": 1.5}, {"name": "KHALF-MOST", "lo": 3.5}], "separates": [["keeps less than most", "keeps most"]], "table": [{"hypothesis": "keeps less than most", "label": "every seed under one half", "reads": 0, "expect": "KHALF-LESS"}, {"hypothesis": "keeps most", "label": "every seed over one half", "reads": 5, "expect": "KHALF-MOST"}, {"hypothesis": "straddles", "label": "two seeds over", "reads": 2, "expect": "BETWEEN"}]},
 {"kind": "plant", "id": "P-KHALF-MOST", "stake": "KHALF", "lands": 5, "must": "KHALF-MOST"},
 {"kind": "plant", "id": "P-KHALF-LESS", "stake": "KHALF", "lands": 0, "must": "KHALF-LESS"},
@@ -1184,3 +1283,25 @@ chance or expected answer was changed; every change is to a gate's criterion, a 
 | arm (a)'s shape and recipe not in the text | READ 7b | one paragraph from holon-reason-train (beat.rs, train.rs at CIRISHolon 2b5ac7977): width 192, 4 heads, feed-forward 768, 15 writes from 5 sets, the turn and its 3 scales, the 64-column position table, 1,100,035 numbers, the start, 1,500 steps of 16 windows, AdamW 0.9/0.95 with decay 0.1 on the tables, clip 1.0, `3e-3` with warm-up 100 and cosine; arm (f)'s one change named | section 2 |
 | the label shuffle had no draw order and its 95th percentile no method | READ 7c | names bytewise ascending, mentions by window then start, one `rng.permutation(n)` a name a shuffle, `F` formed again, `numpy.percentile(values, 95)` (linear) in both instruments; added to the sheet's parameters | sections 3.3, 7 |
 | chances said carried "where an answer kept its meaning", but the INSIDE chances crossed a changed contrast; R8f's 15 of 20 had no derived chance; the H floor of 12,000 had no reason | READ, smaller items | the paragraph after the stake block says KFAR's and FFAR's chances were carried across the change to the matched contrast, not estimated again; R8f's count stated as a **wager** in the gate and in section 5; 12,000 is half of T, where `M`'s window-sampling error is 1.22 times its value at equal sizes | stake paragraph; sections 3.6, 5, 6 (R8f) |
+
+## Mend 3: every item of the independent read 2 and its fix
+
+Draft 3 (the text read by the independent reader at commit 2f0fb111) is kept unchanged at
+`experiments/kindscope/drafts/PREREG_BEATQ3.draft3.md`; the read is
+`study/forward/beat.quality/reviews/BEATQ3_READ_2.md` (commit acb0bfc). READ2 names that reader. No rule, answer, bar,
+chance or expected answer was changed; the stake block is byte-identical to draft 3's. Each gate fix was formed first
+on made data in the file types the plan names (f32 files where it says files, f64 arrays where it says memory), green on
+a correct instrument and red on its plant, by scripts mend 3 ran and did not keep; their numbers are in the gates.
+
+| hole | reviewer | fix | where |
+|---|---|---|---|
+| K's cell is empty; a diverged cell is a real case; totals printed since 21:38 not listed | READ2 1 | the rule now says a cell whose held-out score is not finite is no candidate. The cell is still not named: /home/user/runs/kd/heldout_6000.txt did not exist at mend 3's looks (22:11 to 22:45 UTC), so section 2 keeps its slot with the times and "What stops the freeze" holds. Every total printed since mend 2 is listed in section 0 with its file and sha256 (KD's five new scores, KN's three tables of nine, KP's bands, F2's five seeds, arm (f) at 500 steps, the training lines of x9-f-1500.log) | sections 0, 2, 9 |
+| C4 red on a correct instrument: P in the X slot read as an f32 file | READ2 2 | P in the X slot is the instrument's own f64 array, bit for bit, never a file; A in the X slot is the same f64 array as the A slot. Reproduced first: P as an f32 file reads `S_in = 9.5e-12`, `S_far = 6.4e-8`, `λ = 5.7e-12` on made data (red at 1e-12), P's array reads 0.0, 0.0 and 0.0 exactly; the bound an f32 file would need is stated (`c_max 2⁻²⁴ / D_in`, `2 c_max 2⁻²⁴ / D_far`) | section 6 (C4) |
+| D4's zero-denominator cases red or reading rounding noise | READ2 3 | D4's made costs are formed in memory in f64 after the file reader; copies of P's array give `D_far = 0` and `D_in = 0` with `se = 0` exactly, read VOID through the non-finite share (0/0 or ±∞; the floor `D ≥ 4 se` is unchanged); 1.0 and 4.0 bits as f64 values give `F_A = 0.0` and 0.0 on 20 shuffles, so `F_A` is not over its null's percentile. Reproduced first: through an f32 file the same costs give `F_A = −1.3e-15` | section 6 (D4); section 3.3's sentence on exact zeros |
+| two of C4's plants cannot convict (MEM's cyclic shift; HALF on one seed's denominators); C4's five seeds unsaid | READ2 4 | MEM: the X slot's `b(T)` over windows 1 to 23,999 (`d_s = 2.2e-7` on made data; the cyclic shift reproduced at 4.4e-16); HALF: the X slot's two denominators times 1.01 (shares 0.990); C4's five seeds are A's seed-9 files taken five times with P's array, and a made A with a made P on made inputs (`+ 97`) | section 6 (C4) |
+| an unproved sentence ("reads alike on any predictor whatever its total bits") | READ2 5 | cut at "arm (a)'s own gain at a seen name" | section 3.3 |
+| D2's `τ_s` does not reproduce from its definition | READ2 6 | recomputed from the definition: `c_max` 3.667 to 3.793 bits, `r_s` 0.924 to 0.758, `τ_s` 4.88e-7 to 4.54e-7, largest `|d_s| / τ_s` 0.171, the raw form 3.07e5 times `τ_s` or more; the prereview row D2-RAW reads 0.171 and its plant 5.5e5 | sections 3.3, 6 (D2), 10 |
+| `score400`'s starts and the stream behind T, H and R6a are not in the text | READ2 7 | `numpy.random.default_rng(20261208).choice(len(text) − 128 − 2, 400, replace=False)` written in section 2 (it gives KN's 400 starts in order, checked); the stream seed, SplitMix64, `below` and the draw, with rng.rs's commit 6eb8df14, in section 7's sheet | sections 2, 7 |
+| the counted table as a predictor with known answers (the orchestrator's reading of what CIRISHolon read since round 2) | task of mend 3 | gates T5-FAR and T5-MEM, with plants, no new rule. Under the matched-mixture contrast the far rule's answer on a 5-byte reader is not fixed (two made readers read INSIDE, `d = 1.0000`, and FAR, `d = −0.7246`), so T5-FAR gates the two zeros that are fixed: one value a deep cell (name, index ≥ 5) and one value a kept letter whose 5 bytes before the swap leaves unchanged, bit for bit, with the instrument's own count reproducing the export. T5-MEM gates `M ≥ O − 4 se_D`, `O` the table's own leave-one-window-out gap (seed 9: `M` 0.1777, floor 0.1434). The export T5 needs is in section 9's requests | sections 0, 2, 5, 6, 7, 8, 9 |
+| the kernel's process on a counted table and the map chosen by the byte | task of mend 3 | "What is not claimed" says KT and KG are being built, have no read and are not read here, and what a later plan needs (a cell named by a held-out rule, exports in the exchange layout) | section 9 |
+| the fast predictors on or near the frontier have moved | task of mend 3 | one paragraph for the research lead (item 13): what a freeze as staked buys and does not, and three courses (freeze, hold for KT and KG, re-point); it changes no rule | section 9 |
