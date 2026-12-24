@@ -1,0 +1,30 @@
+{
+ "spec": "ciris/study/0",
+ "type": "statement",
+ "id": "kindscope.beatq1.choice.windows",
+ "author": "RATCHET forward study, Claude Sonnet 5.6",
+ "held": "reported",
+ "kind": "choice",
+ "field": "models",
+ "found": "2026-12-24",
+ "says": "Rows 7 and 8 read ORIGIN-1's 400 scoring windows (score400). Row 5 reads the 15,503 non-overlapping windows that tile the scoring text (stride:0:129:15503), chosen so that second mentions number 3,296 and not about 85. Row 6 reads every one of the run's 24,000 draws, 24,000 held-out windows of the training file, and score400.",
+ "about": {
+  "what": "method",
+  "name": "BEATQ-1: the windows"
+ },
+ "when": "Written 2026-12-24 from the plan BEATQ-1 at commit 3d6053da (local, not pushed). The plan is a DRAFT, not frozen, and nothing has been run. Three readers attacked it; a fourth read it after mend 1 and said: fix first. After mend 2 (the text this record is written from) a further independent reader also said: fix first; the point still open is that the clause sending a non-finite value to -VOID contradicts the rule for a standard error of zero.",
+ "grounds": [
+  {
+   "role": "source",
+   "ref": {
+    "place": {
+     "repo": "CIRISAI/RATCHET",
+     "commit": "3d6053da06bf145174e6a7838889b6bac2733127",
+     "path": "experiments/kindscope/PREREG_BEATQ1.md",
+     "at": "section 2, window rules; section 3.2"
+    }
+   },
+   "how": "read in this step; the commit is local, not pushed"
+  }
+ ]
+}

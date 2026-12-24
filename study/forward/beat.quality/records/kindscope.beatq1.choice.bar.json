@@ -1,0 +1,30 @@
+{
+ "spec": "ciris/study/0",
+ "type": "statement",
+ "id": "kindscope.beatq1.choice.bar",
+ "author": "RATCHET forward study, Claude Sonnet 5.6",
+ "held": "reported",
+ "kind": "choice",
+ "field": "models",
+ "found": "2026-12-24",
+ "says": "Each of the five paired rules takes t = mean of the seeds' differences over its standard error and is one-sided only when t is over 2 or under -2, LEVEL otherwise (CIRISHolon's part 6.2 and the issue's bar, set from no reading). The bar is not raised for the family: with no true difference the chance that at least one of five leaves LEVEL is 0.46 on independent noise. Whether to raise it goes to the research lead.",
+ "about": {
+  "what": "method",
+  "name": "BEATQ-1: the bar at twice the standard error"
+ },
+ "when": "Written 2026-12-24 from the plan BEATQ-1 at commit 3d6053da (local, not pushed). The plan is a DRAFT, not frozen, and nothing has been run. Three readers attacked it; a fourth read it after mend 1 and said: fix first. After mend 2 (the text this record is written from) a further independent reader also said: fix first; the point still open is that the clause sending a non-finite value to -VOID contradicts the rule for a standard error of zero.",
+ "grounds": [
+  {
+   "role": "source",
+   "ref": {
+    "place": {
+     "repo": "CIRISAI/RATCHET",
+     "commit": "3d6053da06bf145174e6a7838889b6bac2733127",
+     "path": "experiments/kindscope/PREREG_BEATQ1.md",
+     "at": "section 2, common terms and the family; section 9, item 2"
+    }
+   },
+   "how": "read in this step; the commit is local, not pushed"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "spec": "ciris/study/0",
+ "type": "statement",
+ "id": "kindscope.beatq1.choice.calnull.quantity",
+ "author": "RATCHET forward study, Claude Sonnet 5.6",
+ "held": "reported",
+ "kind": "choice",
+ "field": "models",
+ "found": "2026-12-24",
+ "says": "Each trained model has a null of 200 draws of outcomes from its own probabilities, seeded 20261224 + 1000 x arm + seed. CALNULL counts the trained models, of ten, whose ECE is over its own null's 95th percentile: ALL-OVER at ten, ALL-UNDER at none, SPLIT between.",
+ "about": {
+  "what": "method",
+  "name": "BEATQ-1: the sampling null and CALNULL"
+ },
+ "when": "Written 2026-12-24 from the plan BEATQ-1 at commit 3d6053da (local, not pushed). The plan is a DRAFT, not frozen, and nothing has been run. Three readers attacked it; a fourth read it after mend 1 and said: fix first. After mend 2 (the text this record is written from) a further independent reader also said: fix first; the point still open is that the clause sending a non-finite value to -VOID contradicts the rule for a standard error of zero.",
+ "grounds": [
+  {
+   "role": "source",
+   "ref": {
+    "place": {
+     "repo": "CIRISAI/RATCHET",
+     "commit": "3d6053da06bf145174e6a7838889b6bac2733127",
+     "path": "experiments/kindscope/PREREG_BEATQ1.md",
+     "at": "section 3.5, the sampling null and CALNULL"
+    }
+   },
+   "how": "read in this step; the commit is local, not pushed"
+  }
+ ]
+}

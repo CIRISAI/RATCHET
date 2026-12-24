@@ -1,0 +1,30 @@
+{
+ "spec": "ciris/study/0",
+ "type": "statement",
+ "id": "kindscope.beatq1.choice.mentions",
+ "author": "RATCHET forward study, Claude Sonnet 5.6",
+ "held": "reported",
+ "kind": "choice",
+ "field": "models",
+ "found": "2026-12-24",
+ "says": "A name is a capitalised word of three letters or more seen whole in mid-sentence in the scoring text. A second mention is a whole name token with an earlier whole occurrence in the same window; a first mention has no occurrence of the bytes before it in the window; anything else is left out.",
+ "about": {
+  "what": "method",
+  "name": "BEATQ-1: names and mentions"
+ },
+ "when": "Written 2026-12-24 from the plan BEATQ-1 at commit 3d6053da (local, not pushed). The plan is a DRAFT, not frozen, and nothing has been run. Three readers attacked it; a fourth read it after mend 1 and said: fix first. After mend 2 (the text this record is written from) a further independent reader also said: fix first; the point still open is that the clause sending a non-finite value to -VOID contradicts the rule for a standard error of zero.",
+ "grounds": [
+  {
+   "role": "source",
+   "ref": {
+    "place": {
+     "repo": "CIRISAI/RATCHET",
+     "commit": "3d6053da06bf145174e6a7838889b6bac2733127",
+     "path": "experiments/kindscope/PREREG_BEATQ1.md",
+     "at": "section 3.1, names and mentions in a window"
+    }
+   },
+   "how": "read in this step; the commit is local, not pushed"
+  }
+ ]
+}

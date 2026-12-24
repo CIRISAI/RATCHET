@@ -1,0 +1,30 @@
+{
+ "spec": "ciris/study/0",
+ "type": "statement",
+ "id": "kindscope.beatq1.definition",
+ "author": "RATCHET forward study, Claude Sonnet 5.6",
+ "held": "reported",
+ "kind": "definition",
+ "field": "models",
+ "found": "2026-12-24",
+ "says": "The thing studied is F2's arms (a) and (b) as arms, seeds 1 to 5 of each, width 192, 15 writes, trained by holon-reason-train with ORIGIN-1's recipe (1,500 steps of 16 windows, AdamW 3e-3, warm-up 100, cosine) on TinyStories-valid: (a) writes from 5 shared weight sets and turns three groups of 64 with a learned scale a group (1,100,035 numbers), (b) has 15 sets and no turn (3,201,024 numbers). Edges: bits a character is bits per byte; every 128-byte window is read from an empty context, so the farthest earlier mention is 127 bytes back; rows 5 and 8 read a part of TinyStories-train the models never trained on; a difference between the arms cannot be laid to the sharing, the turn or the count of numbers alone; arms (c) to (f) are not read.",
+ "about": {
+  "what": "model",
+  "name": "the thing BEATQ-1 studies and its edges"
+ },
+ "when": "Written 2026-12-24 from the plan BEATQ-1 at commit 3d6053da (local, not pushed). The plan is a DRAFT, not frozen, and nothing has been run. Three readers attacked it; a fourth read it after mend 1 and said: fix first. After mend 2 (the text this record is written from) a further independent reader also said: fix first; the point still open is that the clause sending a non-finite value to -VOID contradicts the rule for a standard error of zero.",
+ "grounds": [
+  {
+   "role": "source",
+   "ref": {
+    "place": {
+     "repo": "CIRISAI/RATCHET",
+     "commit": "3d6053da06bf145174e6a7838889b6bac2733127",
+     "path": "experiments/kindscope/PREREG_BEATQ1.md",
+     "at": "section 2 (The thing studied, and its edges) and section 9, what is not claimed"
+    }
+   },
+   "how": "read in this step; the commit is local, not pushed"
+  }
+ ]
+}
