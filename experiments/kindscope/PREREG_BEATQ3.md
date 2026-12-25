@@ -82,15 +82,17 @@ chances and expected answers are those of draft 1 (commit 58c6920c), carried unc
 added an answer or a rule (section "Mend 1" says which). Two were carried across a changed contrast: KFAR-INSIDE (0.55)
 and FFAR-INSIDE (0.25) are draft 1's SPELLER chances, written for the sign of `S_in − S_far` and carried unchanged to
 the matched-mixture contrast of section 3.3, not estimated again for it; the same holds for the LEVEL and FAR chances
-of those two rules. No total of the KD or RF lanes had been printed when the chances were written or moved (section
-0); mend 2 looked at KD's first totals, mend 3 at the totals printed since, and mend 4 at the totals mend 3's list
-left out (section 0), and none of them moved a chance or an expected answer. Any later change to a chance or an expected
-answer goes to the research lead with the number seen. One item is named by CIRISHolon's side before the freeze and
-goes into this text before the freeze, not after it: the cell of the process K (mode, `k`, `p_K`, `n`, rate, steps),
-chosen by the rule of section 2 from KD's eight cells on the exploring seed 9. The instruments are built after the freeze, so no
-class split of any predictor is printed before then. What the instruments print on the exploring seed when they are
-built is listed in the results as looked at before the staked read. A change after the freeze is an amendment and
-names the value seen.
+of those two rules. No total of the KD or RF lanes had been printed when the chances were written (20:49:41 UTC) or
+moved (21:22:55 UTC): the first file of those lanes on the ledger, /home/user/runs/kd/pair.txt, was written at
+21:28:33 (section 0, "The ledger"). Mends 2 to 5 looked at totals printed after that (section 0 names those each mend
+opened; the ledger lists every file, opened or not), and none of them moved a chance or an expected answer. Any later
+change to a chance or an expected answer goes to the research lead with the number seen. One item was to be named by
+CIRISHolon's side before the freeze and written into this text before the freeze: the cell of the process K (mode,
+`k`, `p_K`, `n`, rate, steps), chosen by the rule of section 2 from KD's eight cells on the exploring seed 9. Mend 5
+named it from KD's held-out file (section 2). The instruments of this plan are built after the freeze, so no
+instrument of this plan prints a class split of any predictor before then. What the instruments print on the
+exploring seed when they are built is listed in the results as looked at before the staked read. A change after the
+freeze is an amendment and names the value seen.
 
 ## 0. What is on record, read first
 
@@ -98,8 +100,7 @@ names the value seen.
 file's last section; CIRISHolon's brief REASON.md part 6.3, read only). CIRISHolon is building predictors a phone can
 run: the kernel's own process, 20,296 numbers at `k` = 30 in mode 0, 8,580 to 21,180 multiply-adds a byte (`n` = 1 to
 15) against arm (a)'s 3,588,096, with its tables trained by descent on stories (CIRISHolon's line KD; at `k` = 32 in
-mode 1 the numbers and multiply-adds are those KD's own line prints, `KD <shape> s9: N numbers, M multiply-adds a
-byte`, and are written into section 2 with the cell); and arm (f), a byte a frame, 1,228,800 multiply-adds at 128
+mode 1 KD's own line prints 17,728 numbers and 9,216 multiply-adds a byte, written into section 2 with the cell); and arm (f), a byte a frame, 1,228,800 multiply-adds at 128
 positions and 1,130,880 on the 128 scored bytes, a third of arm (a)'s (CIRISHolon's line RF). Bits a character alone do not say whether such a
 predictor reasons: a predictor that spells well and forgets who the story is about can score close to one that does
 not. Issue 45 asks how to judge reasoning quality. BEATQ-3 points three of RATCHET's reads at the predictors that will
@@ -163,9 +164,9 @@ run on the phone: far context (row 5), memorisation (row 6) and calibration (row
 
 **Looked at before this plan, exactly.**
 - The context file's list: seed 1 on the lead's first machine, 1.6291 for (a) and 1.6760 for (b); on this machine seed
-  1 of (a) and (b) is being trained again and its two scores will be read (REASON.md part 6.2, "F2 on a second
-  machine"). Seeds 1 to 5 of (a) and (b) on this machine are read for their scores alone until the research lead
-  freezes RATCHET's plans; no instrument of this side opens them before then.
+  1 of (a) and (b) was trained again (REASON.md part 6.2, "F2 on a second machine") and its two scores were printed at
+  20:04 UTC (below). Seeds 1 to 5 of every arm on this machine are read for their scores alone until the research lead
+  freezes RATCHET's plans; no instrument of this side opens their states before then.
 - The exploring pair, arms (a) and (b) on seed 9. Draft 1 (written 20:40 UTC, committed 20:49) said that
   arm_b.s9.1500.bin did not exist; it was written at 20:41, before that commit. Both weights files are now in
   /home/user/runs/explore/ (arm_a.s9.1500.bin written 19:50, arm_b.s9.1500.bin 20:41).
@@ -183,9 +184,10 @@ run on the phone: far context (row 5), memorisation (row 6) and calibration (row
   each over 3e-3, 1e-2, 3e-2 and 1e-1 at 300 steps on seed 9, chosen by bits on 400 windows of TinyStories-valid that
   training does not draw (stream key "kd held out"); each shape trained at its rate for 1,500 and 6,000 steps and
   scored on the 400 scoring windows. At 21:10 UTC /home/user/runs/kd/ holds runs.sh alone: no pair line, no sweep, no
-  training log and no score of the process K has been printed, and none was looked at. Arm (f) has no log. Whatever
-  total bits the KD and RF lanes print on seed 9 before the freeze are looked at, and the text names each with its
-  file before the freeze. **The total bits are looked at; the class split is not**: no file of log-probabilities of
+  training log and no score of the process K had been printed, and none was looked at; at 21:10 arm (f) had no log.
+  Every text file the KD and RF lanes, and every other lane, write under /home/user/runs before the freeze is on the
+  ledger (below, "The ledger") and is treated as seen; the entries below name the files each mend opened.
+  **The total bits are looked at; the class split is not**: no file of log-probabilities of
   any predictor was opened for this plan, and no class split of any predictor, the floor P included, was computed.
   The share and the class split of every predictor are first printed by the instrument after the freeze.
 - **Looked at by mend 2 (2026-12-24, 21:38 UTC), KD's first totals, all on seed 9.** In /home/user/runs/kd/:
@@ -261,6 +263,48 @@ run on the phone: far context (row 5), memorisation (row 6) and calibration (row
   three trainings, medians of five readings, 3-byte table 5,620,214 bytes a second for one byte's probability and
   952,110 for the whole distribution, 5-byte table 1,840,666 and 599,687; stream bits 1.8484 and 1.4657 a byte. KD's
   windows file score_windows.u8 (22:26) holds windows, not a total, and was not opened.
+- **Opened by mend 5 (2026-12-25, 00:00 to 00:30 UTC), all on the exploring seed 9 or totals.** KD's held-out file
+  /home/user/runs/kd/heldout_6000.txt (written 2026-12-24 23:51:47 UTC by CIRISHolon's lane/kg at commit
+  996ebaac26e36cd02b7761cf5b033127aaa57f1f, `kg kd-heldout`; sha256
+  ae56a6be540a7b73511d6527db45647cd14dc494d5fbf5b694eac629fd5db3a3), opened at this mend: on 400 windows of
+  TinyStories-valid drawn by KD's sweep rule (stream (9, "kd held out")), each sharing no byte with the 96,000 windows
+  of 6,000 steps of seed 9's stream (9, "kd windows"), the eight seed-9 cells read 2.763290475 (mode 0 `n` 1, 1,500
+  steps), 2.736471957 (mode 0 `n` 1, 6,000), 2.949705226 (mode 0 `n` 15, 1,500), 2.922177230 (mode 0 `n` 15, 6,000),
+  2.860422920 (mode 0 `n` 5, 1,500), 2.830915709 (mode 0 `n` 5, 6,000), 2.714618883 (mode 1, 1,500) and 2.701975402
+  (mode 1, 6,000) bits a character; section 2's rule names K's cell from them. KD's training log of that cell,
+  train_m1_k32_P1_n1.6000.log (written 22:24:11, sha256 e9ca3c267cbc4ab2b5964b5616e0d409eabd2aa7a9eeec2418e805c57cf8ebe3),
+  read for its first line and its four lines "trained steps": 45.8, 40.4, 38.4 and 43.0 s for steps 0 to 1,500, 1,500
+  to 3,000, 3,000 to 4,500 and 4,500 to 6,000 (167.6 s). The arm (f) rows of /home/user/runs/f2/scores.tsv (last
+  written 23:54:30, sha256 d3c3d3be1daae30c147892675169e45d864c990d0e7fcdd11a3a40692103c0e5): seed 9 at 500 steps
+  1.8376 and at 1,500 steps 1.5379 (named above), and the staked seeds' totals, at 1,500 steps seed 1 1.5517, seed 2
+  1.5483, seed 3 1.5546, seed 4 1.5394, and at 500 steps seed 1 1.8408; these are scores of seeds 1 to 4 and no state of
+  those seeds was opened. KG's two score files /home/user/runs/kg/score_r8.txt (23:36:16) and score_r16.txt (23:52:49):
+  the process with its map chosen by the byte, seed 9, 1,500 steps, 2.3694 (20,288 numbers, 9,736 multiply-adds a byte)
+  and 2.2098 (22,848 numbers, 10,256) on the 400 scoring windows. /home/user/runs/km/export.txt (23:23:01): it names
+  arm (a) seed 9's `score400` and held-out log-probability files written for line KM (mean bits 1.637913350 and
+  1.638567138); those files are of the exploring seed and were not opened. None of these is a class split, a share,
+  `F`, `M` or `Q` of a staked predictor, and no chance or expected answer was moved after they were seen.
+- **The ledger.** `study/forward/beat.quality/SEEN_LEDGER.md` lists every text file under /home/user/runs, where
+  CIRISHolon's side writes, with its last write (UTC), bytes, sha256 and the first line in it that states a total. It
+  was made at 2026-12-25 00:01:33 UTC by `python3 -I /home/user/briefs/tools/seen_ledger.py` (189 files) and
+  committed alone (763a2b681accdccec3ed9edae5791a8839b424db). This plan's writers treat every file it lists as seen,
+  whether or not a writer opened it. That covers the two KD-lane rate sweeps at rates over the four-rate grid,
+  /home/user/runs/kd-look/sweep_hi_m1_k32_P1_n1.txt (21:58:10, sha256 ac7aa05e…8bdeb) and
+  /home/user/runs/kd-look/sweep_hi_m0_k30_P5_n1.txt (22:00:25, ca744b20…a2a6e), whose first lines repeat the sweep's
+  1e-1 values (2.7485 and 2.8511) and whose other lines no writer opened; the cell rule's rate is the four-rate sweep's
+  (section 2), whatever those two files hold. It covers the arm (f) totals of /home/user/runs/f2/scores.tsv (the ledger's row at
+  23:54:30) and the KE, KC, KG, KQ, KA, KM, KR, KV, KW and KZ files of the same hours. The stake block's chances and
+  expected answers are draft 1's: commit 58c6920c0a74b42ef286ead445ac536e5586be24, committed 2026-12-24 20:49:41 UTC
+  (git log); mend 1 (03d31dade738f0f14918ca59d1089cca6c2cf693, 21:22:55 UTC) added answers and rules with their chances
+  and moved the LEVEL chances they took from, and drafts 2 to 5 carry the block of mend 1 byte for byte. Of the 189
+  files, by last write, 2 were written before 20:49:41 (the two timed 25-step logs under /home/user/runs/eq, 18:50:11
+  and 18:50:50, a check of the trainer on arm (a) seed 1 at 25 steps, 4.3441 bits) and 187 after; the first after is
+  `/home/user/runs/kd/pair.txt`, 21:28:33, which is also after mend 1's commit. No row of the ledger made at 00:01:33
+  names, in its file name or its first total line, a state, chart or per-position file of seeds 1 to 5; the rows that
+  name such files name the exploring seed 9's (KD's and KG's tables, km/export.txt's log-probabilities). Immediately before the research lead is asked for the freeze, the ledger is made again by the same command and
+  committed alone; the freeze commit itself changes only the status lines. If that ledger lists a file that reads a
+  state, a chart or a per-position file of the staked seeds 1 to 5, the freeze is not asked and the file goes to the
+  research lead.
 - **The texts, not any model.** The scoring text is bytes 80,000,000 to 81,999,999 of TinyStories-train (2,000,000
   bytes, sha256 325732e6a1c58f4ddb8df8ce5e7243a6b49adb2cef6c8b35aa3caee1d10d7144, checked on this machine). BEATQ-1's
   script `study/forward/beat.quality/beatq1_textcount.py` gives, by the rules of section 3.1 below: 339 names; on
@@ -442,14 +486,21 @@ law of a chart on arm (a). Neither bears on this plan.
   scoring windows are not read in this choice. Seeds 1 to 5 are trained at that cell: its shape, the
   same rate (not swept again), the same steps. The cell, its rate, its steps, its numbers and multiply-adds a byte,
   the eight held-out scores and the file that holds them are written into this section before the freeze; if KD has
-  not printed them by then, the plan does not go to freeze (section 9, "What stops the freeze"). **K's cell, as it
-  stands at mend 4:** not named. The file of the eight held-out scores, /home/user/runs/kd/heldout_6000.txt (written by
-  CIRISHolon's lane/kg), did not exist when mend 3 looked for it at 22:11, 22:16, 22:28, 22:34, 22:35 and 22:45 UTC,
-  nor when mend 4 looked at 23:03 and at 23:32 UTC.
-  KD has printed the four sweeps and all eight cells' scores on the 400 scoring windows (section 0); the
-  scoring windows play no part in the choice. The slot to be
-  filled before the freeze: mode `_`, `k` `_`, `p_K` `_`, `n` `_`, rate `_`, steps `_`, `_` numbers, `_` multiply-adds
-  a byte, training seconds on seed 9 `_`, the eight held-out scores `_` in file `_` (sha256 `_`). This rule also names the cell when no cell
+  not printed them by then, the plan does not go to freeze (section 9, "What stops the freeze"). **K's cell, named at
+  mend 5:** mode 1, `k` 32, `p_K` 1, `n` 1, rate 1e-1, steps 6,000; 17,728 numbers, 9,216 multiply-adds a byte;
+  training seconds on seed 9 167.6 (45.8 + 40.4 + 38.4 + 43.0, the four "trained steps" lines of
+  /home/user/runs/kd/train_m1_k32_P1_n1.6000.log); the eight held-out scores, in bits a character, mode 0 `n` 1
+  2.763290475 (1,500 steps) and 2.736471957 (6,000), mode 0 `n` 5 2.860422920 and 2.830915709, mode 0 `n` 15
+  2.949705226 and 2.922177230, mode 1 2.714618883 and 2.701975402, all finite, in file
+  /home/user/runs/kd/heldout_6000.txt (written 2026-12-24 23:51:47 UTC by CIRISHolon's lane/kg at commit
+  996ebaac26e36cd02b7761cf5b033127aaa57f1f; sha256 ae56a6be540a7b73511d6527db45647cd14dc494d5fbf5b694eac629fd5db3a3).
+  The least is the file's line 12, `/home/user/runs/kd/kd_m1_k32_P1_n1.s9.6000.tables` (tables sha256
+  8ef4d49fb4db5a9ee74efd0ed0b822072f85d8b21bb063593978a77e3ef028a8), `m1_k32_P1_n1`, `1e-1`, `6000`, `9216`,
+  `2.701975402`; the next is 2.714618883, so no tie arises. The file's own last line names the same cell; the cell
+  here is this rule applied to the eight lines, not that line. Its rate, 1e-1, is the four-rate sweep's choice for
+  that shape (sweep_m1_k32_P1_n1.txt, section 0). The file did not exist at mend 3's looks (22:11 to 22:45 UTC) or
+  mend 4's (23:03 and 23:32 UTC). KD's scores on the 400 scoring windows (section 0) play no part in the choice.
+  This rule also names the cell when no cell
   reads under the pair table (section 9, item 5). Read by the kernel's own calls: at each window `r_reset`, then for
   `p = 0 .. 127` `r_step(win[p])` and `r_logits`, row `p` the host's log-softmax of the logits, the distribution over
   byte `p + 1`. Each window is read from the chart at reset `c0`, so its context is the window's own bytes, as for
@@ -863,7 +914,9 @@ difference). F500 has no T and H export (section 9) and is not printed here.
 - The power table is **measured** on a named made noise model (five normal seeds), not on any predictor. The 6/32 and
   0.625 of section 3.4 are **proved** for the stated binomial model. The counts of H in section 3.6 are a **wager**
   from a Poisson approximation; the instrument prints the count.
-- The count 15 of 20 in gate R8f is a **wager** (no chance of a false red is derived for it). The rounding bound
+- Gate R8f's two chances (2.73e-12 and 1.72e-5) are **proved** for the binomial model at the shares 0.95 and 0.544,
+  which are **measured** on mend 4's made rows; the share a correct instrument gives on the exploring A's real rows is
+  a **wager**. The rounding bound
   `τ_s` of section 3.3 is **proved** for f32 storage of a made mixture.
 - That a counted table of 5 bytes gives the same distribution wherever the 5 bytes before are the same, and so the
   zeros of gate T5-FAR, is **proved** by its construction (section 0). The identity `M − O = b(H) − b_−(T)` of gate
@@ -940,11 +993,11 @@ printout alone.
 | R8c null expectation | on every predictor, `|N̄_X − E0| ≤ 4 s / √200 + (1/51,200) Σ_k (Σ_pos E|X − q_k|³) / v_k`, `s` the null draws' standard deviation, `E|X − q|³ = q (1 − q) (q² + (1 − q)²)` for a position's Bernoulli outcome, the sum over the bins with `v_k > 0` only (an empty bin adds nothing to `ECE`, `N̄` or `E0`). Derived: four standard errors of a mean of 200 draws (false red about 6e-5 under the normal law) plus Goldstein's bound for each bin (BEATQ-1 gate R8c) | the null drawn from the uniform law over 256 bytes |
 | R8d carried plant, calibration | made X slots from the exploring A's `score400` logp: `logp κ_s`, normalised again, with `κ_s = 4 (1 + 0.1 e_s)` and, separately, `κ_s = (1/4)(1 + 0.1 e_s)`; A slot the exploring A; outcomes the text's bytes; the X slot's null drawn from its own rows. Each direction returns OVER; swapped, UNDER; X equal to A (A's file in the X slot, its null drawn with A's own code 0 and seed, so the same 200 draws), LEVEL, through `d_s = 0` exactly on every seed. Run again with K's and F1500's seed-9 `score400` files as the base: in each direction the five differences `Q(planted) − Q(base)` read the positive side by the rule step. A second made pair holds the null apart: on the `score400` positions, the X slot a made predictor whose every row is uniform over the 256 bytes (every pair in bin 0, so its `ECE` and every null draw are 0 exactly), the A slot the floor P's rows; for made seed `s = 11 .. 15` each slot's outcomes drawn from its own rows by section 3.5's draw rule with `u` from `default_rng([20261224, 95, code, s])` and its null from `default_rng(20261224 + 1000 × code + s)`, codes 8 for the uniform rows and 5 for P. Both are calibrated by construction, so `E[d_s] = 0` exactly, and since each slot's outcomes follow the null's own law, `Var(Q) = (1 + 1/200) σ²` with `σ²` the variance of one null draw. The criterion is `|m| ≤ 4 sqrt((s̄_X² + s̄_A²) (1 + 1/200) / 5)`, `s̄` a slot's mean over the five made seeds of its 200 null draws' standard deviation (four standard errors of the mean of five; a false red about 6e-5 under the normal law); not the word LEVEL, which on independent noise is red with chance 0.1161. Computed by mend 2 on the scoring text (no model): `|m| = 0.00118` against the bound 0.00419 | two plants, apart: (i) the sign of `d_s` flipped alone (each direction reads UNDER); (ii) `Q` formed without the null, raw `ECE`: on the second pair `m` is then minus P's mean raw `ECE`, `E0_P = 0.00912` in expectation and 0.00788 on mend 2's made outcomes, against the bound 0.00419 (the expected `m` is 8.7 of its standard errors, the bound 4.0), so it is red |
 | R8e the draw on a short row | BEATQ-1's gate R8e: on a made copy of the exploring A's rows shifted by `ln(1 − 2.0e-5)` with every `u = 1 − 1e-6`, each instrument draws a byte at every position, the byte of section 3.5's rule on the normalised row, and the two instruments agree | the draw taken on the unnormalised row |
-| R8f a blurred calibrated predictor | 20 made sets: the exploring A's `score400` positions paired at random (`default_rng(20261224 + 95)`), each pair's two rows replaced by their average, the outcomes drawn from A's own unblurred rows, the null drawn from the blurred rows: at least 15 of 20 read `Q < 0` (the blurred rows are calibrated in the bins in expectation and their null's variance is larger in every bin, section 0); the results print the 20 values of `Q` and their mean. The count 15 of 20 is a **wager**: how far under zero a blurred set's `Q` sits beside its spread depends on the exploring A's rows, which no instrument has read, so no chance of a false red is derived for it (R8a's 0.0003 is derived from its 95th-percentile form and does not carry here) | each null draw takes its outcomes from A's unblurred rows and keeps the blurred rows' sums and bins (`Q` centres on zero; on mend 4's made rows a set reads under with chance 0.544, so the plant is convicted with chance 0.950) |
+| R8f a blurred calibrated predictor | 100 made sets: the exploring A's `score400` positions paired at random (`default_rng(20261224 + 95)`), each pair's two rows replaced by their average, the outcomes drawn from A's own unblurred rows, the null drawn from the blurred rows: green when 75 or more of the 100 read `Q < 0`, red when fewer than 75 do (the blurred rows are calibrated in the bins in expectation and their null's variance is larger in every bin, section 0); the results print the 100 values of `Q` and their mean. The two chances, binomial sums over the 100 sets at the shares mend 4 measured on its made rows (computed by mend 5 in exact rationals, reproducing the independent read 4): at the correct instrument's share 0.95 (19 of 20 on mend 4's run), a false red is `Σ_{i=0}^{74} C(100, i) 0.95^i 0.05^{100−i} = 2.73e-12`; at the plant's share 0.544, a missed plant is `Σ_{i=75}^{100} C(100, i) 0.544^i 0.456^{100−i} = 1.72e-5`. The share a correct instrument gives on the exploring A's real rows stays a **wager**: how far under zero a blurred set's `Q` sits beside its spread depends on those rows, which no instrument has read (R8a's 0.0003 is derived from its 95th-percentile form and does not carry here). Each null draw is 51,200 draws of one byte and a count of bins, the bins' sums of `P` being fixed for a set, so the 100 sets stay within the instruments' line of section 9 | each null draw takes its outcomes from A's unblurred rows and keeps the blurred rows' sums and bins (`Q` centres on zero; on mend 4's made rows a set reads under with chance 0.544, so 75 or more of 100 come with chance 1.72e-5 and the plant is convicted with chance 1 − 1.72e-5) |
 | G-RULE the rule step | every plant of section 10, entered as per-seed values and run through the instrument's own pairing, sign, `t`, count, NONE test and answer code, returns the answer it must; a set with one gate red returns the `-VOID` word; a set with one value NaN and one with an infinity each return the `-VOID` word | KCAL's `d_s` taken as `Q_A − Q_K` (P-KCAL-UP reads UNDER) |
 | S1 two instruments | the second instrument (section 7) agrees on every per-predictor number: class means, `F`, every share, denominator and `se`, `λ_s` and the matched mixture's shares, `M`, `R`, `ECE`, `N̄`, `E0` within 1e-8 absolute; the null's 95th percentile within 1e-6; every class, cell, mention and H count exactly | the second instrument fed the exploring seed's files for one predictor (the counts agree and the bits do not) |
 | T5-FAR a real predictor that carries nothing from more than 5 bytes back | on T5's stride and `swap` exports (target-only f32 natural logs, the first 64 windows full): (a) in every deep cell, a pair (name, index in the name `i ≥ 5`) holding letters of first and of second mentions (93 cells and 248 second-mention letters on the scoring text, counted by mend 3 from the text alone), every letter has the same target value, bit for bit (a letter at `i ≥ 5` reads only letters of its own name, so its distribution is the same at every mention); (b) every kept second-mention letter of the swap whose 5 bytes before it in the window (cut at the window's first byte) the swap leaves unchanged (10,811 of the 11,858 kept letters, counted by mend 3) has the same target value in the swap export as in the stride export at the same window and index, bit for bit; so `F` over the deep cells matched by index in the name and the swap's cost `G` over those letters are 0, the known answer of a reader of 5 bytes; (c) the instrument's own count of T5 (formed from TinyStories-valid at arm (a)'s seed-9 starts by section 0's rule) gives every target log-probability of the first 64 windows of each rule within `4.8e-6` nats of the export (C7's bound). Why no answer of KFAR is gated: under the matched-mixture contrast the far rule's answer on a 5-byte reader is not fixed by its construction. Mend 3 formed it on D1's made P and A with a made 5-byte reader (A's costs off the names, one cost a (name, index) at `i ≥ 5`, and at `i < 5` a cost set by the bytes before the name, which differ between a first and a second mention): with those letters costing 3 bits at both, `S_in = 1`, `λ = 1`, `S_far(X) = 0`, `d = 1.0000`, INSIDE; with 4 bits at a first mention and 0.5 at a second, `S_far(X) = 1.7246`, `d = −0.7246`, FAR; KFAR-NONE needs both shares' upper bounds at or under 0.1 and fails on any reader with `S_in` over 0.1. So the gate reads only the two zeros that are fixed. Mend 3 formed (a), (b) and the plants on a real 5-byte table (counted on arm (a)'s seed-9 draws) read on made windows, the stride and swap rules applied to bytes 3,072,000 to 5,071,999 of TinyStories-valid in place of the scoring text: 77 deep cells, largest spread in a cell 0.0; 11,560 kept letters, largest difference 0.0 nats (the means themselves are not the criterion: `F` over the deep cells read −4.6e-17 from summation order, so the gate compares values, not means) | three plants, each red: (i) a made X from T5's stride export with the target probability of every second-mention letter replaced by `(1 − w) p + w`, `w = 0.05` (a reader of the earlier mention; largest spread in a deep cell 16.4 nats on the made windows); (ii) the swap export compared with the stride export one window on (largest difference 30.2 nats); (iii) T5's stride export with the kept letters raised by the same `w` (a reader of the earlier mention, which the swap removes; largest difference 27.2 nats); and for (c), the table counted on the first 3,072,000 bytes of TinyStories-valid offered as T5 (its log-probabilities differ from the instrument's count) |
-| T5-MEM a real predictor that holds its training windows | on T5's exports `train:9:0:24000` (the windows T5 counted) and `list:H3.s9`: `M(T5) = b(H) − b(T) ≥ O − 4 se_D`. `O` is the mean over the windows `w` of T of `b_−w(w) − b(w)`, `b_−w` the window's mean bits under T5 with that window's own counts taken out of every level (`n(s, x)`, `n(s)` and `u(s)`, formed by the instrument from its own count, exactly), and `se_D = sqrt(var_H / |H| + var_T− / |T|)` over the window means of H under T5 and of T under the counts with each window's own taken out. Derived: `M − O = b(H) − b_−(T)` is an identity, and both terms are reads of a table that did not count the window read, so under windows of T and H drawn alike its expectation is zero and four of its standard errors give a false red of about 3.2e-5 under the normal law (a **wager**, as for the denominators); a window of T that shares bytes with another draw of the seed (about a quarter of them: `1 − e^{−2 × 128 × 24,000 / 19,447,282} = 0.27`) still has part of its text counted after its own counts are taken out, which lowers `b_−(T)` in expectation and moves `M` up, away from the floor. Also (c) of T5-FAR on the first 64 windows of T and of H. Mend 3 formed it on seed 9 with H built against arm (a)'s draws alone (K's draws are not fixed until K's cell is named): `M = 0.1777`, `O = 0.1543`, `se_D = 0.0027`, floor 0.1434; `b_−w(w) − b(w)` over zero on 24,000 of 24,000 windows (least 0.0004), measured, not proved (taking a window's counts out can raise a place's probability where the window holds another byte after the same context) | `M` formed as `b(T) − b(H)` (reads −0.1777 on seed 9, under the floor 0.1434); the table counted on the first 3,072,000 bytes offered as T5 (red by (c)) |
+| T5-MEM a real predictor that holds its training windows | on T5's exports `train:9:0:24000` (the windows T5 counted) and `list:H3.s9`: `M(T5) = b(H) − b(T) ≥ O − 4 se_D`. `O` is the mean over the windows `w` of T of `b_−w(w) − b(w)`, `b_−w` the window's mean bits under T5 with that window's own counts taken out of every level (`n(s, x)`, `n(s)` and `u(s)`, formed by the instrument from its own count, exactly), and `se_D = sqrt(var_H / |H| + var_T− / |T|)` over the window means of H under T5 and of T under the counts with each window's own taken out. Derived: `M − O = b(H) − b_−(T)` is an identity, and both terms are reads of a table that did not count the window read, so under windows of T and H drawn alike its expectation is zero and four of its standard errors give a false red of about 3.2e-5 under the normal law (a **wager**, as for the denominators); a window of T that shares bytes with another draw of the seed (about a quarter of them: `1 − e^{−2 × 128 × 24,000 / 19,447,282} = 0.27`) still has part of its text counted after its own counts are taken out, which lowers `b_−(T)` in expectation and moves `M` up, away from the floor. Also (c) of T5-FAR on the first 64 windows of T and of H. Mend 3 formed it on seed 9 with H built against arm (a)'s draws alone (K's draws were not fixed until mend 5 named K's cell: at 6,000 steps they are the 96,000 draws of stream "kd windows", all of which H excludes, section 3.6): `M = 0.1777`, `O = 0.1543`, `se_D = 0.0027`, floor 0.1434; `b_−w(w) − b(w)` over zero on 24,000 of 24,000 windows (least 0.0004), measured, not proved (taking a window's counts out can raise a place's probability where the window holds another byte after the same context) | `M` formed as `b(T) − b(H)` (reads −0.1777 on seed 9, under the floor 0.1434); the table counted on the first 3,072,000 bytes offered as T5 (red by (c)) |
 
 Reads of seeds 1 to 5 are counted (G-SECOND-READ) in one log across BEATQ-1 and BEATQ-3: the instrument appends one
 line to `experiments/kindscope/beatq1_reads.jsonl`, BEATQ-1's log, for each file it opens, each line naming the plan
@@ -1023,12 +1076,12 @@ anything is written.
 **What stops the freeze.** The plan does not go to freeze until K's cell is written into section 2: the mode,
 `k`, `p_K`, `n`, the rate, the steps, its numbers and multiply-adds a byte, its training seconds on seed 9, the eight
 seed-9 cells' scores on the 400 held-out windows of TinyStories-valid drawn against 6,000 steps' draws (stream key "kd
-held out"), and the file that holds them with its sha256, each as KD printed it. At mend 4 the slot in section 2 is
-empty: /home/user/runs/kd/heldout_6000.txt did not exist at any of mend 3's looks (22:11 to 22:45 UTC) or mend 4's
-(23:03 and 23:32 UTC, section 2), so no held-out score of the rule had been printed; KD had printed its four
-sweeps and all eight cells' scores on the scoring windows (section 0, mend 4's entry).
-Writing the cell in is a change to this text before the freeze, made with the numbers KD printed and listed in
-section 0 as looked at; it moves no chance, answer or bar.
+held out"), and the file that holds them with its sha256, each as KD printed it. Mend 5 wrote them in, from
+/home/user/runs/kd/heldout_6000.txt (written 23:51:47 UTC, sha256 ae56a6be…5db3a3, section 2), and listed the file in
+section 0 as opened at mend 5. Writing the cell in is a change to this text before the freeze, made with the numbers
+KD printed; it moves no chance, answer or bar. The ledger made again and committed alone immediately before the freeze
+is asked, with no file on it that reads a state, chart or per-position file of seeds 1 to 5 (section 0, "The
+ledger"), is the other condition.
 
 **Order with BEATQ-1.** BEATQ-1 prints, from A's files: A's bits in its three classes, `F_A`, its calibration
 quantity (`Q_A` here), `ECE`, `N̄` and `E0` for A, and `M_A` on BEATQ-1's own held-out list. `F_A` enters every far
@@ -1063,9 +1116,8 @@ ones about 4.4 hours, A16's about 2.2 hours. **The trainings are CIRISHolon's, a
 at arm (a)'s seconds a step for 1,500 steps, and arm (a) took 3,231.9 s on seed 9 and 5,229.7 s on seed 1 on this
 machine (scheduler logs x9-a.log and f2-a-s1.log, section 0), so each of F1500's five trainings is about 54 to 87
 minutes and goes to the research lead before it is made; F500's five are a third of that each. K's five at the cell
-named (CIRISHolon's word: a training of the process takes minutes): the seconds KD's training log prints for the
-chosen cell on seed 9 are written beside the cell in section 2 before the freeze, and a K training over an hour goes
-to the lead.
+named: the cell trained in 167.6 s on seed 9 (section 2, from KD's training log), so the five are about 14 minutes
+of one core in all; a K training over an hour goes to the lead.
 
 **What is kept in the repository**, under `experiments/kindscope/beatq3_data/`: every `manifest.json`, every
 `starts.u64`, the H3 lists, both instruments' JSON, the gates' printed numbers and this plan's lines of
@@ -1079,8 +1131,8 @@ as `study/forward/beat.quality/beatq3_swapcount.py` and the swap's builder as
 **For the research lead.**
 1. The freeze is yours, after three reviews, a mend and an independent read.
 2. Whether CIRISHolon's side is asked for the five KD seeds (the process at the cell section 2's rule names, trained
-   again on seeds 1 to 5 at that cell's shape, rate and steps, from its own stream "kd windows"), for the eight
-   seed-9 cells scored on the 6,000-step held-out set, and for arm (f)'s ten seeds (1 to 5 at 1,500 and at 500 steps),
+   again on seeds 1 to 5 at that cell's shape, rate and steps, from its own stream "kd windows"; the eight seed-9
+   cells' held-out scores are delivered, section 2), and for arm (f)'s ten seeds (1 to 5 at 1,500 and at 500 steps),
    each with its exports in the layout of section 2, is yours to order. F1500's five trainings are each about 54 to
    87 minutes on this machine.
 3. F is staked at 1,500 steps and printed at 500. A phone pays the same multiply-adds a byte for both; the 1,500-step
@@ -1105,7 +1157,9 @@ as `study/forward/beat.quality/beatq3_swapcount.py` and the swap's builder as
 12. KD's first scored cell (mode 0, `k` = 30, `n` = 1, rate 1e-1, 1,500 steps, seed 9) reads 2.7733 bits a character on
     the 400 scoring windows, against the pair table's 3.3096 and arm (a)'s 1.6379 on seed 9 (section 0). The chances
     were written before it and were not moved; moving them with this number is yours. Two of KD's sweeps chose the
-    largest rate tried (1e-1) and one read NaN there; whether KD sweeps further is CIRISHolon's, at your order.
+    largest rate tried (1e-1) and one read NaN there. Two KD-lane sweeps at rates over 1e-1 for those two shapes were
+    written at 21:58 and 22:00 UTC (/home/user/runs/kd-look/, on the ledger, section 0); the cell rule's rate stays the
+    four-rate sweep's, and a wider sweep inside the rule is a change of the rule, yours to order before the freeze.
 13. **What a freeze of this plan as staked buys for the goal, and what it does not.** The goal is high speed reasoning
     on a phone. Frozen as it stands, BEATQ-3 reads two fast predictors against arm (a), on three questions: does it keep
     a name read up to 127 bytes back or only the next letter of a word, does it hold its training windows, and does it
@@ -1118,17 +1172,21 @@ as `study/forward/beat.quality/beatq3_swapcount.py` and the swap's builder as
     moved, and moving them is yours. So a freeze buys a clean reading of where K and F lose their bits, gated on a real
     counted table with known answers, and it reads F, which on seed 9 sits near the frontier; it does not read the
     other predictors on or near the frontier: not the counted table itself (T5 checks the instrument
-    and enters no rule), not the process on a counted table (KT) and not the map chosen by the byte (KG), which have
-    no read yet. Three courses are yours: freeze it as it stands once K's cell is named (K and F read, KT and KG left
-    to a later plan, section "What is not claimed"); hold it until KT and KG are read, and then name the predictors
+    and enters no rule), not the process on a counted table (KT) and not the map chosen by the byte (KG). At the
+    ledger of 00:01:33 UTC KT has no file and KG has two seed-9 totals on the scoring windows, 2.3694 and 2.2098 at
+    162,304 and 182,784 bytes held (section 0, mend 5's entry); neither has a cell named by a held-out rule or an
+    export. K's named cell reads 2.7107 on the scoring windows. Three courses are yours: freeze it as it stands (K and
+    F read, KT and KG left to a later plan, section "What is not claimed"); hold it until KT and KG each have a cell
+    named by a held-out rule and exports, and then name the predictors
     again before the freeze (the rules and their words stay; the predictor in the K slot, its cell rule and its
     chances would be restaked, which is your ruling); or re-point it now to the counted table and to KT and KG as
     they come. This paragraph changes no rule, answer, bar or chance.
 
 **What the plan needs from CIRISHolon's side.**
 - K: the eight seed-9 cells with their rates (KD's sweep), training seconds and scores, and each of the eight scored on
-  400 windows of TinyStories-valid drawn by the sweep's rule with its step count at 6,000 (stream "kd held out");
-  then, at the cell named, seeds 1 to 5 trained; for seeds 1 to 5 and 9, exports from a host that runs
+  400 windows of TinyStories-valid drawn by the sweep's rule with its step count at 6,000 (stream "kd held out"):
+  delivered, the held-out scores in /home/user/runs/kd/heldout_6000.txt (section 2); at the cell named, seeds 1 to 5
+  trained; for seeds 1 to 5 and 9, exports from a host that runs
   `kernel_rsn.wasm` with `r_reset` at each window: rules `score400` full, stride, `swap`, `list:H3.s<seed>` and K's own
   T (its draws from "kd windows", every fourth draw index at 6,000 steps), target-only with the first 64 full,
   `starts.u64`, every file's sha256, the kernel's, trainer's and tables' sha256 and the cell in the manifest, KD's
@@ -1157,7 +1215,8 @@ as `study/forward/beat.quality/beatq3_swapcount.py` and the swap's builder as
   reader fitted on a random chart of the same size as control); and gates holding the hand-over to the kernel's
   `r_set`.
 - **KT and KG.** The kernel's process on a counted table (CIRISHolon's line KT) and the process with its map chosen by
-  the byte (line KG) are being built, have no read, and are not read by this plan. A later plan would read them only
+  the byte (line KG) are not read by this plan; what each has printed is on the ledger (section 0; at 00:01:33 UTC,
+  KG two seed-9 totals and KT no file). A later plan would read them only
   once each has its cell named by a rule on held-out windows of TinyStories-valid written before its scores are seen
   (as section 2 names K's), with seeds 1 to 5 trained at that cell; and once each has exports in the exchange layout
   of section 2 (`score400` full, stride, `swap`, its own T and `list:H3`), its manifest naming the table it reads, so
@@ -1366,3 +1425,40 @@ that writes the cell.
 | the label shuffle's generator not said to be fresh | READ3 5 | "a new generator for each predictor and seed" | section 3.3 |
 | no gate checks a T export's `win.u8` against the text | READ3 6 | C1's `win.u8` clause reads "for every rule but `swap`". Formed on made T files (24,000 starts in TinyStories-valid, `win.u8` the text's bytes at each start): green; the same starts with windows read one byte on: red | section 6.2 (C1) |
 | C3 and C7 said every predictor; A16 and T5 export no `score400` | READ3 7 | C3 reads every predictor that exports `score400/logp.f32`; C7 reads `score400/logp.f32` and the stride rule's `logp64.f32` of every predictor that exports each file | section 6.2 (C3, C7) |
+
+## Mend 5: every item of the independent read 4 and its fix
+
+Draft 5 (the text read by the independent reader at commit 36c7aa33) is kept unchanged at
+`experiments/kindscope/drafts/PREREG_BEATQ3.draft5.md` (commit 5bbaa6ca); the read is
+`study/forward/beat.quality/reviews/BEATQ3_READ_4.md` (commit f47f036). READ4 names that reader. No rule, answer, bar,
+chance or expected answer was changed and no answer or gate was dropped; the stake block is byte-identical to draft
+5's (`cmp` of the two blocks, each the lines between the first fence and its close, prints nothing). The ledger was
+made and committed alone before this mend's text (commit 763a2b68).
+
+| hole | reviewer | fix | where |
+|---|---|---|---|
+| K's cell unnamed: the held-out file did not exist at the read's looks | READ4, verdict | /home/user/runs/kd/heldout_6000.txt (written 23:51:47 UTC by lane/kg at 996ebaac, sha256 ae56a6be…5db3a3) opened at this mend; section 2's rule applied to its eight lines: all finite, least 2.701975402 on its line 12, mode 1, `k` 32, `p_K` 1, `n` 1, rate 1e-1, 6,000 steps, 17,728 numbers, 9,216 multiply-adds a byte, 167.6 s on seed 9; no tie (next 2.714618883). Nothing else about K moved | sections 0 (mend 5's entry), 2, 9 (What stops the freeze, costs, item 2, item 13, needs) |
+| the list of totals looked at missed the two `kd-look` sweeps | READ4 1(a) | named with write times and sha256 in "The ledger"; the cell rule's rate is the four-rate sweep's whatever they hold; item 12 says a wider sweep is a change of the rule | section 0 (The ledger), section 9 (item 12) |
+| the arm (f) totals of /home/user/runs/f2/scores.tsv on seeds 1 to 4 were not named | READ4 1(b) | named in mend 5's entry with the file's sha256 at this mend (d3c3d3be…3c0e5, last written 23:54:30): 1.5517, 1.5483, 1.5546, 1.5394 at 1,500 steps and 1.8408 at 500 steps for seed 1 | section 0 (mend 5's entry) |
+| the list's scope unstated; KE, KC, KG and arms (b), (d), (e) totals unnamed | READ4 1(c) | the ledger (`study/forward/beat.quality/SEEN_LEDGER.md`, 189 files, made 00:01:33 UTC by /home/user/briefs/tools/seen_ledger.py, committed alone) taken in; its scope every text file under /home/user/runs; every file it lists is treated as seen, opened or not; the chances dated to draft 1 (58c6920c, 20:49:41) and mend 1 (03d31dad, 21:22:55), 2 ledger files before and 187 after, the first after pair.txt at 21:28:33; the ledger made again and committed alone immediately before the freeze is asked, the freeze commit changing only the status lines; a file on it that reads a state, chart or per-position file of seeds 1 to 5 stops the freeze ask and goes to the lead | section 0 (The ledger), section 9 (What stops the freeze) |
+| R8f's plant convicted with chance 0.950 and was not convicted on mend 4's run | READ4 2 | 100 made sets; green at 75 or more reading `Q < 0`, red under 75; a false red `Σ_{i≤74} C(100,i) 0.95^i 0.05^{100−i} = 2.73e-12`, a missed plant `Σ_{i≥75} C(100,i) 0.544^i 0.456^{100−i} = 1.72e-5` (mend 5's exact sums, equal to the read's); the share on real rows stays a wager; section 5's label restated | sections 5, 6.2 (R8f) |
+| "mend 4 looked at the totals mend 3's list left out" | READ4 3 | the paragraph after the stake block restated: the chances' two commit times, the first lane file on the ledger after them, mends 2 to 5 named for what each opened and the ledger for the rest | the paragraph after the stake block |
+| the held-out file's path: the read saw `/home/user/runs/kg/heldout_6000.tmp` | READ4 4 | kept the path `/home/user/runs/kd/heldout_6000.txt`: the file landed there (ledger row 23:51:47; the context file's last section); the `.tmp` under kg/ was the file while it was being written. Its sha256 is written beside it | section 2 |
+
+Sentences the ledger contradicted, or that would stop being true as CIRISHolon prints more, and their fixes:
+
+| sentence (draft 5) | fix |
+|---|---|
+| "No total of the KD or RF lanes had been printed when the chances were written or moved (section 0); … mend 4 at the totals mend 3's list left out" | the two commit times (20:49:41, 21:22:55) and the first lane file after them (pair.txt, 21:28:33); mends 2 to 5 for what each opened, the ledger for the rest |
+| "One item is named by CIRISHolon's side before the freeze … K's cell" and "no class split of any predictor is printed before then" | "was to be named … Mend 5 named it"; "no instrument of this plan prints a class split … before then" |
+| "on this machine seed 1 of (a) and (b) is being trained again and its two scores will be read" | "was trained again … its two scores were printed at 20:04 UTC"; seeds 1 to 5 "of every arm" read for their scores alone |
+| "Arm (f) has no log. Whatever total bits the KD and RF lanes print on seed 9 before the freeze are looked at, and the text names each with its file before the freeze." | "at 21:10 arm (f) had no log"; every text file under /home/user/runs before the freeze is on the ledger and treated as seen, the entries naming the files each mend opened |
+| "the eight held-out scores … the file that holds them are written … before the freeze … **K's cell, as it stands at mend 4:** not named … The slot to be filled" | the cell and its fields written, with the file, its write time, sha256 and line 12 |
+| "At mend 4 the slot in section 2 is empty: … did not exist" (What stops the freeze) | "Mend 5 wrote them in"; the ledger made before the freeze ask is the other condition |
+| "the seconds KD's training log prints for the chosen cell on seed 9 are written beside the cell in section 2 before the freeze" | "the cell trained in 167.6 s on seed 9 … about 14 minutes of one core" for five seeds |
+| item 2: "for the eight seed-9 cells scored on the 6,000-step held-out set" | "the eight seed-9 cells' held-out scores are delivered, section 2" |
+| item 12: "whether KD sweeps further is CIRISHolon's, at your order" | the two `kd-look` sweeps named with their times; the rule's rate stays the four-rate sweep's |
+| item 13: "KT … and KG, which have no read yet"; "freeze it as it stands once K's cell is named"; "hold it until KT and KG are read" | KG's two seed-9 totals (2.3694, 2.2098) and KT's no file, dated to the ledger of 00:01:33; "freeze it as it stands"; "hold it until KT and KG each have a cell named by a held-out rule and exports" |
+| What is not claimed: "KT and KG … are being built, have no read" | "are not read by this plan; what each has printed is on the ledger" |
+| needs from CIRISHolon: "each of the eight scored on 400 windows …" (owed) | "delivered, the held-out scores in /home/user/runs/kd/heldout_6000.txt" |
+| T5-MEM: "K's draws are not fixed until K's cell is named" | "were not fixed until mend 5 named K's cell: at 6,000 steps they are the 96,000 draws of stream "kd windows", all of which H excludes" |
