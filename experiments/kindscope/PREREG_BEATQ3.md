@@ -1,4 +1,4 @@
-# BEATQ-3: does a fast predictor keep what makes a text follow, or only its spelling (issue 45, rows 5, 6 and 8, on the fast predictors). DRAFT, not frozen
+# BEATQ-3: does a fast predictor keep what makes a text follow, or only its spelling (issue 45, rows 5, 6 and 8, on the fast predictors). FROZEN 2026-12-25 on the research lead's word (the text is mend 6)
 
 DRAFT, not frozen. Committed alone, before any code (`PROCESS.md`, a registration's life, step 1). Written from
 `study/templates/PREREG_TEMPLATE.md`, in the form of `experiments/kindscope/PREREG_BEATQ1.md` (BEATQ-1, DRAFT, read at
@@ -10,7 +10,7 @@ and BEATQ-1's differ, this text governs BEATQ-3.
 ```
 task: issue #45, rows 5, 6 and 8, on the fast predictors
 experiment: kindscope.beatq3
-status: DRAFT
+status: FROZEN 2026-12-25 on the research lead's word ("Yes proceed", to the question whether to freeze BEATQ-1 and BEATQ-3 as written); the text is mend 6, read "freeze" by the independent reader of mend 6 (study/forward/beat.quality/reviews/BEATQ3_READ_6.md)
 rule.KFAR.answers: KFAR-INSIDE | KFAR-LEVEL | KFAR-FAR | KFAR-NONE | KFAR-VOID
 rule.FFAR.answers: FFAR-INSIDE | FFAR-LEVEL | FFAR-FAR | FFAR-NONE | FFAR-VOID
 rule.KHALF.answers: KHALF-MOST | KHALF-SPLIT | KHALF-LESS | KHALF-VOID
@@ -66,7 +66,7 @@ chance.FMEM-LESS: 0.15
 chance.FMEM-VOID: 0.05
 runs: 5 seeds of each of K (the kernel's process alone, tables by descent, at the one cell of KD named in section 2) and F (arm (f), 1,500 steps), each paired by seed with arm (a) at 1,500 steps; F at 500 steps, the byte-pair floor P, the byte table, A16 and the swap ablation printed; the exploring seed 9 for the gates only
 rerun: bash experiments/kindscope/beatq3_exports.sh && python3 experiments/kindscope/beatq3.py --exports /home/user/runs/beatq3 --a-exports /home/user/runs/beatq1 --seeds 1,2,3,4,5 --out experiments/kindscope/beatq3_result.json
-frozen at: not frozen
+frozen at: 2026-12-25 04:36 UTC, by the commit that carries this line; its parent, 971b9545dd55a01351bbefb7eb102b6ee0188daf, holds the ledger made again before the freeze was asked
 ```
 
 A red gate means no rule it serves is read. That rule's answer is then its `-VOID` word, recorded as
