@@ -1,4 +1,4 @@
-# BEATQ-1: what F2's arms put out, and how alike their seeds are (issue 45, rows 5 to 8). DRAFT, not frozen
+# BEATQ-1: what F2's arms put out, and how alike their seeds are (issue 45, rows 5 to 8). FROZEN 2026-12-25 on the research lead's word (the text is mend 7)
 
 DRAFT, not frozen. Committed alone, before any code (`PROCESS.md`, a registration's life, step 1). Mend 1 (step 4):
 every hole the three readers found is mapped to its fix in the section "Mend 1". Mend 2: every point the independent
@@ -27,7 +27,7 @@ the texts (section 0).
 ```
 task: issue #45, rows 5, 6, 7 and 8 (far context; generalise or memorise; the same structure across seeds; calibration)
 experiment: kindscope.beatq1
-status: DRAFT
+status: FROZEN 2026-12-25 on the research lead's word ("Yes proceed", to the question whether to freeze BEATQ-1 and BEATQ-3 as written and queue BEATQ-1's 60 exports); the text is mend 7, read "freeze" by the independent reader of mend 7 (study/forward/beat.quality/reviews/BEATQ1_READ_7.md)
 rule.FAR.answers: FAR-A-MORE | FAR-LEVEL | FAR-A-LESS | FAR-VOID
 rule.MEM.answers: MEM-A-MORE | MEM-LEVEL | MEM-A-LESS | MEM-VOID
 rule.AGREE.answers: AGREE-A-MORE | AGREE-LEVEL | AGREE-A-LESS | AGREE-VOID
@@ -61,7 +61,7 @@ chance.CALNULL-ALL-UNDER: 0.05
 chance.CALNULL-VOID: 0.05
 runs: 5 seeds of each of F2's arms (a) and (b), paired by seed, read once; the exploring pair (seed 9) for the gates only
 rerun: bash experiments/kindscope/beatq1_exports.sh && python3 experiments/kindscope/beatq1.py --exports /home/user/runs/beatq1 --seeds 1,2,3,4,5 --out experiments/kindscope/beatq1_result.json
-frozen at: not frozen
+frozen at: 2026-12-25 04:37 UTC, by the commit that carries this line; its parent, af95cf002d8070ac60fe7ab53cfbabd67f0c847b, holds the ledger made again before the freeze was asked
 ```
 
 A red gate means no rule it serves is read. That rule's answer is then its `-VOID` word, recorded as
